@@ -1,5 +1,6 @@
-/* ui.css: what every page with kernway-ui needs once (architecture.md 7.6). Component styles are
-   added beside it; until the style build (tools/build-styles.ts) embeds them in their JS, link them.
+/* ui.css: what every page with kernway-ui needs once (architecture.md 7.6). In the built package
+   (dist/ui.css, one file) component styles come with each component's JS (tools/build-styles.ts);
+   from src/ (the gallery), link them beside this file.
    Packs come before high contrast, which must win over either of them. */
 @layer ui.reset, ui.tokens, ui.base, ui.shared, ui.components, ui.utilities;
 @import url("./tokens/primitives.css");

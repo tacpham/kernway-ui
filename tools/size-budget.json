@@ -1,11 +1,47 @@
 {
-  "$comment": "gzip byte budgets (docs/spec/architecture.md 3.4). A group sums every matching file.",
+  "$comment": "gzip byte budgets (docs/spec/architecture.md 3.4, roadmap V9). A group sums every matching file; perFile checks each one. A component's styles (.css.js) have their own 3 KB.",
   "groups": [
-    { "name": "loader", "prefix": ["dist/dom/loader.js", "dist/dom/manifest.js"], "max": 3072 },
-    { "name": "core (reactive + form + data client + renderer)", "prefix": ["dist/core/", "dist/schema/", "dist/form/", "dist/data/", "dist/renderer/"], "max": 25600 },
-    { "name": "shared css (ui.css)", "prefix": "dist/styles/", "max": 8192 }
+    {
+      "name": "loader",
+      "prefix": [
+        "dist/dom/loader.js",
+        "dist/dom/manifest.js"
+      ],
+      "max": 3072
+    },
+    {
+      "name": "core (reactive + form + data client + renderer)",
+      "prefix": [
+        "dist/core/",
+        "dist/schema/",
+        "dist/form/",
+        "dist/data/",
+        "dist/renderer/"
+      ],
+      "max": 25600
+    },
+    {
+      "name": "shared css (ui.css)",
+      "prefix": "dist/ui.css",
+      "max": 8192
+    },
+    {
+      "name": "all css in one file (ui.all.css)",
+      "prefix": "dist/ui.all.css",
+      "max": 40960
+    }
   ],
   "perFile": [
-    { "prefix": "dist/components/", "max": 8192 }
+    {
+      "prefix": "dist/components/",
+      "suffix": ".js",
+      "not": ".css.js",
+      "max": 8192
+    },
+    {
+      "prefix": "dist/components/",
+      "suffix": ".css.js",
+      "max": 3072
+    }
   ]
 }

@@ -3,6 +3,7 @@ import { rmSync, mkdirSync, copyFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { spawnSync } from "node:child_process";
 import { root, walk } from "./files.ts";
+import { buildStyles } from "./build-styles.ts";
 
 rmSync(join(root, "dist"), { recursive: true, force: true });
 
@@ -23,4 +24,5 @@ for (const file of css) {
   mkdirSync(dirname(to), { recursive: true });
   copyFileSync(join(root, file), to);
 }
-process.stdout.write(`build: dist/ ready (${css.length} css file(s) copied)\n`);
+const styles = buildStyles();
+process.stdout.write(`build: dist/ ready (${css.length} css file(s) copied, ${styles.modules} style module(s), ui.css and ui.all.css)\n`);

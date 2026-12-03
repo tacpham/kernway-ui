@@ -5,6 +5,7 @@
 //          /gallery/<file.ext>  → a file of gallery/
 //          /build/...           → compiled JS
 //          /src/**/*.css        → framework styles, as written
+//          /dist/...            → the built package (npm run build), to try it as apps get it
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, extname, normalize } from "node:path";
@@ -52,8 +53,9 @@ const server = createServer((req, res) => {
     res.end();
     return;
   }
-  if (path.startsWith("/build/")) {
-    const file = inside("build", path.slice("/build/".length));
+  if (path.startsWith("/build/") || path.startsWith("/dist/")) {
+    const dir = path.startsWith("/build/") ? "build" : "dist";
+    const file = inside(dir, path.slice(dir.length + 2));
     if (isFile(file)) return send(file);
   } else if (path.startsWith("/src/") && extname(path) === ".css") {
     // Styles are served from src/ as written: plain CSS, no build step (architecture.md 7.1).
