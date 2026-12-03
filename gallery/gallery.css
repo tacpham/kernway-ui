@@ -28,11 +28,11 @@ main { padding: 1rem; }
 .gallery-check { margin: 1rem; font-family: ui-monospace, monospace; font-size: 0.875rem; color: var(--g-muted); }
 .gallery-check p { margin: 0; }
 .gallery-demo { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
-.gallery-demo button:not(.ui-button) {
+.gallery-demo button:not([class]) {
   min-block-size: 2.75rem; min-inline-size: max(2.75rem, min-content); padding-inline: 1rem;
   font: inherit; color: var(--g-bg); background: var(--g-accent); border: 0; border-radius: 0.375rem;
 }
-.gallery-demo button:not(.ui-button):focus-visible { outline: 3px solid var(--g-fg); outline-offset: 2px; }
+.gallery-demo button:not([class]):focus-visible { outline: 3px solid var(--g-fg); outline-offset: 2px; }
 .gallery-json {
   margin-block-start: 1.5rem; padding: 0.75rem; overflow: auto; max-block-size: 20rem;
   font-size: 0.8125rem; background: color-mix(in oklch, var(--g-fg) 6%, var(--g-bg)); border-radius: 0.375rem;

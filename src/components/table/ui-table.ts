@@ -45,7 +45,7 @@ import {
   allowedActions, cellText, columnsFrom, filterParam, hiddenColumns, nextSort, routeFor, sortParam, tableSpec, UiSelection,
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
-import { pagerParts, sizeButtons } from "./table-pager.ts";
+import { pagerParts, sizeButtons } from "../pagination/pager.ts";
 import { syncTableUrl, tableUrlQuery } from "./table-url.ts";
 
 interface Query {
@@ -268,7 +268,7 @@ export class UiTable extends HTMLElement {
     const scroll = el("div", { class: "ui-table__scroll" }, this.#grid);
     this.#status = el("div", { class: "ui-table__status" });
     this.#status.setAttribute("role", "status");
-    this.#pager = el("nav", { class: "ui-table__pager" });
+    this.#pager = el("nav", { class: "ui-pagination ui-table__pager" });
     // Inside the scroll box: with a fixed-height table it is seen only when scrolled to the end.
     this.#sentinel = el("div", { class: "ui-table__sentinel" });
     this.#sentinel.setAttribute("aria-hidden", "true");
@@ -734,7 +734,7 @@ export class UiTable extends HTMLElement {
     const fmt = (n: number): string => new Intl.NumberFormat(locale).format(n);
     const shown = this.#result.peek().page?.items.length ?? 0;
     this.#pager.setAttribute("aria-label", t(locale, "ui.table.shown", { shown: fmt(shown), total: fmt(total) }));
-    const range = el("span", { class: "ui-table__range" }, t(locale, "ui.table.shown", { shown: fmt(shown), total: fmt(total) }));
+    const range = el("span", { class: "ui-pagination__range" }, t(locale, "ui.table.shown", { shown: fmt(shown), total: fmt(total) }));
     const more = this.#more.peek();
     let action: HTMLElement;
     if (shown >= total) action = el("span", { class: "ui-table__end" }, shown ? t(locale, "ui.table.end") : "");

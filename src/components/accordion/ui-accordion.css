@@ -1,0 +1,29 @@
+/* ui-accordion: sections divided by lines; the summary is a full-width row with a turning chevron. */
+@layer ui.components {
+  .ui-accordion { display: block; border-block: var(--ui-border-width) solid var(--ui-border-subtle); }
+  .ui-accordion__section + .ui-accordion__section { border-block-start: var(--ui-border-width) solid var(--ui-border-subtle); }
+  .ui-accordion__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    min-block-size: var(--ui-control-height);
+    padding: var(--ui-space-2) var(--ui-space-1);
+    font-weight: var(--ui-weight-strong);
+    cursor: pointer;
+    list-style: none;
+  }
+  .ui-accordion__summary::-webkit-details-marker { display: none; }
+  .ui-accordion__summary::after {
+    content: "›" / "";
+    margin-inline-start: auto;
+    color: var(--ui-text-muted);
+    font-size: var(--ui-font-size-4);
+    line-height: 1;
+    rotate: 90deg;
+    transition: rotate var(--ui-duration-1) var(--ui-ease);
+  }
+  .ui-accordion__section[open] > .ui-accordion__summary::after { rotate: -90deg; }
+  .ui-accordion__summary:hover { background: var(--ui-surface-sunken); }
+  .ui-accordion__section > :not(summary) { margin: 0; padding: 0 var(--ui-space-1) var(--ui-space-4); }
+  @media (prefers-reduced-motion: reduce) { .ui-accordion__summary::after { transition: none; } }
+}

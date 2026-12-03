@@ -21,6 +21,9 @@
     "component": "feedback"
   },
   {
+    "component": "navigation"
+  },
+  {
     "component": "page"
   }
 ]

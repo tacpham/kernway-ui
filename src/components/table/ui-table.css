@@ -26,7 +26,7 @@
     background: var(--ui-color-primary-container);
     border-radius: var(--ui-radius-control);
   }
-  .ui-table__bulk[hidden], .ui-table__pager[hidden] { display: none; }
+  .ui-table__bulk[hidden] { display: none; }
   .ui-table__count { font-weight: var(--ui-weight-strong); }
 
   .ui-table__scroll {
@@ -102,24 +102,10 @@
   .ui-table__status { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); align-items: center; color: var(--ui-text-muted); }
   .ui-table__status:empty { display: none; }
 
-  /* Pager buttons are compact in either pack: a row of numbers, not actions. */
-  .ui-table__page {
-    min-block-size: calc(var(--ui-control-height) * 0.8);
-    min-inline-size: calc(var(--ui-control-height) * 0.8);
-    padding-inline: var(--ui-space-2);
-    font-size: var(--ui-font-size-2);
-    font-variant-numeric: tabular-nums;
-  }
-  .ui-table__pager { display: flex; flex-wrap: wrap; gap: var(--ui-space-2) var(--ui-space-4); align-items: center; justify-content: space-between; }
-  .ui-table__nav,
-  .ui-table__pages,
-  .ui-table__sizes { display: inline-flex; flex-wrap: wrap; gap: var(--ui-space-1); align-items: center; }
   .ui-table__sentinel { block-size: var(--ui-border-width); }
   .ui-table__end { color: var(--ui-text-muted); }
   .ui-table__note { color: var(--ui-text-muted); }
   .ui-table__note[data-ui-tone="danger"] { color: var(--ui-color-danger); }
-  .ui-table__range { color: var(--ui-text-muted); font-variant-numeric: tabular-nums; }
-  .ui-table__gap { padding-inline: var(--ui-space-1); color: var(--ui-text-muted); }
 
   /* Narrow container: each row a card, the column title before each value. */
   @container (max-width: 36rem) {
@@ -162,9 +148,6 @@
     .ui-table__grid tbody td.ui-table__select { position: absolute; inset-block-start: var(--ui-space-2); inset-inline-end: var(--ui-space-3); padding: 0; inline-size: auto; }
     .ui-table__grid tbody tr:has(.ui-table__select) td:nth-child(2) { padding-inline-end: calc(var(--ui-check-size) + var(--ui-space-3)); }
     .ui-table__grid tbody td.ui-table__actions { justify-content: flex-end; inline-size: auto; padding-block-end: 0; }
-    .ui-table__pager { justify-content: center; }
-    .ui-table__pages .ui-table__page:not([aria-current]),
-    .ui-table__pages .ui-table__gap { display: none; }
   }
 
   @media (forced-colors: active) {

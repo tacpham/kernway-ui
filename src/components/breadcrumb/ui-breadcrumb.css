@@ -1,0 +1,10 @@
+/* ui-breadcrumb: one wrapping line of links with a drawn separator; the current page in plain text. */
+@layer ui.components {
+  .ui-breadcrumb { display: block; font-size: var(--ui-font-size-2); }
+  .ui-breadcrumb__list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1); margin: 0; padding: 0; list-style: none; }
+  .ui-breadcrumb__item { display: inline-flex; align-items: center; gap: var(--ui-space-1); min-inline-size: 0; }
+  .ui-breadcrumb__item[hidden] { display: none; }
+  .ui-breadcrumb__item + .ui-breadcrumb__item::before { content: "/" / ""; color: var(--ui-text-muted); }
+  .ui-breadcrumb__item > a { display: inline-flex; align-items: center; min-block-size: var(--ui-check-size); color: var(--ui-color-primary); text-underline-offset: 0.2em; }
+  .ui-breadcrumb__item > [aria-current] { color: var(--ui-text); font-weight: var(--ui-weight-strong); overflow-wrap: anywhere; }
+}

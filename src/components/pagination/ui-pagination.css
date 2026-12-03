@@ -1,0 +1,22 @@
+/* ui-pagination, also ui-table's footer: range text, arrows and numbers, size buttons. Buttons are
+   compact in either pack: a row of numbers, not actions. */
+@layer ui.components {
+  .ui-pagination { display: flex; flex-wrap: wrap; gap: var(--ui-space-2) var(--ui-space-4); align-items: center; justify-content: space-between; container-type: inline-size; }
+  .ui-pagination[hidden] { display: none; }
+  .ui-pagination__page {
+    min-block-size: calc(var(--ui-control-height) * 0.8);
+    min-inline-size: calc(var(--ui-control-height) * 0.8);
+    padding-inline: var(--ui-space-2);
+    font-size: var(--ui-font-size-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-pagination__nav,
+  .ui-pagination__pages,
+  .ui-pagination__sizes { display: inline-flex; flex-wrap: wrap; gap: var(--ui-space-1); align-items: center; }
+  .ui-pagination__range { color: var(--ui-text-muted); font-variant-numeric: tabular-nums; }
+  .ui-pagination__gap { padding-inline: var(--ui-space-1); color: var(--ui-text-muted); }
+  @container (max-width: 36rem) {
+    .ui-pagination__pages .ui-pagination__page:not([aria-current]),
+    .ui-pagination__pages .ui-pagination__gap { display: none; }
+  }
+}
