@@ -1,0 +1,44 @@
+/* ui-spinner, ui-skeleton, ui-loading-overlay. Motion stops (and the skeleton stays plain grey) when
+   the person asked for reduced motion. */
+@layer ui.components {
+  .ui-spinner { display: inline-flex; align-items: center; vertical-align: middle; }
+  .ui-spinner__ring {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    border: var(--ui-border-width-strong) solid var(--ui-border-subtle);
+    border-block-start-color: var(--ui-color-primary);
+    border-radius: 50%;
+    animation: ui-spin 0.8s linear infinite;
+  }
+  @keyframes ui-spin { to { rotate: 1turn; } }
+
+  .ui-skeleton { display: flex; flex-direction: column; gap: var(--ui-space-2); }
+  .ui-skeleton__bone {
+    display: block;
+    block-size: 1em;
+    background: linear-gradient(90deg, var(--ui-border-subtle) 25%, var(--ui-surface-sunken) 50%, var(--ui-border-subtle) 75%) 0 0 / 300% 100%;
+    border-radius: var(--ui-radius-1);
+    animation: ui-shimmer 1.4s ease-in-out infinite;
+  }
+  .ui-skeleton__bone:last-child:not(:only-child) { inline-size: 60%; }
+  .ui-skeleton[data-ui-shape="circle"] .ui-skeleton__bone { inline-size: var(--ui-control-height); block-size: var(--ui-control-height); border-radius: 50%; }
+  .ui-skeleton[data-ui-shape="block"] .ui-skeleton__bone { block-size: calc(var(--ui-control-height) * 3); border-radius: var(--ui-radius-surface); }
+  @keyframes ui-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+  .ui-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    background: color-mix(in oklab, var(--ui-surface) 70%, transparent);
+    border-radius: inherit;
+  }
+  .ui-loading-overlay[hidden] { display: none; }
+  .ui-loading-overlay .ui-spinner__ring { inline-size: 2rem; block-size: 2rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-spinner__ring { animation-duration: 2.4s; }
+    .ui-skeleton__bone { animation: none; }
+  }
+}

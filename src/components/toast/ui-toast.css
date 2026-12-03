@@ -1,0 +1,41 @@
+/* ui-toast: a column of notes at the bottom end of the window, above everything. */
+@layer ui.components {
+  .ui-toast-region {
+    position: fixed;
+    inset: auto var(--ui-space-4) var(--ui-space-4) auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-2);
+    inline-size: min(26rem, calc(100vw - 2 * var(--ui-space-4)));
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: none;
+    border: 0;
+  }
+  :dir(rtl) .ui-toast-region { inset: auto auto var(--ui-space-4) var(--ui-space-4); }
+  .ui-toast {
+    --_mark: var(--ui-text-muted);
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-1);
+    padding: var(--ui-space-2) var(--ui-space-2) var(--ui-space-2) var(--ui-space-4);
+    color: var(--ui-surface);
+    background: var(--ui-text);
+    border-inline-start: var(--ui-space-1) solid var(--_mark);
+    border-radius: var(--ui-radius-2);
+    box-shadow: var(--ui-shadow-2);
+    font-size: var(--ui-font-size-3);
+    animation: ui-toast-in var(--ui-duration-1) var(--ui-ease);
+  }
+  .ui-toast[data-ui-tone="success"] { --_mark: var(--ui-color-success); }
+  .ui-toast[data-ui-tone="warning"] { --_mark: var(--ui-color-warning); }
+  .ui-toast[data-ui-tone="danger"] { --_mark: var(--ui-color-danger); }
+  .ui-toast__message { flex: 1; margin: 0; overflow-wrap: anywhere; }
+  /* On the dark note, buttons take the note's colours. */
+  .ui-toast .ui-button { --_fg: var(--ui-surface); flex: none; }
+  .ui-toast__action { font-weight: var(--ui-weight-strong); text-decoration: underline; }
+  @keyframes ui-toast-in { from { opacity: 0; translate: 0 var(--ui-space-2); } }
+  @media (prefers-reduced-motion: reduce) { .ui-toast { animation: none; } }
+  @media (forced-colors: active) { .ui-toast { border: var(--ui-border-width) solid CanvasText; } }
+}

@@ -1,0 +1,90 @@
+// Feedback and overlays: a dialog and a drawer, toasts with Undo, alerts and a banner, and the waiting
+// states (spinner, skeleton, an overlay over a panel that reloads).
+import "../../src/components/dialog/ui-dialog.ts";
+import "../../src/components/alert/ui-alert.ts";
+import "../../src/components/loading/ui-loading.ts";
+import type { UiDialog } from "../../src/components/dialog/ui-dialog.ts";
+import { uiToast } from "../../src/components/toast/ui-toast.ts";
+
+function section(frame: HTMLElement, title: string, html: string): HTMLElement {
+  const h = document.createElement("h2");
+  h.className = "gallery-subtitle";
+  h.textContent = title;
+  const box = document.createElement("div");
+  box.className = "gallery-demo";
+  box.innerHTML = html;
+  frame.append(h, box);
+  return box;
+}
+
+export function render(frame: HTMLElement): void {
+  const log = document.createElement("p");
+  log.className = "gallery-log";
+  log.setAttribute("aria-label", "Last result");
+
+  const overlays = section(
+    frame,
+    "Dialog and drawer",
+    `<button type="button" class="ui-button" data-ui-primary data-open="dialog">Rename order</button>
+     <button type="button" class="ui-button" data-open="drawer">Order history</button>
+     <ui-dialog heading="Rename order" size="small">
+       <label class="gallery-field">New name <input class="ui-control" value="ORD-0042"></label>
+       <button type="button" class="ui-button" data-ui-slot="footer" data-close="">Cancel</button>
+       <button type="button" class="ui-button" data-ui-primary data-ui-slot="footer" data-close="save">Save</button>
+     </ui-dialog>
+     <ui-drawer heading="Order history">
+       <ol class="gallery-history"><li>Nov 14 · created by Cara Park</li><li>Nov 15 · paid</li><li>Nov 16 · shipped</li></ol>
+       <button type="button" class="ui-button" data-ui-slot="footer" data-close="">Close</button>
+     </ui-drawer>`,
+  );
+  overlays.addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>("button");
+    if (!b) return;
+    if (b.dataset["open"]) {
+      const d = overlays.querySelector<UiDialog>(`ui-${b.dataset["open"]}`);
+      void d?.show().then((v) => (log.textContent = `closed with "${v}"`));
+    } else if (b.dataset["close"] !== undefined) b.closest<UiDialog>("ui-dialog, ui-drawer")?.close(b.dataset["close"]);
+  });
+
+  const toasts = section(
+    frame,
+    "Toasts",
+    `<button type="button" class="ui-button" data-toast="saved">Save</button>
+     <button type="button" class="ui-button" data-toast="deleted">Delete with Undo</button>
+     <button type="button" class="ui-button" data-ui-danger data-toast="failed">Fail</button>`,
+  );
+  toasts.addEventListener("click", (e) => {
+    const kind = (e.target as Element).closest<HTMLElement>("[data-toast]")?.dataset["toast"];
+    if (kind === "saved") uiToast(toasts, { message: "Changes saved", tone: "success" });
+    if (kind === "deleted") uiToast(toasts, { message: "Order ORD-0042 deleted", action: { label: "Undo", run: () => (log.textContent = "undone") } });
+    if (kind === "failed") uiToast(toasts, { message: "Could not reach the server. Your changes are kept.", tone: "danger" });
+  });
+
+  section(
+    frame,
+    "Alerts",
+    `<ui-alert heading="Prices change on January 1" style="flex: 1 1 100%">The new price list applies to orders placed from then on. <a href="#prices">See the new prices</a></ui-alert>
+     <ui-alert tone="success" style="flex: 1 1 100%">The import finished: 812 rows added.</ui-alert>
+     <ui-alert tone="warning" heading="Payment overdue" dismissible style="flex: 1 1 100%">Invoice INV-2026-118 was due 9 days ago.</ui-alert>
+     <ui-alert tone="danger" heading="3 rows could not be imported" style="flex: 1 1 100%">Rows 14, 20 and 31 have no customer. Fix the file and import it again.</ui-alert>
+     <ui-banner tone="warning" style="flex: 1 1 100%">Scheduled maintenance tonight from 22:00 to 23:00.</ui-banner>`,
+  );
+
+  const waiting = section(
+    frame,
+    "Waiting",
+    `<ui-spinner label="Saving"></ui-spinner>
+     <div class="gallery-panel" aria-label="Customer card"><ui-skeleton shape="circle"></ui-skeleton><ui-skeleton lines="3" style="flex: 1"></ui-skeleton></div>
+     <div class="gallery-panel" aria-label="Orders this week">
+       <p>42 orders this week, 7 more than last week.</p>
+       <button type="button" class="ui-button" data-reload>Reload</button>
+       <ui-loading-overlay label="Reloading orders"></ui-loading-overlay>
+     </div>`,
+  );
+  waiting.querySelector("[data-reload]")?.addEventListener("click", () => {
+    const o = waiting.querySelector("ui-loading-overlay");
+    o?.setAttribute("active", "");
+    setTimeout(() => o?.removeAttribute("active"), 1500);
+  });
+  frame.append(log);
+}

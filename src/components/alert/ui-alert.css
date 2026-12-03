@@ -1,0 +1,43 @@
+/* ui-alert: a tinted box with a coloured start edge; ui-banner: full width, no rounded corners. */
+@layer ui.components {
+  .ui-alert {
+    --_fg: var(--ui-color-on-primary-container);
+    --_bg: var(--ui-color-primary-container);
+    --_edge: var(--ui-color-primary);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-3) var(--ui-space-3) var(--ui-space-3) var(--ui-space-4);
+    color: var(--_fg);
+    background: var(--_bg);
+    border-inline-start: var(--ui-space-1) solid var(--_edge);
+    border-radius: var(--ui-radius-2);
+  }
+  .ui-alert[hidden] { display: none; }
+  .ui-alert[data-ui-tone="success"] { --_fg: var(--ui-color-on-success-container); --_bg: var(--ui-color-success-container); --_edge: var(--ui-color-success); }
+  .ui-alert[data-ui-tone="warning"] { --_fg: var(--ui-color-on-warning-container); --_bg: var(--ui-color-warning-container); --_edge: var(--ui-color-warning); }
+  .ui-alert[data-ui-tone="danger"] { --_fg: var(--ui-color-on-danger-container); --_bg: var(--ui-color-danger-container); --_edge: var(--ui-color-danger); }
+  .ui-alert__mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--ui-check-size);
+    block-size: var(--ui-check-size);
+    color: var(--_bg);
+    background: var(--_fg);
+    border-radius: 50%;
+    font-size: var(--ui-font-size-2);
+    font-weight: var(--ui-weight-strong);
+  }
+  .ui-alert__body { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--ui-space-1); }
+  .ui-alert__heading { margin: 0; font-weight: var(--ui-weight-strong); }
+  .ui-alert__heading[hidden], .ui-alert__close[hidden] { display: none; }
+  .ui-alert__text { overflow-wrap: anywhere; }
+  .ui-alert__text > :first-child { margin-block-start: 0; }
+  .ui-alert__text > :last-child { margin-block-end: 0; }
+  .ui-alert__text a { color: inherit; }
+  .ui-alert .ui-button { --_fg: currentColor; }
+  .ui-alert__close { flex: none; margin-block: calc(-1 * var(--ui-space-1)); }
+  .ui-banner { border-radius: 0; border-inline-start: 0; border-block-end: var(--ui-border-width) solid var(--_edge); }
+  @media (forced-colors: active) { .ui-alert { border: var(--ui-border-width) solid CanvasText; } }
+}

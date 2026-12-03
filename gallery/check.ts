@@ -68,7 +68,8 @@ export function check(frame: HTMLElement): UiCheckProblem[] {
     if (!visible(el)) continue;
     if (!accessibleName(el)) out.push({ rule: "name", message: `${describe(el)} has no accessible name` });
     const r = el.getBoundingClientRect();
-    const inline = el.localName === "a" && el.closest("p,li,td");
+    // WCAG 2.5.8 exempts a link inside a sentence: in a p/li/td, or among other text of its parent.
+    const inline = el.localName === "a" && (el.closest("p,li,td") !== null || (el.parentElement?.textContent ?? "").trim().length > (el.textContent ?? "").trim().length);
     if (!inline && (r.width < minTarget || r.height < minTarget)) {
       out.push({ rule: "target-size", message: `${describe(el)} is ${Math.round(r.width)}x${Math.round(r.height)}, needs ${minTarget}x${minTarget}${coarse ? " (touch)" : ""}` });
     }

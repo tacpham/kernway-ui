@@ -18,6 +18,9 @@
     "component": "display"
   },
   {
+    "component": "feedback"
+  },
+  {
     "component": "page"
   }
 ]
