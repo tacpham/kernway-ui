@@ -13,8 +13,12 @@
 | `flows/gallery-smoke.flow.yaml` + `flows/data/gallery-pages.json` | Opens the gallery in Chrome via Reins; for each component × 3 themes: reads the accessibility tree, catches `UI…` runtime errors, catches interactive elements without a name, takes screenshots | `flow_outline`: valid |
 | `.kernway/launch.json` | 4 Node debug configurations: currently open test file, all tests, mock server, lint CLI | `debug_configs`: all 4 `ready` |
 
-The flows and configurations point to files that do not exist yet (`examples/mock-server/server.ts`, `src/cli/lint.ts`, scripts
-in `package.json`). They work as soon as W1 creates those files; nothing else needs to change.
+The files these flows and configurations use all exist: the mock server (`examples/mock-server/server.ts`, its logic in
+`mock.ts`, tested in `test/examples/mock.test.ts`), `src/cli/lint.ts`, and the scripts in `package.json`. The mock passes
+`flows/contract.flow.yaml` (24 requests, p95 of the far block well under 300 ms), and `dev-check` runs that flow.
+
+The mock's `GET /__stats` returns `{ requests, routes: { "GET /ui-conformance-items": 2, … }, log: [{ method, url }] }`
+(the last 200 requests, its own calls not counted); `DELETE /__stats` starts the count again.
 
 ## 2. Test suite (decided: TypeScript only, 0 external libraries)
 

@@ -1,0 +1,48 @@
+// The mock backend over HTTP (backend-contract.md), for flows/contract.flow.yaml and the gallery.
+//   node examples/mock-server/server.ts [--port 4100] [--host 127.0.0.1] [--seed 42]
+// Answers CORS preflight so a page on another port (the gallery on 4200) can call it.
+import { createServer } from "node:http";
+import { UiMock } from "./mock.ts";
+
+const arg = (name: string, fallback: string): string => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? (process.argv[i + 1] ?? fallback) : fallback;
+};
+const port = Number(arg("port", "4100"));
+const host = arg("host", "127.0.0.1");
+const mock = new UiMock(Number(arg("seed", "42")));
+const decoder = new TextDecoder();
+
+const server = createServer((req, res) => {
+  res.setHeader("access-control-allow-origin", "*");
+  res.setHeader("access-control-allow-headers", "content-type, authorization");
+  res.setHeader("access-control-allow-methods", "GET, POST, PUT, DELETE, OPTIONS");
+  if (req.method === "OPTIONS") {
+    res.statusCode = 204;
+    res.end();
+    return;
+  }
+  void (async () => {
+    let text = "";
+    for await (const chunk of req) text += decoder.decode(chunk, { stream: true });
+    let body: unknown;
+    try {
+      body = text ? JSON.parse(text) : undefined;
+    } catch {
+      res.statusCode = 400;
+      res.setHeader("content-type", "application/problem+json");
+      res.end(JSON.stringify({ type: "about:blank", status: 400, title: "The body is not JSON" }));
+      return;
+    }
+    const out = mock.handle({ method: req.method ?? "GET", url: req.url ?? "/", body });
+    res.statusCode = out.status;
+    if (out.body === undefined) {
+      res.end();
+      return;
+    }
+    const type = out.type ?? "application/json";
+    res.setHeader("content-type", type.includes("charset") ? type : `${type}; charset=utf-8`);
+    res.end(typeof out.body === "string" ? out.body : JSON.stringify(out.body));
+  })();
+});
+server.listen(port, host, () => process.stdout.write(`mock: listening on http://${host}:${port}/\n`));

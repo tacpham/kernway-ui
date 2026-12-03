@@ -7,8 +7,8 @@ description: >
 tags: [dev, regression, ci]
 
 inputs:
-  # Turn on once the mock server exists (W1, G1).
-  contract: { type: bool, default: false }
+  # The backend contract against the mock server (examples/mock-server): 24 requests and a load test.
+  contract: { type: bool, default: true }
   # Folders held to 90% line coverage (Q7: schema + form; core too).
   core_paths: { type: list, default: ["src/core", "src/schema", "src/form"] }
 
@@ -52,5 +52,5 @@ steps:
 
   - name: Backend contract
     when: inputs.contract
-    call: Backend contract
+    call: contract
     inputs: { env: mock, start_mock: true }
