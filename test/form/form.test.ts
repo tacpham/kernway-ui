@@ -245,3 +245,14 @@ test("x-ui-steps: fields of a skipped step are hidden, not checked and not sent"
   assert.deepEqual(form.validatePaths(["/company"]).map((e) => e.code), ["required"], "one step's errors");
   assert.deepEqual(form.validatePaths(["/kind", "/email"]), []);
 });
+
+test("x-ui-disabledDates: an unregistered name is an error of the schema", () => {
+  const form = createForm({ schema: { type: "object", properties: { day: { type: "string", format: "date", "x-ui-disabledDates": "holidays" } } }, value: { day: "2026-12-25" } });
+  assert.throws(() => form.errors.value, /UI1110: no dates function named "holidays"/);
+  const ok = createForm({
+    schema: { type: "object", properties: { day: { type: "string", format: "date", "x-ui-disabledDates": "holidays" } } },
+    value: { day: "2026-12-25" },
+    registry: { dates: { holidays: (d) => d.endsWith("-12-25") } },
+  });
+  assert.deepEqual(ok.errors.value.map((e) => [e.path, e.code]), [["/day", "x-ui-disabledDates"]]);
+});

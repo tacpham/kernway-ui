@@ -16,6 +16,7 @@ import { evaluate, isEmpty, jsonEqual } from "./condition.ts";
 import { escapeToken, getAt } from "./pointer.ts";
 import type { UiError, UiFieldRef, UiJsonType, UiRange, UiRegistry, UiRuleContext, UiRuleResult, UiSchema } from "./types.ts";
 
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 
 const FORMATS: Record<string, (s: string) => boolean> = {
@@ -122,6 +123,7 @@ class Run {
     if (have === "object") this.object(schema, value as Record<string, unknown>, path, depth);
     if (have === "array") this.array(schema, value as unknown[], path, depth);
     if (schema["x-ui-range"] !== undefined) this.range(schema, value, path);
+    if (schema["x-ui-disabledDates"] !== undefined) this.disabledDates(schema, value, path);
     if (schema["x-ui-validate"] !== undefined) this.rule(schema, value, path);
   }
 
@@ -223,6 +225,28 @@ class Run {
     const max = instant(this.refValue(r.max));
     if (!Number.isNaN(min) && !Number.isNaN(f) && f < min) this.add(`${path}/from`, "x-ui-range", { rule: "min", min: this.refValue(r.min) });
     if (!Number.isNaN(max) && !Number.isNaN(t) && t > max) this.add(`${path}/to`, "x-ui-range", { rule: "max", max: this.refValue(r.max) });
+  }
+
+  /**
+   * `x-ui-disabledDates`: a date (format "date") or the days a date range touches at its ends (its
+   * `from`, and the day before its `to`, which is the day after the last one) must not be blocked.
+   */
+  disabledDates(s: UiSchema, v: unknown, path: string): void {
+    const name = s["x-ui-disabledDates"] as string;
+    const blocked = this.registry.dates?.[name];
+    if (!blocked) throw new Error(`UI1110: no dates function named "${name}" is registered (x-ui-disabledDates at ${path || "/"})`);
+    const check = (day: unknown, at: string): void => {
+      if (typeof day === "string" && DAY.test(day) && blocked(day)) this.add(at, "x-ui-disabledDates", { date: day });
+    };
+    if (s["x-ui-range"] === undefined) return check(v, path);
+    if (s.format === "time" || v === null || typeof v !== "object") return;
+    const { from, to } = v as { from?: unknown; to?: unknown };
+    check(from, `${path}/from`);
+    if (typeof to === "string" && DAY.test(to)) {
+      const last = new Date(`${to}T00:00:00Z`);
+      last.setUTCDate(last.getUTCDate() - 1);
+      check(last.toISOString().slice(0, 10), `${path}/to`);
+    }
   }
 
   /** Times of one day ("09:00"); with `overnight`, `to` before `from` runs past midnight. */

@@ -400,7 +400,11 @@ declared; everything else calls a function by name.
 - **Presets:** computed in the display time zone; the app can add its own presets.
 - **Constraints:**
   - `min`, `max`, `maxSpanDays`.
-  - Dates blocked by the `x-ui-disabledDates` function (e.g. holidays).
+  - Dates blocked by the `x-ui-disabledDates` function (e.g. holidays): `"x-ui-disabledDates": "holidays"`
+    names `registry.dates.holidays(day) → boolean`, which the server registers too. A blocked date, or a
+    range whose first or last day is blocked, fails with code `x-ui-disabledDates` (`conformance/dates.json`).
+    W1 checks it on input (the platform picker cannot grey single days out); the calendar of W2 also
+    greys them out.
   - Constraints from another field: `"min": { "$field": "/startDate" }`.
 - **Open-ended:** one end may be left empty ("from 01/12 onward") when `"openEnded": true`.
 - **Time:** minute step (`minuteStep`), 12h/24h per locale, with or without seconds.

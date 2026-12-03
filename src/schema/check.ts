@@ -209,6 +209,9 @@ class Checker {
         });
     }
 
+    if (s["x-ui-disabledDates"] !== undefined && typeof s["x-ui-disabledDates"] !== "string") {
+      this.add(`${path}/x-ui-disabledDates`, "disabled-dates", "x-ui-disabledDates is the name of a registered dates function");
+    }
     const steps = s["x-ui-steps"];
     if (steps !== undefined) {
       const names = isObject(s["properties"]) ? Object.keys(s["properties"]) : [];

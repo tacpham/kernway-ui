@@ -131,3 +131,8 @@ test("x-ui-steps: fields exist, conditions are checked, the first step is always
   assert.ok(bad.some((p) => p.path === "/x-ui-steps/2" && p.code === "steps"));
   assert.deepEqual(checkSchema({ type: "object", properties: props, "x-ui-tabs": [{ title: "T", fields: ["a"] }], "x-ui-steps": [{ title: "S", fields: ["a"] }] }).map((p) => p.code), ["steps"]);
 });
+
+test("x-ui-disabledDates is the name of a dates function", () => {
+  assert.deepEqual(checkSchema({ type: "string", format: "date", "x-ui-disabledDates": "holidays" }), []);
+  assert.deepEqual(checkSchema({ type: "string", format: "date", "x-ui-disabledDates": ["2026-12-25"] }).map((p) => p.code), ["disabled-dates"]);
+});

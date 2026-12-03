@@ -68,6 +68,8 @@ export interface UiSchema {
   "x-ui-asyncValidate"?: { fn: string; debounce?: number };
   "x-ui-unique"?: boolean;
   "x-ui-range"?: UiRange;
+  /** Days that cannot be chosen: the name of a `registry.dates` function. */
+  "x-ui-disabledDates"?: string;
   /** A wizard over the object's properties (schema/steps.ts). */
   "x-ui-steps"?: { title: string; fields: string[]; visibleWhen?: UiCondition }[];
   [key: `x-ui-${string}`]: unknown;
@@ -122,4 +124,6 @@ export interface UiRegistry {
   predicates?: Record<string, UiPredicate>;
   /** `x-ui-compute`: the value from the values of `deps`, in order. */
   computes?: Record<string, (...deps: unknown[]) => unknown>;
+  /** `x-ui-disabledDates`: true for a day ("YYYY-MM-DD") that cannot be chosen (a holiday). */
+  dates?: Record<string, (day: string) => boolean>;
 }

@@ -18,4 +18,8 @@ export const registry: UiRegistry = {
   predicates: {
     isCompany: (root) => (root as { type?: unknown } | null)?.type === "company",
   },
+  dates: {
+    // Saturdays, Sundays and 2026-12-25.
+    closedDays: (day) => day === "2026-12-25" || [0, 6].includes(new Date(`${day}T00:00:00Z`).getUTCDay()),
+  },
 };

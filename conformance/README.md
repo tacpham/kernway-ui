@@ -51,5 +51,11 @@ present values of the right type. The vectors use:
 | `dateOrder` | rule | fails when `/from` and `/to` are both strings and `/from > /to` |
 | `vnPhone` | rule | fails for a string that is not `0` + 9 digits, with code `phone`, params `{ digits: 10 }` |
 | `isCompany` | predicate | `/type` equals `"company"` |
+| `closedDays` | dates | true for Saturdays, Sundays (UTC weekday of the day) and `2026-12-25` |
+
+`x-ui-disabledDates` names a dates function: a string `YYYY-MM-DD` value it blocks is
+`x-ui-disabledDates` with params `{ date }`. On a date range (`x-ui-range`, not `"format": "time"`) the
+ends are checked: `from` (error on `/from`) and the last day, the day before `to` (error on `/to`, params
+`{ date: <last day> }`). Other values are not checked.
 
 An unregistered name is an error of the schema, never skipped.

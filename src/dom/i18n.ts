@@ -178,6 +178,7 @@ const messages: Record<string, Dict> = {
     "ui.error.uniqueItems": "This entry is a duplicate.",
     "ui.error.x-ui-range": "The range is not valid.",
     "ui.error.x-ui-unique": "This value is already used.",
+    "ui.error.x-ui-disabledDates": "{date} cannot be chosen.",
     "ui.error.x-ui-relation": "This value does not belong to the chosen parent.",
     "ui.error.unknown": "This value is not valid.",
   },
