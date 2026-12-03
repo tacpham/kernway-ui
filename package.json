@@ -16,6 +16,10 @@
     "./loader": {
       "types": "./dist/dom/loader.d.ts",
       "default": "./dist/dom/loader.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
     }
   },
   "files": [

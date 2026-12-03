@@ -1,0 +1,38 @@
+kernway-flow: 1
+name: Browser tests (Chrome)
+description: >
+  Opens test/browser (served at /test/) in Chrome through Reins: tests of code that needs a real
+  DOM, such as mountScreen of kernway-ui/testing driving a <ui-form>. The page runs them and
+  writes a summary; a failed test's message is in the list above it.
+tags: [ui, test]
+
+inputs:
+  base: { type: string, default: "http://127.0.0.1:4200" }
+
+setup:
+  - name: Serve the pages
+    tool: run_task
+    args: { command: "npm run dev" }
+  - wait: { tool: http_run, args: { method: GET, url: "${inputs.base}/test/" }, save: { s: "$.status" }, until: s == 200 }
+    timeout: 60s
+
+steps:
+  - tool: reins_open
+    args: { url: "${inputs.base}/test/" }
+  - tool: reins_wait
+    args: { text: "browser-tests: done", ms: 30000 }
+  - tool: reins_snapshot
+    save: { tree: "$" }
+  - name: Read the summary and the failures
+    script: |
+      const text = typeof tree === "string" ? tree : JSON.stringify(tree).replaceAll('\\"', '"');
+      const lines = text.split(/\\n|\n/);
+      const summary = lines.find(l => l.includes("browser-tests: done")) ?? "";
+      const failures = lines.filter(l => l.includes("FAILED:"));
+      return { summary, failures, ok: summary.includes(" 0 failed") };
+    save: { found: result }
+  - check: found.ok
+    message: "${found.summary} ${found.failures.join(' | ')}"
+
+finally:
+  - tool: run_stop

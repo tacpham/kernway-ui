@@ -6,6 +6,6 @@
     "sourceMap": true,
     "types": []
   },
-  "include": ["src", "gallery"],
+  "include": ["src", "gallery", "test/browser"],
   "exclude": ["src/cli"]
 }

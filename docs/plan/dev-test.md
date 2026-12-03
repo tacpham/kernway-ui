@@ -11,6 +11,7 @@
 | `flows/contract.flow.yaml` | Starts the mock server, runs 24 requests in order and checks each one, load test checks p95 ≤ 300 ms and 0 errors. Environment `mock` or `custom` (real backend) | `flow_outline`: valid |
 | `flows/dev-check.flow.yaml` | Pre-commit check: lint, typecheck, unit tests + coverage (Q7 threshold), build + size budget, calls the contract flow | `flow_outline`: valid |
 | `flows/gallery-smoke.flow.yaml` + `flows/data/gallery-pages.json` | Opens the gallery in Chrome via Reins; for each component × 3 themes: reads the accessibility tree, catches `UI…` runtime errors, catches interactive elements without a name, takes screenshots | `flow_outline`: valid |
+| `flows/browser-tests.flow.yaml` + `test/browser/` | Opens `/test/` in Chrome via Reins: tests of code that needs a real DOM (`mountScreen` of `kernway-ui/testing` driving a `<ui-form>`); the page writes `browser-tests: done (N passed, M failed)` into a status region and the flow reads it | run: passes |
 | `.kernway/launch.json` | 4 Node debug configurations: currently open test file, all tests, mock server, lint CLI | `debug_configs`: all 4 `ready` |
 
 The files these flows and configurations use all exist: the mock server (`examples/mock-server/server.ts`, its logic in
@@ -29,7 +30,8 @@ The mock's `GET /__stats` returns `{ requests, routes: { "GET /ui-conformance-it
 - **Debugging tests:** set a breakpoint, pick "Tests: current file", run `debug_start`. Kernway uses
   vscode-js-debug and source maps back to the right `.ts` file.
 - **Browser tests** (component, e2e, responsive): Reins drives Chrome, kernway flows orchestrate.
-  No additional driver or test library.
+  No additional driver or test library. Tests that need a DOM live in `test/browser/` (plain async
+  functions that throw), run by the page at `/test/` and read by `flows/browser-tests.flow.yaml`.
 - **a11y and layout checks:** a checker written in TS, run inside the gallery page when `?check=1` is set. It writes
   its results into a `role="status"` region on the page. The flow reads this region via `reins_snapshot`, so no
   `reins_eval` is needed and no script run has to be approved.

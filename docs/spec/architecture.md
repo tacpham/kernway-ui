@@ -247,12 +247,23 @@ recording in full: attributes, properties, events, commands, slots, `--ui-*` CSS
 
 ### 6.5 Testing an app
 ```ts
-import { mountScreen, memoryAdapter } from "kernway-ui/testing";
-const s = await mountScreen("orders", { adapter: memoryAdapter(seed), roles: ["manager"] });
+import { formHarness, mountScreen, memoryAdapter } from "kernway-ui/testing";
+
+// In Node (node --test): the form state of a schema, no DOM.
+const f = formHarness(orderSchema, { value: { lines: [] }, registry });
+f.set("/customer", 5);
+await f.submit();
+f.expectError("/lines", "minItems");
+
+// In a browser page: a real <ui-form>, driven like a person (fill, choose, check, press "Next").
+const s = await mountScreen(orderSchema, { adapter: memoryAdapter(seed) });
 await s.field("/customer").choose("Ann");
 await s.submit();
 s.expectError("/lines", "minItems");
+s.unmount();
 ```
+`expect*` throw a plain `Error` naming the path and the errors found, so any test runner works.
+Importing `kernway-ui/testing` in Node is safe: `mountScreen` loads the components when it is called.
 
 ### 6.6 When something goes wrong
 - Schema errors: reported at lint/startup, pointing to the file + JSON path + a fix suggestion ("`widgt` does not

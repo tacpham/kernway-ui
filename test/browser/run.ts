@@ -1,0 +1,24 @@
+// Browser tests: code that needs a real DOM (node --test has none). Served by the dev server at
+// /test/; flows/browser-tests.flow.yaml opens it in Chrome through Reins and reads the summary.
+// Each test is an async function that throws on failure; they run one after another.
+import { screenTests } from "./screen.ts";
+
+type Case = [name: string, fn: () => Promise<void>];
+const cases: Case[] = [...screenTests];
+
+const results = document.getElementById("results") as HTMLElement;
+const summary = document.getElementById("summary") as HTMLElement;
+let failed = 0;
+for (const [name, fn] of cases) {
+  const li = document.createElement("li");
+  try {
+    await fn();
+    li.textContent = `ok: ${name}`;
+  } catch (e) {
+    failed++;
+    li.textContent = `FAILED: ${name}: ${e instanceof Error ? e.message : String(e)}`;
+    console.error(e);
+  }
+  results.append(li);
+}
+summary.textContent = `browser-tests: done (${cases.length - failed} passed, ${failed} failed)`;

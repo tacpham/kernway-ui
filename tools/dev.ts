@@ -6,6 +6,7 @@
 //          /build/...           → compiled JS
 //          /src/**/*.css        → framework styles, as written
 //          /dist/...            → the built package (npm run build), to try it as apps get it
+//          /test/               → test/browser/index.html: tests that need a real DOM
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, extname, normalize } from "node:path";
@@ -61,6 +62,8 @@ const server = createServer((req, res) => {
     // Styles are served from src/ as written: plain CSS, no build step (architecture.md 7.1).
     const file = inside("src", path.slice("/src/".length));
     if (isFile(file)) return send(file);
+  } else if (path === "/test/" || path === "/test") {
+    return send(join(root, "test/browser/index.html"));
   } else if (path.startsWith("/gallery/")) {
     const rest = path.slice("/gallery/".length);
     const file = extname(rest) ? inside("gallery", rest) : join(root, "gallery/index.html");
