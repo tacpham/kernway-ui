@@ -36,7 +36,7 @@ steps:
               - tool: reins_navigate
                 args: { url: "${inputs.base}/gallery/${page.component}?theme=${theme}&width=${width}&check=1" }
               - tool: reins_wait
-                args: { text: "ui-check: done", timeout: 10000 }
+                args: { text: "ui-check: done", ms: 10000 }
               - tool: reins_snapshot
                 save: { tree: "$" }
               - name: Read the page's own checks and unnamed controls
