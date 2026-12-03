@@ -4,7 +4,7 @@
  *   registerWidget("tax-code", "my-tax-code");
  * Without `widget`, the type picks one: enum → radio-group (select past 5 options), boolean → checkbox, number → number,
  * format date / time / date-time / email / uri → date / time / datetime / email / url, x-ui-range → date-range (datetime-range with
- * format date-time, time-range with format time), array of a few enum values → checkbox-group (chips past 5), other arrays of strings → chips, long text → textarea,
+ * format date-time, time-range with format time), array of a few enum values → checkbox-group (chips past 5), other arrays of strings → chips, arrays of objects → repeater, long text → textarea,
  * other strings → text.
  */
 import type { UiSchema } from "../schema/types.ts";
@@ -40,10 +40,11 @@ export function widgetTag(s: UiSchema): string {
   const items = type === "array" && s.items && !Array.isArray(s.items) ? (s.items as UiSchema) : undefined;
   if (items?.enum !== undefined) return items.enum.length > 5 ? "ui-chips" : "ui-checkbox-group";
   if (items?.type === "string") return "ui-chips";
+  if (items && (items.type === "object" || items.properties !== undefined || items.$ref !== undefined)) return "ui-repeater";
   if (type === "number" || type === "integer") return "ui-number";
   if (type === "string" && (s.maxLength ?? 0) > 200) return "ui-textarea";
   return "ui-text";
 }
 
 registerWidget("badge", "ui-badge-field");
-for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "date-range", "datetime-range", "time-range", "textarea", "checkbox", "checkbox-group", "segmented", "switch", "password", "email", "url", "autocomplete", "radio-group", "select", "listbox"]) registerWidget(name);
+for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "date-range", "datetime-range", "time-range", "textarea", "checkbox", "checkbox-group", "segmented", "switch", "password", "email", "url", "autocomplete", "radio-group", "select", "listbox", "repeater"]) registerWidget(name);

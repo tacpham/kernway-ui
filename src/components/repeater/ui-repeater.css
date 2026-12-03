@@ -1,0 +1,26 @@
+/* ui-repeater: a titled group of rows; each row a bordered box with a head (grip, name, ⋯) and the
+   item's fields. The dragged row floats above the others. */
+@layer ui.components {
+  .ui-repeater { display: block; }
+  .ui-repeater__group { display: flex; flex-direction: column; gap: var(--ui-space-3); }
+  .ui-repeater__rows { display: flex; flex-direction: column; gap: var(--ui-space-3); }
+  .ui-repeater__row {
+    position: relative;
+    padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-4);
+    background: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-surface);
+  }
+  .ui-repeater__head { display: flex; align-items: center; gap: var(--ui-space-1); margin-inline-start: calc(-1 * var(--ui-space-2)); margin-block-end: var(--ui-space-2); }
+  .ui-repeater__name { flex: 1; min-inline-size: 0; font-weight: var(--ui-weight-strong); }
+  .ui-repeater__grip { cursor: grab; touch-action: none; }
+  .ui-repeater[data-ui-locked] .ui-repeater__grip { visibility: hidden; }
+  .ui-repeater__rows[data-ui-sorting] { user-select: none; }
+  .ui-repeater__rows[data-ui-sorting] > .ui-repeater__row:not([data-ui-dragging]) { transition: translate var(--ui-duration-1) var(--ui-ease); }
+  .ui-repeater__row[data-ui-dragging] { z-index: 1; box-shadow: var(--ui-shadow-2); cursor: grabbing; }
+  .ui-repeater__row[data-ui-dragging] .ui-repeater__grip { cursor: grabbing; }
+  .ui-repeater__empty { margin: 0; color: var(--ui-text-muted); }
+  .ui-repeater__empty[hidden], .ui-repeater__add[hidden] { display: none; }
+  .ui-repeater__add { align-self: flex-start; }
+  @media (prefers-reduced-motion: reduce) { .ui-repeater__rows[data-ui-sorting] > .ui-repeater__row { transition: none; } }
+}

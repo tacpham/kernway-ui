@@ -51,6 +51,7 @@ import "../checkbox/ui-checkbox.ts";
 import "../radio-group/ui-radio-group.ts";
 import "../select/ui-select.ts";
 import "../tabs/ui-tabs.ts";
+import "../repeater/ui-repeater.ts";
 import type { UiDataClient } from "../../data/client.ts";
 
 export class UiFormElement extends HTMLElement {

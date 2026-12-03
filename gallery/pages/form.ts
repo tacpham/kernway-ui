@@ -56,4 +56,34 @@ export function render(frame: HTMLElement): void {
   effect(() => {
     out.textContent = JSON.stringify({ draft: form.form.value.value, dirty: form.form.dirty.value, canSave: form.form.canSave.value }, null, 2);
   });
+
+  // Rows of an array: drag the grip, Alt+Arrow on it, or use the ⋯ menu. Errors stay on their row.
+  const title = document.createElement("h2");
+  title.className = "gallery-subtitle";
+  title.textContent = "Order lines (repeater)";
+  const order = new UiFormElement();
+  order.setAttribute("no-guard", "");
+  order.schema = {
+    type: "object",
+    properties: {
+      lines: {
+        type: "array",
+        title: "Lines",
+        "x-ui-item": "Line",
+        minItems: 1,
+        maxItems: 5,
+        items: {
+          type: "object",
+          required: ["product", "qty"],
+          properties: {
+            product: { type: "string", title: "Product", minLength: 2 },
+            qty: { type: "integer", title: "Quantity", minimum: 1, default: 1 },
+          },
+        },
+      },
+    },
+  };
+  order.value = { lines: [{ product: "Desk lamp", qty: 2 }, { product: "", qty: 1 }, { product: "Notebook", qty: 0 }] };
+  order.form.touchAll();
+  frame.append(title, order);
 }

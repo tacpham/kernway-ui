@@ -83,8 +83,16 @@ export abstract class UiFieldElement extends HTMLElement {
     this.#unbind();
   }
 
-  attributeChangedCallback(): void {
-    if (this.isConnected && this.#built && this.field) this.#label(this.field);
+  attributeChangedCallback(name?: string, before?: string | null, after?: string | null): void {
+    if (!this.isConnected || !this.#built) return;
+    // A new path (a repeater row moved): bind to the field there.
+    if (name === "path" && before !== after) {
+      this.#stopWaiting();
+      this.#unbind();
+      this.#stopWaiting = consume<UiForm>(this, "form", (form) => this.#bind(form));
+      return;
+    }
+    if (this.field) this.#label(this.field);
   }
 
   /** More effects of a subclass once bound (they stop when the field unbinds). */

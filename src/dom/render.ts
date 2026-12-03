@@ -1,6 +1,6 @@
 /**
  * The renderer: a data schema → field elements. Objects become a group (`fieldset` + `legend`);
- * arrays are left to a repeater (W1, later); every other property becomes its widget.
+ * arrays of objects become a repeater; every other property becomes its widget.
  * Elements are created by tag only: whatever defines the tag (the loader, an import, the app)
  * brings its behaviour.
  */
@@ -46,8 +46,9 @@ function renderNames(root: UiSchema, s: UiSchema, base: string, names: readonly 
     const sub = deref(root, raw) ?? raw;
     const path = `${base}/${escapeToken(name)}`;
     const isObject = (sub.type === "object" || sub.properties !== undefined) && sub.widget === undefined && sub["x-ui-range"] === undefined;
-    // Arrays of objects wait for the repeater; arrays of strings are chips or a checkbox group.
-    if (sub.type === "array" && sub.widget === undefined && !["ui-chips", "ui-checkbox-group"].includes(widgetTag(sub))) continue;
+    // Arrays: rows of objects (repeater), strings (chips) or a few choices (checkbox group); others
+    // (arrays of numbers…) have no default widget yet.
+    if (sub.type === "array" && sub.widget === undefined && !["ui-chips", "ui-checkbox-group", "ui-repeater"].includes(widgetTag(sub))) continue;
     if (isObject) {
       const group = document.createElement("fieldset");
       group.className = "ui-form__group";
