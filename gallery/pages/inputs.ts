@@ -14,6 +14,20 @@ export const inputs: UiSchema = {
     startsOn: { title: "Starts on", type: "string", format: "date", "x-ui-options": { min: "2026-01-01", max: "2027-12-31" } },
     opensAt: { title: "Opens at", type: "string", format: "time" },
     meeting: { title: "Meeting", type: "string", format: "date-time", "x-ui-timezone": "Europe/Berlin", description: "Shown in Berlin time, stored in UTC." },
+    period: {
+      title: "Period",
+      type: "object",
+      "x-ui-range": { maxSpanDays: 92, presets: ["today", "yesterday", "last7", "last30", "thisWeek", "thisMonth", "lastMonth", "thisQuarter"] },
+      description: "Up to 92 days. Stored half-open: to is the day after the last one.",
+    },
+    window: {
+      title: "Report window",
+      type: "object",
+      format: "date-time",
+      "x-ui-range": { openEnded: true, presets: ["last7", "thisMonth"] },
+      "x-ui-timezone": "America/New_York",
+      description: "Whole days in New York, stored as UTC instants.",
+    },
     remindAt: { title: "Reminder", type: "string", format: "date-time", description: "Shown in this browser's time zone." },
     tags: { title: "Tags", type: "array", items: { type: "string" }, maxItems: 6, description: "Enter or a comma adds a tag; paste a list to add several." },
     colors: {
@@ -28,7 +42,7 @@ export const inputs: UiSchema = {
 export function render(frame: HTMLElement): void {
   const form = new UiFormElement();
   form.schema = inputs;
-  form.value = { price: 1234.5, discount: 12.5, startsOn: "2026-12-02", opensAt: "09:30", meeting: "2026-12-02T13:00:00.000Z", tags: ["urgent", "wholesale"], colors: ["blue"] };
+  form.value = { price: 1234.5, discount: 12.5, startsOn: "2026-12-02", opensAt: "09:30", meeting: "2026-12-02T13:00:00.000Z", period: { from: "2026-11-01", to: "2026-12-01" }, tags: ["urgent", "wholesale"], colors: ["blue"] };
   form.save = async (data) => data;
   const out = document.createElement("pre");
   out.className = "gallery-json";

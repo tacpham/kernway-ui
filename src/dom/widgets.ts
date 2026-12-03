@@ -3,7 +3,8 @@
  * default. An app adds its own with one call, without touching the core:
  *   registerWidget("tax-code", "my-tax-code");
  * Without `widget`, the type picks one: enum → radio-group (select past 5 options), boolean → checkbox, number → number,
- * format date / time / date-time → date / time / datetime, array of strings → chips, long text → textarea,
+ * format date / time / date-time → date / time / datetime, x-ui-range → date-range (datetime-range with
+ * format date-time), array of strings → chips, long text → textarea,
  * other strings → text.
  */
 import type { UiSchema } from "../schema/types.ts";
@@ -27,6 +28,7 @@ export function widgetTag(s: UiSchema): string {
     if (!tag) throw new Error(`UI1202: no widget named "${s.widget}" is registered`);
     return tag;
   }
+  if (s["x-ui-range"] !== undefined) return s.format === "date-time" ? "ui-datetime-range" : "ui-date-range";
   if (s.enum !== undefined) return s.enum.length > 5 ? "ui-select" : "ui-radio-group";
   const type = Array.isArray(s.type) ? s.type.find((x) => x !== "null") : s.type;
   if (type === "boolean") return "ui-checkbox";
@@ -39,4 +41,4 @@ export function widgetTag(s: UiSchema): string {
   return "ui-text";
 }
 
-for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "textarea", "checkbox", "radio-group", "select"]) registerWidget(name);
+for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "date-range", "datetime-range", "textarea", "checkbox", "radio-group", "select"]) registerWidget(name);

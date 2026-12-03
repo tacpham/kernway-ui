@@ -388,7 +388,11 @@ declared; everything else calls a function by name.
   - Sent to the API as **half-open** `[from, to)`. If the user picks "to Dec 5", send `to = Dec 6 00:00` in the display time zone, converted to UTC.
   - This way records at 23:59:59.5 are not lost.
   - The display still reads "to Dec 5".
-- **Calendar:** two months side by side; after picking the first date the range is highlighted on hover; can also be entered
+  - `ui-date-range` (the default for an object with `x-ui-range`) stores dates: "Dec 1 to Dec 5" is
+    `{ "from": "2026-12-01", "to": "2026-12-06" }`. `ui-datetime-range` (with `"format": "date-time"`)
+    stores the UTC instants of 00:00 in the display zone (`x-ui-timezone`, else the browser's).
+- **Calendar (W1 status):** the first version uses the platform's two date inputs, whose `min`/`max`
+  follow the other end and `maxSpanDays`, so a wrong range cannot be picked. Planned:; after picking the first date the range is highlighted on hover; can also be entered
   from the input field with the keyboard.
 - **Presets:** computed in the display time zone; the app can add its own presets.
 - **Constraints:**

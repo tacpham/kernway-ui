@@ -45,7 +45,7 @@ function renderNames(root: UiSchema, s: UiSchema, base: string, names: readonly 
     if (raw === undefined) continue;
     const sub = deref(root, raw) ?? raw;
     const path = `${base}/${escapeToken(name)}`;
-    const isObject = sub.type === "object" || (sub.properties !== undefined && sub.widget === undefined);
+    const isObject = (sub.type === "object" || sub.properties !== undefined) && sub.widget === undefined && sub["x-ui-range"] === undefined;
     // Arrays of objects wait for the repeater; arrays of strings are chips.
     if (sub.type === "array" && sub.widget === undefined && widgetTag(sub) !== "ui-chips") continue;
     if (isObject) {

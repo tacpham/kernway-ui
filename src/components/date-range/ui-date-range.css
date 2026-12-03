@@ -1,0 +1,22 @@
+/* ui-date-range: from – to on one line while they fit, stacked in a narrow container; presets wrap below. */
+@layer ui.components {
+  .ui-date-range__ends { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
+  .ui-date-range__input { flex: 1 1 10rem; inline-size: auto; min-inline-size: 0; font-variant-numeric: tabular-nums; }
+  .ui-date-range__dash { color: var(--ui-text-muted); }
+  .ui-date-range__presets { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); margin-block-start: var(--ui-space-2); }
+  .ui-date-range__presets[hidden] { display: none; }
+  .ui-date-range__preset {
+    min-block-size: calc(var(--ui-control-height) * 0.8);
+    padding-inline: var(--ui-space-2);
+    color: var(--ui-color-primary);
+    background: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border);
+    border-radius: var(--ui-radius-control);
+    font: inherit;
+    font-size: var(--ui-font-size-2);
+    cursor: pointer;
+  }
+  .ui-date-range__preset:hover { border-color: var(--ui-color-primary); }
+  .ui-date-range__preset[aria-pressed="true"] { color: var(--ui-color-on-primary); background: var(--ui-color-primary); border-color: var(--ui-color-primary); }
+  .ui-date-range__ends[aria-invalid="true"] .ui-date-range__input { border-color: var(--ui-color-danger); }
+}
