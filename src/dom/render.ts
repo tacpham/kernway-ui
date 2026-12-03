@@ -1,0 +1,66 @@
+/**
+ * The renderer: a data schema → field elements. Objects become a group (`fieldset` + `legend`);
+ * arrays are left to a repeater (W1, later); every other property becomes its widget.
+ * Elements are created by tag only: whatever defines the tag (the loader, an import, the app)
+ * brings its behaviour.
+ */
+import { deref } from "../schema/at.ts";
+import { escapeToken } from "../schema/pointer.ts";
+import type { UiSchema } from "../schema/types.ts";
+import { labelFromPath } from "./field-element.ts";
+import { widgetTag } from "./widgets.ts";
+
+interface UiTab {
+  title: string;
+  fields: string[];
+}
+
+/**
+ * The fields of `schema`. With `x-ui-tabs` they go into a <ui-tabs>, one panel per tab, in the
+ * tab's order; properties no tab names go into the first panel.
+ */
+export function renderFields(root: UiSchema, schema: UiSchema = root, base = ""): DocumentFragment {
+  const s = deref(root, schema) ?? schema;
+  const tabs = s["x-ui-tabs"] as UiTab[] | undefined;
+  if (!Array.isArray(tabs) || tabs.length === 0) return renderNames(root, s, base, Object.keys(s.properties ?? {}));
+  const named = new Set(tabs.flatMap((t) => t.fields));
+  const rest = Object.keys(s.properties ?? {}).filter((n) => !named.has(n));
+  const host = document.createElement("ui-tabs");
+  tabs.forEach((tab, i) => {
+    const panel = document.createElement("section");
+    panel.dataset["uiTab"] = tab.title;
+    panel.className = "ui-form__fields";
+    panel.append(renderNames(root, s, base, i === 0 ? [...tab.fields, ...rest] : tab.fields));
+    host.append(panel);
+  });
+  const out = document.createDocumentFragment();
+  out.append(host);
+  return out;
+}
+
+function renderNames(root: UiSchema, s: UiSchema, base: string, names: readonly string[]): DocumentFragment {
+  const out = document.createDocumentFragment();
+  for (const name of names) {
+    const raw = s.properties?.[name];
+    if (raw === undefined) continue;
+    const sub = deref(root, raw) ?? raw;
+    const path = `${base}/${escapeToken(name)}`;
+    const isObject = sub.type === "object" || (sub.properties !== undefined && sub.widget === undefined);
+    // Arrays of objects wait for the repeater; arrays of strings are chips.
+    if (sub.type === "array" && sub.widget === undefined && widgetTag(sub) !== "ui-chips") continue;
+    if (isObject) {
+      const group = document.createElement("fieldset");
+      group.className = "ui-form__group";
+      const legend = document.createElement("legend");
+      legend.className = "ui-form__legend";
+      legend.textContent = sub.title ?? labelFromPath(path);
+      group.append(legend, renderFields(root, sub, path));
+      out.append(group);
+      continue;
+    }
+    const field = document.createElement(widgetTag(sub));
+    field.setAttribute("path", path);
+    out.append(field);
+  }
+  return out;
+}

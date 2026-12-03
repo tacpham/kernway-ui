@@ -1,0 +1,42 @@
+/**
+ * Widget registry (roadmap F3): the schema's `"widget": "money"` names an element, `<ui-money>` by
+ * default. An app adds its own with one call, without touching the core:
+ *   registerWidget("tax-code", "my-tax-code");
+ * Without `widget`, the type picks one: enum → radio-group (select past 5 options), boolean → checkbox, number → number,
+ * format date / time / date-time → date / time / datetime, array of strings → chips, long text → textarea,
+ * other strings → text.
+ */
+import type { UiSchema } from "../schema/types.ts";
+
+const widgets = new Map<string, string>();
+
+export function registerWidget(name: string, tag: string = `ui-${name}`): void {
+  if (!tag.includes("-")) throw new Error(`UI1201: "${tag}" is not a custom element name (it needs a "-")`);
+  widgets.set(name, tag);
+}
+
+/** The names of registered widgets (the meta-validator's list). */
+export function widgetNames(): string[] {
+  return [...widgets.keys()];
+}
+
+/** The element tag for a field's schema. */
+export function widgetTag(s: UiSchema): string {
+  if (s.widget !== undefined) {
+    const tag = widgets.get(s.widget);
+    if (!tag) throw new Error(`UI1202: no widget named "${s.widget}" is registered`);
+    return tag;
+  }
+  if (s.enum !== undefined) return s.enum.length > 5 ? "ui-select" : "ui-radio-group";
+  const type = Array.isArray(s.type) ? s.type.find((x) => x !== "null") : s.type;
+  if (type === "boolean") return "ui-checkbox";
+  if (type === "string" && s.format === "date") return "ui-date";
+  if (type === "string" && s.format === "time") return "ui-time";
+  if (type === "string" && s.format === "date-time") return "ui-datetime";
+  if (type === "array" && s.items && !Array.isArray(s.items) && (s.items as UiSchema).type === "string") return "ui-chips";
+  if (type === "number" || type === "integer") return "ui-number";
+  if (type === "string" && (s.maxLength ?? 0) > 200) return "ui-textarea";
+  return "ui-text";
+}
+
+for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "textarea", "checkbox", "radio-group", "select"]) registerWidget(name);

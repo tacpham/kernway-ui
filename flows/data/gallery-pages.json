@@ -1,0 +1,20 @@
+[
+  {
+    "component": "overview"
+  },
+  {
+    "component": "form"
+  },
+  {
+    "component": "inputs"
+  },
+  {
+    "component": "select"
+  },
+  {
+    "component": "table"
+  },
+  {
+    "component": "page"
+  }
+]

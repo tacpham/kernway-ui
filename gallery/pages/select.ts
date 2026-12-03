@@ -1,0 +1,71 @@
+// Dependent selects (components.md 3.1, acceptance C1) over an in-memory backend with latency:
+// Province → District → Ward. The record being edited already has all three: their labels show at
+// once, asked for by id. The request log shows what goes over the wire (cache, batching, cancels).
+import { effect } from "../../src/core/signal.ts";
+import { UiDataClient } from "../../src/data/client.ts";
+import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
+import type { UiSchema } from "../../src/schema/types.ts";
+import { UiFormElement } from "../../src/components/form/ui-form.ts";
+
+const provinces = [
+  { id: "north", label: "Northland" },
+  { id: "river", label: "Riverside" },
+  { id: "hill", label: "Hillcrest" },
+];
+const districts = [
+  { id: "old", provinceId: "north", label: "Old Town" },
+  { id: "harbor", provinceId: "north", label: "Harbor" },
+  { id: "lake", provinceId: "river", label: "Lakeside" },
+  { id: "market", provinceId: "river", label: "Market" },
+  { id: "central", provinceId: "hill", label: "Central" },
+  { id: "west", provinceId: "hill", label: "Westgate" },
+];
+const wards = districts.flatMap((d) => [1, 2, 3].map((n) => ({ id: `${d.id}-${n}`, districtId: d.id, label: `${d.label} – ward ${n}` })));
+
+export const address: UiSchema = {
+  type: "object",
+  required: ["province", "district", "ward"],
+  properties: {
+    recipient: { title: "Recipient", type: "string", minLength: 2 },
+    province: { title: "Province", widget: "select", "x-ui-options": { resource: "provinces" } },
+    district: { title: "District", widget: "select", "x-ui-options": { resource: "districts", filter: { provinceId: { $field: "/province" } } } },
+    ward: { title: "Ward", widget: "select", "x-ui-options": { resource: "wards", filter: { districtId: { $field: "/district" } } } },
+    delivery: {
+      title: "Delivery window",
+      enum: ["any", "morning", "noon", "afternoon", "evening", "weekend"],
+      "x-ui-options": { labels: { any: "Any time", morning: "Morning", noon: "Noon", afternoon: "Afternoon", evening: "Evening", weekend: "Weekend only" } },
+    },
+  },
+};
+
+export function render(frame: HTMLElement): void {
+  const log = document.createElement("ol");
+  log.className = "gallery-log";
+  log.setAttribute("aria-label", "Requests");
+  const db = new UiMemoryAdapter({ provinces, districts, wards }, {
+    latency: 400,
+    onRequest: (c) => {
+      const q = c.query ? decodeURIComponent(new URLSearchParams(Object.entries({ ...(c.query.filter ? { filter: JSON.stringify(c.query.filter) } : {}) })).toString()) : "";
+      const li = document.createElement("li");
+      li.textContent = `${c.method} /${c.resource}${c.id !== undefined ? `/${c.id}` : ""}${q ? ` ${q}` : ""}`;
+      log.append(li);
+    },
+  });
+  const form = new UiFormElement();
+  form.data = new UiDataClient(db);
+  form.schema = address;
+  form.value = { recipient: "Ann Lee", province: "river", district: "lake", ward: "lake-2", delivery: "morning" };
+  form.save = (data) => data;
+
+  const heading = document.createElement("h2");
+  heading.className = "gallery-subtitle";
+  heading.textContent = "Requests";
+  const out = document.createElement("pre");
+  out.className = "gallery-json";
+  out.setAttribute("aria-label", "Draft as JSON");
+  out.tabIndex = 0;
+  frame.append(form, heading, log, out);
+  effect(() => {
+    out.textContent = JSON.stringify(form.form.value.value, null, 2);
+  });
+}

@@ -1,0 +1,423 @@
+# Component catalog, `ui-table` spec, form behavior, date and time
+
+> Draft 2026-12-02. Every component is a custom element with the `ui-` prefix (convention in `CLAUDE.md`).
+> What the server must provide is in `docs/spec/backend-contract.md`.
+
+## 1. Component catalog
+
+### 1.0 What "complete" means
+"Every UI case" is defined measurably as follows:
+- **Components:** the union of all components of 5 enterprise UI kits: Ant Design, MUI, PrimeReact, SAP UI5,
+  Vaadin. Every component present in **any** of those 5 kits must exist in kernway-ui.
+- **Patterns:** plus the business patterns in sections 3, 4, 5.
+
+Before closing 1.0, build the mapping table `docs/spec/coverage.md` (components of the 5 kits ↔ kernway-ui
+components). Empty cells must be 0, or have a stated reason.
+
+The **Wave** column gives the build wave the component belongs to in `docs/plan/roadmap.md` (W1–W4). All waves
+are part of 1.0.
+
+### 1.1 Input
+| Component | Purpose | Wave |
+|---|---|---|
+| `ui-text` | Text field, with prefix/suffix, clear button, character counter | W1 |
+| `ui-password` | Show/hide password, strength meter | W1 |
+| `ui-email`, `ui-url` | Text field with format check | W1 |
+| `ui-phone` | Country code picker, per-country formatting, stored as E.164 | W2 |
+| `ui-number` | Number, min/max/step, increment/decrement buttons | W1 |
+| `ui-money`, `ui-percent` | Money/percent per locale, stored as an integer in the smallest unit | W1 |
+| `ui-mask` | Masked input (`99/99/9999`, tax ID…) | W2 |
+| `ui-otp` | Multi-box OTP/PIN field, accepts pasting the whole string | W2 |
+| `ui-textarea` | Multi-line, auto-grow | W1 |
+| `ui-checkbox`, `ui-checkbox-group` | One or many choices, tri-state | W1 |
+| `ui-radio-group`, `ui-segmented` | Pick one | W1 |
+| `ui-switch` | On/off | W1 |
+| `ui-slider` | Single value or range, with ticks | W2 |
+| `ui-rating` | Star rating, half stars | W2 |
+| `ui-color` | Color picker, code input, suggested palette | W2 |
+| `ui-chips` | Enter multiple values as tags | W1 |
+| `ui-search` | Search field, debounce, cancels the previous request | W1 |
+| `ui-autocomplete` | Type to get suggestions, free values allowed | W1 |
+| `ui-mention` | Type `@` to get person/object suggestions | W3 |
+
+### 1.2 Selection
+| Component | Purpose | Wave |
+|---|---|---|
+| `ui-select` | Single/multi, search, groups, options loaded incrementally from the server (virtualized), create new option, **depends on other fields** (section 3.1) | W1 |
+| `ui-cascader` | Hierarchical pick in one field (Province › District › Ward), each level loaded lazily | W2 |
+| `ui-tree-select` | Pick in a tree, single/multi, select a whole branch | W2 |
+| `ui-transfer` | Two lists moving items back and forth, search, virtualized | W2 |
+| `ui-listbox` | Always-visible selection list | W1 |
+
+### 1.3 Date and time (spec in section 4)
+| Component | Purpose | Wave |
+|---|---|---|
+| `ui-date`, `ui-time`, `ui-datetime` | Date, time, date-time | W1 |
+| `ui-date-range`, `ui-datetime-range`, `ui-time-range` | From/to range, with presets | W1 |
+| `ui-month`, `ui-quarter`, `ui-year`, `ui-week` | Pick by period, also as a range | W2 |
+| `ui-calendar` | Calendar shown inline on the page (no popup) | W2 |
+| `ui-timezone` | Time zone picker | W2 |
+| `ui-duration` | Enter a duration (2 hours 30 minutes) | W2 |
+| `ui-recurrence` | Recurrence: daily/weekly/monthly, per the RRULE standard | W3 |
+
+### 1.4 Files, media, editing
+| Component | Purpose | Wave |
+|---|---|---|
+| `ui-file` | Drag and drop, multiple files, type/size limits, progress, **chunked upload + resume after network loss** | W2 |
+| `ui-image` | Image upload, preview, crop, rotate, downscale before sending | W2 |
+| `ui-avatar` | Profile picture, initials when there is no image | W1 |
+| `ui-signature` | Handwritten signature, export PNG/SVG | W3 |
+| `ui-camera` | Take a photo/scan a code from the camera | W3 |
+| `ui-rich-text` | Rich text editing: bold/italic, lists, tables, links, images, clean paste from Word | W3 |
+| `ui-markdown` | Markdown editing + preview | W3 |
+| `ui-code` | Code field with syntax highlighting, line numbers | W3 |
+| `ui-json` | Edit JSON as a tree or as text, schema check | W3 |
+
+### 1.5 Data display
+| Component | Purpose | Wave |
+|---|---|---|
+| `ui-table` | Full data grid (section 2) | W1–W2 |
+| `ui-tree`, `ui-tree-table` | Tree; tree inside a table, branches loaded lazily | W2 |
+| `ui-list`, `ui-virtual-list` | List; virtual list of millions of rows | W1 |
+| `ui-descriptions` | Label/value pairs for detail pages | W1 |
+| `ui-card`, `ui-stat` | Card; KPI figure with up/down comparison | W1 |
+| `ui-timeline` | Event timeline, change history | W2 |
+| `ui-diff` | Compare two versions of a record (history/audit) | W3 |
+| `ui-badge`, `ui-tag`, `ui-truncate`, `ui-tooltip` | Labels; "…" truncation showing the full text on hover/focus | W1 |
+| `ui-image-view`, `ui-gallery` | Zoomed image view, image carousel | W2 |
+| `ui-progress` | Progress bar/ring | W1 |
+| `ui-qrcode`, `ui-barcode` | Generate QR codes, barcodes (Code128, EAN-13) | W3 |
+| `ui-empty`, `ui-result` | Empty state; result page (success, error, 403, 404) | W1 |
+
+### 1.6 Charts (hand-written SVG)
+| Component | Wave |
+|---|---|
+| `ui-chart-line`, `ui-chart-area`, `ui-chart-bar` (vertical, horizontal, stacked, grouped) | W3 |
+| `ui-chart-pie` (including donut), `ui-chart-scatter`, `ui-chart-combo` (bar + line) | W3 |
+| `ui-sparkline`, `ui-gauge`, `ui-heatmap`, `ui-funnel` | W3 |
+
+Every chart has tooltips, a legend that toggles series, an alternative data table for screen readers,
+and can export PNG/SVG.
+
+### 1.7 Calendars, scheduling, boards
+| Component | Purpose | Wave |
+|---|---|---|
+| `ui-scheduler` | Event calendar in month/week/day/list views, drag to create/move/resize events, recurring events | W3 |
+| `ui-resource-timeline` | Calendar by resource (people, rooms, machines) on a time axis | W3 |
+| `ui-gantt` | Gantt: tasks, dependencies, drag to reschedule | W4 |
+| `ui-kanban` | Column board with drag-and-drop cards, WIP limits, incremental loading per column | W3 |
+
+### 1.8 Navigation and layout
+| Component | Purpose | Wave |
+|---|---|---|
+| `ui-shell` | App frame: header, collapsible sidebar, content area, responsive | W1 |
+| `ui-nav-menu` | Multi-level menu, hidden by role, marks the active item | W1 |
+| `ui-tabs`, `ui-breadcrumb`, `ui-pagination`, `ui-steps` | | W1 |
+| `ui-accordion`, `ui-divider`, `ui-anchor` | | W1 |
+| `ui-split` | Split panes, drag to resize | W2 |
+| `ui-grid`, `ui-stack` | Responsive grid/stack layout | W1 |
+| `ui-command-palette` | Ctrl/Cmd + K: find screens, find records, run commands | W3 |
+| `ui-dashboard` | Widget grid with drag/resize, layout saved per user | W4 |
+
+### 1.9 Feedback and overlays
+| Component | Wave |
+|---|---|
+| `ui-dialog`, `ui-drawer`, `ui-popover`, `ui-confirm` | W1 |
+| `ui-menu` (`⋯` button, dropdown menu, context menu, submenus) | W1 |
+| `ui-toast` (with an Undo button), `ui-alert`, `ui-banner` | W1 |
+| `ui-spinner`, `ui-skeleton`, `ui-loading-overlay` | W1 |
+| `ui-tour` (step-by-step on-screen guide) | W4 |
+
+### 1.10 Tools
+| Tool | Purpose | Wave |
+|---|---|---|
+| `ui-playground` | Type a schema, see the screen immediately, see meta-validate errors | W2 |
+| `ui-devtools` | View the final schema, form state, adapter requests | W3 |
+| `ui-designer` | Build forms/screens by drag and drop, export to JSON schema | W4 |
+| Gallery page | Every component has an example page, every variant, every state | W1–W4 |
+
+
+## 2. `ui-table`: specification
+
+### 2.1 Schema declaration (example)
+
+```json
+{
+  "resource": "orders",
+  "x-ui-table": {
+    "mode": "virtual",
+    "rowKey": "id",
+    "selection": "multi",
+    "rowClick": "open",
+    "detailRoute": "/orders/{id}",
+    "expand": { "type": "table", "resource": "orders/{id}/lines" },
+    "columns": [
+      { "field": "code",     "width": 120, "pin": "left", "x-ui-sortable": true },
+      { "field": "customer", "truncate": true, "x-ui-filterable": "text" },
+      { "field": "total",    "widget": "money", "x-ui-sortable": true, "x-ui-filterable": "range", "aggregate": "sum" },
+      { "field": "status",   "widget": "badge", "x-ui-filterable": "enum" },
+      { "field": "note",     "hidden": true, "truncate": true }
+    ],
+    "rowActions": [
+      { "name": "edit",      "label": "ui.action.edit" },
+      { "name": "duplicate", "label": "ui.action.duplicate" },
+      { "type": "separator" },
+      { "name": "delete",    "label": "ui.action.delete", "danger": true, "confirm": true, "roles": ["manager"] }
+    ],
+    "bulkActions": ["delete", "export"],
+    "export": ["csv", "tsv", "xlsx", "json", "pdf", "print", "clipboard"]
+  }
+}
+```
+
+### 2.2 Data loading modes
+
+| `mode` | When to use | How it loads | Server needs |
+|---|---|---|---|
+| `pages` | Ordinary table with page numbers | One request per page | `page/size`, `total` |
+| `virtual` | Thousands to **millions** of rows, seamless scrolling, drag the scrollbar anywhere | Data is split into blocks (default 100 rows); only the visible block + 1 buffer block on each side is loaded; old blocks are evicted from the cache when the limit is exceeded (default 30 blocks) | `offset/limit`, `total` (exact or estimated) |
+| `infinite` | Long scroll-down-only lists (orders, logs, timelines), no page jumping needed | When scrolled near the bottom (25% of the viewport left), load the next block with `offset = rows currently loaded`, `limit = size`, appended below; a "Load more" button for keyboard/screen readers; after saving a record, re-read exactly the number of rows currently shown in one request | `offset/limit`; `total` if available (otherwise stop when a block returns fewer than `limit`). `cursor` (keyset) for very large tables: later |
+
+Common rules for all three modes:
+- The DOM holds only the visible rows + buffer (≤ 100 rows) regardless of the total row count.
+- Changing sort/filter/search: debounce 300 ms, **cancel the in-flight request** (AbortController), clear the block cache,
+  scroll back to the top.
+- Fast scrollbar dragging: only load the block where scrolling stops; blocks not yet reached render `ui-skeleton`.
+- Table state (page, size, sort, search, filters) is written to the URL with `"x-ui-table": { "url": true }`
+  (`?page=2&sort=-total&q=lee&f.status=paid`), so F5 and shared links restore it; a string prefixes the keys
+  (`"url": "orders"` → `orders.page`) when two tables share a page. Defaults are left out; a hand-edited link
+  can only ask for columns the schema marks sortable or filterable. Column choice stays in `stateStore`.
+
+### 2.3 Sorting and filtering (both server-side)
+- Click a header: ascending → descending → none. Shift + click: multi-column sort, with order numbers on the headers.
+- Filter types per column: `text` (contains), `enum` (multi-select), `range` (number or money from/to), `date-range`,
+  `boolean`. Either a filter row below the headers or a filter field in the column menu, chosen by configuration.
+- A global search field `q` for the whole table.
+- Show the number of active filters, with a "Clear filters" button.
+- Only columns with `x-ui-sortable` / `x-ui-filterable` allow sorting/filtering (matching DB-side indexes).
+
+### 2.4 Columns
+- Column menu ("Visible columns"): toggle each column, search columns by name, "Show all", "Reset to default".
+- Drag to reorder columns, drag to resize, pin left/right, double-click a column edge to fit content.
+- Column configuration is saved per user via `UiStateStore` (default `localStorage`; the app can replace it with
+  server-side storage).
+- Long text: `truncate: true` truncates with "…" via `ui-truncate` and shows the full text on hover or focus;
+  `wrap: true` wraps.
+- Footer total row (`aggregate`: sum, avg, min, max, count) computed **over all data matching
+  the filter**, returned by the server, not computed over the visible page.
+
+### 2.5 Row selection
+| Setting | Behavior |
+|---|---|
+| `selection: "none"` | No selection |
+| `selection: "single"` | Click a row (or the radio at the start of the row) to select one row |
+| `selection: "multi"` | Checkbox at the **start of the row**; the header checkbox has 3 states (none, some, all); Shift + click selects a range; Ctrl/Cmd + click adds/removes single rows |
+
+- The header checkbox selects the loaded rows; right after, a bar shows "100 rows selected. **Select all
+  1,234,567 rows matching the filter?**"
+- Select-all-by-filter **does not load millions of ids** to the client. The selection is kept as
+  `{ "all": true, "filter": {...}, "q": "...", "except": [deselected ids] }` and sent as-is to the server when
+  running a bulk action or an export.
+- The bulk action bar appears when rows are selected: row count, the `bulkActions`, "Deselect".
+- The selection is kept while scrolling and changing pages; changing the filter asks whether to keep or drop it.
+
+### 2.6 Row click, row expansion, row menu
+- `rowClick`:
+  - `open`: open the detail page via `detailRoute`. The row is a real link, so Ctrl/Cmd + click or middle click
+    opens a new tab.
+  - `drawer`: open the detail in a `ui-drawer` beside the table.
+  - `select`: click to select the row.
+  - `expand`: click to expand the row.
+  - `none`: click does nothing.
+- Clicking the checkbox, the expand button or the `⋯` menu button does **not** trigger `rowClick`.
+- Row expansion (`expand`):
+  - A ▸ button at the start of the row.
+  - The child content is a child `ui-table`, a read-only `ui-form`, or a renderer registered by name.
+  - Child data is loaded only on first expansion (lazy) and then kept in the cache.
+  - Expand several rows at once or only one row (`expand.single`).
+  - The virtual list measures the real height of expanded rows so the scrollbar does not jump.
+- Row menu: the `⋯` button at the end of the row opens a `ui-menu` with the `rowActions` (text + optional icon). Right-clicking a row
+  opens the same menu. Items are hidden or disabled by role/condition; `danger` items ask for confirmation.
+
+### 2.7 Data export (`ui-export`)
+| Format | Where | Notes |
+|---|---|---|
+| CSV, TSV | Client (≤ threshold) or server | UTF-8 with BOM so Excel opens non-ASCII text correctly; selectable delimiter |
+| JSON | Client or server | Keeps the original data types |
+| XLSX | Client (hand-written, compressed with the browser's built-in `CompressionStream`) or server | Money/date cells keep their number/date type, not strings |
+| PDF | Server | The client does not generate PDF itself; use "Print" if there is no server |
+| Print | Client | Dedicated print stylesheet, table header repeated on every page |
+| Clipboard | Client | Pastes straight into Excel/Sheets (as TSV) |
+
+- **Scope:** selected rows, the visible page/block, or **all rows matching the filter**.
+- **Columns:** the currently shown columns in on-screen order, or a custom column selection.
+- **Threshold:** ≤ 10,000 rows are exported on the client; larger exports move to a **server-side job** (contract section 9)
+  with a progress bar, cancellable, with a download link when done.
+- **Security:** formula injection is blocked: cells starting with `=`, `+`, `-`, `@`, tab or CR get a `'` prefix
+  in CSV/TSV/XLSX.
+- Additional formats (e.g. XML) are registered by name via `registerExporter`.
+
+### 2.8 Keyboard and accessibility
+- Follows the WAI-ARIA `grid` pattern:
+  - Move between cells: arrow keys, Home/End, PageUp/PageDown.
+  - Space: select the row. Enter: trigger `rowClick`. →/← on an expandable row: expand/collapse the row.
+  - Shift + F10 or the Menu key: open the row menu.
+- `aria-rowcount` equals the real total row count (including rows not yet loaded); `aria-rowindex` is correct on every virtual row.
+- Column headers have `aria-sort`; checkboxes have readable labels ("Select row ORD-001").
+
+### 2.9 States and display
+- All states are covered: initial loading (skeleton), loading more, empty, empty due to filters (with a clear-filters
+  button), error (with a retry button).
+- Sticky headers when scrolling; pinned columns stick when scrolling horizontally.
+- Three row densities: compact, normal, comfortable.
+
+### 2.10 Table extras (wave W3)
+- Inline cell editing: uses the field's own widget and validation rules; save per row or
+  save in batch.
+- Row grouping (group by) with subtotals, groups loaded lazily server-side.
+- Pivot.
+- Tree data in a table (`ui-tree-table`).
+- Advanced AND/OR condition filters built by the **user** (this is query data sent to the server,
+  not logic in the schema).
+- Save "views" (filters + columns + sort) as named, shareable views.
+
+## 3. Form behavior
+
+### 3.1 Dependent (cascading) dropdowns
+Examples: Province → District → Ward; Category → Product → Variant; Warehouse → Location.
+
+```json
+{
+  "province": { "widget": "select", "x-ui-options": { "resource": "provinces" } },
+  "district": {
+    "widget": "select",
+    "x-ui-options": { "resource": "districts", "filter": { "provinceId": { "$field": "/province" } } }
+  },
+  "ward": {
+    "widget": "select",
+    "x-ui-options": { "resource": "wards", "filter": { "districtId": { "$field": "/district" } } }
+  }
+}
+```
+
+- `{ "$field": "/province" }` is a **reference** to another field's value, not an expression. The framework
+  infers the dependency from this reference; no extra declaration is needed.
+- **Parent field has no value:** the child field is disabled, with the hint "Select a province first".
+- **Parent field changes value:**
+  - By default the child field's value is cleared, then the clearing cascades down to grandchild fields.
+  - `"onParentChange": "keep-if-valid"`: keep the child value if it is still in the new list.
+  - The in-flight options request is cancelled at the same time.
+- **Loading options:**
+  - Loaded only when the dropdown opens (lazy).
+  - Cached per parent value.
+  - Search and incremental loading on scroll for large lists.
+- **Opening the edit form of an existing record:** the label of the selected value shows immediately without loading the whole list. The record
+  returns `{ "id": 5, "label": "Downtown" }`, or the framework requests the label by `id` (contract section 2).
+- **Multiple parents:** `filter` references several fields, e.g. free time slots depend on both the employee and the date.
+- **Parent field is not a dropdown:** the parent can be a date field, a switch, a number. For example, changing the date reloads the
+  list of free time slots.
+- **Static options filtered by another field:** `"x-ui-options": { "enum": [...], "filterBy": { "$field": "/type" } }`.
+- **The server still checks:** the ward must belong to the district, the district must belong to the province. Violations return 422 with `code: "x-ui-relation"`.
+- The same mechanism works for `ui-cascader`, `ui-tree-select`, `ui-autocomplete`, and `enum` filter columns
+  in `ui-table` (filtering one column narrows the options of another).
+
+### 3.2 Other dependencies between fields
+| Need | Declaration | Notes |
+|---|---|---|
+| Show/hide | `"x-ui-visibleWhen": { "$field": "/type", "eq": "company" }` | Hidden fields are not sent to the server and not validated |
+| Read-only | `"x-ui-readonlyWhen": {...}` | |
+| Conditionally required | `"x-ui-requiredWhen": {...}` | The server re-checks the same rule |
+| Default value from another field | `"x-ui-default": { "$field": "/billingAddress" }` | Applied only while the child field has not been edited by hand |
+| Computed value | `"x-ui-compute": { "fn": "lineTotal", "deps": ["/qty", "/price"] }` | Function registered by name |
+| Multi-field validation | `"x-ui-validate": { "fn": "dateOrder", "fields": ["/from", "/to"] }` | Errors are attached to the specified field |
+| Server-side validation | `"x-ui-asyncValidate": { "fn": "uniqueCode", "debounce": 400 }` | E.g. unique code; contract section 11 |
+| Show/hide a whole group or tab | `x-ui-visibleWhen` placed on the group/tab in the UI schema | |
+| By role | `"x-ui-roles": { "hidden": ["staff"], "readonly": ["manager"] }` | |
+
+Comparisons allowed in `*When`: `eq`, `ne`, `in`, `notIn`, `empty`, `notEmpty`, `gt`, `gte`, `lt`,
+`lte`. Each `*When` has only **one** comparison, on **one** reference. To combine several conditions,
+use `{ "fn": "fnName" }`.
+
+This is the DSL ceiling settled in prior-art section 3.3 item 6: a reference and one comparison can be
+declared; everything else calls a function by name.
+
+### 3.3 Form structure
+| Pattern | Purpose |
+|---|---|
+| Groups and tabs | Groups have a title and are collapsible; tabs show the error count in the tab title |
+| Field array (repeater) | Add/remove/drag to reorder rows, `minItems/maxItems`, duplicate a row; each row can be a nested object |
+| Child table in a form | Order line items: inline-editable `ui-table`, totals computed automatically |
+| Nested objects | Address, contact info: reuse a child schema |
+| Wizard (multi-step) | `ui-steps`; per-step validation; going back loses no data; conditional steps |
+| Layout | Column count by screen size, fields spanning several columns, labels aligned left/top |
+
+### 3.4 Form lifecycle
+- Tracks dirty, touched, errors; the Save button is enabled only when dirty and valid.
+- **Leaving with unsaved changes:** ask for confirmation, both for in-app route changes and for closing the browser tab.
+- **Automatic draft saving:**
+  - Into `UiStateStore` after every change (debounced).
+  - When the form is reopened, ask whether to restore the draft.
+  - Enabling `autosave` additionally saves straight to the server.
+- **After saving:** proceed per configuration: stay, return to the list, or create a new record. A toast with an "Undo" button when the server supports it.
+- **Server errors:**
+  - 422: attached to individual fields.
+  - 409: show a "your version / latest version" comparison with `ui-diff`.
+- Shortcuts: Ctrl/Cmd + S to save, Esc to close a form dialog.
+
+## 4. Date and time
+
+### 4.1 Storage and time zones
+| Type | Stored/sent to the API | Display |
+|---|---|---|
+| `date` | `"2026-12-02"` (no time, no time zone) | Per locale: `12/2/2026` (en-US), `02.12.2026` (de-DE) |
+| `time` | `"14:30"` | `14:30` or `2:30 PM` per locale |
+| `datetime` | ISO 8601 **UTC**: `"2026-12-02T07:30:00Z"` | In the display time zone (browser default, overridable via `ui-context.timezone`, or per field) |
+
+- A field can declare `"x-ui-timezone": "Europe/Berlin"` to always display in a fixed time zone
+  (e.g. a branch's opening hours), independent of the viewer's machine.
+
+### 4.2 From/to ranges
+```json
+"period": {
+  "widget": "datetime-range",
+  "x-ui-range": { "min": "2020-01-01", "maxSpanDays": 92, "presets": ["today", "yesterday", "last7", "last30", "thisMonth", "lastMonth", "thisQuarter", "thisYear"] }
+}
+```
+- **Value:** `{ "from": "...", "to": "..." }`. The constraint `from ≤ to` is built in; no declaration needed.
+- **Range semantics:**
+  - Sent to the API as **half-open** `[from, to)`. If the user picks "to Dec 5", send `to = Dec 6 00:00` in the display time zone, converted to UTC.
+  - This way records at 23:59:59.5 are not lost.
+  - The display still reads "to Dec 5".
+- **Calendar:** two months side by side; after picking the first date the range is highlighted on hover; can also be entered
+  from the input field with the keyboard.
+- **Presets:** computed in the display time zone; the app can add its own presets.
+- **Constraints:**
+  - `min`, `max`, `maxSpanDays`.
+  - Dates blocked by the `x-ui-disabledDates` function (e.g. holidays).
+  - Constraints from another field: `"min": { "$field": "/startDate" }`.
+- **Open-ended:** one end may be left empty ("from 01/12 onward") when `"openEnded": true`.
+- **Time:** minute step (`minuteStep`), 12h/24h per locale, with or without seconds.
+- **Weeks:** start on Monday or Sunday per locale; ISO week numbering.
+- **Shared use:** the same component serves as the `date-range` column filter in `ui-table`.
+
+## 5. Importing data from files (`ui-import`, wave W2)
+Symmetric with `ui-export`:
+1. The user picks a CSV/TSV/XLSX/JSON file.
+2. Map file columns to fields: guessed by name, editable by hand, mapping saved as a template.
+3. Preview. Each row is validated with **the schema itself**; errors are shown down to individual cells and can be fixed directly in the preview table.
+4. Choose how to handle duplicate rows: skip, overwrite, or report an error.
+5. Sent to the server as a job (contract section 9). With progress; when done, a downloadable report of failed rows.
+
+## 6. Cross-cutting behavior
+| Group | Requirement |
+|---|---|
+| Responsive and touch | From 320 px to 4K, mouse and touch; components size to their container; how each component changes form: `architecture.md` section 8 |
+| Theme | Light, dark, high contrast; switch theme at runtime; entirely via `--ui-*` variables |
+| Density | Compact/normal/comfortable for the whole app |
+| Language | English built in, other languages added by the app (`addMessages`); plurals; number/money/date formatting per locale; right-to-left (RTL) support |
+| Drag and drop | One shared mechanism for: reordering rows/columns, kanban, calendar, upload, dashboard; with a keyboard alternative |
+| Clipboard | Copy/paste cells and cell ranges in tables; paste images into `ui-image`/`ui-rich-text` |
+| Real time (optional) | Tables/forms subscribe to changes (contract section 12): show "3 new records", notify when the record being edited was changed by someone else |
+| Offline | Report connection loss; forms keep their data; save operations retry automatically when back online |
+| Shortcuts | App-wide shortcut sheet, opened with `?` |
+| Accessibility | WCAG 2.2 AA for **every** component |

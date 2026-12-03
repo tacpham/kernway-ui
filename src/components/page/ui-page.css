@@ -1,0 +1,81 @@
+/* ui-page: title bar, then the list; "list-detail" puts the open record beside the list when the
+   page has room (64rem), and in the list's place when it does not. */
+@layer ui.components {
+  .ui-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-4);
+    container-type: inline-size;
+    min-inline-size: 0;
+    color: var(--ui-text);
+    font-family: var(--ui-font-family);
+  }
+  .ui-page__head { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); align-items: center; justify-content: space-between; }
+  .ui-page__title { margin: 0; font-size: var(--ui-font-size-4); }
+  .ui-page__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-4); align-items: start; }
+  .ui-page__list { min-inline-size: 0; }
+
+  .ui-page__detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-4);
+    min-inline-size: 0;
+    padding: var(--ui-space-4);
+    background: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-3);
+    box-shadow: var(--ui-shadow-2);
+  }
+  .ui-page__detail[hidden] { display: none; }
+  .ui-page__detail-head { display: flex; flex-wrap: wrap; gap: var(--ui-space-2) var(--ui-space-3); align-items: center; }
+  .ui-page__detail-title { margin: 0; font-size: var(--ui-font-size-4); }
+  .ui-page__back {
+    min-block-size: var(--ui-control-height);
+    padding-inline: var(--ui-space-3);
+    color: var(--ui-color-primary);
+    background: none;
+    border: var(--ui-border-width) solid var(--ui-border);
+    border-radius: var(--ui-radius-control);
+    font: inherit;
+    cursor: pointer;
+  }
+  .ui-page__back::before { content: "← " / ""; }
+  .ui-page__back:dir(rtl)::before { content: "→ " / ""; }
+  .ui-page__notice {
+    margin: 0;
+    padding: var(--ui-space-2) var(--ui-space-3);
+    color: var(--ui-text);
+    background: color-mix(in oklch, var(--ui-color-danger) 12%, var(--ui-surface));
+    border-inline-start: var(--ui-border-width-strong) solid var(--ui-color-danger);
+    border-radius: var(--ui-radius-1);
+  }
+  .ui-page__notice[hidden] { display: none; }
+  .ui-page__loading { color: var(--ui-text-muted); }
+
+  /* Narrow: the open record takes the list's place. */
+  @container (max-width: 64rem) {
+    .ui-page[data-ui-open] .ui-page__list { display: none; }
+  }
+  /* Wide: side by side, list and record sharing the room. */
+  @container (min-width: 64.01rem) {
+    .ui-page[data-ui-open] .ui-page__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .ui-page__detail { position: sticky; inset-block-start: var(--ui-space-4); max-block-size: calc(100dvh - var(--ui-space-6)); overflow: auto; }
+  }
+
+  .ui-page__message { margin: 0; color: var(--ui-text-muted); }
+  .ui-page__message:empty { display: none; }
+  .ui-page__message[data-ui-tone="danger"] { color: var(--ui-color-danger); }
+  .ui-page__delete {
+    margin-inline-start: auto;
+    min-block-size: var(--ui-control-height);
+    padding-inline: var(--ui-space-3);
+    color: var(--ui-color-danger);
+    background: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-control);
+    font: inherit;
+    cursor: pointer;
+  }
+  .ui-page__delete:hover { border-color: var(--ui-color-danger); }
+  .ui-page__delete[hidden] { display: none; }
+}

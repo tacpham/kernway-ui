@@ -1,0 +1,57 @@
+/* ui-menu: actions in a popover; a bottom sheet on a narrow screen. */
+@layer ui.components {
+  .ui-menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    min-inline-size: 12rem;
+    max-inline-size: min(20rem, calc(100vw - var(--ui-space-4)));
+    max-block-size: min(24rem, 80dvh);
+    overflow: auto;
+    padding: var(--ui-space-1);
+    color: var(--ui-text);
+    background: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-control);
+    box-shadow: var(--ui-shadow-2);
+    font-family: var(--ui-font-family);
+    font-size: var(--ui-font-size-3);
+    line-height: var(--ui-line-height);
+  }
+  .ui-menu[data-ui-sheet] {
+    inset-inline: 0;
+    inset-block-end: 0;
+    max-inline-size: none;
+    max-block-size: 70dvh;
+    padding-block-end: max(var(--ui-space-2), env(safe-area-inset-bottom));
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .ui-menu::backdrop { background: transparent; }
+  .ui-menu[data-ui-sheet]::backdrop { background: var(--ui-backdrop); }
+  .ui-menu__item {
+    display: flex;
+    gap: var(--ui-space-2);
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: var(--ui-control-height);
+    padding-inline: var(--ui-space-2) var(--ui-space-3);
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: var(--ui-radius-1);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .ui-menu__item:is(:hover, :focus) { background: color-mix(in oklch, var(--ui-color-primary) 14%, var(--ui-surface)); outline: none; }
+  .ui-menu__item:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: calc(var(--ui-focus-width) * -1); }
+  .ui-menu__item[data-ui-danger] { color: var(--ui-color-danger); }
+  .ui-menu__item[aria-disabled="true"] { color: var(--ui-text-muted); cursor: not-allowed; }
+  .ui-menu__mark { flex: none; inline-size: 1.25em; text-align: center; }
+  .ui-menu__item[aria-checked="true"] .ui-menu__mark::before { content: "✓" / ""; }
+  .ui-menu__separator { block-size: var(--ui-border-width); margin-block: var(--ui-space-1); background: var(--ui-border-subtle); }
+  @media (forced-colors: active) {
+    .ui-menu__item:focus { outline: var(--ui-border-width) solid Highlight; }
+  }
+}

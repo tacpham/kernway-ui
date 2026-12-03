@@ -1,0 +1,27 @@
+/* Semantic tokens of the light theme: the 5–10 an app changes for its brand (architecture.md 7.7). */
+@layer ui.tokens {
+  :root, [data-ui-theme="light"] {
+    color-scheme: light;
+    --ui-color-primary: var(--ui-blue-600);
+    --ui-color-on-primary: var(--ui-gray-0);
+    --ui-color-danger: var(--ui-red-600);
+    --ui-surface: var(--ui-gray-0);
+    --ui-surface-sunken: var(--ui-gray-50);
+    --ui-text: var(--ui-gray-900);
+    --ui-text-muted: var(--ui-gray-600);
+    --ui-border: var(--ui-gray-500);
+    --ui-border-subtle: var(--ui-gray-300);
+    --ui-focus-ring: var(--ui-blue-600);
+    --ui-font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --ui-control-height: 2.5rem;
+    --ui-radius-control: var(--ui-radius-2);
+  }
+  @media (pointer: coarse) {
+    :root { --ui-control-height: 2.75rem; }
+  }
+  [data-ui-density="compact"] { --ui-control-height: 2rem; }
+  [data-ui-density="comfortable"] { --ui-control-height: 3rem; }
+  @media (pointer: coarse) {
+    [data-ui-density="compact"] { --ui-control-height: 2.75rem; }
+  }
+}

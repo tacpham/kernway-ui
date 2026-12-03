@@ -1,0 +1,242 @@
+/**
+ * The parts of ui-table that need no DOM: columns from the schema, sort cycling, the selection
+ * (including "all rows matching the filter" without their ids, components.md 2.5), cell text.
+ */
+import type { UiFilter, UiId, UiRecord } from "../../data/types.ts";
+import { deref } from "../../schema/at.ts";
+import { formatMoney, moneyDigits } from "../money/money-format.ts";
+import type { UiSchema } from "../../schema/types.ts";
+
+export interface UiTableColumn {
+  field: string;
+  title?: string;
+  widget?: string;
+  width?: number;
+  hidden?: boolean;
+  truncate?: boolean;
+  "x-ui-sortable"?: boolean;
+  /** "text" for now; enum / range / date-range / boolean come with their widgets. */
+  "x-ui-filterable"?: "text" | "enum" | "range" | "date-range" | "boolean" | boolean;
+}
+
+/** An entry of a row's `⋯` menu (components.md 2.6). */
+export interface UiRowAction {
+  name?: string;
+  /** An i18n key (`ui.action.delete`) or plain text. */
+  label?: string;
+  type?: "separator";
+  danger?: boolean;
+  /** Ask before running it. */
+  confirm?: boolean;
+  /** Shown only to people with one of these roles. */
+  roles?: string[];
+}
+
+export interface UiTableSpec {
+  mode?: "pages" | "virtual" | "infinite";
+  rowKey?: string;
+  selection?: "none" | "single" | "multi";
+  rowClick?: "open" | "select" | "none";
+  detailRoute?: string;
+  pageSize?: number;
+  columns?: UiTableColumn[];
+  rowActions?: UiRowAction[];
+  /** Buttons of the selection bar: "export", or actions like the row ones (run on the selection). */
+  bulkActions?: (string | UiRowAction)[];
+  /** Export formats offered; default all the client can make. */
+  export?: string[];
+  /** Keep page, size, sort, search and filters in the address (true), under a prefix (a string). */
+  url?: boolean | string;
+}
+
+export interface UiResolvedColumn extends UiTableColumn {
+  title: string;
+  schema: UiSchema;
+}
+
+export interface UiSortKey {
+  field: string;
+  desc: boolean;
+}
+
+const humanize = (s: string): string => {
+  const w = s.replace(/[_-]+/g, " ").replace(/([a-z\d])([A-Z])/g, "$1 $2").toLowerCase();
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};
+
+/** The table's settings (`x-ui-table`) with defaults. */
+export function tableSpec(schema: UiSchema): Required<Pick<UiTableSpec, "mode" | "rowKey" | "selection" | "rowClick" | "pageSize">> & UiTableSpec {
+  const spec = (schema["x-ui-table"] ?? {}) as UiTableSpec;
+  return { mode: "pages", rowKey: "id", selection: "none", rowClick: spec.detailRoute ? "open" : "none", pageSize: 20, ...spec };
+}
+
+/** The columns: `x-ui-table.columns` when given, else every non-object property; titles from the schema. */
+export function columnsFrom(schema: UiSchema): UiResolvedColumn[] {
+  const root = deref(schema, schema) ?? schema;
+  const props = root.properties ?? {};
+  const declared = tableSpec(schema).columns;
+  const list: UiTableColumn[] =
+    declared ??
+    Object.entries(props)
+      .filter(([, s]) => (deref(schema, s) ?? s).type !== "object" && (deref(schema, s) ?? s).type !== "array")
+      .map(([field, s]) => ({
+        field,
+        ...(s["x-ui-sortable"] !== undefined ? { "x-ui-sortable": s["x-ui-sortable"] as boolean } : {}),
+        ...(s["x-ui-filterable"] !== undefined ? { "x-ui-filterable": s["x-ui-filterable"] as NonNullable<UiTableColumn["x-ui-filterable"]> } : {}),
+      }));
+  return list.map((c) => {
+    const s = deref(schema, props[c.field]) ?? props[c.field] ?? {};
+    return { ...c, title: c.title ?? s.title ?? humanize(c.field), schema: s };
+  });
+}
+
+/** Click on a header: ascending → descending → off. With `multi` (Shift) the other keys stay. */
+export function nextSort(sort: readonly UiSortKey[], field: string, multi: boolean): UiSortKey[] {
+  const current = sort.find((k) => k.field === field);
+  if (!multi) return !current ? [{ field, desc: false }] : !current.desc ? [{ field, desc: true }] : [];
+  if (!current) return [...sort, { field, desc: false }];
+  if (!current.desc) return sort.map((k) => (k.field === field ? { field, desc: true } : k));
+  return sort.filter((k) => k.field !== field);
+}
+
+/** The `sort` parameter of the contract: "name,-createdAt". */
+export const sortParam = (sort: readonly UiSortKey[]): string => sort.map((k) => (k.desc ? `-${k.field}` : k.field)).join(",");
+
+/** Text filters → the contract's `filter[field][contains]`. Empty texts are dropped. */
+export function filterParam(texts: Record<string, string>): UiFilter {
+  const out: UiFilter = {};
+  for (const [field, text] of Object.entries(texts)) if (text.trim()) out[field] = { contains: text.trim() };
+  return out;
+}
+
+/** What the server receives for "these rows" (components.md 2.5, backend-contract.md 2.2). */
+export type UiSelectionRequest = { ids: UiId[] } | { all: true; q?: string; filter?: UiFilter; except: UiId[] };
+
+/**
+ * Selected rows. Either a set of ids, or "all rows matching the query" minus some: the second form
+ * never needs the ids of rows not loaded.
+ */
+export class UiSelection {
+  all = false;
+  /** Keyed by String(id) so 7 and "7" are one row; the values keep the id as the server sent it. */
+  readonly ids = new Map<string, UiId>();
+  readonly except = new Map<string, UiId>();
+  #anchor: number | null = null;
+
+  has(id: UiId): boolean {
+    const k = String(id);
+    return this.all ? !this.except.has(k) : this.ids.has(k);
+  }
+
+  set(id: UiId, on: boolean): void {
+    const k = String(id);
+    if (this.all) {
+      if (on) this.except.delete(k);
+      else this.except.set(k, id);
+    } else if (on) this.ids.set(k, id);
+    else this.ids.delete(k);
+  }
+
+  /** A click on row `index` of `rowIds`: toggles it, or with `range` (Shift) sets the rows from the last click to it. */
+  click(rowIds: readonly UiId[], index: number, range = false): void {
+    const id = rowIds[index];
+    if (id === undefined) return;
+    if (range && this.#anchor !== null) {
+      const on = this.has(rowIds[this.#anchor] ?? id);
+      const [a, b] = this.#anchor < index ? [this.#anchor, index] : [index, this.#anchor];
+      for (let i = a; i <= b; i++) this.set(rowIds[i] as UiId, on);
+    } else this.set(id, !this.has(id));
+    this.#anchor = index;
+  }
+
+  /** The header checkbox: "all" / "some" / "none" of the rows shown. */
+  pageState(rowIds: readonly UiId[]): "all" | "some" | "none" {
+    const n = rowIds.filter((id) => this.has(id)).length;
+    return n === 0 ? "none" : n === rowIds.length ? "all" : "some";
+  }
+
+  /** Header checkbox: selects the rows shown, or clears them when all are. */
+  togglePage(rowIds: readonly UiId[]): void {
+    const on = this.pageState(rowIds) !== "all";
+    for (const id of rowIds) this.set(id, on);
+  }
+
+  selectAllMatching(): void {
+    this.all = true;
+    this.ids.clear();
+    this.except.clear();
+  }
+
+  clear(): void {
+    this.all = false;
+    this.ids.clear();
+    this.except.clear();
+    this.#anchor = null;
+  }
+
+  count(total: number): number {
+    return this.all ? Math.max(0, total - this.except.size) : this.ids.size;
+  }
+
+  request(q?: string, filter?: UiFilter): UiSelectionRequest {
+    if (!this.all) return { ids: [...this.ids.values()] };
+    return { all: true, ...(q ? { q } : {}), ...(filter && Object.keys(filter).length ? { filter } : {}), except: [...this.except.values()] };
+  }
+}
+
+/** The text of a cell in `locale`: numbers grouped, money with 2 decimals, enum labels, yes/no, dates. */
+export function cellText(value: unknown, column: UiResolvedColumn, locale: string, yesNo: [string, string] = ["Yes", "No"]): string {
+  if (value === undefined || value === null || value === "") return "";
+  const s = column.schema;
+  const labels = (s["x-ui-options"] as { labels?: Record<string, string> } | undefined)?.labels;
+  if (labels && labels[String(value)] !== undefined) return labels[String(value)] as string;
+  if (typeof value === "boolean") return value ? yesNo[0] : yesNo[1];
+  if (typeof value === "number") {
+    const money = (column.widget ?? s.widget) === "money";
+    return money ? formatMoney(value, locale, moneyDigits(s)) : new Intl.NumberFormat(locale).format(value);
+  }
+  if (typeof value === "string" && s.format === "date" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
+  }
+  if (typeof value === "string" && s.format === "date-time") {
+    const d = new Date(value);
+    if (!Number.isNaN(d.getTime())) return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(d);
+  }
+  if (value !== null && typeof value === "object" && "label" in value) return String((value as { label: unknown }).label);
+  return String(value);
+}
+
+/** Page numbers to show around `page` (1-based), with null for a gap: 1 … 4 5 6 … 20. */
+export function pageWindow(page: number, pages: number, around = 1): (number | null)[] {
+  const out: (number | null)[] = [];
+  for (let p = 1; p <= pages; p++) {
+    if (p === 1 || p === pages || Math.abs(p - page) <= around) out.push(p);
+    else if (out[out.length - 1] !== null) out.push(null);
+  }
+  return out;
+}
+
+/** `detailRoute` with `{field}` filled from the row: "/orders/{id}" → "/orders/7". */
+export const routeFor = (route: string, row: UiRecord): string =>
+  route.replace(/\{(\w+)\}/g, (_, f: string) => encodeURIComponent(String(row[f] ?? "")));
+
+/**
+ * The row actions a person may use: those without `roles`, or with one of `roles` (null: no role
+ * check). Separators at the ends or next to each other are dropped.
+ */
+export function allowedActions(actions: readonly UiRowAction[], roles: readonly string[] | null): UiRowAction[] {
+  const allowed = actions.filter((a) => a.type === "separator" || !a.roles || roles === null || a.roles.some((r) => roles.includes(r)));
+  return allowed.filter((a, i) => a.type !== "separator" || (i > 0 && i < allowed.length - 1 && allowed[i - 1]?.type !== "separator"));
+}
+
+/**
+ * The columns hidden: the person's own choice (`saved`, fields that still exist) or else the schema's
+ * `hidden: true`. At least one column always stays shown.
+ */
+export function hiddenColumns(columns: readonly UiTableColumn[], saved: unknown): Set<string> {
+  const fields = new Set(columns.map((c) => c.field));
+  const chosen = Array.isArray(saved) ? saved.filter((f): f is string => typeof f === "string" && fields.has(f)) : null;
+  const hidden = new Set(chosen ?? columns.filter((c) => c.hidden).map((c) => c.field));
+  if (hidden.size >= columns.length && columns[0]) hidden.delete(columns[0].field);
+  return hidden;
+}

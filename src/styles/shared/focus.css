@@ -1,0 +1,10 @@
+/* focus-ring: one focus style for everything focusable, shown for the keyboard only. */
+@layer ui.shared {
+  :where(.ui-field, .ui-form) :where(input, textarea, button, fieldset, [tabindex]):focus-visible {
+    outline: var(--ui-focus-width) solid var(--ui-focus-ring);
+    outline-offset: var(--ui-focus-offset);
+  }
+  @media (forced-colors: active) {
+    :where(.ui-field, .ui-form) :where(input, textarea, button):focus-visible { outline-color: Highlight; }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$comment": "Example data schema: a customer, person or company, with an address picked province → district.",
+  "type": "object",
+  "required": ["kind", "name", "province"],
+  "properties": {
+    "kind": { "enum": ["person", "company"], "default": "person" },
+    "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+    "email": { "type": "string", "format": "email" },
+    "taxId": {
+      "type": "string",
+      "pattern": "^\\d{10}(\\d{3})?$",
+      "x-ui-visibleWhen": { "$field": "/kind", "eq": "company" },
+      "x-ui-requiredWhen": { "$field": "/kind", "eq": "company" }
+    },
+    "province": { "widget": "select", "x-ui-options": { "resource": "provinces" } },
+    "district": {
+      "widget": "select",
+      "x-ui-options": { "resource": "districts", "filter": { "provinceId": { "$field": "/province" } } }
+    },
+    "contract": {
+      "widget": "date-range",
+      "x-ui-range": { "maxSpanDays": 1096, "presets": ["thisYear"] }
+    }
+  }
+}

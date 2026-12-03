@@ -1,0 +1,72 @@
+kernway-flow: 1
+name: Backend contract
+description: >
+  Runs api/contract.http in order against the mock server or any backend (acceptance D5), then a
+  load test on the 1,000,000-row resource (backend-contract.md 2.1: p95 <= 300 ms).
+tags: [contract, api, regression]
+
+inputs:
+  env: { type: string, default: mock, choices: [mock, custom] }
+  start_mock: { type: bool, default: true }
+  p95_ms: { type: number, default: 300 }
+
+data:
+  requests:
+    rows:
+      - { name: capabilities }
+      - { name: list-pages }
+      - { name: list-virtual }
+      - { name: list-infinite-first }
+      - { name: list-infinite-next }
+      - { name: list-sort-desc }
+      - { name: list-sort-not-allowed }
+      - { name: list-filter }
+      - { name: list-aggregate }
+      - { name: create }
+      - { name: create-invalid }
+      - { name: create-duplicate }
+      - { name: get }
+      - { name: get-labels-by-ids }
+      - { name: validate-unique }
+      - { name: update }
+      - { name: update-stale-version }
+      - { name: bulk-action-by-filter }
+      - { name: get-after-bulk }
+      - { name: export }
+      - { name: export-job }
+      - { name: delete-stale-version }
+      - { name: delete }
+      - { name: get-deleted }
+
+setup:
+  - name: Start the mock server
+    when: inputs.start_mock && inputs.env == "mock"
+    tool: run_task
+    args: { command: "node examples/mock-server/server.ts --port 4100 --seed 42" }
+  - name: Wait until the backend answers
+    wait: { tool: http_run, args: { path: api/contract.http, request: capabilities, env: "${inputs.env}" }, save: { ok: "$.passed" }, until: ok }
+    timeout: 30s
+
+steps:
+  - foreach: ${data.requests}
+    as: req
+    steps:
+      - name: "${req.name}"
+        tool: http_run
+        args: { path: api/contract.http, request: "${req.name}", env: "${inputs.env}" }
+        save: { passed: "$.passed", status: "$.status", checks: "$.checks", error: "$.error" }
+      - check: passed
+        message: "${req.name}: HTTP ${status} ${error ?? ''} failed checks: ${JSON.stringify(checks.filter(c => !c.passed))}"
+
+  - name: Load test, block at offset 900000
+    tool: http_load
+    args: { path: api/contract.http, request: big-block-far, env: "${inputs.env}", users: 10, duration: 20s, rampup: 5s, wait: true }
+    save: { load: "$" }
+  - check: (load.latency_ms ?? load.summary.latency_ms).p95 <= inputs.p95_ms
+    message: "p95 = ${(load.latency_ms ?? load.summary.latency_ms).p95} ms (limit ${inputs.p95_ms} ms)"
+  - check: (load.error_rate ?? load.summary.error_rate) == 0
+    message: "error rate ${load.error_rate ?? load.summary.error_rate}"
+
+finally:
+  - when: inputs.start_mock && inputs.env == "mock"
+    tool: run_stop

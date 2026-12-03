@@ -1,0 +1,261 @@
+# Backend contract: what the API, server, and DB need in order to work with kernway-ui
+
+> Draft 2026-12-02. kernway-ui does not know what language the backend is written in or which DB it runs. It only needs the backend
+> to meet the contract below. A backend that does not follow the default REST shape writes its own `ui-adapter`
+> (section 6); the framework does not need to be changed.
+
+## 1. Overview
+
+```
+ ┌──────────── kernway-ui (browser) ────────────┐        ┌──────────── any backend ────────────┐
+ │ ui-schema ─> ui-form / ui-table / ui-page    │  HTTP  │ API per contract, sections 2–4      │
+ │        └──> ui-adapter (REST | memory | custom) ────> │ re-validates with the same schema   │
+ └──────────────────────────────────────────────┘        │ DB meets section 5                  │
+                                                          └─────────────────────────────────────┘
+```
+
+Three things the backend must do: (1) return and accept data in the shape of section 2; (2) re-validate data with the
+same schema (section 4); (3) check permissions itself, because the client hiding a button is not security.
+
+## 2. Data API (default shape of `ui-adapter-rest`)
+
+`{resource}` is the resource name declared in the schema (`"resource": "contacts"`). Every body is UTF-8 JSON.
+
+| Operation | Request | Success response |
+|---|---|---|
+| List | `GET /{resource}?page=1&size=20&sort=name,-createdAt&q=an&filter[status]=active&filter[total][gte]=100` | `200 { "items": [...], "total": 123, "page": 1, "size": 20 }` |
+| Single record | `GET /{resource}/{id}` | `200 { "id": "...", "version": 7, ...field }` |
+| Create | `POST /{resource}` body = the fields | `201` the saved record (with `id`, `version`) |
+| Update | `PUT /{resource}/{id}` body = the fields + the `version` being edited | `200` the new record (`version` incremented) |
+| Delete | `DELETE /{resource}/{id}?version=7` | `204` |
+| Bulk action | `POST /{resource}/actions/{action}` body = **selection** (section 2.2) | `200 { "done": 120, "failed": [{ "id": "...", "error": {...} }] }`, or `202 { "jobId": "..." }` when large (section 9) |
+| Child rows (row expansion) | `GET /{resource}/{id}/{child}?…` with the same list parameters | Same as list |
+
+List parameter conventions:
+- Three ways to paginate, matching the three modes of `ui-table` (`docs/spec/components.md` section 2.2):
+
+  | Mode | Parameters | Additional response |
+  |---|---|---|
+  | `pages` | `page` (from 1), `size` | `total` |
+  | `virtual` | `offset`, `limit` | `total`; very large tables may return an estimate together with `"totalExact": false` |
+  | `infinite` | `offset`, `limit` (the `ui-table` default); or `cursor` (empty on the first request), `limit` for very large tables | `total` if available (if absent, the client stops when a returned block has fewer than `limit` rows); with `cursor`: `nextCursor` (null when exhausted) |
+
+  The backend enforces its own maximum `size`/`limit` (e.g. 500) and returns the actual value. The backend is only required to support
+  the modes its schemas use.
+- `sort`: comma-separated list of fields; a `-` prefix means descending.
+- `q`: free-text search; the backend decides which fields to search.
+- `filter[field]=v` means equals; `filter[field][op]=v` with `op` ∈ `eq, ne, lt, lte, gt, gte, in, contains`;
+  `in` takes a comma-separated list.
+- Pickers that load their list remotely (`ui-select`, `ui-cascader`, `ui-autocomplete`…) reuse the list endpoint itself
+  with `q`, `limit`, `filter` (dependent dropdowns send the parent field's value via `filter`, see
+  `components.md` section 3.1) and `fields=id,label` to fetch only the needed columns.
+- Fetching labels for selected values: `filter[id][in]=5,9` returns exactly those records, regardless of pagination.
+- Reference fields in a record should be returned with their label: `"district": { "id": 5, "label": "District 1" }`; the client
+  only needs to send the `id`.
+- Sort/filter only on fields the schema marks `x-ui-sortable` / `x-ui-filterable`; other fields
+  return `400`.
+- Totals row: `aggregate=total:sum,qty:avg` adds `"aggregates": { "total": { "sum": 12345 } }` to the response,
+  computed over **all** rows matching the filter.
+- Ordering must be stable: when rows are equal by `sort`, the backend orders them further by `id`, so that data blocks
+  do not duplicate or skip rows while scrolling.
+
+### 2.1 Performance for millions of rows
+| Requirement | Threshold |
+|---|---|
+| One block of `limit=100` at any `offset`, with sort + filter on indexed fields | p95 ≤ 300 ms on 1,000,000 rows |
+| Do not use raw SQL `OFFSET` for large offsets | Use keyset/seek internally or a "deferred join"; `cursor` is an encoded keyset |
+| `total` | Exact count if ≤ 300 ms, otherwise return an estimate (`totalExact: false`) |
+| Request cancelled by the client | The server stops the query if the platform allows it |
+
+### 2.2 Selection sent to the server
+Bulk actions and file exports accept **one of two** shapes:
+
+```json
+{ "ids": ["a1", "a2"] }
+```
+```json
+{ "all": true, "q": "an", "filter": { "status": "active", "total": { "gte": 100 } }, "except": ["a7"] }
+```
+
+The second shape means "every row matching the filter at execution time, except `except`". The client never loads
+millions of ids. `filter` uses the same syntax as the list parameters, written as JSON.
+
+## 3. Errors
+
+Every error is returned as **RFC 9457 Problem Details** (`Content-Type: application/problem+json`):
+
+```json
+{
+  "type": "about:blank",
+  "status": 422,
+  "title": "Validation failed",
+  "errors": [
+    { "path": "/email", "code": "format", "params": { "format": "email" } },
+    { "path": "/lines/2/qty", "code": "minimum", "params": { "minimum": 1 } }
+  ]
+}
+```
+
+Contract-specific `code` values: `x-ui-relation` (child value does not belong to the parent value, e.g. a ward does not belong to the
+district), `x-ui-unique` (duplicate), `x-ui-range` (`from > to`, exceeds `maxSpanDays`).
+
+| Code | When | What kernway-ui does |
+|---|---|---|
+| 400 | Invalid parameters (sort/filter field not allowed…) | Shows a general error on the screen |
+| 401 | Not signed in / session expired | Emits the `ui-unauthorized` event for the app to handle |
+| 403 | Insufficient permissions | Shows a general error, without losing data being entered |
+| 404 | Record does not exist | The screen template's "not found" state |
+| 409 | The submitted `version` differs from the current `version` | Reports "someone else has edited this", keeps the data being entered, offers a reload |
+| 422 | Data violates the rules | Attaches each error to the correct field by `path` (JSON Pointer) |
+
+`code` uses the exact schema keyword name (`required`, `minimum`, `pattern`…) or the custom rule name
+(`x-ui-validate`). The client translates the message itself from `code` + `params`; the server's `message` is optional.
+
+## 4. Server-side validation
+
+The server must re-run the **same schema** the client uses. Two options, pick one:
+
+1. **JS server** (Node, Deno, Bun): import the `kernway-ui/schema` module directly (plain JS, no DOM),
+   call `validate(schema, data)` and return the result in the shape of section 3.
+2. **Server in another language**: implement its own validator for the set of keywords kernway-ui supports. That validator must
+   pass 100% of the test vectors in `conformance/` (each vector consists of a schema, data, and the list of expected
+   errors) to be considered compatible.
+
+Custom rules (`"x-ui-validate": "phone"`) are names; the server must register a function with the same name. A name without a function
+means the server refuses to start or refuses that schema; it must not be silently ignored.
+
+## 5. What the DB needs
+
+kernway-ui does not access the DB. The requirements below come from the API in section 2:
+
+| Requirement | Reason |
+|---|---|
+| A stable primary key, exposed by the API under the name `id` (number or string) | Detail URLs, row selection, bulk actions |
+| A `version` column (integer, incremented on every update) or equivalent (ETag) | Detecting concurrent edits → 409 |
+| An index for every `x-ui-sortable` / `x-ui-filterable` field | Server-side paginated lists must be fast |
+| `total` can be counted (an estimate is acceptable for very large tables, in which case also return `"totalExact": false`) | Pagination |
+| Column types match schema types: `money` stored as an integer in the smallest unit or as decimal, never float; `date` stored as a date without time; `datetime` stored in UTC | Avoids money discrepancies and time zone shifts |
+
+Generating DB tables from the schema or generating the schema from the DB is the backend's job; kernway-ui does not impose either.
+
+## 6. When the backend differs from the default shape
+
+Write a `ui-adapter` following the interface (TS):
+
+```ts
+interface UiAdapter {
+  list(resource: string, query: UiListQuery): Promise<UiPage>;
+  get(resource: string, id: UiId): Promise<UiRecord>;
+  create(resource: string, data: UiRecord): Promise<UiRecord>;
+  update(resource: string, id: UiId, data: UiRecord, version: number): Promise<UiRecord>;
+  remove(resource: string, id: UiId, version: number): Promise<void>;
+  action(resource: string, action: string, ids: UiId[]): Promise<UiActionResult>;
+}
+// Thrown errors must be UiError { status, errors: { path, code, params }[] } as in section 3.
+```
+
+The default REST adapter allows configuring the base URL, headers (e.g. a token), and a replacement `fetch` function.
+Authentication, sign-in, and token refresh are the app's job, not part of kernway-ui.
+
+## 7. Serving schemas from the server (optional, for server-driven UI)
+
+| Request | Response |
+|---|---|
+| `GET /ui-schemas/{name}` | `200 { "name": "contacts", "version": 3, "data": {...}, "ui": {...} }` |
+
+When the client encounters a `version` higher than the one it understands, it reports a clear error rather than rendering incorrectly. If this feature is not used,
+schemas are bundled with the app.
+
+## 8. Role-based permissions
+
+The app passes the current list of roles into `ui-context` (`{ roles: ["manager"] }`); the schema declares which fields,
+columns, and actions are hidden or read-only for which roles. This is only user experience: **the backend must still return 403/422**
+when a request exceeds permissions, even if the client has hidden it.
+
+## 9. Data export and long-running jobs
+
+| Request | Response |
+|---|---|
+| `POST /{resource}/export` body `{ "format": "xlsx", "columns": ["code","total"], "sort": "-total", "selection": {…section 2.2} , "locale": "de-DE" }` | `202 { "jobId": "j1" }` |
+| `GET /ui-jobs/{jobId}` | `200 { "status": "queued|running|done|failed|cancelled", "progress": 0.42, "result": { "url": "...", "expiresAt": "..." }, "error": {…section 3} }` |
+| `DELETE /ui-jobs/{jobId}` | `204` (cancel) |
+
+- Minimum `format`: `csv`, `tsv`, `json`, `xlsx`; `pdf` if the backend supports it (declared in
+  `GET /ui-capabilities`, section 10).
+- Money/date columns keep their number/date types in XLSX; CSV uses UTF-8 with a BOM.
+- Formula injection prevention: cells starting with `=`, `+`, `-`, `@`, tab, or CR are prefixed with `'`.
+- Export only the fields the caller has permission to view; permissions are checked when the job runs.
+- Download links expire and can only be downloaded by the user who created the job.
+- Large bulk actions (e.g. deleting 1 million rows) use the same job mechanism.
+- Data import (`ui-import`) uses the same job mechanism: `POST /{resource}/import` (multipart: file + column mapping
+  template + duplicate handling) → `202 { jobId }`; the job result has a `report` containing the number of successful rows and a
+  list of errors `{ row, path, code, params }`, downloadable as CSV.
+
+## 10. Backend capabilities (optional)
+
+`GET /ui-capabilities` → `{ "paging": ["pages","virtual","infinite"], "export": ["csv","xlsx","pdf"], "jobs": true }`.
+The client uses it to hide features the backend lacks (e.g. not showing "PDF"). Without this endpoint the
+client only uses what the schema declares.
+
+## 11. Server-side validation calls
+
+| Request | Response |
+|---|---|
+| `POST /{resource}/validate` body `{ "fields": ["/code"], "data": {...}, "id": "being edited (if any)" }` | `200 { "errors": [] }` or `200 { "errors": [{ "path": "/code", "code": "x-ui-unique" }] }` |
+
+Used for `x-ui-asyncValidate` (e.g. code must be unique). The client debounces and cancels stale requests. The server **must still
+re-check** on save; this endpoint is only for early feedback.
+
+## 12. Real time (optional)
+
+`GET /ui-events?resources=orders,customers` as Server-Sent Events. Each event:
+
+```
+event: change
+data: { "resource": "orders", "op": "create|update|delete", "id": "a1", "version": 8 }
+```
+
+The client only uses events to signal "new data available" or "the record being edited was changed by someone else"; the actual data
+is still loaded through the API in section 2. The server only sends events for records the listener has permission to view.
+
+## 13. File upload
+
+| Request | Response |
+|---|---|
+| `POST /ui-uploads` body `{ "name": "a.pdf", "size": 52428800, "type": "application/pdf" }` | `201 { "uploadId": "u1", "chunkSize": 5242880 }` |
+| `PUT /ui-uploads/{uploadId}/chunks/{index}` body = the chunk's bytes | `204` |
+| `GET /ui-uploads/{uploadId}` | `200 { "received": [0,1,2] }` (to resume after a network drop) |
+| `POST /ui-uploads/{uploadId}/complete` | `200 { "fileId": "f1", "url": "...", "size": ..., "type": "..." }` |
+
+- A file field in a record stores the `fileId`; it is returned as `{ "id": "f1", "name": "a.pdf", "url": "...", "size": ... }`.
+- The server checks the file type by content (does not trust the file extension) and enforces the same size limit as the schema.
+- Files smaller than `chunkSize` still go through this flow, with just one chunk.
+
+## 14. Dates and times
+
+- `date` is sent as `YYYY-MM-DD`; `time` as `HH:mm[:ss]`; `datetime` as ISO 8601 with `Z` (UTC).
+- Filtering by range: `filter[createdAt][gte]=…&filter[createdAt][lt]=…`. The client always sends a **half-open** range
+  `[from, to)`; the server does not add 1 day or 23:59:59 on its own.
+- The server stores `datetime` in UTC; it does not convert time zones when returning it.
+
+## 15. Contract test resources
+
+The test suite `api/contract.http` (run via `flows/contract.flow.yaml`) requires the backend to provide the two resources below,
+enabled only in the test environment. A backend that passes the whole suite is considered kernway-ui compatible.
+
+**`ui-conformance-items`**: starts with ≥ 10 records, ≥ 1 record with `status = "active"`.
+
+| Field | Type | Rules |
+|---|---|---|
+| `id` | string or number | key |
+| `code` | string | required, unique (`x-ui-unique`), `x-ui-sortable`, `x-ui-filterable` |
+| `name` | string | required, `maxLength` 100; **not** sortable/filterable (to test 400) |
+| `qty` | integer | `minimum` 0, `x-ui-filterable`, allows `aggregate=qty:sum` |
+| `status` | enum `active`, `archived` | `x-ui-filterable` |
+| `createdAt` | datetime | set by the server, `x-ui-sortable` |
+| `label` | string | derived by the server (e.g. `code — name`), used for `fields=id,label` |
+| `version` | integer | incremented on every update |
+
+The bulk action `archive` sets `status = "archived"` on the selected records.
+
+**`ui-conformance-big`**: same structure, **≥ 1,000,000 records**, read-only. Used to measure section 2.1.

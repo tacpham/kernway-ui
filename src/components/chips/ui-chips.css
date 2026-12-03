@@ -1,0 +1,49 @@
+/* ui-chips: tags and the input wrap inside one control-shaped box. */
+@layer ui.components {
+  .ui-chips__box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-1);
+    align-items: center;
+    block-size: auto;
+    min-block-size: var(--ui-control-height);
+    padding-block: var(--ui-space-1);
+    cursor: text;
+  }
+  .ui-chips__box:focus-within { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
+  .ui-chips__list { display: contents; list-style: none; margin: 0; padding: 0; }
+  .ui-chips__chip {
+    display: inline-flex;
+    gap: var(--ui-space-1);
+    align-items: center;
+    max-inline-size: 100%;
+    padding-inline: var(--ui-space-2) var(--ui-space-1);
+    background: color-mix(in oklch, var(--ui-color-primary) 12%, var(--ui-surface));
+    border-radius: var(--ui-radius-control);
+    overflow-wrap: anywhere;
+  }
+  .ui-chips__remove {
+    min-inline-size: calc(var(--ui-control-height) * 0.6);
+    min-block-size: calc(var(--ui-control-height) * 0.6);
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: var(--ui-radius-control);
+    font: inherit;
+    cursor: pointer;
+  }
+  .ui-chips__remove:hover { color: var(--ui-color-danger); }
+  .ui-chips__input {
+    flex: 1 1 6rem;
+    min-inline-size: 6rem;
+    min-block-size: calc(var(--ui-control-height) * 0.6);
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    font: inherit;
+    outline: none;
+  }
+  .ui-chips__box:has([aria-invalid="true"]) { border-color: var(--ui-color-danger); }
+}

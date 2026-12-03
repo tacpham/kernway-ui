@@ -1,0 +1,5 @@
+/* ui-date / ui-time / ui-datetime: the native control, sized like the others. */
+@layer ui.components {
+  .ui-date__input { font-variant-numeric: tabular-nums; }
+  .ui-date__input::-webkit-calendar-picker-indicator { cursor: pointer; }
+}

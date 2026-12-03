@@ -1,0 +1,11 @@
+{
+  "$comment": "gzip byte budgets (docs/spec/architecture.md 3.4). A group sums every matching file.",
+  "groups": [
+    { "name": "loader", "prefix": "dist/loader", "max": 3072 },
+    { "name": "core (reactive + form + data client + renderer)", "prefix": ["dist/core/", "dist/schema/", "dist/form/", "dist/data/", "dist/renderer/"], "max": 25600 },
+    { "name": "shared css (ui.css)", "prefix": "dist/styles/", "max": 8192 }
+  ],
+  "perFile": [
+    { "prefix": "dist/components/", "max": 8192 }
+  ]
+}

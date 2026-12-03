@@ -1,0 +1,162 @@
+# kernway-ui backend contract tests (docs/spec/backend-contract.md).
+# Run against the mock server (env "mock") or any backend that exposes the conformance
+# resources of contract section 15 (env "custom"). Requests depend on each other's captures:
+# run them in file order (flows/contract.flow.yaml does that and checks every result).
+
+### capabilities
+# @assert status == 200
+GET {{baseUrl}}/ui-capabilities
+
+### list-pages
+# @assert status == 200
+# @assert json.page == 1
+# @assert json.size <= 20
+# @assert json.items.length <= 20
+# @assert json.total >= 0
+GET {{baseUrl}}/{{resource}}?page=1&size=20
+
+### list-virtual
+# @assert status == 200
+# @assert json.items.length <= 100
+# @assert json.total >= 0
+GET {{baseUrl}}/{{resource}}?offset=0&limit=100
+
+### list-infinite-first
+# @assert status == 200
+# @assert json.items.length <= 2
+# @capture cursor = json.nextCursor
+GET {{baseUrl}}/{{resource}}?limit=2&sort=code
+
+### list-infinite-next
+# @assert status == 200
+GET {{baseUrl}}/{{resource}}?limit=2&sort=code&cursor={{cursor}}
+
+### list-sort-desc
+# @assert status == 200
+GET {{baseUrl}}/{{resource}}?page=1&size=5&sort=-createdAt,code
+
+### list-sort-not-allowed
+# name is neither x-ui-sortable nor x-ui-filterable: 400 problem details
+# @assert status == 400
+# @assert json.status == 400
+GET {{baseUrl}}/{{resource}}?sort=name
+
+### list-filter
+# @assert status == 200
+GET {{baseUrl}}/{{resource}}?filter[status]=active&filter[qty][gte]=0&q=a
+
+### list-aggregate
+# @assert status == 200
+# @assert json.aggregates.qty.sum >= 0
+GET {{baseUrl}}/{{resource}}?page=1&size=1&aggregate=qty:sum
+
+### create
+# @assert status == 201
+# @assert json.version >= 1
+# @capture id = json.id
+# @capture version = json.version
+# @capture code = json.code
+POST {{baseUrl}}/{{resource}}
+Content-Type: application/json
+
+{"code": "C-{{$uuid}}", "name": "Contract item", "qty": 3, "status": "active"}
+
+### create-invalid
+# missing required name, qty below minimum: 422 with JSON Pointer paths
+# @assert status == 422
+# @assert json.errors.length >= 2
+# @assert json.errors[0].path != null
+# @assert json.errors[0].code != null
+POST {{baseUrl}}/{{resource}}
+Content-Type: application/json
+
+{"code": "C-{{$uuid}}", "qty": -1, "status": "active"}
+
+### create-duplicate
+# @assert status == 422
+# @assert json.errors[0].code == "x-ui-unique"
+POST {{baseUrl}}/{{resource}}
+Content-Type: application/json
+
+{"code": "{{code}}", "name": "Duplicate", "qty": 1, "status": "active"}
+
+### get
+# @assert status == 200
+# @assert json.version == {{version}}
+GET {{baseUrl}}/{{resource}}/{{id}}
+
+### get-labels-by-ids
+# @assert status == 200
+# @assert json.items.length == 1
+GET {{baseUrl}}/{{resource}}?filter[id][in]={{id}}&fields=id,label
+
+### validate-unique
+# @assert status == 200
+# @assert json.errors[0].code == "x-ui-unique"
+POST {{baseUrl}}/{{resource}}/validate
+Content-Type: application/json
+
+{"fields": ["/code"], "data": {"code": "{{code}}"}}
+
+### update
+# @assert status == 200
+# @assert json.version > {{version}}
+# @capture newVersion = json.version
+PUT {{baseUrl}}/{{resource}}/{{id}}
+Content-Type: application/json
+
+{"code": "{{code}}", "name": "Contract item (edited)", "qty": 4, "status": "active", "version": {{version}}}
+
+### update-stale-version
+# @assert status == 409
+PUT {{baseUrl}}/{{resource}}/{{id}}
+Content-Type: application/json
+
+{"code": "{{code}}", "name": "Lost update", "qty": 5, "status": "active", "version": {{version}}}
+
+### bulk-action-by-filter
+# @assert status == 200 || status == 202
+POST {{baseUrl}}/{{resource}}/actions/archive
+Content-Type: application/json
+
+{"all": true, "filter": {"code": "{{code}}"}, "except": []}
+
+### get-after-bulk
+# the bulk action changed the record: read its current version back
+# @assert status == 200
+# @assert json.status == "archived"
+# @capture finalVersion = json.version
+GET {{baseUrl}}/{{resource}}/{{id}}
+
+### export
+# @assert status == 202
+# @capture jobId = json.jobId
+POST {{baseUrl}}/{{resource}}/export
+Content-Type: application/json
+
+{"format": "csv", "columns": ["code", "name", "qty"], "sort": "code", "selection": {"all": true, "filter": {}}, "locale": "de-DE"}
+
+### export-job
+# @assert status == 200
+# @assert json.status != null
+GET {{baseUrl}}/ui-jobs/{{jobId}}
+
+### delete-stale-version
+# @assert status == 409
+DELETE {{baseUrl}}/{{resource}}/{{id}}?version={{version}}
+
+### delete
+# @assert status == 204
+DELETE {{baseUrl}}/{{resource}}/{{id}}?version={{finalVersion}}
+
+### get-deleted
+# @assert status == 404
+GET {{baseUrl}}/{{resource}}/{{id}}
+
+### big-block-far
+# Contract 2.1: one block of 100 rows deep in a 1,000,000-row resource, p95 <= 300 ms.
+# @assert status == 200
+# @assert json.items.length == 100
+# @assert json.total >= 1000000
+# @load users=10 duration=20s rampup=5s
+GET {{baseUrl}}/{{bigResource}}?offset=900000&limit=100&sort=-createdAt

@@ -1,0 +1,421 @@
+[
+  {
+    "description": "from ≤ to",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "period": {
+          "x-ui-range": {}
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "ordered dates",
+        "data": {
+          "period": {
+            "from": "2026-01-01",
+            "to": "2026-02-01"
+          }
+        },
+        "errors": []
+      },
+      {
+        "description": "same day",
+        "data": {
+          "period": {
+            "from": "2026-01-01",
+            "to": "2026-01-01"
+          }
+        },
+        "errors": []
+      },
+      {
+        "description": "reversed",
+        "data": {
+          "period": {
+            "from": "2026-02-01",
+            "to": "2026-01-01"
+          }
+        },
+        "errors": [
+          {
+            "path": "/period",
+            "code": "x-ui-range",
+            "params": {
+              "rule": "order"
+            }
+          }
+        ]
+      },
+      {
+        "description": "ordered date-times",
+        "data": {
+          "period": {
+            "from": "2026-01-01T10:00:00Z",
+            "to": "2026-01-01T10:00:01Z"
+          }
+        },
+        "errors": []
+      },
+      {
+        "description": "reversed date-times",
+        "data": {
+          "period": {
+            "from": "2026-01-01T10:00:01Z",
+            "to": "2026-01-01T10:00:00Z"
+          }
+        },
+        "errors": [
+          {
+            "path": "/period",
+            "code": "x-ui-range",
+            "params": {
+              "rule": "order"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "both ends required unless openEnded",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "period": {
+          "x-ui-range": {}
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "no to",
+        "data": {
+          "period": {
+            "from": "2026-01-01"
+          }
+        },
+        "errors": [
+          {
+            "path": "/period/to",
+            "code": "required"
+          }
+        ]
+      },
+      {
+        "description": "no ends",
+        "data": {
+          "period": {}
+        },
+        "errors": [
+          {
+            "path": "/period/from",
+            "code": "required"
+          },
+          {
+            "path": "/period/to",
+            "code": "required"
+          }
+        ]
+      },
+      {
+        "description": "no period at all is fine",
+        "data": {},
+        "errors": []
+      }
+    ]
+  },
+  {
+    "description": "openEnded",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "period": {
+          "x-ui-range": {
+            "openEnded": true
+          }
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "from only",
+        "data": {
+          "period": {
+            "from": "2026-01-01"
+          }
+        },
+        "errors": []
+      },
+      {
+        "description": "to only",
+        "data": {
+          "period": {
+            "to": "2026-01-01"
+          }
+        },
+        "errors": []
+      },
+      {
+        "description": "none",
+        "data": {
+          "period": {}
+        },
+        "errors": []
+      }
+    ]
+  },
+  {
+    "description": "maxSpanDays (half-open: to is exclusive)",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "period": {
+          "x-ui-range": {
+            "maxSpanDays": 31
+          }
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "31 days",
+        "data": {
+          "period": {
+            "from": "2026-01-01",
+            "to": "2026-02-01"
+          }
+        },
+        "errors": []
+      },
+      {
+        "description": "32 days",
+        "data": {
+          "period": {
+            "from": "2026-01-01",
+            "to": "2026-02-02"
+          }
+        },
+        "errors": [
+          {
+            "path": "/period",
+            "code": "x-ui-range",
+            "params": {
+              "rule": "maxSpanDays",
+              "maxSpanDays": 31
+            }
+          }
+        ]
+      },
+      {
+        "description": "31 days and a second",
+        "data": {
+          "period": {
+            "from": "2026-01-01T00:00:00Z",
+            "to": "2026-02-01T00:00:01Z"
+          }
+        },
+        "errors": [
+          {
+            "path": "/period",
+            "code": "x-ui-range",
+            "params": {
+              "rule": "maxSpanDays",
+              "maxSpanDays": 31
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "min and max",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "period": {
+          "x-ui-range": {
+            "min": "2020-01-01",
+            "max": "2030-01-01"
+          }
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "inside",
+        "data": {
+          "period": {
+            "from": "2021-01-01",
+            "to": "2022-01-01"
+          }
+        },
+        "errors": []
+      },
+      {
+        "description": "before min",
+        "data": {
+          "period": {
+            "from": "2019-12-31",
+            "to": "2020-06-01"
+          }
+        },
+        "errors": [
+          {
+            "path": "/period/from",
+            "code": "x-ui-range",
+            "params": {
+              "rule": "min",
+              "min": "2020-01-01"
+            }
+          }
+        ]
+      },
+      {
+        "description": "after max",
+        "data": {
+          "period": {
+            "from": "2029-01-01",
+            "to": "2030-01-02"
+          }
+        },
+        "errors": [
+          {
+            "path": "/period/to",
+            "code": "x-ui-range",
+            "params": {
+              "rule": "max",
+              "max": "2030-01-01"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "description": "min from another field",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "period": {
+          "x-ui-range": {
+            "min": {
+              "$field": "/start"
+            }
+          }
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "after start",
+        "data": {
+          "start": "2026-03-01",
+          "period": {
+            "from": "2026-03-02",
+            "to": "2026-04-01"
+          }
+        },
+        "errors": []
+      },
+      {
+        "description": "before start",
+        "data": {
+          "start": "2026-03-01",
+          "period": {
+            "from": "2026-02-01",
+            "to": "2026-04-01"
+          }
+        },
+        "errors": [
+          {
+            "path": "/period/from",
+            "code": "x-ui-range",
+            "params": {
+              "rule": "min",
+              "min": "2026-03-01"
+            }
+          }
+        ]
+      },
+      {
+        "description": "start empty: no bound",
+        "data": {
+          "period": {
+            "from": "1999-01-01",
+            "to": "2000-01-01"
+          }
+        },
+        "errors": []
+      }
+    ]
+  },
+  {
+    "description": "ends must be dates",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "period": {
+          "x-ui-range": {}
+        }
+      }
+    },
+    "tests": [
+      {
+        "description": "text",
+        "data": {
+          "period": {
+            "from": "soon",
+            "to": "2026-01-01"
+          }
+        },
+        "errors": [
+          {
+            "path": "/period/from",
+            "code": "format",
+            "params": {
+              "format": "date-time"
+            }
+          }
+        ]
+      },
+      {
+        "description": "not an object",
+        "data": {
+          "period": "2026-01-01"
+        },
+        "errors": [
+          {
+            "path": "/period",
+            "code": "type",
+            "params": {
+              "type": "object"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

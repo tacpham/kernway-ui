@@ -1,0 +1,15 @@
+{
+  "project": {
+    "modules": [
+      {
+        "name": ".",
+        "path": ".",
+        "app": true,
+        "packaging": ""
+      }
+    ],
+    "buildTool": "npm",
+    "frameworks": [],
+    "compose": null
+  }
+}

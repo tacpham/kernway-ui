@@ -1,0 +1,11 @@
+/* ui.css: what every page with kernway-ui needs once (architecture.md 7.6). Component styles are
+   added beside it; until the style build (tools/build-styles.ts) embeds them in their JS, link them. */
+@layer ui.reset, ui.tokens, ui.base, ui.shared, ui.components, ui.utilities;
+@import url("./tokens/primitives.css");
+@import url("./themes/light.css");
+@import url("./themes/dark.css");
+@import url("./themes/high-contrast.css");
+@import url("./shared/base.css");
+@import url("./shared/focus.css");
+@import url("./shared/control.css");
+@import url("./shared/field-frame.css");

@@ -1,0 +1,71 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Tests: current file",
+      "type": "node",
+      "request": "launch",
+      "program": "${file}",
+      "runtimeArgs": [
+        "--test",
+        "--test-reporter=spec"
+      ],
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Tests: all",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--test",
+        "--test-reporter=spec",
+        "test/"
+      ],
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Mock server",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/examples/mock-server/server.ts",
+      "args": [
+        "--port",
+        "4100",
+        "--seed",
+        "42"
+      ],
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Lint CLI: examples",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/cli/lint.ts",
+      "args": [
+        "examples/"
+      ],
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "npm dev",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run-script",
+        "dev"
+      ]
+    },
+    {
+      "name": "npm test",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run-script",
+        "test"
+      ]
+    }
+  ]
+}

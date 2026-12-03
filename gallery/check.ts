@@ -1,0 +1,118 @@
+// In-page checker (?check=1). Runs inside the gallery page and writes its findings into the
+// role="status" region, one line each, so a flow reads them with reins_snapshot:
+//   "ui-check: fail <rule>: <message>"   per problem
+//   "ui-check: done (<n> problem(s))"   always last
+// Rules: accessible names, duplicate ids, target size, content wider than the frame, clipped text,
+// content spilling out of its box,
+// runtime errors.
+
+export interface UiCheckProblem { rule: string; message: string }
+
+const INTERACTIVE = [
+  "button", "a[href]", "input:not([type=hidden])", "select", "textarea", "summary",
+  '[role="button"]', '[role="checkbox"]', '[role="radio"]', '[role="tab"]', '[role="menuitem"]',
+  '[role="option"]', '[role="switch"]', '[role="slider"]', '[role="combobox"]', '[role="textbox"]',
+  '[role="gridcell"]', '[role="link"]', '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
+const errors: string[] = [];
+
+/** Starts collecting uncaught errors; call before the page renders. */
+export function watchErrors(): void {
+  addEventListener("error", (e) => errors.push(e.message));
+  addEventListener("unhandledrejection", (e) => errors.push(String(e.reason)));
+}
+
+function visible(el: Element): boolean {
+  if (el.closest("[hidden],[inert],[aria-hidden=true]")) return false;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 || r.height > 0;
+}
+
+function describe(el: Element): string {
+  const id = el.id ? `#${el.id}` : "";
+  const role = el.getAttribute("role");
+  return `<${el.localName}${id}${role ? ` role=${role}` : ""}>`;
+}
+
+/** Approximate accessible name (accname 1.2 order, the parts that matter for controls). */
+export function accessibleName(el: Element): string {
+  const labelledby = el.getAttribute("aria-labelledby");
+  if (labelledby) {
+    const text = labelledby.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ").trim();
+    if (text) return text;
+  }
+  const label = el.getAttribute("aria-label")?.trim();
+  if (label) return label;
+  if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) {
+    const text = [...(el.labels ?? [])].map((l) => l.textContent ?? "").join(" ").trim();
+    if (text) return text;
+    if (el instanceof HTMLInputElement && ["button", "submit", "reset"].includes(el.type) && el.value) return el.value;
+  }
+  const content = (el.textContent ?? "").trim();
+  if (content && !(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)) return content;
+  // Name from content also takes the names of controls inside (a grid cell holding a labelled checkbox).
+  const inner = [...el.querySelectorAll("[aria-label], [aria-labelledby]")].map((c) => accessibleName(c)).join(" ").trim();
+  if (inner) return inner;
+  const alt = el.querySelector("img[alt]")?.getAttribute("alt")?.trim();
+  if (alt) return alt;
+  return el.getAttribute("title")?.trim() || el.getAttribute("placeholder")?.trim() || "";
+}
+
+export function check(frame: HTMLElement): UiCheckProblem[] {
+  const out: UiCheckProblem[] = [];
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const minTarget = coarse ? 44 : 24;
+
+  for (const el of frame.querySelectorAll(INTERACTIVE)) {
+    if (!visible(el)) continue;
+    if (!accessibleName(el)) out.push({ rule: "name", message: `${describe(el)} has no accessible name` });
+    const r = el.getBoundingClientRect();
+    const inline = el.localName === "a" && el.closest("p,li,td");
+    if (!inline && (r.width < minTarget || r.height < minTarget)) {
+      out.push({ rule: "target-size", message: `${describe(el)} is ${Math.round(r.width)}x${Math.round(r.height)}, needs ${minTarget}x${minTarget}${coarse ? " (touch)" : ""}` });
+    }
+  }
+
+  const ids = new Map<string, number>();
+  for (const el of document.querySelectorAll("[id]")) ids.set(el.id, (ids.get(el.id) ?? 0) + 1);
+  for (const [id, n] of ids) if (n > 1) out.push({ rule: "duplicate-id", message: `id "${id}" is used ${n} times` });
+
+  if (frame.scrollWidth > frame.clientWidth + 1) {
+    out.push({ rule: "overflow", message: `content is ${frame.scrollWidth}px wide in a ${frame.clientWidth}px frame` });
+  }
+
+  for (const el of frame.querySelectorAll<HTMLElement>("*")) {
+    if (!visible(el)) continue;
+    const style = getComputedStyle(el);
+    const clips = style.overflowX === "hidden" || style.overflowX === "clip";
+    // Text for screen readers only (clipped to nothing on purpose) is not cut-off text.
+    const srOnly = style.clipPath === "inset(50%)";
+    if (clips && !srOnly) {
+      if (el.scrollWidth > el.clientWidth + 1 && style.textOverflow !== "ellipsis") {
+        out.push({ rule: "clipped", message: `${describe(el)} cuts its content without an ellipsis` });
+      }
+      continue;
+    }
+    // Text that does not fit the content box (scrollWidth misses this on buttons and inputs).
+    // Inline boxes have no clientWidth; their line box is checked through the block around them.
+    if (style.display === "inline" || style.overflowX !== "visible" || ![...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())) continue;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const text = range.getBoundingClientRect().width;
+    const box = el.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd);
+    if (text > box + 1) {
+      out.push({ rule: "spill", message: `${describe(el)} text is ${Math.round(text)}px wide, its box ${Math.round(box)}px` });
+    }
+  }
+
+  for (const e of errors) out.push({ rule: "runtime", message: e });
+  return out;
+}
+
+export function writeReport(status: HTMLElement, problems: UiCheckProblem[]): void {
+  status.hidden = false;
+  const lines = problems.map((p) => `ui-check: fail ${p.rule}: ${p.message}`);
+  lines.push(`ui-check: done (${problems.length} problem(s))`);
+  status.replaceChildren(...lines.map((text) => Object.assign(document.createElement("p"), { textContent: text })));
+}

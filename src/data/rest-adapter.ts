@@ -1,0 +1,83 @@
+/**
+ * `ui-adapter-rest`: the default adapter, speaking the HTTP shape of backend-contract.md 2.
+ * Auth is the app's: pass `headers` (a function, so a fresh token goes on every call) or `fetch`.
+ */
+import { UiProblem } from "../core/problem.ts";
+import type { UiError } from "../schema/types.ts";
+import type { UiAdapter, UiCallOptions, UiFilter, UiId, UiListQuery, UiPage, UiRecord } from "./types.ts";
+
+export interface UiRestOptions {
+  baseUrl: string;
+  headers?: () => Record<string, string>;
+  fetch?: typeof fetch;
+  /** Called on 401 before the error is thrown (the app signs in again). */
+  onUnauthorized?: () => void;
+}
+
+/** The query string of a list call, in the contract's form (`filter[total][gte]=100`). */
+export function listParams(query: UiListQuery): URLSearchParams {
+  const p = new URLSearchParams();
+  const put = (k: string, v: unknown): void => {
+    if (v !== undefined && v !== null && v !== "") p.append(k, Array.isArray(v) ? v.join(",") : String(v));
+  };
+  put("page", query.page);
+  put("size", query.size);
+  put("offset", query.offset);
+  put("limit", query.limit);
+  put("sort", query.sort);
+  put("q", query.q);
+  put("fields", query.fields);
+  for (const [field, cond] of Object.entries(query.filter ?? ({} as UiFilter))) {
+    if (cond !== null && typeof cond === "object" && !Array.isArray(cond)) {
+      for (const [op, arg] of Object.entries(cond)) put(`filter[${field}][${op}]`, arg);
+    } else put(`filter[${field}]`, cond);
+  }
+  return p;
+}
+
+export class UiRestAdapter implements UiAdapter {
+  readonly #o: UiRestOptions;
+
+  constructor(opts: UiRestOptions) {
+    this.#o = { ...opts, baseUrl: opts.baseUrl.replace(/\/+$/, "") };
+  }
+
+  async #call(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<unknown> {
+    const f = this.#o.fetch ?? fetch;
+    const init: RequestInit = { method, headers: { accept: "application/json", ...(body !== undefined ? { "content-type": "application/json" } : {}), ...this.#o.headers?.() } };
+    if (body !== undefined) init.body = JSON.stringify(body);
+    if (signal) init.signal = signal;
+    const res = await f(`${this.#o.baseUrl}${path}`, init);
+    if (res.status === 204) return undefined;
+    const text = await res.text();
+    let json: unknown;
+    try {
+      json = text ? JSON.parse(text) : undefined;
+    } catch {
+      json = undefined;
+    }
+    if (!res.ok) {
+      if (res.status === 401) this.#o.onUnauthorized?.();
+      const problem = (json ?? {}) as { title?: string; errors?: UiError[] };
+      throw new UiProblem(res.status, Array.isArray(problem.errors) ? problem.errors : [], problem.title ?? res.statusText);
+    }
+    return json;
+  }
+
+  list(resource: string, query: UiListQuery = {}, opts: UiCallOptions = {}): Promise<UiPage> {
+    const qs = listParams(query).toString();
+    return this.#call("GET", `/${resource}${qs ? `?${qs}` : ""}`, undefined, opts.signal) as Promise<UiPage>;
+  }
+  get(resource: string, id: UiId, opts: UiCallOptions = {}): Promise<UiRecord> {
+    return this.#call("GET", `/${resource}/${encodeURIComponent(String(id))}`, undefined, opts.signal) as Promise<UiRecord>;
+  }
+  create(resource: string, data: UiRecord): Promise<UiRecord> {
+    return this.#call("POST", `/${resource}`, data) as Promise<UiRecord>;
+  }
+  update(resource: string, id: UiId, data: UiRecord, version: number): Promise<UiRecord> {
+    return this.#call("PUT", `/${resource}/${encodeURIComponent(String(id))}`, { ...data, version }) as Promise<UiRecord>;
+  }
+  async remove(resource: string, id: UiId, version: number): Promise<void> {
+    await this.#call("DELETE", `/${resource}/${encodeURIComponent(String(id))}?version=${version}`);
+  }
+}

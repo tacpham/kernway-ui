@@ -1,0 +1,117 @@
+// ui-table over an in-memory backend with latency (components.md 2, mode `pages`): server-side
+// sort / search / column filters, multi-select with "select all matching", rows as links.
+import { UiDataClient } from "../../src/data/client.ts";
+import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
+import type { UiSchema } from "../../src/schema/types.ts";
+import { UiTable } from "../../src/components/table/ui-table.ts";
+
+const names = ["Ann Lee", "Ben Moore", "Cara Park", "Dan Reed", "Eva Shaw", "Finn Young", "Gail Lee", "Hugo Moore", "Iris Park", "Jack Reed", "Kim Shaw", "Leo Young"];
+const statuses = ["new", "paid", "shipped", "cancelled"];
+const orders = Array.from({ length: 237 }, (_, i) => {
+  const n = i + 1;
+  const day = 1 + ((n * 7) % 28);
+  return {
+    id: n,
+    code: `ORD-${String(n).padStart(4, "0")}`,
+    customer: names[(n * 5) % names.length] as string,
+    orderedOn: `2026-${String(1 + (n % 11)).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+    total: ((n * 7919) % 500) * 10000 + 50000,
+    status: statuses[(n * 3) % statuses.length] as string,
+    paid: n % 3 !== 0,
+  };
+});
+
+export const ordersSchema: UiSchema = {
+  type: "object",
+  resource: "orders",
+  "x-ui-table": {
+    selection: "multi",
+    detailRoute: "#/orders/{id}",
+    pageSize: 10,
+    rowActions: [
+      { name: "edit", label: "ui.action.edit" },
+      { name: "duplicate", label: "ui.action.duplicate" },
+      { type: "separator" },
+      { name: "delete", label: "ui.action.delete", danger: true, confirm: true, roles: ["manager"] },
+    ],
+    bulkActions: ["export", "delete"],
+    url: true,
+  },
+  properties: {
+    code: { title: "Code", type: "string", "x-ui-sortable": true, "x-ui-filterable": "text" },
+    customer: { title: "Customer", type: "string", "x-ui-sortable": true, "x-ui-filterable": "text" },
+    orderedOn: { title: "Ordered on", type: "string", format: "date", "x-ui-sortable": true },
+    total: { title: "Total", type: "number", widget: "money", "x-ui-sortable": true },
+    status: { title: "Status", enum: statuses, "x-ui-options": { labels: { new: "New", paid: "Paid", shipped: "Shipped", cancelled: "Cancelled" } } },
+    paid: { title: "Paid", type: "boolean" },
+  },
+} as UiSchema;
+
+export function render(frame: HTMLElement): void {
+  const log = document.createElement("p");
+  log.className = "gallery-log";
+  log.setAttribute("aria-label", "Last request");
+  // Requests sent and cancelled (acceptance T2: 5 characters typed → 1 request; the old one cancelled).
+  // `?latency=2000` slows the fake server so a second change lands while the first is still out.
+  const counts = document.createElement("p");
+  counts.className = "gallery-log";
+  counts.setAttribute("aria-label", "Request count");
+  let sent = 0;
+  let cancelled = 0;
+  const show = (): void => void (counts.textContent = `requests: ${sent}, cancelled: ${cancelled}`);
+  show();
+  const db = new UiMemoryAdapter({ orders }, {
+    latency: Number(new URLSearchParams(location.search).get("latency")) || 300,
+    onRequest: (c) => {
+      sent++;
+      c.signal?.addEventListener("abort", () => {
+        cancelled++;
+        show();
+      });
+      show();
+      const q = c.query ?? {};
+      log.textContent = `GET /${c.resource} ${q.offset !== undefined ? `offset=${q.offset} limit=${q.limit}` : `page=${q.page ?? 1} size=${q.size ?? ""}`}${q.sort ? ` sort=${q.sort}` : ""}${q.q ? ` q=${q.q}` : ""}${q.filter ? ` filter=${JSON.stringify(q.filter)}` : ""}`;
+    },
+  });
+  const table = new UiTable();
+  table.data = new UiDataClient(db);
+  table.schema = ordersSchema;
+  const picked = document.createElement("pre");
+  picked.className = "gallery-json";
+  picked.setAttribute("aria-label", "Selection sent to the server");
+  picked.tabIndex = 0;
+  picked.textContent = "{}";
+  table.addEventListener("ui-selection-change", (e) => (picked.textContent = JSON.stringify((e as CustomEvent).detail, null, 2)));
+  table.addEventListener("ui-bulk-action", (e) => {
+    const d = (e as CustomEvent<{ name: string; count: number; request: unknown }>).detail;
+    picked.textContent = `bulk ${d.name} on ${d.count} rows: ${JSON.stringify(d.request)}`;
+  });
+  table.addEventListener("ui-row-action", (e) => {
+    const d = (e as CustomEvent<{ name: string; id: unknown }>).detail;
+    picked.textContent = `action ${d.name} on ${String(d.id)}`;
+  });
+  table.addEventListener("ui-row-open", (e) => {
+    e.preventDefault();
+    picked.textContent = `open ${(e as CustomEvent<{ href: string }>).detail.href}`;
+  });
+  // Pages or infinite scroll (by offset), switchable while the table is on screen.
+  const modes = document.createElement("div");
+  modes.className = "gallery-modes";
+  modes.setAttribute("role", "group");
+  modes.setAttribute("aria-label", "Loading mode");
+  const initial = new URLSearchParams(location.search).get("mode") === "infinite" ? "infinite" : "pages";
+  table.mode = initial;
+  for (const [mode, label] of [["pages", "Pages"], ["infinite", "Infinite scroll"]] as const) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ui-table__page";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", String(mode === initial));
+    b.addEventListener("click", () => {
+      table.mode = mode;
+      for (const x of modes.children) x.setAttribute("aria-pressed", String(x === b));
+    });
+    modes.append(b);
+  }
+  frame.append(modes, table, log, counts, picked);
+}

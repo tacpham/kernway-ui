@@ -1,0 +1,63 @@
+kernway-flow: 1
+name: Gallery smoke (Chrome)
+description: >
+  Opens the component gallery in Chrome through Reins. Every page, in 3 themes and 7 widths: reads
+  the accessibility tree (what a screen reader sees) and the report of the in-page checker
+  (?check=1: a11y, overflow, clipped text, touch targets), and keeps a screenshot. Catches pages
+  that fail to render, unnamed controls, layouts that break at a width, and visual changes.
+tags: [ui, a11y, visual, responsive]
+
+inputs:
+  base: { type: string, default: "http://127.0.0.1:4200" }
+  widths: { type: list, default: [320, 375, 768, 1024, 1440, 1920, 2560] }
+
+data:
+  pages: { file: data/gallery-pages.json }
+
+setup:
+  - name: Serve the gallery and the mock server
+    tool: run_task
+    args: { command: "npm run dev" }
+  - wait: { tool: http_run, args: { method: GET, url: "${inputs.base}/" }, save: { s: "$.status" }, until: s == 200 }
+    timeout: 60s
+
+steps:
+  - tool: reins_open
+    args: { url: "${inputs.base}/" }
+  - foreach: ${data.pages}
+    as: page
+    steps:
+      - foreach: ["light", "dark", "high-contrast"]
+        as: theme
+        steps:
+          - foreach: ${inputs.widths}
+            as: width
+            steps:
+              - tool: reins_navigate
+                args: { url: "${inputs.base}/gallery/${page.component}?theme=${theme}&width=${width}&check=1" }
+              - tool: reins_wait
+                args: { text: "ui-check: done", timeout: 10000 }
+              - tool: reins_snapshot
+                save: { tree: "$" }
+              - name: Read the page's own checks and unnamed controls
+                script: |
+                  const text = typeof tree === "string" ? tree : JSON.stringify(tree).replaceAll('\\"', '"');
+                  const lines = text.split(/\\n|\n/);
+                  const roles = ["button", "textbox", "combobox", "checkbox", "radio", "gridcell", "menuitem", "option", "tab", "switch", "slider"];
+                  const unnamed = lines.filter(l => roles.some(r => l.includes(`] ${r} ""`) || l.trimEnd().endsWith(`] ${r}`)));
+                  const problems = lines.filter(l => l.includes("ui-check: fail"));
+                  const runtime = lines.filter(l => /UI\d{4}/.test(l));
+                  return { unnamed, problems, runtime };
+                save: { found: result }
+              - check: found.runtime.length == 0
+                message: "${page.component} ${theme} ${width}px: runtime error ${found.runtime.join(' | ')}"
+              - check: found.unnamed.length == 0
+                message: "${page.component} ${theme} ${width}px: no accessible name on ${found.unnamed.join(' | ')}"
+              - check: found.problems.length == 0
+                message: "${page.component} ${theme} ${width}px: ${found.problems.join(' | ')}"
+              - tool: reins_screenshot
+                save: { shot: "$" }
+
+# The tab stays open for the person to look at; the next run opens a new one.
+finally:
+  - tool: run_stop

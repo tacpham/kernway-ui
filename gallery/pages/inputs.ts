@@ -1,0 +1,41 @@
+// The value widgets on one form: money, percent, date, time, date-time (in a fixed zone and in the
+// browser's), chips (free and from a list), search. The JSON shows what each stores.
+import type { UiSchema } from "../../src/schema/types.ts";
+import { effect } from "../../src/core/signal.ts";
+import { UiFormElement } from "../../src/components/form/ui-form.ts";
+
+export const inputs: UiSchema = {
+  type: "object",
+  required: ["startsOn"],
+  properties: {
+    q: { title: "Search", type: "string", widget: "search", description: "The value follows typing after a 300 ms pause." },
+    price: { title: "Price", type: "number", widget: "money", minimum: 0, "x-ui-options": { currency: "EUR" } },
+    discount: { title: "Discount", type: "number", widget: "percent", minimum: 0, maximum: 100, "x-ui-options": { fractionDigits: 1 } },
+    startsOn: { title: "Starts on", type: "string", format: "date", "x-ui-options": { min: "2026-01-01", max: "2027-12-31" } },
+    opensAt: { title: "Opens at", type: "string", format: "time" },
+    meeting: { title: "Meeting", type: "string", format: "date-time", "x-ui-timezone": "Europe/Berlin", description: "Shown in Berlin time, stored in UTC." },
+    remindAt: { title: "Reminder", type: "string", format: "date-time", description: "Shown in this browser's time zone." },
+    tags: { title: "Tags", type: "array", items: { type: "string" }, maxItems: 6, description: "Enter or a comma adds a tag; paste a list to add several." },
+    colors: {
+      title: "Colors",
+      type: "array",
+      items: { type: "string", enum: ["red", "green", "blue", "black"], "x-ui-options": { labels: { red: "Red", green: "Green", blue: "Blue", black: "Black" } } },
+      uniqueItems: true,
+    },
+  },
+} as UiSchema;
+
+export function render(frame: HTMLElement): void {
+  const form = new UiFormElement();
+  form.schema = inputs;
+  form.value = { price: 1234.5, discount: 12.5, startsOn: "2026-12-02", opensAt: "09:30", meeting: "2026-12-02T13:00:00.000Z", tags: ["urgent", "wholesale"], colors: ["blue"] };
+  form.save = async (data) => data;
+  const out = document.createElement("pre");
+  out.className = "gallery-json";
+  out.setAttribute("aria-label", "Stored values as JSON");
+  out.tabIndex = 0;
+  frame.append(form, out);
+  effect(() => {
+    out.textContent = JSON.stringify(form.form.value.value, null, 2);
+  });
+}

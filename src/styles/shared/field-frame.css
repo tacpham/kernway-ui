@@ -1,0 +1,36 @@
+/* field-frame: label, required mark, hint, error around any widget (architecture.md 7.4). */
+@layer ui.shared {
+  .ui-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-1);
+    min-inline-size: 0;
+  }
+  /* hidden (x-ui-visibleWhen false) must win over the display above. */
+  .ui-field[hidden] { display: none; }
+  .ui-field__label { font-weight: var(--ui-weight-strong); font-size: var(--ui-font-size-2); }
+  .ui-field__required { color: var(--ui-color-danger); }
+  .ui-field__hint { color: var(--ui-text-muted); font-size: var(--ui-font-size-1); }
+  .ui-field__error { color: var(--ui-color-danger); font-size: var(--ui-font-size-1); }
+  .ui-field__error:empty { display: none; }
+
+  /* choices: checkbox row and radio options; the whole row is the target. */
+  .ui-checkbox__row, .ui-radio-group__option {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    min-block-size: var(--ui-control-height);
+    cursor: pointer;
+  }
+  .ui-checkbox__input, .ui-radio-group__input {
+    inline-size: var(--ui-check-size);
+    block-size: var(--ui-check-size);
+    margin: 0;
+    accent-color: var(--ui-color-primary);
+    flex: none;
+  }
+  .ui-checkbox__input[aria-invalid="true"] { outline: var(--ui-border-width) solid var(--ui-color-danger); }
+  .ui-radio-group__set { display: flex; flex-wrap: wrap; column-gap: var(--ui-space-4); }
+  .ui-radio-group__set > .ui-field__label { inline-size: 100%; margin-block-end: var(--ui-space-1); }
+  .ui-radio-group__set:disabled .ui-radio-group__option { cursor: not-allowed; opacity: 0.6; }
+}

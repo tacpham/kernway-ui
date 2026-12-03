@@ -1,0 +1,4 @@
+/* ui-percent: numbers line up on the end. */
+@layer ui.components {
+  .ui-percent__input { text-align: end; font-variant-numeric: tabular-nums; }
+}

@@ -1,0 +1,8 @@
+# Written by kernway: personal state, captured logs, agent chats, coverage data and passwords stay out of Git.
+workspace.json
+agent.json
+logs/
+agent/
+coverage/
+index/
+connections.private.json

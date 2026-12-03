@@ -1,0 +1,29 @@
+/* Reset and base, only inside ui-* elements: the app's own CSS is never touched. */
+@layer ui.reset {
+  :where(.ui-field, .ui-form) :where(*, *::before, *::after) { box-sizing: border-box; }
+  :where(.ui-field, .ui-form) :where(p, fieldset, legend) { margin: 0; padding: 0; }
+  :where(.ui-field, .ui-form) :where(fieldset) { border: 0; min-inline-size: 0; }
+  :where(.ui-field, .ui-form) :where(input, textarea, button) { font: inherit; color: inherit; }
+}
+@layer ui.base {
+  :where(.ui-form, .ui-field) {
+    font-family: var(--ui-font-family);
+    font-size: var(--ui-font-size-3);
+    line-height: var(--ui-line-height);
+    color: var(--ui-text);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.ui-field, .ui-form) :where(*) { transition-duration: 0s; }
+  }
+}
+@layer ui.shared {
+  /* Read by screen readers, not shown (a column header for icon buttons). */
+  .ui-visually-hidden {
+    position: absolute;
+    inline-size: var(--ui-border-width);
+    block-size: var(--ui-border-width);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

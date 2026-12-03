@@ -1,0 +1,56 @@
+kernway-flow: 1
+name: Dev check
+description: >
+  The check to run before every commit: schema lint, type check, unit tests with V8 coverage
+  (thresholds of acceptance Q7), bundle budgets, then the backend contract. Works from W1 on,
+  once package.json defines the scripts below (docs/plan/dev-test.md).
+tags: [dev, regression, ci]
+
+inputs:
+  # Turn on once the mock server exists (W1, G1).
+  contract: { type: bool, default: false }
+  # Folders held to 90% line coverage (Q7: schema + form; core too).
+  core_paths: { type: list, default: ["src/core", "src/schema", "src/form"] }
+
+steps:
+  - name: Lint schemas, tokens, naming (kernway-ui lint)
+    tool: run_task
+    args: { command: "npm run lint", wait: true }
+    save: { lint: "$" }
+  - check: lint.success
+    message: "${lint.output_tail}"
+
+  - name: Type check
+    tool: run_task
+    args: { command: "npm run typecheck", wait: true }
+    save: { tsc: "$" }
+  - check: tsc.success
+    message: "${tsc.output_tail}"
+
+  - name: Unit tests with coverage (node --test, V8)
+    tool: coverage_run
+    save: { cov: "$" }
+  - check: cov.lines.percent >= 75
+    message: "line coverage ${cov.lines.percent}% < 75% (Q7)"
+
+  - name: Coverage of the core modules (90%, Q7)
+    foreach: ${inputs.core_paths}
+    as: dir
+    steps:
+      - tool: coverage_report
+        args: { path: "${dir}" }
+        save: { dirCov: "$.lines.percent" }
+      - check: dirCov >= 90
+        message: "${dir} line coverage ${dirCov}% < 90% (Q7)"
+
+  - name: Build and size budgets (Q4, V9, architecture 3.4)
+    tool: run_task
+    args: { command: "npm run build && npm run size", wait: true }
+    save: { size: "$" }
+  - check: size.success
+    message: "${size.output_tail}"
+
+  - name: Backend contract
+    when: inputs.contract
+    call: Backend contract
+    inputs: { env: mock, start_mock: true }

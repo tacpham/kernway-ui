@@ -1,0 +1,138 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { UiProblem } from "../../src/core/problem.ts";
+import { UiDataClient } from "../../src/data/client.ts";
+import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
+import { listParams, UiRestAdapter } from "../../src/data/rest-adapter.ts";
+
+const people = [
+  { id: 1, name: "Ana", city: "Zürich", total: 50 },
+  { id: 2, name: "Björn", city: "Århus", total: 150 },
+  { id: 3, name: "Carl", city: "Zürich", total: 150 },
+  { id: 4, name: "Dana", city: "Ålesund", total: 300 },
+];
+
+test("memory adapter: filter, q, stable sort, pages, fields", async () => {
+  const db = new UiMemoryAdapter({ people });
+  const ids = async (q: object) => (await db.list("people", q)).items.map((r) => r["id"]);
+  assert.deepEqual(await ids({ filter: { city: "Zürich" } }), [1, 3]);
+  assert.deepEqual(await ids({ filter: { total: { gte: 150 } } }), [2, 3, 4]);
+  assert.deepEqual(await ids({ filter: { total: { gt: 50, lt: 300 } } }), [2, 3]);
+  assert.deepEqual(await ids({ filter: { id: { in: "4,1" } } }), [1, 4]);
+  assert.deepEqual(await ids({ filter: { city: { ne: "Zürich" } } }), [2, 4]);
+  assert.deepEqual(await ids({ filter: { name: { contains: "ÖR" } } }), [2], "case-insensitive");
+  assert.deepEqual(await ids({ q: "århus" }), [2]);
+  assert.deepEqual(await ids({ sort: "-total" }), [4, 2, 3, 1], "ties keep id order");
+  assert.deepEqual(await ids({ sort: "city,-id" }), [4, 2, 3, 1], "Å sorts with A, by locale");
+  const page = await db.list("people", { page: 2, size: 3 });
+  assert.deepEqual([page.items.length, page.total, page.page, page.size], [1, 4, 2, 3]);
+  assert.deepEqual((await db.list("people", { offset: 1, limit: 2, fields: ["id", "name"] })).items, [{ id: 2, name: "Björn" }, { id: 3, name: "Carl" }]);
+  await assert.rejects(db.list("people", { filter: { a: { like: 1 } } }), (e: UiProblem) => e.status === 400);
+});
+
+test("memory adapter: versions, 409, 404, copies", async () => {
+  const log: string[] = [];
+  const db = new UiMemoryAdapter({ people }, { onRequest: (c) => log.push(`${c.method} ${c.resource}${c.id ? `/${c.id}` : ""}`) });
+  const a = await db.get("people", 1);
+  a["name"] = "changed";
+  assert.equal((await db.get("people", 1))["name"], "Ana", "reads are copies");
+  const saved = await db.update("people", 1, { name: "An 2" }, 1);
+  assert.equal(saved["version"], 2);
+  await assert.rejects(db.update("people", 1, { name: "x" }, 1), (e: UiProblem) => e.status === 409);
+  await assert.rejects(db.get("people", 99), (e: UiProblem) => e.status === 404);
+  const made = await db.create("people", { name: "Em" });
+  assert.equal(made["version"], 1);
+  assert.ok(made["id"] !== undefined);
+  await assert.rejects(db.remove("people", made["id"] as number, 5), (e: UiProblem) => e.status === 409);
+  await db.remove("people", made["id"] as number, 1);
+  assert.equal((await db.list("people")).total, 4);
+  assert.deepEqual(log.slice(0, 3), ["GET people/1", "GET people/1", "PUT people/1"]);
+});
+
+test("memory adapter: latency can be aborted", async () => {
+  const db = new UiMemoryAdapter({ people }, { latency: 50 });
+  const c = new AbortController();
+  const p = db.list("people", {}, { signal: c.signal });
+  c.abort(new Error("gone"));
+  await assert.rejects(p, /gone/);
+  await assert.rejects(db.list("people", {}, { signal: c.signal }), /gone/);
+});
+
+test("rest adapter: contract query string, problem+json, 401", async () => {
+  assert.equal(
+    decodeURIComponent(listParams({ page: 1, size: 20, sort: "name,-createdAt", q: "an", filter: { status: "active", total: { gte: 100 }, id: { in: [5, 9] } }, fields: ["id", "label"] }).toString()),
+    "page=1&size=20&sort=name,-createdAt&q=an&fields=id,label&filter[status]=active&filter[total][gte]=100&filter[id][in]=5,9",
+  );
+  const calls: { url: string; init: RequestInit }[] = [];
+  let reply: Response = new Response(JSON.stringify({ items: [], total: 0 }), { status: 200 });
+  const fake = (async (url: string, init: RequestInit) => {
+    calls.push({ url, init });
+    return reply;
+  }) as unknown as typeof fetch;
+  let unauthorized = 0;
+  const api = new UiRestAdapter({ baseUrl: "https://x.test/api/", fetch: fake, headers: () => ({ authorization: "Bearer t" }), onUnauthorized: () => unauthorized++ });
+  await api.list("orders", { page: 2 });
+  assert.equal(calls[0]?.url, "https://x.test/api/orders?page=2");
+  assert.equal((calls[0]?.init.headers as Record<string, string>)["authorization"], "Bearer t");
+
+  reply = new Response(JSON.stringify({ status: 422, title: "Validation failed", errors: [{ path: "/email", code: "format" }] }), { status: 422 });
+  await assert.rejects(api.create("orders", { email: "x" }), (e: UiProblem) => e.status === 422 && e.errors[0]?.path === "/email" && e.message === "Validation failed");
+  assert.equal(calls[1]?.init.method, "POST");
+  assert.equal(calls[1]?.init.body, '{"email":"x"}');
+
+  reply = new Response("", { status: 401, statusText: "Unauthorized" });
+  await assert.rejects(api.get("orders", "a/b"), (e: UiProblem) => e.status === 401 && e.errors.length === 0);
+  assert.equal(unauthorized, 1);
+  assert.equal(calls[2]?.url, "https://x.test/api/orders/a%2Fb");
+
+  reply = new Response(JSON.stringify({ id: 1, version: 3 }), { status: 200 });
+  await api.update("orders", 1, { a: 1 }, 2);
+  assert.equal(calls[3]?.init.body, '{"a":1,"version":2}');
+  reply = new Response(null, { status: 204 });
+  await api.remove("orders", 1, 3);
+  assert.equal(calls[4]?.url, "https://x.test/api/orders/1?version=3");
+  reply = new Response("not json", { status: 500, statusText: "Oops" });
+  await assert.rejects(api.list("orders"), (e: UiProblem) => e.status === 500 && e.message === "Oops");
+});
+
+test("client: one request for the same read, cache, cancel when nobody waits", async () => {
+  const log: string[] = [];
+  const db = new UiMemoryAdapter({ people }, { latency: 20, onRequest: (c) => log.push(JSON.stringify(c.query?.filter ?? {})) });
+  const client = new UiDataClient(db);
+  const [a, b] = await Promise.all([client.options("people", { labelField: "name" }), client.options("people", { labelField: "name" })]);
+  assert.deepEqual(a, b);
+  assert.deepEqual(a.map((o) => o.label), ["Ana", "Björn", "Carl", "Dana"]);
+  await client.options("people", { labelField: "name" });
+  assert.equal(log.length, 1, "deduped, then cached");
+
+  const c1 = new AbortController();
+  const p1 = client.options("people", { filter: { city: "Zürich" }, signal: c1.signal });
+  c1.abort(new Error("parent changed"));
+  await assert.rejects(p1, /parent changed/);
+  const again = await client.options("people", { filter: { city: "Zürich" }, labelField: "name" });
+  assert.equal(again.length, 2, "an aborted read is not cached");
+});
+
+test("client: labels in one batch; writes drop cached reads and bump the revision", async () => {
+  const log: string[] = [];
+  const db = new UiMemoryAdapter({ people }, { onRequest: (c) => log.push(`${c.method} ${JSON.stringify(c.query?.filter ?? {})}`) });
+  const client = new UiDataClient(db);
+  const labels = await Promise.all([client.label("people", 2, "name"), client.label("people", 4, "name"), client.label("people", 9, "name")]);
+  assert.deepEqual(labels, ["Björn", "Dana", "9"]);
+  assert.deepEqual(log, ['GET {"id":{"in":["2","4","9"]}}']);
+  assert.equal(await client.label("people", 2), "Björn", "cached");
+  assert.equal(log.length, 1);
+
+  await client.list("people");
+  const rev = client.revision("people");
+  assert.equal(rev.value, 0);
+  const saved = await client.save("people", { id: 2, version: 1, name: "Björn 2" });
+  assert.equal(saved["version"], 2);
+  assert.equal(rev.value, 1);
+  await client.list("people");
+  assert.equal(log.filter((l) => l.startsWith("GET")).length, 3, "the list was read again after the write");
+  const made = await client.save("people", { name: "Giang" });
+  await client.remove("people", made["id"] as number, 1);
+  assert.equal(rev.value, 3);
+  assert.equal((await client.get("people", 2))["name"], "Björn 2");
+});

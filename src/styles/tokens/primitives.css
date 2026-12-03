@@ -1,0 +1,28 @@
+/* Primitive tokens: the raw scale (architecture.md 7.3). Semantic tokens in themes/ point at these.
+   Text and spacing grow smoothly with the viewport (clamp), in rem so the user's font size counts. */
+@layer ui.tokens {
+  :root {
+    --ui-gray-0: #ffffff; --ui-gray-50: #f6f8fa; --ui-gray-100: #eaeef2; --ui-gray-300: #d1d9e0;
+    --ui-gray-500: #818b98; --ui-gray-600: #59636e; --ui-gray-700: #3d444d; --ui-gray-800: #262c36;
+    --ui-gray-900: #151b23; --ui-gray-950: #0d1117; --ui-gray-1000: #000000;
+    --ui-gray-text-dark: #e6edf3; --ui-gray-muted-dark: #9198a1;
+    --ui-blue-300: #74a7ff; --ui-blue-600: #0b57d0; --ui-blue-700: #0842a0;
+    --ui-red-300: #ff8a80; --ui-red-600: #c5221f; --ui-yellow-300: #ffff00;
+
+    --ui-space-1: 0.25rem; --ui-space-2: 0.5rem; --ui-space-3: 0.75rem;
+    --ui-space-4: clamp(0.875rem, 0.8rem + 0.25vw, 1rem);
+    --ui-space-6: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    --ui-radius-1: 0.25rem; --ui-radius-2: 0.375rem; --ui-radius-3: 0.5rem;
+    --ui-border-width: 1px; --ui-border-width-strong: 2px;
+    --ui-shadow-2: 0 0.25rem 1rem rgb(0 0 0 / 0.18);
+    --ui-backdrop: rgb(0 0 0 / 0.4); --ui-focus-width: 3px; --ui-focus-offset: 2px;
+    --ui-font-size-1: 0.8125rem; --ui-font-size-2: 0.875rem;
+    --ui-font-size-3: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+    --ui-font-size-4: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    --ui-line-height: 1.4;
+    --ui-weight-strong: 600;
+    --ui-duration-1: 120ms; --ui-ease: cubic-bezier(0.2, 0, 0, 1);
+    --ui-check-size: 1.5rem;
+    --ui-measure-field: 20rem;
+  }
+}

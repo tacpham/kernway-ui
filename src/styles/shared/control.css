@@ -1,0 +1,23 @@
+/* control: the box every text-like widget wears (architecture.md 7.4). App components get the same
+   look with class="ui-control" and tune it through --ui-control-* variables. */
+@layer ui.shared {
+  .ui-control {
+    --_height: var(--ui-control-height);
+    display: block;
+    inline-size: 100%;
+    min-block-size: var(--_height);
+    padding-block: var(--ui-space-2);
+    padding-inline: var(--ui-control-padding-inline, var(--ui-space-3));
+    color: var(--ui-text);
+    background: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-border);
+    border-radius: var(--ui-radius-control);
+    transition: border-color var(--ui-duration-1) var(--ui-ease);
+  }
+  .ui-control:hover { border-color: var(--ui-text-muted); }
+  .ui-control[aria-invalid="true"] { border-color: var(--ui-color-danger); box-shadow: inset 0 0 0 var(--ui-border-width) var(--ui-color-danger); }
+  /* :read-only also matches every non-editable element (a div trigger): inputs only, or aria-readonly. */
+  :is(input, textarea).ui-control:read-only, .ui-control[aria-readonly="true"] { background: var(--ui-surface-sunken); border-style: dashed; }
+  .ui-control:disabled { opacity: 0.6; cursor: not-allowed; }
+  textarea.ui-control { resize: vertical; field-sizing: content; min-block-size: calc(var(--_height) * 2); }
+}

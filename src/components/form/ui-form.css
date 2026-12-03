@@ -1,0 +1,42 @@
+/* ui-form: fields in columns by the room the form has (container query), 1 column when narrow,
+   labels on top; actions wrap under each other on small widths. */
+@layer ui.components {
+  .ui-form { display: block; container-type: inline-size; }
+  .ui-form__body { display: flex; flex-direction: column; gap: var(--ui-space-6); }
+  .ui-form__fields, .ui-form__group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-4);
+  }
+  @container (min-width: 40rem) {
+    .ui-form__fields, .ui-form__group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ui-form__fields > :where(ui-textarea, ui-radio-group, .ui-form__group) { grid-column: 1 / -1; }
+  }
+  @container (min-width: 72rem) {
+    .ui-form__fields, .ui-form__group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .ui-form__group {
+    padding: var(--ui-space-4);
+    border: var(--ui-border-width) solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-3);
+  }
+  .ui-form__legend { font-weight: var(--ui-weight-strong); padding-inline: var(--ui-space-1); }
+  .ui-form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
+  .ui-form__button {
+    min-block-size: var(--ui-control-height);
+    min-inline-size: max(var(--ui-control-height), min-content);
+    padding-inline: var(--ui-space-4);
+    color: var(--ui-color-primary);
+    background: var(--ui-surface);
+    border: var(--ui-border-width) solid var(--ui-color-primary);
+    border-radius: var(--ui-radius-control);
+    cursor: pointer;
+    font-weight: var(--ui-weight-strong);
+  }
+  .ui-form__button[data-ui-primary] { color: var(--ui-color-on-primary); background: var(--ui-color-primary); }
+  .ui-form__button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+  .ui-form__status { color: var(--ui-text-muted); font-size: var(--ui-font-size-2); }
+  @container (max-width: 24rem) {
+    .ui-form__button { flex: 1 1 100%; }
+  }
+}

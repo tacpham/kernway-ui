@@ -1,0 +1,16 @@
+@layer ui.tokens {
+  [data-ui-theme="high-contrast"] {
+    color-scheme: dark;
+    --ui-color-primary: var(--ui-yellow-300);
+    --ui-color-on-primary: var(--ui-gray-1000);
+    --ui-color-danger: var(--ui-red-300);
+    --ui-surface: var(--ui-gray-1000);
+    --ui-surface-sunken: var(--ui-gray-1000);
+    --ui-text: var(--ui-gray-0);
+    --ui-text-muted: var(--ui-gray-0);
+    --ui-border: var(--ui-gray-0);
+    --ui-border-subtle: var(--ui-gray-0);
+    --ui-focus-ring: var(--ui-yellow-300);
+    --ui-border-width: 2px;
+  }
+}
