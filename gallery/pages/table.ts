@@ -8,6 +8,8 @@ import { UiTable } from "../../src/components/table/ui-table.ts";
 
 const names = ["Ann Lee", "Ben Moore", "Cara Park", "Dan Reed", "Eva Shaw", "Finn Young", "Gail Lee", "Hugo Moore", "Iris Park", "Jack Reed", "Kim Shaw", "Leo Young"];
 const statuses = ["new", "paid", "shipped", "cancelled"];
+// Long enough to be cut in the `truncate` column at most widths.
+const notes = ["", "Leave the parcel with the neighbour at number 12 if nobody answers the door.", "Gift wrap, no invoice in the box.", "Call before delivery: the gate code changes every week and the office closes at 17:00."];
 const orders = Array.from({ length: 237 }, (_, i) => {
   const n = i + 1;
   const day = 1 + ((n * 7) % 28);
@@ -19,6 +21,7 @@ const orders = Array.from({ length: 237 }, (_, i) => {
     total: ((n * 7919) % 500) * 10000 + 50000,
     status: statuses[(n * 3) % statuses.length] as string,
     paid: n % 3 !== 0,
+    note: notes[n % notes.length] as string,
   };
 });
 
@@ -37,6 +40,15 @@ export const ordersSchema: UiSchema = {
     ],
     bulkActions: ["export", "delete"],
     url: true,
+    columns: [
+      { field: "code", "x-ui-sortable": true, "x-ui-filterable": "text" },
+      { field: "customer", "x-ui-sortable": true, "x-ui-filterable": "text" },
+      { field: "orderedOn", "x-ui-sortable": true },
+      { field: "total", "x-ui-sortable": true },
+      { field: "status" },
+      { field: "paid" },
+      { field: "note", truncate: true },
+    ],
   },
   properties: {
     code: { title: "Code", type: "string", "x-ui-sortable": true, "x-ui-filterable": "text" },
@@ -50,6 +62,7 @@ export const ordersSchema: UiSchema = {
       "x-ui-options": { labels: { new: "New", paid: "Paid", shipped: "Shipped", cancelled: "Cancelled" }, tones: { new: "primary", paid: "success", shipped: "neutral", cancelled: "danger" } },
     },
     paid: { title: "Paid", type: "boolean" },
+    note: { title: "Note", type: "string" },
   },
 } as UiSchema;
 

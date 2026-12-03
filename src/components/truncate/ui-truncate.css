@@ -1,12 +1,20 @@
-/* ui-truncate: one line with an ellipsis, or a few lines (line clamp) when lines > 1. */
+/* ui-truncate: one line with an ellipsis, or a few lines (line clamp) when lines > 1. One line uses
+   text-overflow, which keeps its "…" whole when the text is aligned to the end (a line clamp of
+   one line clips it there). */
 @layer ui.components {
   .ui-truncate {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: var(--_lines, 1);
-    line-clamp: var(--_lines, 1);
+    display: block;
     max-inline-size: 100%;
     overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .ui-truncate[lines]:not([lines="1"]) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--_lines);
+    line-clamp: var(--_lines);
+    white-space: normal;
     overflow-wrap: anywhere;
   }
   /* Focusable when cut: one line stays tall enough to be a 24 px target (WCAG 2.5.8). */

@@ -14,6 +14,6 @@
     --ui-font-size-4: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
     --ui-weight-strong: 600;
     --ui-check-size: 1.5rem;
-    --ui-measure-field: 20rem; --ui-measure-text: 40rem;
+    --ui-measure-field: 20rem; --ui-measure-text: 40rem; --ui-measure-cell: 16rem;
   }
 }

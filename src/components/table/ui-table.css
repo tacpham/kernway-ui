@@ -106,6 +106,8 @@
 
   .ui-table__sentinel { block-size: var(--ui-border-width); }
   .ui-table__end { color: var(--ui-text-muted); }
+  /* A `truncate` column: one line with "…", at most a cell's measure (ui-truncate shows the rest). */
+  .ui-table td > ui-truncate { max-inline-size: var(--ui-measure-cell); }
   .ui-table__note { color: var(--ui-text-muted); }
   .ui-table__note[data-ui-tone="danger"] { color: var(--ui-color-danger); }
 
