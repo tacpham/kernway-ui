@@ -9,8 +9,15 @@
  * written by hand) it renders nothing: the fields inside find it on their own.
  *   form.data = new UiDataClient(adapter);  // for selects with `x-ui-options.resource`
  * Events: `ui-submit` { data, result } after a save, `ui-invalid` { errors } when submit stops.
- * Commands (architecture.md 4, channel 5): `submit()`, `reset()`, `validate()`.
+ * Commands (architecture.md 4, channel 5): `submit()`, `reset()`, `validate()`, `confirmLeave()`.
  * Ctrl/Cmd+S saves.
+ *
+ * Unsaved changes are not lost by accident:
+ * - Closing or reloading the tab with changes asks first (the browser's own question); `no-guard`
+ *   turns this off. An app's router asks with `await form.confirmLeave()` before it moves on.
+ * - `draft-key="order-42"` keeps the changes on this device as they are typed. Coming back to the
+ *   form offers to restore them, and warns when the record changed on the server since. Saving,
+ *   Reset or Discard drops the draft.
  */
 import { computed, effect, signal, untrack, type UiCleanup } from "../../core/signal.ts";
 import { createForm, type UiForm } from "../../form/form.ts";
@@ -18,6 +25,9 @@ import type { UiError, UiRegistry, UiSchema } from "../../schema/types.ts";
 import { provide } from "../../dom/context.ts";
 import { el } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
+import { clearDraft, draftOffer, loadDraft, saveDraft } from "../../form/drafts.ts";
+import { uiConfirm } from "../confirm/ui-confirm.ts";
+import "../alert/ui-alert.ts";
 import { renderFields } from "../../dom/render.ts";
 import "../text/ui-text.ts";
 import "../number/ui-number.ts";
@@ -52,6 +62,8 @@ export class UiFormElement extends HTMLElement {
   #generated = false;
   #cleanups: UiCleanup[] = [];
   #status!: HTMLElement;
+  #draftTimer: ReturnType<typeof setTimeout> | undefined;
+  #offer: HTMLElement | null = null;
 
   /** Saves the data; without it, `ui-submit` carries the data and the form takes it as saved. */
   save: ((data: unknown) => unknown) | undefined;
@@ -89,6 +101,7 @@ export class UiFormElement extends HTMLElement {
   set value(v: unknown) {
     this.#value = v;
     this.form.reset(v);
+    this.#offerDraft();
   }
 
   get registry(): UiRegistry {
@@ -103,13 +116,37 @@ export class UiFormElement extends HTMLElement {
     this.classList.add("ui-form");
     this.addEventListener("submit", this.#onSubmit);
     this.addEventListener("keydown", this.#onKey);
+    addEventListener("beforeunload", this.#onLeave);
+    addEventListener("pagehide", this.#flushDraft);
     this.#render();
+    this.#offerDraft();
   }
 
   disconnectedCallback(): void {
     this.removeEventListener("submit", this.#onSubmit);
     this.removeEventListener("keydown", this.#onKey);
+    removeEventListener("beforeunload", this.#onLeave);
+    removeEventListener("pagehide", this.#flushDraft);
+    this.#flushDraft();
     this.#cleanups.splice(0).forEach((c) => c());
+  }
+
+  /**
+   * Before leaving the form in the app (a router moving to another screen): true when there is
+   * nothing unsaved, or the person agrees to discard it.
+   */
+  async confirmLeave(): Promise<boolean> {
+    if (!this.form.dirty.peek()) return true;
+    const locale = localeOf(this);
+    const ok = await uiConfirm(this, {
+      title: t(locale, "ui.form.leaveTitle"),
+      message: t(locale, "ui.form.leaveMessage"),
+      confirm: t(locale, "ui.form.discard"),
+      cancel: t(locale, "ui.form.keepEditing"),
+      danger: true,
+    });
+    if (ok) this.#dropDraft();
+    return ok;
   }
 
   /** Validates and saves. Resolves to whether it saved. */
@@ -122,6 +159,7 @@ export class UiFormElement extends HTMLElement {
       this.#focusFirstError(r.errors);
       return false;
     }
+    this.#dropDraft();
     this.#status.textContent = t(localeOf(this), "ui.form.saved");
     this.dispatchEvent(new CustomEvent("ui-submit", { detail: { data: form.value.peek(), result: r.result }, bubbles: true }));
     return true;
@@ -129,6 +167,7 @@ export class UiFormElement extends HTMLElement {
 
   reset(): void {
     this.form.reset();
+    this.#dropDraft();
     this.#status.textContent = "";
   }
 
@@ -136,6 +175,72 @@ export class UiFormElement extends HTMLElement {
   validate(): UiError[] {
     this.form.touchAll();
     return [...this.form.errors.peek()];
+  }
+
+  get #draftKey(): string | null {
+    return this.getAttribute("draft-key");
+  }
+
+  #storage(): Storage | null {
+    try {
+      return globalThis.localStorage ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Writes the draft now (leaving the page, or the form going away). */
+  readonly #flushDraft = (): void => {
+    clearTimeout(this.#draftTimer);
+    this.#draftTimer = undefined;
+    const key = this.#draftKey;
+    const storage = this.#storage();
+    if (!key || !storage) return;
+    const form = this.form;
+    saveDraft(storage, key, form.value.peek(), form.initial.peek());
+  };
+
+  #dropDraft(): void {
+    clearTimeout(this.#draftTimer);
+    this.#draftTimer = undefined;
+    this.#offer?.remove();
+    this.#offer = null;
+    const key = this.#draftKey;
+    const storage = this.#storage();
+    if (key && storage) clearDraft(storage, key);
+  }
+
+  /** Offers to restore a draft kept for this form, if there is one that differs from the record. */
+  #offerDraft(): void {
+    const key = this.#draftKey;
+    const storage = this.#storage();
+    if (!key || !storage || !this.isConnected) return;
+    this.#offer?.remove();
+    this.#offer = null;
+    const draft = loadDraft(storage, key);
+    const form = this.form;
+    const offer = draftOffer(draft, form.value.peek());
+    if (offer === "none" || !draft) return;
+    const locale = localeOf(this);
+    const when = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(draft.savedAt);
+    const box = document.createElement("ui-alert");
+    box.className = "ui-form__draft";
+    box.setAttribute("tone", offer === "conflict" ? "warning" : "info");
+    box.setAttribute("heading", t(locale, "ui.form.draftFound", { when }));
+    const restore = el("button", { type: "button", class: "ui-button", "data-ui-size": "small" }, t(locale, "ui.form.restore"));
+    const discard = el("button", { type: "button", class: "ui-button", "data-ui-size": "small", "data-ui-quiet": "" }, t(locale, "ui.form.discard"));
+    restore.addEventListener("click", () => {
+      form.set("", structuredClone(draft.value));
+      this.#offer?.remove();
+      this.#offer = null;
+    });
+    discard.addEventListener("click", () => this.#dropDraft());
+    box.append(
+      el("p", {}, t(locale, offer === "conflict" ? "ui.form.draftConflict" : "ui.form.draftRestore")),
+      el("div", { class: "ui-form__draft-actions" }, restore, discard),
+    );
+    this.#offer = box;
+    this.prepend(box);
   }
 
   #rebuild(): void {
@@ -149,6 +254,7 @@ export class UiFormElement extends HTMLElement {
     const hasOwnChildren = !this.#generated && this.children.length > 0;
     if (hasOwnChildren || !this.#schema) {
       this.#status ??= el("p", { class: "ui-form__status" });
+      this.#watchDraft();
       return;
     }
     const locale = localeOf(this);
@@ -176,6 +282,19 @@ export class UiFormElement extends HTMLElement {
         if (form.dirty.value) untrack(() => (this.#status.textContent = ""));
       }),
     );
+    this.#watchDraft();
+  }
+
+  /** Keeps the draft up to date, a moment after typing stops. */
+  #watchDraft(): void {
+    this.#cleanups.push(
+      effect(() => {
+        this.#form.value.value.value;
+        if (!this.#draftKey) return;
+        clearTimeout(this.#draftTimer);
+        this.#draftTimer = setTimeout(this.#flushDraft, 800);
+      }),
+    );
   }
 
   #announce(errors: readonly UiError[]): void {
@@ -200,6 +319,13 @@ export class UiFormElement extends HTMLElement {
     const submitter = (e as SubmitEvent).submitter;
     if (submitter?.getAttribute("aria-disabled") === "true" && !this.form.dirty.peek()) return;
     void this.submit();
+  };
+
+  readonly #onLeave = (e: BeforeUnloadEvent): void => {
+    if (this.hasAttribute("no-guard") || !this.form.dirty.peek()) return;
+    // The draft is written first, so it survives even if the person leaves anyway.
+    this.#flushDraft();
+    e.preventDefault();
   };
 
   #onKey = (e: KeyboardEvent): void => {

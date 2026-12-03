@@ -25,6 +25,8 @@
   .ui-form__legend { font-weight: var(--ui-weight-strong); padding-inline: var(--ui-space-1); }
   .ui-form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
   .ui-form__status { color: var(--ui-text-muted); font-size: var(--ui-font-size-2); }
+  .ui-form__draft { margin-block-end: var(--ui-space-4); }
+  .ui-form__draft-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-block-start: var(--ui-space-2); }
   @container (max-width: 24rem) {
     .ui-form__button { flex: 1 1 100%; }
   }

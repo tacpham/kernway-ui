@@ -37,6 +37,8 @@ export const customer: UiSchema = {
 
 export function render(frame: HTMLElement): void {
   const form = new UiFormElement();
+  // Changes are kept on this device: reload the page after typing to be offered them back.
+  form.setAttribute("draft-key", "gallery-customer");
   form.schema = customer;
   form.value = { kind: "person", code: "C-0042", name: "Ann Lee", email: "an@example.com", vip: false };
   form.save = async (data) => {
