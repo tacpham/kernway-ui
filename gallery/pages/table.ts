@@ -2,6 +2,7 @@
 // sort / search / column filters, multi-select with "select all matching", rows as links.
 import { UiDataClient } from "../../src/data/client.ts";
 import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
+import { UiQuery } from "../../src/components/query/ui-query.ts";
 import type { UiSchema } from "../../src/schema/types.ts";
 import { UiTable } from "../../src/components/table/ui-table.ts";
 
@@ -120,4 +121,46 @@ export function render(frame: HTMLElement): void {
     modes.append(b);
   }
   frame.append(modes, table, log, counts, picked);
+  sharedQuery(frame);
+}
+
+/**
+ * Two tables on one `<ui-query>` (architecture 4.4, acceptance A3): sorting, searching or paging one
+ * changes the other, a Clear button sends the query a command, and each change makes one request
+ * (both tables read through one data client, which shares identical reads).
+ */
+function sharedQuery(frame: HTMLElement): void {
+  const title = document.createElement("h2");
+  title.className = "gallery-subtitle";
+  title.textContent = "Shared query";
+  const query = new UiQuery();
+  query.id = "gallery-orders";
+  query.setAttribute("resource", "orders");
+  query.setAttribute("sort", "-total");
+  query.setAttribute("size", "5");
+  const counts = document.createElement("p");
+  counts.className = "gallery-log";
+  counts.setAttribute("aria-label", "Shared query requests");
+  let sent = 0;
+  const client = new UiDataClient(
+    new UiMemoryAdapter({ orders }, {
+      latency: 200,
+      onRequest: () => void (counts.textContent = `requests: ${++sent}`),
+    }),
+  );
+  const clear = document.createElement("button");
+  clear.type = "button";
+  clear.className = "ui-button";
+  clear.dataset["uiSize"] = "small";
+  clear.textContent = "Clear search and filters";
+  clear.setAttribute("commandfor", query.id);
+  clear.setAttribute("command", "--clear");
+  const tables = [0, 1].map(() => {
+    const t = new UiTable();
+    t.setAttribute("query", query.id);
+    t.data = client;
+    t.schema = ordersSchema;
+    return t;
+  });
+  frame.append(title, query, clear, ...tables, counts);
 }

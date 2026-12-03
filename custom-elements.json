@@ -1429,6 +1429,35 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/query/ui-query.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiQuery",
+          "tagName": "ui-query",
+          "customElement": true,
+          "description": "<ui-query id=\"orders\" resource=\"orders\" sort=\"-createdAt\" size=\"50\"></ui-query>: a named, shared query for one screen (architecture.md 4.4). Components with `query=\"orders\"` follow it: a change one makes (a filter, the sort, the page) reaches the others, with no wiring code. It shows nothing.",
+          "attributes": [],
+          "commands": [
+            {
+              "name": "clear"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-query",
+          "declaration": {
+            "name": "UiQuery",
+            "module": "dist/components/query/ui-query.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/radio-group/ui-radio-group.js",
       "declarations": [
         {
@@ -1701,7 +1730,11 @@
           "tagName": "ui-table",
           "customElement": true,
           "description": "<ui-table>: rows of a resource, read from the server in one of two modes (components.md 2.2): - `pages`: numbered pages, one request each (`page`, `size`); - `infinite`: rows are appended as the person scrolls near the end (`offset`, `limit`), with a \"Load more\" button for keyboards and screen readers. Sort, search or a filter start over at offset 0; a write to the resource re-reads the rows already shown, in one request. Set it with `x-ui-table.mode` or the `mode` property (switchable at run time).",
-          "attributes": [],
+          "attributes": [
+            {
+              "name": "query"
+            }
+          ],
           "commands": [
             {
               "name": "clear-selection"

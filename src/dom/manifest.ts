@@ -40,6 +40,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-percent": "../components/percent/ui-percent.js",
   "ui-popover": "../components/popover/ui-popover.js",
   "ui-progress": "../components/progress/ui-progress.js",
+  "ui-query": "../components/query/ui-query.js",
   "ui-radio-group": "../components/radio-group/ui-radio-group.js",
   "ui-repeater": "../components/repeater/ui-repeater.js",
   "ui-result": "../components/result/ui-result.js",

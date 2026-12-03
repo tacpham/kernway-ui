@@ -43,3 +43,18 @@ export function pagerParts(locale: string, page: number, size: number, total: nu
     el("span", { class: "ui-pagination__nav" }, button(1, t(locale, "ui.table.first"), "«"), button(page - 1, t(locale, "ui.table.prev"), "‹"), nums, button(page + 1, t(locale, "ui.table.next"), "›"), button(pages, t(locale, "ui.table.last"), "»")),
   ];
 }
+
+/**
+ * The bar under a list read in chunks: "20 of 237" and a Load more button (Loading…, Retry after a
+ * failure), or the end of the list. Sets the bar's name to the same count.
+ */
+export function moreParts(bar: HTMLElement, locale: string, shown: number, total: number, state: "idle" | "loading" | "failed", more: () => void): HTMLElement[] {
+  const fmt = (n: number): string => new Intl.NumberFormat(locale).format(n);
+  const count = t(locale, "ui.table.shown", { shown: fmt(shown), total: fmt(total) });
+  bar.setAttribute("aria-label", count);
+  const range = el("span", { class: "ui-pagination__range" }, count);
+  if (shown >= total) return [range, el("span", { class: "ui-table__end" }, shown ? t(locale, "ui.table.end") : "")];
+  const b = el("button", { type: "button", class: "ui-button ui-table__button", disabled: state === "loading" }, t(locale, state === "loading" ? "ui.table.loading" : state === "failed" ? "ui.table.retry" : "ui.table.more"));
+  b.addEventListener("click", more);
+  return [range, b];
+}

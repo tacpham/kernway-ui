@@ -54,10 +54,8 @@ export interface UiResolvedColumn extends UiTableColumn {
   schema: UiSchema;
 }
 
-export interface UiSortKey {
-  field: string;
-  desc: boolean;
-}
+export type { UiSortKey } from "../../data/query-store.ts";
+import type { UiSortKey } from "../../data/query-store.ts";
 
 const humanize = (s: string): string => {
   const w = s.replace(/[_-]+/g, " ").replace(/([a-z\d])([A-Z])/g, "$1 $2").toLowerCase();
@@ -239,4 +237,31 @@ export function hiddenColumns(columns: readonly UiTableColumn[], saved: unknown)
   const hidden = new Set(chosen ?? columns.filter((c) => c.hidden).map((c) => c.field));
   if (hidden.size >= columns.length && columns[0]) hidden.delete(columns[0].field);
   return hidden;
+}
+
+/**
+ * Where a navigation key moves the focus in the grid (row `r`, column `c`; rows include the header
+ * rows, `last` is the last row): null when the key does not move it. In a search box only the keys
+ * that leave the text alone move it (up, down, page).
+ */
+export function gridMove(key: string, r: number, c: number, o: { last: number; page: number; ctrl: boolean; typing: boolean }): [number, number] | null {
+  const across = ["ArrowRight", "ArrowLeft", "Home", "End"].includes(key);
+  if (o.typing && across) return null;
+  switch (key) {
+    case "ArrowDown": r++; break;
+    case "ArrowUp": r--; break;
+    case "ArrowRight": c++; break;
+    case "ArrowLeft": c--; break;
+    case "Home": c = 0; if (o.ctrl) r = 0; break;
+    case "End": c = 99; if (o.ctrl) r = o.last; break;
+    case "PageDown": r += o.page; break;
+    case "PageUp": r -= o.page; break;
+    default: return null;
+  }
+  return [Math.max(0, Math.min(r, o.last)), Math.max(0, c)];
+}
+
+/** The bulk actions of a table spec, names written alone made full ("delete" asks first and is red). */
+export function bulkActionList(spec: UiTableSpec): UiRowAction[] {
+  return (spec.bulkActions ?? []).map((a) => (typeof a === "string" ? { name: a, label: `ui.action.${a}`, ...(a === "delete" ? { danger: true, confirm: true } : {}) } : a));
 }

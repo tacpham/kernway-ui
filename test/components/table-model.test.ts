@@ -116,3 +116,27 @@ test("hiddenColumns: the person's choice, else the schema's, never all", () => {
   assert.deepEqual([...hiddenColumns(cols, [])], []);
   assert.deepEqual([...hiddenColumns(cols, ["code", "name", "phone"])].sort(), ["name", "phone"]);
 });
+
+test("grid move: arrows, Home/End, pages, kept inside the grid; search boxes keep across keys", async () => {
+  const { gridMove } = await import("../../src/components/table/table-model.ts");
+  const o = { last: 10, page: 4, ctrl: false, typing: false };
+  assert.deepEqual(gridMove("ArrowDown", 2, 1, o), [3, 1]);
+  assert.deepEqual(gridMove("ArrowUp", 0, 1, o), [0, 1]);
+  assert.deepEqual(gridMove("ArrowLeft", 2, 0, o), [2, 0]);
+  assert.deepEqual(gridMove("End", 2, 1, { ...o, ctrl: true }), [10, 99]);
+  assert.deepEqual(gridMove("Home", 5, 3, { ...o, ctrl: true }), [0, 0]);
+  assert.deepEqual(gridMove("PageDown", 8, 1, o), [10, 1]);
+  assert.equal(gridMove("ArrowRight", 2, 1, { ...o, typing: true }), null);
+  assert.deepEqual(gridMove("ArrowDown", 2, 1, { ...o, typing: true }), [3, 1]);
+  assert.equal(gridMove("x", 2, 1, o), null);
+});
+
+test("bulk action list: a bare name becomes an action; delete asks first", async () => {
+  const { bulkActionList } = await import("../../src/components/table/table-model.ts");
+  assert.deepEqual(bulkActionList({ bulkActions: ["archive", "delete", { name: "tag", label: "Tag" }] }), [
+    { name: "archive", label: "ui.action.archive" },
+    { name: "delete", label: "ui.action.delete", danger: true, confirm: true },
+    { name: "tag", label: "Tag" },
+  ]);
+  assert.deepEqual(bulkActionList({}), []);
+});

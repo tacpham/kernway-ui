@@ -33,6 +33,8 @@
 import { effect, signal, untrack, type UiCleanup } from "../../core/signal.ts";
 import type { UiDataClient } from "../../data/client.ts";
 import { uiCommands } from "../../dom/command.ts";
+import type { UiQueryState, UiQueryStore } from "../../data/query-store.ts";
+import { followQuery } from "./table-query.ts";
 import type { UiId, UiPage, UiRecord } from "../../data/types.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { consume } from "../../dom/context.ts";
@@ -43,23 +45,21 @@ import { badge, toneFor } from "../badge/ui-badge.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import { openMenu } from "../menu/ui-menu.ts";
 import {
-  allowedActions, cellText, columnsFrom, filterParam, hiddenColumns, nextSort, routeFor, sortParam, tableSpec, UiSelection,
+  allowedActions, bulkActionList, cellText, columnsFrom, filterParam, gridMove, hiddenColumns, nextSort, routeFor, sortParam, tableSpec, UiSelection,
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
-import { pagerParts, sizeButtons } from "../pagination/pager.ts";
+import { moreParts, pagerParts, sizeButtons } from "../pagination/pager.ts";
 import { syncTableUrl, tableUrlQuery } from "./table-url.ts";
 
-interface Query {
-  page: number;
-  size: number;
-  sort: UiSortKey[];
-  q: string;
-  filters: Record<string, string>;
-}
+type Query = UiQueryState;
 
 export class UiTable extends HTMLElement {
   /** Commands it answers to (`command="--reload"`, architecture.md 4.5). */
   static readonly commands = ["reload", "export", "clear-selection"];
+  static readonly observedAttributes = ["query"];
+  /** The shared query it follows (`query="orders"`, a `<ui-query id="orders">`), if any. */
+  #store: UiQueryStore | null = null;
+  #stopStore: () => void = () => {};
   readonly #id = uid("ui-table");
   readonly #schema = signal<UiSchema | null>(null);
   readonly #client = signal<UiDataClient | null>(null);
@@ -113,7 +113,7 @@ export class UiTable extends HTMLElement {
     this.#hidden = hiddenColumns(this.#allColumns, s ? this.#stateStore.get(this.#columnsKey(s)) : undefined);
     this.#applyColumns();
     if (s) this.#mode.value = tableSpec(s).mode === "infinite" ? "infinite" : "pages";
-    if (s) {
+    if (s && !this.#store && !this.hasAttribute("query")) {
       this.#query.value = tableUrlQuery(s, this.#allColumns, location.search) ?? { ...this.#query.peek(), size: tableSpec(s).pageSize, sort: [], filters: {}, page: 1 };
       if (this.#built) this.#search.value = this.#query.peek().q;
     }
@@ -174,6 +174,35 @@ export class UiTable extends HTMLElement {
     return this.#selection;
   }
 
+  #resourceOf(schema: UiSchema | null): string | undefined {
+    return ((schema as Record<string, unknown> | null)?.["resource"] as string | undefined) ?? this.#store?.resource;
+  }
+
+  attributeChangedCallback(): void {
+    if (this.isConnected) this.#follow();
+  }
+
+  /** Follows the store named by `query`: its state and the table's go both ways. */
+  #follow(): void {
+    this.#stopStore();
+    this.#store = null;
+    const name = this.getAttribute("query");
+    if (!name) return;
+    this.#stopStore = followQuery(name, {
+      query: this.#query,
+      selected: () => (this.#selection.all ? [] : [...this.#selection.ids.values()]),
+      selectionVersion: this.#selectionVersion,
+      shown: (s) => this.#built && this.#showQuery(s),
+      store: (store) => (this.#store = store),
+    });
+  }
+
+  /** A query set from outside (the address bar, a shared query) shown in the search and filter boxes. */
+  #showQuery(q: Query): void {
+    this.#search.value = q.q;
+    this.#head.querySelectorAll<HTMLInputElement>(".ui-table__filter").forEach((i) => (i.value = q.filters[i.dataset["field"] ?? ""] ?? ""));
+  }
+
   /** Reads the current page again. */
   reload(): void {
     this.#reload.value++;
@@ -181,6 +210,7 @@ export class UiTable extends HTMLElement {
 
   connectedCallback(): void {
     if (!this.#built) this.#build();
+    this.#follow();
     // Near the end (within 25% of the screen) in infinite mode: load the next rows.
     this.#observer = new IntersectionObserver(
       (entries) => {
@@ -193,10 +223,6 @@ export class UiTable extends HTMLElement {
     if (!this.#client.peek()) this.#stopData = consume<UiDataClient>(this, "data", (d) => (this.#client.value = d.peek()));
     this.#cleanups.push(
       effect(() => this.#load()),
-      syncTableUrl(this.#schema, this.#query, () => this.#allColumns, () => this.#typing, (q) => {
-        this.#search.value = q.q;
-        this.#head.querySelectorAll<HTMLInputElement>(".ui-table__filter").forEach((i) => (i.value = q.filters[i.dataset["field"] ?? ""] ?? ""));
-      }),
       effect(() => {
         this.#result.value;
         this.#selectionVersion.value;
@@ -207,9 +233,17 @@ export class UiTable extends HTMLElement {
         untrack(() => this.#render());
       }),
     );
+    // The query is in the address bar, unless a shared query holds it.
+    if (!this.hasAttribute("query")) {
+      this.#cleanups.push(
+        syncTableUrl(this.#schema, this.#query, () => this.#allColumns, () => this.#typing, (q) => this.#showQuery(q)),
+      );
+    }
   }
 
   disconnectedCallback(): void {
+    this.#stopStore();
+    this.#store = null;
     this.#stopData();
     this.#cleanups.splice(0).forEach((c) => c());
     this.#controller?.abort();
@@ -304,7 +338,7 @@ export class UiTable extends HTMLElement {
     const q = this.#query.value;
     const mode = this.#mode.value;
     this.#reload.value;
-    const resource = (schema as Record<string, unknown> | null)?.["resource"] as string | undefined;
+    const resource = this.#resourceOf(schema);
     if (!schema || !client || !resource) return;
     client.revision(resource).value;
     untrack(() => {
@@ -343,7 +377,7 @@ export class UiTable extends HTMLElement {
   #loadMore(): void {
     const schema = this.#schema.peek();
     const client = this.#client.peek();
-    const resource = (schema as Record<string, unknown> | null)?.["resource"] as string | undefined;
+    const resource = this.#resourceOf(schema);
     const { state, page } = this.#result.peek();
     if (this.#mode.peek() !== "infinite" || !client || !resource || state !== "ready" || !page) return;
     if (this.#more.peek() === "loading" || page.items.length >= (page.total ?? Infinity)) return;
@@ -454,7 +488,7 @@ export class UiTable extends HTMLElement {
   #exportMenu(anchor: HTMLElement, onlySelected = false): void {
     const schema = this.#schema.peek();
     const client = this.#client.peek();
-    const resource = (schema as Record<string, unknown> | null)?.["resource"] as string | undefined;
+    const resource = this.#resourceOf(schema);
     if (!schema || !client || !resource) return;
     const q = this.#query.peek();
     const total = this.#result.peek().page?.total;
@@ -485,7 +519,7 @@ export class UiTable extends HTMLElement {
   #bulkButtons(count: number): HTMLElement[] {
     const locale = this.#locale;
     const spec = tableSpec(this.#schema.peek() ?? {});
-    const actions = allowedActions((spec.bulkActions ?? []).map((a) => (typeof a === "string" ? { name: a, label: `ui.action.${a}`, ...(a === "delete" ? { danger: true, confirm: true } : {}) } : a)), this.#roles);
+    const actions = allowedActions(bulkActionList(spec), this.#roles);
     return actions
       .filter((a) => a.type !== "separator")
       .map((a) => {
@@ -739,23 +773,12 @@ export class UiTable extends HTMLElement {
 
   /** Infinite mode's footer: how many are shown, and Load more (or why not). */
   #renderMore(total: number): void {
-    const locale = this.#locale;
-    const fmt = (n: number): string => new Intl.NumberFormat(locale).format(n);
     const shown = this.#result.peek().page?.items.length ?? 0;
-    this.#pager.setAttribute("aria-label", t(locale, "ui.table.shown", { shown: fmt(shown), total: fmt(total) }));
-    const range = el("span", { class: "ui-pagination__range" }, t(locale, "ui.table.shown", { shown: fmt(shown), total: fmt(total) }));
-    const more = this.#more.peek();
-    let action: HTMLElement;
-    if (shown >= total) action = el("span", { class: "ui-table__end" }, shown ? t(locale, "ui.table.end") : "");
-    else {
-      const b = el("button", { type: "button", class: "ui-button ui-table__button", disabled: more === "loading" }, t(locale, more === "loading" ? "ui.table.loading" : more === "failed" ? "ui.table.retry" : "ui.table.more"));
-      b.addEventListener("click", () => {
-        this.#more.value = "idle";
-        this.#loadMore();
-      });
-      action = b;
-    }
-    this.#pager.replaceChildren(range, action, this.#sizes());
+    const parts = moreParts(this.#pager, this.#locale, shown, total, this.#more.peek(), () => {
+      this.#more.value = "idle";
+      this.#loadMore();
+    });
+    this.#pager.replaceChildren(...parts, this.#sizes());
   }
 
   // --- interaction ----------------------------------------------------------------------------
@@ -851,21 +874,21 @@ export class UiTable extends HTMLElement {
     const pos = this.#position(node);
     if (!pos) return;
     const typing = node instanceof HTMLInputElement && node.type === "search";
-    let [r, c] = pos;
-    const last = this.#grid.rows.length - 1;
-    const page = Math.max(1, this.#body.rows.length >> 1);
+    const [r, c] = pos;
+    const to = gridMove(e.key, r, c, { last: this.#grid.rows.length - 1, page: Math.max(1, this.#body.rows.length >> 1), ctrl: e.ctrlKey, typing });
+    if (to) {
+      e.preventDefault();
+      const next = this.#at(to[0], to[1]);
+      if (next) {
+        this.#roving(next);
+        next.focus();
+      }
+      return;
+    }
+    const index = Number(node.closest<HTMLElement>("tbody tr")?.dataset["index"] ?? -1);
     switch (e.key) {
-      case "ArrowDown": r++; break;
-      case "ArrowUp": r--; break;
-      case "ArrowRight": if (typing) return; c++; break;
-      case "ArrowLeft": if (typing) return; c--; break;
-      case "Home": if (typing) return; c = 0; if (e.ctrlKey) r = 0; break;
-      case "End": if (typing) return; c = 99; if (e.ctrlKey) r = last; break;
-      case "PageDown": r += page; break;
-      case "PageUp": r -= page; break;
       case " ": {
         if (typing || node instanceof HTMLInputElement || node.tagName === "BUTTON") return;
-        const index = Number(node.closest<HTMLElement>("tbody tr")?.dataset["index"] ?? -1);
         if (index >= 0 && tableSpec(this.#schema.peek() ?? {}).selection !== "none") {
           e.preventDefault();
           this.#select(() => this.#selection.click(this.#rows.map((x) => this.#key_(x)), index, e.shiftKey));
@@ -876,7 +899,6 @@ export class UiTable extends HTMLElement {
       case "ContextMenu":
       case "F10": {
         if (e.key === "F10" && !e.shiftKey) return;
-        const index = Number(node.closest<HTMLElement>("tbody tr")?.dataset["index"] ?? -1);
         if (index >= 0 && this.#actions().length) {
           e.preventDefault();
           this.#rowMenu(index);
@@ -884,21 +906,12 @@ export class UiTable extends HTMLElement {
         return;
       }
       case "Enter": {
-        const index = Number(node.closest<HTMLElement>("tbody tr")?.dataset["index"] ?? -1);
         if (index >= 0 && node.tagName !== "A" && !(node instanceof HTMLInputElement)) {
           e.preventDefault();
           this.#activate(index, e);
         }
         return;
       }
-      default:
-        return;
-    }
-    e.preventDefault();
-    const next = this.#at(Math.max(0, Math.min(r, last)), Math.max(0, c));
-    if (next) {
-      this.#roving(next);
-      next.focus();
     }
   }
 }
