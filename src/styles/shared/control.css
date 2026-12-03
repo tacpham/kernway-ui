@@ -1,23 +1,40 @@
 /* control: the box every text-like widget wears (architecture.md 7.4). App components get the same
-   look with class="ui-control" and tune it through --ui-control-* variables. */
+   look with class="ui-control" and tune it through --ui-control-* variables.
+   The pack decides the shape: --ui-control-fill (sunken background) and --ui-control-edge (a line on
+   every side; the bottom line is always there). Hover adds the text colour as a state layer. */
 @layer ui.shared {
   .ui-control {
     --_height: var(--ui-control-height);
+    --_bg: color-mix(in oklab, var(--ui-surface-sunken) var(--ui-control-fill), var(--ui-surface));
     display: block;
     inline-size: 100%;
     min-block-size: var(--_height);
     padding-block: var(--ui-space-2);
     padding-inline: var(--ui-control-padding-inline, var(--ui-space-3));
     color: var(--ui-text);
-    background: var(--ui-surface);
-    border: var(--ui-border-width) solid var(--ui-border);
+    background: var(--_bg);
+    border: var(--ui-border-width) solid color-mix(in oklab, var(--ui-border) var(--ui-control-edge), transparent);
+    border-block-end-color: var(--ui-border);
     border-radius: var(--ui-radius-control);
-    transition: border-color var(--ui-duration-1) var(--ui-ease);
+    font-size: var(--ui-font-size-3);
+    transition: background-color var(--ui-duration-1) var(--ui-ease), border-color var(--ui-duration-1) var(--ui-ease);
   }
-  .ui-control:hover { border-color: var(--ui-text-muted); }
-  .ui-control[aria-invalid="true"] { border-color: var(--ui-color-danger); box-shadow: inset 0 0 0 var(--ui-border-width) var(--ui-color-danger); }
+  .ui-control[hidden] { display: none; }
+  .ui-control:hover { background: color-mix(in oklab, var(--_bg), var(--ui-text) var(--ui-state-hover)); }
+  .ui-control:focus-visible, .ui-control:has(:focus-visible) {
+    outline: var(--ui-focus-width) solid var(--ui-focus-ring);
+    outline-offset: var(--ui-control-focus-offset);
+  }
+  .ui-control[aria-invalid="true"], .ui-control:has([aria-invalid="true"]) {
+    border-color: var(--ui-color-danger);
+    box-shadow: inset 0 0 0 var(--ui-border-width) var(--ui-color-danger);
+  }
   /* :read-only also matches every non-editable element (a div trigger): inputs only, or aria-readonly. */
-  :is(input, textarea).ui-control:read-only, .ui-control[aria-readonly="true"] { background: var(--ui-surface-sunken); border-style: dashed; }
-  .ui-control:disabled { opacity: 0.6; cursor: not-allowed; }
+  :is(input, textarea).ui-control:read-only, .ui-control[aria-readonly="true"] {
+    background: transparent;
+    border-color: transparent;
+    border-block-end: var(--ui-border-width) dashed var(--ui-border);
+  }
+  .ui-control:disabled, .ui-control[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
   textarea.ui-control { resize: vertical; field-sizing: content; min-block-size: calc(var(--_height) * 2); }
 }

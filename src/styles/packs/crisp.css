@@ -1,0 +1,34 @@
+/* crisp: the default style pack, inspired by IBM Carbon (architecture.md 7.10). Square, dense, filled
+   fields with a bottom line, pure grays, short direct motion. Only numbers and lengths here: colours
+   are combined in the patterns, so a nested data-ui-theme still applies. */
+@layer ui.tokens {
+  :root, [data-ui-style="crisp"] {
+    --ui-neutral-chroma: 0;
+    --ui-font-size-3: 0.875rem;
+    --ui-line-height: 1.43;
+    --ui-label-size: 0.75rem;
+    --ui-label-weight: 400;
+    --ui-control-base: 2.5rem;
+    --ui-control-fill: 100%;
+    --ui-control-edge: 0%;
+    --ui-control-focus-offset: -2px;
+    --ui-focus-width: 2px;
+    --ui-focus-offset: -2px;
+    --ui-radius-control: 0;
+    --ui-radius-button: 0;
+    --ui-radius-item: 0;
+    --ui-radius-surface: 0;
+    --ui-radius-dialog: 0;
+    --ui-radius-chip: var(--ui-radius-pill);
+    --ui-button-padding: var(--ui-space-4);
+    --ui-button-weight: 400;
+    --ui-button-edge-tint: 100%;
+    --ui-header-fill: 100%;
+    --ui-surface-edge: 0%;
+    --ui-state-hover: 6%;
+    --ui-state-press: 12%;
+    --ui-shadow-2: 0 2px 6px rgb(0 0 0 / 0.3);
+    --ui-duration-1: 110ms;
+    --ui-ease: cubic-bezier(0.2, 0, 0.38, 0.9);
+  }
+}

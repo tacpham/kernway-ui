@@ -1,0 +1,15 @@
+/* Density (architecture.md 7.7): data-ui-density="compact|normal|comfortable" moves the pack's
+   control height one step down or up; a coarse pointer never goes below a 44px touch target. */
+@layer ui.tokens {
+  [data-ui-density="compact"] { --ui-density: -1; }
+  [data-ui-density="normal"] { --ui-density: 0; }
+  [data-ui-density="comfortable"] { --ui-density: 1; }
+  :root, [data-ui-style], [data-ui-density] {
+    --ui-control-height: calc(var(--ui-control-base) + var(--ui-density, 0) * 0.5rem);
+  }
+  @media (pointer: coarse) {
+    :root, [data-ui-style], [data-ui-density] {
+      --ui-control-height: max(2.75rem, calc(var(--ui-control-base) + var(--ui-density, 0) * 0.5rem));
+    }
+  }
+}

@@ -1,0 +1,14 @@
+/* surface: what floats above the page: menus, dropdowns, dialogs, side panels (architecture.md 7.4).
+   Raised background, the pack's radius and shadow; an edge only in high contrast. */
+@layer ui.shared {
+  .ui-surface {
+    color: var(--ui-text);
+    background: var(--ui-surface-raised);
+    border: var(--ui-border-width) solid color-mix(in oklab, var(--ui-border) var(--ui-surface-edge), transparent);
+    border-radius: var(--ui-radius-surface);
+    box-shadow: var(--ui-shadow-2);
+    font-family: var(--ui-font-family);
+    font-size: var(--ui-font-size-3);
+    line-height: var(--ui-line-height);
+  }
+}

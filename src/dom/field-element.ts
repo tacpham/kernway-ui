@@ -21,10 +21,11 @@ export function labelFromPath(path: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> & { class?: string } = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> & { class?: string; [data: `data-${string}`]: string } = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (k === "class") node.className = String(v);
+    else if (k.startsWith("data-")) node.setAttribute(k, String(v));
     else (node as unknown as Record<string, unknown>)[k] = v;
   }
   node.append(...children);

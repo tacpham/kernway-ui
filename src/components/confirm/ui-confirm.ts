@@ -29,11 +29,11 @@ export class UiConfirm extends HTMLElement {
     const back = document.activeElement as HTMLElement | null;
     const title = el("h2", { class: "ui-confirm__title", id: `${this.#id}-title` }, opts.title);
     const message = el("p", { class: "ui-confirm__message", id: `${this.#id}-message` }, opts.message ?? "");
-    const cancel = el("button", { type: "button", class: "ui-form__button", value: "cancel" }, opts.cancel ?? t(locale, "ui.confirm.cancel"));
-    const ok = el("button", { type: "button", class: "ui-form__button", value: "ok" }, opts.confirm ?? t(locale, "ui.confirm.ok"));
+    const cancel = el("button", { type: "button", class: "ui-button ui-form__button", value: "cancel" }, opts.cancel ?? t(locale, "ui.confirm.cancel"));
+    const ok = el("button", { type: "button", class: "ui-button ui-form__button", value: "ok" }, opts.confirm ?? t(locale, "ui.confirm.ok"));
     ok.dataset["uiPrimary"] = "";
     if (opts.danger) ok.dataset["uiDanger"] = "";
-    const dialog = el("dialog", { class: "ui-confirm__dialog" }, title, message, el("div", { class: "ui-confirm__actions" }, cancel, ok));
+    const dialog = el("dialog", { class: "ui-surface ui-confirm__dialog" }, title, message, el("div", { class: "ui-confirm__actions" }, cancel, ok));
     dialog.setAttribute("role", "alertdialog");
     dialog.setAttribute("aria-labelledby", title.id);
     if (opts.message) dialog.setAttribute("aria-describedby", message.id);

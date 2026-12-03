@@ -1,0 +1,33 @@
+/* soft: a style pack inspired by Material 3 (architecture.md 7.10). Rounded, roomier, outlined
+   fields, grays tinted with the brand hue, state layers, emphasised motion. */
+@layer ui.tokens {
+  [data-ui-style="soft"] {
+    --ui-neutral-chroma: 0.012;
+    --ui-font-size-3: 1rem;
+    --ui-line-height: 1.5;
+    --ui-label-size: 0.8125rem;
+    --ui-label-weight: 500;
+    --ui-control-base: 3rem;
+    --ui-control-fill: 0%;
+    --ui-control-edge: 100%;
+    --ui-control-focus-offset: -1px;
+    --ui-focus-width: 3px;
+    --ui-focus-offset: 2px;
+    --ui-radius-control: 0.25rem;
+    --ui-radius-button: var(--ui-radius-pill);
+    --ui-radius-item: 0.5rem;
+    --ui-radius-surface: 0.75rem;
+    --ui-radius-dialog: 1.75rem;
+    --ui-radius-chip: 0.5rem;
+    --ui-button-padding: var(--ui-space-6);
+    --ui-button-weight: 500;
+    --ui-button-edge-tint: 0%;
+    --ui-header-fill: 0%;
+    --ui-surface-edge: 0%;
+    --ui-state-hover: 8%;
+    --ui-state-press: 12%;
+    --ui-shadow-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+    --ui-duration-1: 150ms;
+    --ui-ease: cubic-bezier(0.2, 0, 0, 1);
+  }
+}

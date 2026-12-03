@@ -8,7 +8,7 @@
   }
   /* hidden (x-ui-visibleWhen false) must win over the display above. */
   .ui-field[hidden] { display: none; }
-  .ui-field__label { font-weight: var(--ui-weight-strong); font-size: var(--ui-font-size-2); }
+  .ui-field__label { color: var(--ui-text-muted); font-size: var(--ui-label-size); font-weight: var(--ui-label-weight); }
   .ui-field__required { color: var(--ui-color-danger); }
   .ui-field__hint { color: var(--ui-text-muted); font-size: var(--ui-font-size-1); }
   .ui-field__error { color: var(--ui-color-danger); font-size: var(--ui-font-size-1); }

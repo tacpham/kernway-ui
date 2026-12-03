@@ -63,7 +63,7 @@ for (const file of css) {
   each(file, text, /!important/g, (_m, line) => report(file, line, "no-important", "!important is not allowed"));
   each(file, text, physical, (m, line) => report(file, line, "logical-props", `"${(m[1] ?? "").trim()}": use logical properties (inline-start/end)`));
   // Raw values are allowed only where tokens are defined.
-  if (!file.startsWith("src/styles/tokens/") && !file.startsWith("src/styles/themes/")) {
+  if (!/^src\/styles\/(?:tokens|themes|packs)\//.test(file)) {
     each(file, text, /#[0-9a-fA-F]{3,8}\b|\b\d*\.?\d+px\b/g, (m, line) => {
       report(file, line, "tokens-only", `raw value "${m[0]}": use a --ui-* token`);
     });

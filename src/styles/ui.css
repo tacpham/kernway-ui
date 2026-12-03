@@ -1,11 +1,17 @@
 /* ui.css: what every page with kernway-ui needs once (architecture.md 7.6). Component styles are
-   added beside it; until the style build (tools/build-styles.ts) embeds them in their JS, link them. */
+   added beside it; until the style build (tools/build-styles.ts) embeds them in their JS, link them.
+   Packs come before high contrast, which must win over either of them. */
 @layer ui.reset, ui.tokens, ui.base, ui.shared, ui.components, ui.utilities;
 @import url("./tokens/primitives.css");
-@import url("./themes/light.css");
-@import url("./themes/dark.css");
+@import url("./themes/color.css");
+@import url("./packs/crisp.css");
+@import url("./packs/soft.css");
+@import url("./packs/density.css");
 @import url("./themes/high-contrast.css");
 @import url("./shared/base.css");
 @import url("./shared/focus.css");
 @import url("./shared/control.css");
 @import url("./shared/field-frame.css");
+@import url("./shared/button.css");
+@import url("./shared/surface.css");
+@import url("./shared/list-item.css");

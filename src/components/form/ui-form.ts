@@ -147,9 +147,9 @@ export class UiFormElement extends HTMLElement {
     const body = el("form", { class: "ui-form__body", noValidate: true });
     const fields = el("div", { class: "ui-form__fields" });
     fields.append(renderFields(this.#schema));
-    const save = el("button", { type: "submit", class: "ui-form__button", value: "save" }, t(locale, "ui.form.save"));
+    const save = el("button", { type: "submit", class: "ui-button ui-form__button", value: "save" }, t(locale, "ui.form.save"));
     save.dataset["uiPrimary"] = "";
-    const reset = el("button", { type: "button", class: "ui-form__button" }, t(locale, "ui.form.reset"));
+    const reset = el("button", { type: "button", class: "ui-button ui-form__button" }, t(locale, "ui.form.reset"));
     reset.addEventListener("click", () => this.reset());
     this.#status = el("p", { class: "ui-form__status" });
     this.#status.setAttribute("role", "status");

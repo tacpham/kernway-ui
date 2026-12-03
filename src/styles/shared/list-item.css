@@ -1,0 +1,32 @@
+/* list-item: one row of a menu, a dropdown, a list (architecture.md 7.4). The active row (keyboard or
+   pointer) gets a state layer; the chosen one the primary container colour. */
+@layer ui.shared {
+  .ui-list-item {
+    display: flex;
+    gap: var(--ui-space-2);
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: var(--ui-control-height);
+    padding-inline: var(--ui-space-3);
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: var(--ui-radius-item);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .ui-list-item:hover { background: color-mix(in oklab, currentColor var(--ui-state-hover), transparent); }
+  .ui-list-item:is([data-ui-active], :focus) { background: color-mix(in oklab, currentColor var(--ui-state-press), transparent); outline: none; }
+  .ui-list-item:is([aria-selected="true"], [aria-checked="true"]) {
+    color: var(--ui-color-on-primary-container);
+    background: var(--ui-color-primary-container);
+    font-weight: var(--ui-weight-strong);
+  }
+  .ui-list-item:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: calc(var(--ui-focus-width) * -1); }
+  .ui-list-item[data-ui-danger] { color: var(--ui-color-danger); }
+  .ui-list-item[aria-disabled="true"] { color: var(--ui-text-muted); cursor: not-allowed; }
+  @media (forced-colors: active) {
+    .ui-list-item:is([data-ui-active], :focus, [aria-selected="true"]) { outline: var(--ui-border-width) solid Highlight; }
+  }
+}

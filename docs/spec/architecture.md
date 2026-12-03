@@ -304,7 +304,8 @@ s.expectError("/lines", "minItems");
 - Component tokens point to semantic tokens by default, e.g. `--ui-button-bg: var(--ui-color-primary)`.
 - Hover/active/light colors are **derived** using `color-mix(in oklch, …)`. Change one primary color and the whole
   shade set follows.
-- Single source: `tokens/*.json` in the W3C Design Tokens format. A TS script generates at build time:
+- Colour roles come from `src/theme/palette.ts` (section 7.10). Other tokens:
+  single source `tokens/*.json` in the W3C Design Tokens format. A TS script generates at build time:
   - CSS variables;
   - TS types;
   - chart palettes (JS needs to read colors);
@@ -376,13 +377,48 @@ Apply the pattern class, then adjust via that pattern's variables. No tooling ne
 ```
 Same height, border, and hover/focus/invalid states as every built-in input.
 
-### 7.10 Style folder structure
+### 7.10 Style packs: `crisp` and `soft`
+Two looks ship with the framework; markup, behaviour, keyboard and accessibility are the same in both.
+Only `--ui-*` values and a few pattern rules differ.
+
+| | `crisp` (default, inspired by IBM Carbon) | `soft` (inspired by Material 3) |
+|---|---|---|
+| Meant for | Dense business screens, data first | Roomier screens, friendlier feel |
+| Corners | Square controls and surfaces; tags are pills | Small radius on fields, pill buttons, rounder cards and dialogs |
+| Fields | Filled (sunken background) with a bottom line; focus is a 2 px inset ring | Outlined on all sides; focus is a 2 px ring in the primary colour |
+| Labels | Small, regular weight, muted | Small, medium weight |
+| Neutrals | Pure grays | Grays tinted with the brand hue |
+| Density | Heights 2 / 2.5 / 3 rem (compact / normal / comfortable) | Heights 2.5 / 3 / 3.5 rem |
+| States | Hover is a 5 % mix of the text colour; pressed 10 % | State layers: hover 8 %, pressed 12 % |
+| Motion | Short and direct | Slightly longer, emphasised easing |
+
+- **Choosing:** `data-ui-style="crisp|soft"` on any element; the subtree follows. It combines freely with
+  `data-ui-theme` and `data-ui-density`. The app sets the default; it may let the user switch at runtime.
+- **Not copied:** effects that need extra markup or script (floating labels, ripples) and the fonts of
+  either system. Fonts come from `--ui-font-family` (the system font by default).
+- **Colour from one seed:** the app sets `--ui-seed` (its brand colour). Every colour role in light and dark
+  (`--ui-color-primary`, `--ui-color-on-primary`, `--ui-color-primary-container`, surfaces, text, borders…)
+  is derived in CSS with relative colour syntax at fixed OKLCH lightness, so contrast holds whatever the
+  seed: `--ui-color-primary: oklch(from var(--ui-seed) 0.5 min(c, 0.2) h)`.
+  - Single source: the role table in `src/theme/palette.ts` (lightness, chroma cap, the contrast each pair
+    must meet). `tools/build-themes.ts` writes `src/styles/themes/color.css` from it; a test checks the
+    file is current and that every pair meets its contrast for seeds of every hue, both when the browser
+    clips out-of-gamut colours and when it maps them.
+  - `danger`, `success` and `warning` have their own seeds and roles the same way.
+  - High contrast stays a fixed palette, not derived.
+- **Browser baseline:** relative colour syntax sets the floor at Baseline 2024 (Chrome/Edge 119, Safari 18,
+  Firefox 128).
+- **Testing:** the gallery switches style and theme; the gallery flow captures every page in
+  2 styles × 3 themes.
+
+### 7.11 Style folder structure
 ```
 src/styles/
   tokens/        primitives.json  semantic.json  components.json   (W3C Design Tokens)
   shared/        reset.css base.css control.css surface.css list-item.css
                  field-frame.css focus.css motion.css utilities.css breakpoints.css
-  themes/        light.css  dark.css  high-contrast.css  density.css
+  themes/        color.css (generated: light and dark roles from the seeds)  high-contrast.css
+  packs/         crisp.css  soft.css   (geometry, density, states, motion per style)
 src/components/<name>/ui-<name>.css                                (component styles)
 tools/build-styles.ts   token JSON → CSS/TS, bundle ui.css, embed CSS into component JS files
 ```

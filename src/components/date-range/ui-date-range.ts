@@ -103,7 +103,7 @@ export class UiDateRange extends UiFieldElement {
     this.#presets.hidden = presets.length === 0;
     this.#presets.replaceChildren(
       ...presets.map((p) => {
-        const b = el("button", { type: "button", class: "ui-date-range__preset" }, t(this.locale, `ui.range.${p}`));
+        const b = el("button", { type: "button", class: "ui-button ui-date-range__preset", "data-ui-size": "small" }, t(this.locale, `ui.range.${p}`));
         b.dataset["preset"] = p;
         b.addEventListener("click", () => this.#set(presetRange(p, this.#zone, Date.now(), this.#weekStart())));
         return b;

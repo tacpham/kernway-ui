@@ -102,7 +102,7 @@ export class UiSelect extends UiFieldElement {
     this.#list = el("ul", { class: "ui-select__list", id: this.#listId });
     this.#list.setAttribute("role", "listbox");
     this.#list.setAttribute("aria-labelledby", this.labelEl.id);
-    this.#popup = el("div", { class: "ui-select__popup" }, this.#search, this.#list);
+    this.#popup = el("div", { class: "ui-surface ui-select__popup" }, this.#search, this.#list);
     this.#popup.setAttribute("popover", "auto");
 
     this.labelEl.addEventListener("click", () => this.trigger.focus());
@@ -289,7 +289,7 @@ export class UiSelect extends UiFieldElement {
     }
     rows.forEach((r, i) => {
       const selected = r.option ? jsonEqual(r.option.id, value) : empty(value);
-      const li = el("li", { class: "ui-select__option", id: `${this.#listId}-${i}` }, r.option ? r.option.label : t(locale, "ui.select.none"));
+      const li = el("li", { class: "ui-list-item ui-select__option", id: `${this.#listId}-${i}` }, r.option ? r.option.label : t(locale, "ui.select.none"));
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", String(selected));
       li.dataset["index"] = String(i);

@@ -86,7 +86,7 @@ export class UiPage extends HTMLElement {
     this.dataset["uiTemplate"] = this.template;
     const locale = localeOf(this);
     this.#title = el("h2", { class: "ui-page__title", id: `${this.#id}-title` });
-    const add = el("button", { type: "button", class: "ui-form__button" }, t(locale, "ui.page.new"));
+    const add = el("button", { type: "button", class: "ui-button ui-form__button" }, t(locale, "ui.page.new"));
     add.dataset["uiPrimary"] = "";
     add.addEventListener("click", () => this.open(null));
     const head = el("header", { class: "ui-page__head" }, this.#title, add);
@@ -107,7 +107,7 @@ export class UiPage extends HTMLElement {
     const list = el("div", { class: "ui-page__list" }, this.#table);
 
     this.#detailTitle = el("h3", { class: "ui-page__detail-title", id: `${this.#id}-detail` });
-    const back = el("button", { type: "button", class: "ui-page__back" }, t(locale, "ui.page.back"));
+    const back = el("button", { type: "button", class: "ui-button ui-page__back", "data-ui-quiet": "" }, t(locale, "ui.page.back"));
     back.addEventListener("click", () => this.close());
     this.#notice = el("p", { class: "ui-page__notice", hidden: true });
     this.#notice.setAttribute("role", "alert");
@@ -116,7 +116,7 @@ export class UiPage extends HTMLElement {
     this.#remove.addEventListener("click", () => {
       if (this.#record) void this.#delete(this.#record, true);
     });
-    this.#detail = el("section", { class: "ui-page__detail", hidden: true }, el("div", { class: "ui-page__detail-head" }, back, this.#detailTitle, this.#remove), this.#notice, this.#detailBody);
+    this.#detail = el("section", { class: "ui-surface ui-page__detail", hidden: true }, el("div", { class: "ui-page__detail-head" }, back, this.#detailTitle, this.#remove), this.#notice, this.#detailBody);
     this.#detail.setAttribute("aria-labelledby", this.#detailTitle.id);
     this.#detail.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !e.defaultPrevented) this.close();
@@ -166,7 +166,7 @@ export class UiPage extends HTMLElement {
         record = await data.get(resource, id);
       } catch {
         if (request !== this.#request) return false;
-        const retry = el("button", { type: "button", class: "ui-form__button" }, t(locale, "ui.table.retry"));
+        const retry = el("button", { type: "button", class: "ui-button ui-form__button" }, t(locale, "ui.table.retry"));
         retry.addEventListener("click", () => void this.open(id));
         this.#detailTitle.textContent = t(locale, "ui.page.failed");
         this.#detailBody.replaceChildren(retry);

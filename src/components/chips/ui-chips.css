@@ -10,7 +10,6 @@
     padding-block: var(--ui-space-1);
     cursor: text;
   }
-  .ui-chips__box:focus-within { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
   .ui-chips__list { display: contents; list-style: none; margin: 0; padding: 0; }
   .ui-chips__chip {
     display: inline-flex;
@@ -18,8 +17,9 @@
     align-items: center;
     max-inline-size: 100%;
     padding-inline: var(--ui-space-2) var(--ui-space-1);
-    background: color-mix(in oklch, var(--ui-color-primary) 12%, var(--ui-surface));
-    border-radius: var(--ui-radius-control);
+    color: var(--ui-color-on-primary-container);
+    background: var(--ui-color-primary-container);
+    border-radius: var(--ui-radius-chip);
     overflow-wrap: anywhere;
   }
   .ui-chips__remove {
@@ -45,5 +45,4 @@
     font: inherit;
     outline: none;
   }
-  .ui-chips__box:has([aria-invalid="true"]) { border-color: var(--ui-color-danger); }
 }

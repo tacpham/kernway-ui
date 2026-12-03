@@ -1,0 +1,54 @@
+/* button: every framework button (architecture.md 7.4). Plain = outlined, data-ui-primary = filled,
+   data-ui-quiet = no border, data-ui-danger = in the danger colour, data-ui-size="small" for
+   compact rows. aria-pressed / aria-current mark the chosen one of a set. Hover and press mix the
+   foreground into the background (a state layer). */
+@layer ui.shared {
+  .ui-button {
+    --_fg: var(--ui-color-primary);
+    --_bg: var(--ui-surface);
+    --_edge: color-mix(in oklab, var(--ui-color-primary) var(--ui-button-edge-tint), var(--ui-border));
+    display: inline-flex;
+    gap: var(--ui-space-2);
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--ui-control-height);
+    min-inline-size: var(--ui-control-height);
+    padding-inline: var(--ui-button-padding);
+    color: var(--_fg);
+    background: var(--_bg);
+    border: var(--ui-border-width) solid var(--_edge);
+    border-radius: var(--ui-radius-button);
+    font: inherit;
+    font-size: var(--ui-font-size-3);
+    font-weight: var(--ui-button-weight);
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--ui-duration-1) var(--ui-ease);
+  }
+  .ui-button[hidden] { display: none; }
+  .ui-button[data-ui-danger] { --_fg: var(--ui-color-danger); --_edge: var(--ui-color-danger); }
+  .ui-button[data-ui-primary] { --_fg: var(--ui-color-on-primary); --_bg: var(--ui-color-primary); --_edge: var(--ui-color-primary); }
+  .ui-button[data-ui-primary][data-ui-danger] { --_fg: var(--ui-color-on-danger); --_bg: var(--ui-color-danger); --_edge: var(--ui-color-danger); }
+  .ui-button[data-ui-quiet] { --_bg: transparent; --_edge: transparent; }
+  .ui-button:is([aria-pressed="true"], [aria-current="page"]) {
+    --_fg: var(--ui-color-on-primary-container);
+    --_bg: var(--ui-color-primary-container);
+    --_edge: var(--ui-color-primary);
+    font-weight: var(--ui-weight-strong);
+  }
+  .ui-button[data-ui-size="small"] {
+    min-block-size: calc(var(--ui-control-height) * 0.8);
+    min-inline-size: calc(var(--ui-control-height) * 0.8);
+    padding-inline: var(--ui-space-3);
+    font-size: var(--ui-font-size-2);
+  }
+  .ui-button:hover:not(:disabled, [aria-disabled="true"]) { background: color-mix(in oklab, var(--_bg), var(--_fg) var(--ui-state-hover)); }
+  .ui-button:active:not(:disabled, [aria-disabled="true"]) { background: color-mix(in oklab, var(--_bg), var(--_fg) var(--ui-state-press)); }
+  .ui-button:is(:disabled, [aria-disabled="true"]) { opacity: 0.55; cursor: not-allowed; }
+  .ui-button:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
+  @media (forced-colors: active) {
+    .ui-button:is([aria-pressed="true"], [aria-current="page"]) { outline: var(--ui-border-width-strong) solid Highlight; }
+  }
+}

@@ -46,7 +46,7 @@ export class UiMenu extends HTMLElement {
   #typedAt = 0;
 
   connectedCallback(): void {
-    this.classList.add("ui-menu");
+    this.classList.add("ui-surface", "ui-menu");
     this.setAttribute("popover", "auto");
     this.setAttribute("role", "menu");
     this.id ||= this.#id;
@@ -93,7 +93,7 @@ export class UiMenu extends HTMLElement {
           hr.setAttribute("role", "separator");
           return hr;
         }
-        const b = el("button", { type: "button", class: "ui-menu__item" });
+        const b = el("button", { type: "button", class: "ui-list-item ui-menu__item" });
         b.tabIndex = -1;
         b.dataset["index"] = String(i);
         b.setAttribute("role", item.checked === undefined ? "menuitem" : item.radio ? "menuitemradio" : "menuitemcheckbox");

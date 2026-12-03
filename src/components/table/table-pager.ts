@@ -13,7 +13,7 @@ export function sizeButtons(locale: string, size: number, go: (size: number) => 
   sizes.setAttribute("role", "group");
   sizes.setAttribute("aria-label", t(locale, "ui.table.pageSize"));
   for (const n of PAGE_SIZES) {
-    const b = el("button", { type: "button", class: "ui-table__page" }, String(n));
+    const b = el("button", { type: "button", class: "ui-button ui-table__page" }, String(n));
     b.setAttribute("aria-pressed", String(n === size));
     b.addEventListener("click", () => go(n));
     sizes.append(b);
@@ -26,7 +26,7 @@ export function pagerParts(locale: string, page: number, size: number, total: nu
   const pages = Math.max(1, Math.ceil(total / size));
   const fmt = (n: number): string => new Intl.NumberFormat(locale).format(n);
   const button = (p: number, label: string, text: string, current = false): HTMLButtonElement => {
-    const b = el("button", { type: "button", class: "ui-table__page", disabled: !current && (p < 1 || p > pages || p === page) }, text);
+    const b = el("button", { type: "button", class: "ui-button ui-table__page", disabled: !current && (p < 1 || p > pages || p === page) }, text);
     b.setAttribute("aria-label", label);
     if (current) b.setAttribute("aria-current", "page");
     b.addEventListener("click", () => go(p));

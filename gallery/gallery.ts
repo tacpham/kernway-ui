@@ -1,4 +1,5 @@
-// Gallery shell. URL: /gallery/<page>?theme=light|dark|high-contrast&width=<px>&lang=de&check=1
+// Gallery shell. URL: /gallery/<page>?style=crisp|soft&theme=light|dark|high-contrast
+//   &density=compact|normal|comfortable&width=<px>&lang=de&check=1
 import { watchErrors, check, writeReport } from "./check.ts";
 import * as overview from "./pages/overview.ts";
 import * as form from "./pages/form.ts";
@@ -13,8 +14,16 @@ const pages: Record<string, Page> = { overview, form, inputs, select, table, pag
 const params = new URLSearchParams(location.search);
 if (params.has("check")) watchErrors();
 
-const theme = params.get("theme");
-if (theme === "dark" || theme === "high-contrast" || theme === "light") document.documentElement.dataset["uiTheme"] = theme;
+/** Look switches: each one is a URL parameter and a data-ui-* attribute on <html>, changed live. */
+const LOOKS = {
+  style: { attr: "uiStyle", values: ["crisp", "soft"] },
+  theme: { attr: "uiTheme", values: ["light", "dark", "high-contrast"] },
+  density: { attr: "uiDensity", values: ["compact", "normal", "comfortable"] },
+} as const;
+for (const [key, look] of Object.entries(LOOKS)) {
+  const v = params.get(key);
+  if (v && (look.values as readonly string[]).includes(v)) document.documentElement.dataset[look.attr] = v;
+}
 const lang = params.get("lang");
 if (lang) document.documentElement.lang = lang;
 
@@ -32,6 +41,22 @@ for (const key of Object.keys(pages)) {
   nav.append(a);
 }
 document.title = `${name} · kernway-ui gallery`;
+
+const looks = document.getElementById("gallery-looks") as HTMLElement;
+for (const [key, look] of Object.entries(LOOKS)) {
+  const label = document.createElement("label");
+  const select = document.createElement("select");
+  for (const v of look.values) select.append(new Option(v, v));
+  select.value = document.documentElement.dataset[look.attr] ?? look.values[key === "density" ? 1 : 0];
+  select.addEventListener("change", () => {
+    document.documentElement.dataset[look.attr] = select.value;
+    params.set(key, select.value);
+    history.replaceState(history.state, "", `${location.pathname}?${params}`);
+    for (const a of nav.querySelectorAll("a")) a.search = `?${params}`;
+  });
+  label.append(`${key} `, select);
+  looks.append(label);
+}
 
 const page = pages[name];
 const status = document.getElementById("ui-check") as HTMLElement;

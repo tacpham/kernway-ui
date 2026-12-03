@@ -104,7 +104,8 @@ export function render(frame: HTMLElement): void {
   for (const [mode, label] of [["pages", "Pages"], ["infinite", "Infinite scroll"]] as const) {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "ui-table__page";
+    b.className = "ui-button";
+    b.dataset["uiSize"] = "small";
     b.textContent = label;
     b.setAttribute("aria-pressed", String(mode === initial));
     b.addEventListener("click", () => {

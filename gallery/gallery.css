@@ -1,18 +1,13 @@
 /* Gallery chrome only. Framework styles live in src/ under @layer ui.*. */
 :root {
-  color-scheme: light;
-  --g-bg: #ffffff; --g-fg: #1b1f24; --g-muted: #59636e; --g-line: #d1d9e0; --g-accent: #0b57d0;
+  /* The chrome follows the framework's colour roles, so it changes with style and theme too. */
+  --g-bg: var(--ui-surface); --g-fg: var(--ui-text); --g-muted: var(--ui-text-muted);
+  --g-line: var(--ui-border-subtle); --g-accent: var(--ui-color-primary);
   font-family: system-ui, sans-serif;
   font-size: 100%;
 }
-:root[data-ui-theme="dark"] {
-  color-scheme: dark;
-  --g-bg: #0d1117; --g-fg: #e6edf3; --g-muted: #9198a1; --g-line: #3d444d; --g-accent: #74a7ff;
-}
-:root[data-ui-theme="high-contrast"] {
-  color-scheme: dark;
-  --g-bg: #000000; --g-fg: #ffffff; --g-muted: #ffffff; --g-line: #ffffff; --g-accent: #ffff00;
-}
+.gallery-looks { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-inline-start: auto; font-size: 0.875rem; color: var(--g-muted); }
+.gallery-looks select { font: inherit; margin-inline-start: 0.25rem; }
 body { margin: 0; background: var(--g-bg); color: var(--g-fg); }
 .gallery-bar {
   display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center;

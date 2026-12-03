@@ -228,17 +228,17 @@ export class UiTable extends HTMLElement {
     this.#search.setAttribute("aria-controls", `${this.#id}-grid`);
     this.#search.value = this.#query.peek().q;
     this.#search.addEventListener("input", () => this.#change({ q: this.#search.value }, true));
-    this.#clear = el("button", { type: "button", class: "ui-table__button", hidden: true });
+    this.#clear = el("button", { type: "button", class: "ui-button ui-table__button", hidden: true });
     this.#clear.addEventListener("click", () => {
       this.#search.value = "";
       this.#head.querySelectorAll<HTMLInputElement>(".ui-table__filter").forEach((i) => (i.value = ""));
       this.#change({ q: "", filters: {} }, false);
     });
-    this.#columnsButton = el("button", { type: "button", class: "ui-table__button ui-table__columns" }, t(locale, "ui.table.columns"));
+    this.#columnsButton = el("button", { type: "button", class: "ui-button ui-table__button ui-table__columns" }, t(locale, "ui.table.columns"));
     this.#columnsButton.setAttribute("aria-haspopup", "menu");
     this.#columnsButton.setAttribute("aria-expanded", "false");
     this.#columnsButton.addEventListener("click", () => this.#columnsMenu());
-    this.#exportButton = el("button", { type: "button", class: "ui-table__button ui-table__export" }, t(locale, "ui.table.export"));
+    this.#exportButton = el("button", { type: "button", class: "ui-button ui-table__button ui-table__export" }, t(locale, "ui.table.export"));
     this.#exportButton.setAttribute("aria-haspopup", "menu");
     this.#exportButton.setAttribute("aria-expanded", "false");
     this.#exportButton.addEventListener("click", () => this.#exportMenu(this.#exportButton));
@@ -480,7 +480,7 @@ export class UiTable extends HTMLElement {
       .filter((a) => a.type !== "separator")
       .map((a) => {
         const label = a.label ? t(locale, a.label) : a.name ?? "";
-        const b = el("button", { type: "button", class: "ui-table__button" }, label);
+        const b = el("button", { type: "button", class: "ui-button ui-table__button" }, label);
         if (a.danger) b.dataset["uiDanger"] = "";
         if (a.name === "export") {
           b.textContent = t(locale, "ui.table.export");
@@ -656,7 +656,7 @@ export class UiTable extends HTMLElement {
             tr.append(td);
           });
           if (actions) {
-            const more = el("button", { type: "button", class: "ui-table__more" }, "⋯");
+            const more = el("button", { type: "button", class: "ui-button ui-table__more", "data-ui-quiet": "", "data-ui-size": "small" }, "⋯");
             more.dataset["uiAction"] = "row-menu";
             more.setAttribute("aria-haspopup", "menu");
             more.setAttribute("aria-expanded", "false");
@@ -677,13 +677,13 @@ export class UiTable extends HTMLElement {
     this.#clear.textContent = t(locale, "ui.table.clearFilters", { count: filters });
     this.#status.replaceChildren();
     if (state === "failed") {
-      const retry = el("button", { type: "button", class: "ui-table__button" }, t(locale, "ui.table.retry"));
+      const retry = el("button", { type: "button", class: "ui-button ui-table__button" }, t(locale, "ui.table.retry"));
       retry.addEventListener("click", () => this.reload());
       this.#status.append(el("span", {}, t(locale, "ui.table.failed")), retry);
     } else if (state === "ready" && this.#rows.length === 0) {
       this.#status.append(el("span", {}, t(locale, filters ? "ui.table.emptyFiltered" : "ui.table.empty")));
       if (filters) {
-        const again = el("button", { type: "button", class: "ui-table__button" }, t(locale, "ui.table.clearFilters", { count: filters }));
+        const again = el("button", { type: "button", class: "ui-button ui-table__button" }, t(locale, "ui.table.clearFilters", { count: filters }));
         again.addEventListener("click", () => this.#clear.click());
         this.#status.append(again);
       }
@@ -696,13 +696,13 @@ export class UiTable extends HTMLElement {
       const fmt = (n: number): string => new Intl.NumberFormat(locale).format(n);
       this.#bulk.append(el("span", { class: "ui-table__count" }, t(locale, this.#selection.all ? "ui.table.allSelected" : "ui.table.selected", { count: fmt(count), total: fmt(total) })));
       if (!this.#selection.all && this.#selection.pageState(ids) === "all" && total > ids.length) {
-        const more = el("button", { type: "button", class: "ui-table__button" }, t(locale, "ui.table.selectMatching", { total: fmt(total) }));
+        const more = el("button", { type: "button", class: "ui-button ui-table__button" }, t(locale, "ui.table.selectMatching", { total: fmt(total) }));
         more.dataset["uiAction"] = "select-matching";
         more.addEventListener("click", () => this.#select(() => this.#selection.selectAllMatching()));
         this.#bulk.append(more);
       }
       this.#bulk.append(...this.#bulkButtons(count));
-      const none = el("button", { type: "button", class: "ui-table__button" }, t(locale, "ui.table.clearSelection"));
+      const none = el("button", { type: "button", class: "ui-button ui-table__button" }, t(locale, "ui.table.clearSelection"));
       none.addEventListener("click", () => this.#select(() => this.#selection.clear()));
       this.#bulk.append(none);
     }
@@ -736,7 +736,7 @@ export class UiTable extends HTMLElement {
     let action: HTMLElement;
     if (shown >= total) action = el("span", { class: "ui-table__end" }, shown ? t(locale, "ui.table.end") : "");
     else {
-      const b = el("button", { type: "button", class: "ui-table__button", disabled: more === "loading" }, t(locale, more === "loading" ? "ui.table.loading" : more === "failed" ? "ui.table.retry" : "ui.table.more"));
+      const b = el("button", { type: "button", class: "ui-button ui-table__button", disabled: more === "loading" }, t(locale, more === "loading" ? "ui.table.loading" : more === "failed" ? "ui.table.retry" : "ui.table.more"));
       b.addEventListener("click", () => {
         this.#more.value = "idle";
         this.#loadMore();
