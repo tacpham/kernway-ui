@@ -28,3 +28,18 @@ export function placeAbove(popup: HTMLElement, anchor: Element, gap = 6): void {
   s.left = `${left}px`;
   s.top = `${r.top - p.height - gap >= 8 ? r.top - p.height - gap : r.bottom + gap}px`;
 }
+
+/**
+ * Below the element (above when there is more room there), its inline-start edge on the anchor's,
+ * its own width, kept inside the window with an 8 px margin. For popovers and menus.
+ */
+export function placeBeside(popup: HTMLElement, anchor: Element, gap = 4): void {
+  const s = popup.style;
+  const r = anchor.getBoundingClientRect();
+  const p = popup.getBoundingClientRect();
+  const rtl = getComputedStyle(anchor).direction === "rtl";
+  const start = rtl ? r.right - p.width : r.left;
+  s.left = `${Math.min(Math.max(8, start), Math.max(8, innerWidth - p.width - 8))}px`;
+  const below = innerHeight - r.bottom;
+  s.top = `${below < p.height + gap && r.top > below ? Math.max(8, r.top - p.height - gap) : r.bottom + gap}px`;
+}

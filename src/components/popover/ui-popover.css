@@ -1,0 +1,29 @@
+/* ui-popover: a floating panel by its button; a bottom sheet on a narrow screen. */
+@layer ui.components {
+  .ui-popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    inline-size: max-content;
+    max-inline-size: min(24rem, calc(100vw - var(--ui-space-4)));
+    max-block-size: min(32rem, 80dvh);
+    overflow: auto;
+    padding: var(--ui-space-4);
+    overscroll-behavior: contain;
+  }
+  .ui-popover:not(:popover-open) { display: none; }
+  .ui-popover__heading { margin: 0 0 var(--ui-space-3); font-size: var(--ui-font-size-3); font-weight: var(--ui-weight-strong); }
+  .ui-popover__heading[hidden] { display: none; }
+  .ui-popover[data-ui-sheet] {
+    inset-inline: 0;
+    inset-block-end: 0;
+    inline-size: auto;
+    max-inline-size: none;
+    max-block-size: 80dvh;
+    padding-block-end: max(var(--ui-space-4), env(safe-area-inset-bottom));
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .ui-popover::backdrop { background: transparent; }
+  .ui-popover[data-ui-sheet]::backdrop { background: var(--ui-backdrop); }
+}

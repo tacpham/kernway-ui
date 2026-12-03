@@ -3,6 +3,7 @@
 import "../../src/components/dialog/ui-dialog.ts";
 import "../../src/components/alert/ui-alert.ts";
 import "../../src/components/loading/ui-loading.ts";
+import "../../src/components/popover/ui-popover.ts";
 import type { UiDialog } from "../../src/components/dialog/ui-dialog.ts";
 import { uiToast } from "../../src/components/toast/ui-toast.ts";
 
@@ -27,6 +28,11 @@ export function render(frame: HTMLElement): void {
     "Dialog and drawer",
     `<button type="button" class="ui-button" data-ui-primary data-open="dialog">Rename order</button>
      <button type="button" class="ui-button" data-open="drawer">Order history</button>
+     <button type="button" class="ui-button" id="gallery-filters">Filters</button>
+     <ui-popover for="gallery-filters" heading="Filter orders">
+       <label class="gallery-field">Status <select class="ui-control"><option>Any</option><option>Paid</option><option>Shipped</option></select></label>
+       <label class="gallery-field">Customer <input class="ui-control" placeholder="Name"></label>
+     </ui-popover>
      <ui-dialog heading="Rename order" size="small">
        <label class="gallery-field">New name <input class="ui-control" value="ORD-0042"></label>
        <button type="button" class="ui-button" data-ui-slot="footer" data-close="">Cancel</button>

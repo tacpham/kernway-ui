@@ -1,6 +1,6 @@
 /* Reset and base, only inside ui-* elements: the app's own CSS is never touched. */
 @layer ui.reset {
-  :where(.ui-field, .ui-form) :where(*, *::before, *::after) { box-sizing: border-box; }
+  :where(.ui-field, .ui-form, .ui-surface) :where(*, *::before, *::after) { box-sizing: border-box; }
   :where(.ui-field, .ui-form) :where(p, fieldset, legend) { margin: 0; padding: 0; }
   :where(.ui-field, .ui-form) :where(fieldset) { border: 0; min-inline-size: 0; }
   :where(.ui-field, .ui-form) :where(input, textarea, button) { font: inherit; color: inherit; }
