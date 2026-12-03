@@ -58,6 +58,14 @@ const messages: Record<string, Dict> = {
     "ui.table.rowActions": "Actions for {row}",
     "ui.table.confirm": "{action} {row}?",
     "ui.confirm.ok": "OK",
+    "ui.password.show": "Show password",
+    "ui.password.showShort": "Show",
+    "ui.password.strength": "Strength: {level}",
+    "ui.password.veryWeak": "very weak",
+    "ui.password.weak": "weak",
+    "ui.password.fair": "fair",
+    "ui.password.good": "good",
+    "ui.password.strong": "strong",
     "ui.range.from": "From",
     "ui.range.to": "To",
     "ui.range.presets": "Quick ranges",
@@ -107,6 +115,8 @@ const messages: Record<string, Dict> = {
     "ui.error.maxLength": "Enter at most {maxLength} characters.",
     "ui.error.pattern": "The format is not valid.",
     "ui.error.format": "Enter a valid {format}.",
+    "ui.error.format.email": "Enter an email address, like name@example.com.",
+    "ui.error.format.uri": "Enter a full address, like https://example.com.",
     "ui.error.minimum": "Enter {minimum} or more.",
     "ui.error.maximum": "Enter {maximum} or less.",
     "ui.error.exclusiveMinimum": "Enter more than {exclusiveMinimum}.",
@@ -154,7 +164,9 @@ export function t(locale: string, key: string, params: Record<string, unknown> =
 
 /** The message of a validation error (`{ code, params }`). A rule's own code may have its own key. */
 export function errorText(locale: string, error: { code: string; params?: Record<string, unknown> }): string {
-  const key = `ui.error.${error.code}`;
-  const has = textsOf(locale)?.[key] ?? messages["en"]?.[key];
-  return t(locale, has ? key : "ui.error.unknown", error.params ?? {});
+  const known = (key: string): boolean => (textsOf(locale)?.[key] ?? messages["en"]?.[key]) !== undefined;
+  const format = error.params?.["format"];
+  // A format may have its own text (`ui.error.format.email`), else the generic one.
+  const key = error.code === "format" && typeof format === "string" && known(`ui.error.format.${format}`) ? `ui.error.format.${format}` : `ui.error.${error.code}`;
+  return t(locale, known(key) ? key : "ui.error.unknown", error.params ?? {});
 }

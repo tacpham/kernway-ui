@@ -1,4 +1,4 @@
-// The value widgets on one form: money, percent, date, time, date-time (in a fixed zone and in the
+// The value widgets on one form: email, URL, password with a strength meter, money, percent, date, time, date-time (in a fixed zone and in the
 // browser's), chips (free and from a list), search. The JSON shows what each stores.
 import type { UiSchema } from "../../src/schema/types.ts";
 import { effect } from "../../src/core/signal.ts";
@@ -8,6 +8,9 @@ export const inputs: UiSchema = {
   type: "object",
   required: ["startsOn"],
   properties: {
+    email: { title: "Email", type: "string", format: "email" },
+    site: { title: "Website", type: "string", format: "uri" },
+    password: { title: "New password", type: "string", widget: "password", minLength: 8, "x-ui-options": { strength: true }, description: "At least 8 characters. The meter counts your email against it." },
     q: { title: "Search", type: "string", widget: "search", description: "The value follows typing after a 300 ms pause." },
     price: { title: "Price", type: "number", widget: "money", minimum: 0, "x-ui-options": { currency: "EUR" } },
     discount: { title: "Discount", type: "number", widget: "percent", minimum: 0, maximum: 100, "x-ui-options": { fractionDigits: 1 } },

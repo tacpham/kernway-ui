@@ -18,9 +18,15 @@ export class UiText extends UiFieldElement {
     this.frame(this.input);
   }
 
+  /** The input's type: from the schema's format (email, uri), else text. */
+  protected inputType(): string {
+    const format = this.field?.schema?.format;
+    return (format && INPUT_TYPE[format]) ?? "text";
+  }
+
   protected show(value: unknown): void {
     const s = this.field?.schema;
-    const type = (s?.format && INPUT_TYPE[s.format]) ?? "text";
+    const type = this.inputType();
     if (this.input.type !== type) this.input.type = type;
     if (s?.maxLength !== undefined) this.input.maxLength = s.maxLength;
     const text = value === undefined || value === null ? "" : String(value);

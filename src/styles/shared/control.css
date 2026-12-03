@@ -30,7 +30,7 @@
     box-shadow: inset 0 0 0 var(--ui-border-width) var(--ui-color-danger);
   }
   /* :read-only also matches every non-editable element (a div trigger): inputs only, or aria-readonly. */
-  :is(input, textarea).ui-control:read-only, .ui-control[aria-readonly="true"] {
+  :is(input, textarea).ui-control:read-only, .ui-control[aria-readonly="true"], .ui-control:has(> input[readonly]) {
     background: transparent;
     border-color: transparent;
     border-block-end: var(--ui-border-width) dashed var(--ui-border);

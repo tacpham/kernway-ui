@@ -16,6 +16,9 @@ test("widgets: the type picks one, the schema can name one, apps add theirs (F3)
   assert.equal(widgetTag({ type: "string", format: "time" }), "ui-time");
   assert.equal(widgetTag({ type: "string", format: "date-time" }), "ui-datetime");
   assert.equal(widgetTag({ type: "array", items: { type: "string" } }), "ui-chips");
+  assert.equal(widgetTag({ type: "string", format: "email" }), "ui-email");
+  assert.equal(widgetTag({ type: "string", format: "uri" }), "ui-url");
+  assert.equal(widgetTag({ type: "string", widget: "password" }), "ui-password");
   assert.equal(widgetTag({ widget: "percent" }), "ui-percent");
   assert.equal(widgetTag({ widget: "search" }), "ui-search");
   assert.equal(widgetTag({ type: "boolean", widget: "switch" }), "ui-switch");
@@ -36,6 +39,8 @@ test("i18n: messages with params, fallback to English, then to a generic text", 
   assert.equal(errorText("en", { code: "minLength", params: { minLength: 2 } }), "Enter at least 2 characters.");
   assert.equal(errorText("de", { code: "required" }), "This field is required.", "missing in a locale: English");
   assert.equal(errorText("en", { code: "phone" }), "This value is not valid.");
+  assert.equal(errorText("en", { code: "format", params: { format: "email" } }), "Enter an email address, like name@example.com.");
+  assert.equal(errorText("en", { code: "format", params: { format: "uuid" } }), "Enter a valid uuid.", "a format without its own text");
   assert.equal(t("en", "ui.error.type", { type: ["string", "null"] }), "Enter a valid string, null.");
   assert.equal(t("en", "ui.error.minimum"), "Enter {minimum} or more.");
   addMessages("en", { "ui.error.phone": "Enter a phone number." });
