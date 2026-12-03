@@ -77,6 +77,8 @@ export interface UiRange {
   max?: string | UiFieldRef;
   maxSpanDays?: number;
   openEnded?: boolean;
+  /** Time ranges only: `to` before `from` crosses midnight (22:00 to 06:00). */
+  overnight?: boolean;
   presets?: string[];
 }
 

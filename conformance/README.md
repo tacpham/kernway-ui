@@ -36,6 +36,9 @@ language must pass the same files (backend-contract.md section 4).
   (half-open: `2026-01-01` to `2026-02-01` is 31 days) → `{ rule: "maxSpanDays", maxSpanDays }`.
 - `min` / `max` (a date or `{ "$field": … }`; no bound when the field is empty): `from < min` →
   `{ rule: "min", min }` on `/from`; `to > max` → `{ rule: "max", max }` on `/to`.
+- With `"format": "time"` on the range the ends are times of one day (`HH:MM`, `HH:MM:SS`); anything
+  else is `format` (`time`) on that end. `from > to` is `order`, unless `overnight` (the range runs past
+  midnight: `22:00` to `06:00`). `min` / `max` are times, checked as above; `maxSpanDays` does not apply.
 
 ## Named functions (`registry.ts`)
 A rule returns nothing (valid) or an error / list of errors; `path` defaults to the rule's place (or the

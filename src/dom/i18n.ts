@@ -70,6 +70,7 @@ const messages: Record<string, Dict> = {
     "ui.range.from": "From",
     "ui.range.to": "To",
     "ui.range.presets": "Quick ranges",
+    "ui.range.nextDay": "next day",
     "ui.range.today": "Today",
     "ui.range.yesterday": "Yesterday",
     "ui.range.last7": "Last 7 days",

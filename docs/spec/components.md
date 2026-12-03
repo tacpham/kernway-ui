@@ -391,6 +391,9 @@ declared; everything else calls a function by name.
   - `ui-date-range` (the default for an object with `x-ui-range`) stores dates: "Dec 1 to Dec 5" is
     `{ "from": "2026-12-01", "to": "2026-12-06" }`. `ui-datetime-range` (with `"format": "date-time"`)
     stores the UTC instants of 00:00 in the display zone (`x-ui-timezone`, else the browser's).
+  - `ui-time-range` (with `"format": "time"`) stores times of one day with no zone:
+    `{ "from": "09:00", "to": "17:30" }`. `"overnight": true` lets it run past midnight
+    (`22:00` to `06:00`, shown with "next day"); `min` / `max` are times.
 - **Calendar (W1 status):** the first version uses the platform's two date inputs, whose `min`/`max`
   follow the other end and `maxSpanDays`, so a wrong range cannot be picked. Planned:; after picking the first date the range is highlighted on hover; can also be entered
   from the input field with the keyboard.

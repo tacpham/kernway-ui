@@ -25,6 +25,7 @@ test("widgets: the type picks one, the schema can name one, apps add theirs (F3)
   assert.equal(widgetTag({ type: "boolean", widget: "switch" }), "ui-switch");
   assert.equal(widgetTag({ type: "object", "x-ui-range": {} }), "ui-date-range");
   assert.equal(widgetTag({ type: "object", format: "date-time", "x-ui-range": {} }), "ui-datetime-range");
+  assert.equal(widgetTag({ type: "object", format: "time", "x-ui-range": {} }), "ui-time-range");
   registerWidget("tax-code", "my-tax-code");
   assert.equal(widgetTag({ widget: "tax-code" }), "my-tax-code");
   assert.ok(widgetNames().includes("tax-code"));

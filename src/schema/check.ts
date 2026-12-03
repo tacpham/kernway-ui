@@ -251,7 +251,10 @@ class Checker {
       if (!isObject(r)) this.add(`${path}/x-ui-range`, "range", "x-ui-range is an object");
       else {
         if (r["maxSpanDays"] !== undefined && !(typeof r["maxSpanDays"] === "number" && r["maxSpanDays"] > 0)) this.add(`${path}/x-ui-range/maxSpanDays`, "range", "maxSpanDays is a number > 0");
-        if (r["openEnded"] !== undefined && typeof r["openEnded"] !== "boolean") this.add(`${path}/x-ui-range/openEnded`, "range", "openEnded is true or false");
+        for (const k of ["openEnded", "overnight"]) {
+          if (r[k] !== undefined && typeof r[k] !== "boolean") this.add(`${path}/x-ui-range/${k}`, "range", `${k} is true or false`);
+        }
+        if (r["overnight"] === true && s.format !== "time") this.add(`${path}/x-ui-range/overnight`, "range", "overnight is for time ranges (format time)");
         for (const k of ["min", "max"]) {
           const b = r[k];
           if (b !== undefined && typeof b !== "string" && !isObject(b)) this.add(`${path}/x-ui-range/${k}`, "range", `${k} is a date or { "$field": … }`);

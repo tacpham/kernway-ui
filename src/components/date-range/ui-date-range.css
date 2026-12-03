@@ -1,4 +1,4 @@
-/* ui-date-range: from – to on one line while they fit, stacked in a narrow container; presets wrap below. */
+/* ui-date-range, ui-time-range: from – to on one line while they fit, stacked in a narrow container; presets wrap below. */
 @layer ui.components {
   .ui-date-range__ends { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
   .ui-date-range__input { flex: 1 1 10rem; inline-size: auto; min-inline-size: 0; font-variant-numeric: tabular-nums; }
@@ -7,5 +7,7 @@
   .ui-date-range__presets[hidden] { display: none; }
   /* Presets are chips, quieter than the form's buttons. */
   .ui-date-range__preset { --_edge: var(--ui-border-subtle); border-radius: var(--ui-radius-chip); font-weight: inherit; }
+  .ui-time-range__next { color: var(--ui-text-muted); font-size: var(--ui-font-size-2); }
+  .ui-time-range__next[hidden] { display: none; }
   .ui-date-range__ends[aria-invalid="true"] .ui-date-range__input { border-color: var(--ui-color-danger); }
 }

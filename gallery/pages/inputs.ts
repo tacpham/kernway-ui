@@ -39,6 +39,20 @@ export const inputs: UiSchema = {
       "x-ui-timezone": "America/New_York",
       description: "Whole days in New York, stored as UTC instants.",
     },
+    hours: {
+      title: "Opening hours",
+      type: "object",
+      format: "time",
+      "x-ui-range": { min: "06:00", max: "23:00" },
+      description: "Between 06:00 and 23:00; the end cannot be picked before the start.",
+    },
+    shift: {
+      title: "Night shift",
+      type: "object",
+      format: "time",
+      "x-ui-range": { overnight: true },
+      description: "May run past midnight.",
+    },
     remindAt: { title: "Reminder", type: "string", format: "date-time", description: "Shown in this browser's time zone." },
     tags: { title: "Tags", type: "array", items: { type: "string" }, maxItems: 6, description: "Enter or a comma adds a tag; paste a list to add several." },
     colors: {
@@ -53,7 +67,7 @@ export const inputs: UiSchema = {
 export function render(frame: HTMLElement): void {
   const form = new UiFormElement();
   form.schema = inputs;
-  form.value = { price: 1234.5, discount: 12.5, startsOn: "2026-12-02", opensAt: "09:30", meeting: "2026-12-02T13:00:00.000Z", period: { from: "2026-11-01", to: "2026-12-01" }, tags: ["urgent", "wholesale"], colors: ["blue"] };
+  form.value = { price: 1234.5, discount: 12.5, startsOn: "2026-12-02", opensAt: "09:30", meeting: "2026-12-02T13:00:00.000Z", period: { from: "2026-11-01", to: "2026-12-01" }, hours: { from: "09:00", to: "17:30" }, shift: { from: "22:00", to: "06:00" }, tags: ["urgent", "wholesale"], colors: ["blue"] };
   form.save = async (data) => data;
   const out = document.createElement("pre");
   out.className = "gallery-json";

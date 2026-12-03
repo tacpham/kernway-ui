@@ -12,7 +12,7 @@
  */
 import { evaluate, isEmpty, jsonEqual } from "./condition.ts";
 import { escapeToken, getAt } from "./pointer.ts";
-import type { UiError, UiFieldRef, UiJsonType, UiRegistry, UiRuleContext, UiRuleResult, UiSchema } from "./types.ts";
+import type { UiError, UiFieldRef, UiJsonType, UiRange, UiRegistry, UiRuleContext, UiRuleResult, UiSchema } from "./types.ts";
 
 const DAY_MS = 86_400_000;
 
@@ -60,6 +60,13 @@ function missing(v: unknown): boolean {
 }
 
 /** Milliseconds of a date ("2026-12-02", taken as UTC midnight) or date-time; NaN when neither. */
+/** "14:30" or "14:30:15" → minutes after midnight; NaN when it is not a time. */
+function minutes(s: unknown): number {
+  if (typeof s !== "string" || !FORMATS["time"]!(s)) return Number.NaN;
+  const [h, m, sec] = s.split(":").map(Number) as [number, number, number?];
+  return h * 60 + m + (sec ?? 0) / 60;
+}
+
 function instant(s: unknown): number {
   if (typeof s !== "string") return Number.NaN;
   return /^\d{4}-\d{2}-\d{2}$/.test(s) ? Date.parse(`${s}T00:00:00Z`) : Date.parse(s);
@@ -200,6 +207,7 @@ class Run {
       if (missing(from)) this.add(`${path}/from`, "required");
       if (missing(to)) this.add(`${path}/to`, "required");
     }
+    if (s.format === "time") return this.timeRange(r, from, to, path);
     const f = instant(from);
     const t = instant(to);
     if (!missing(from) && Number.isNaN(f)) this.add(`${path}/from`, "format", { format: "date-time" });
@@ -212,6 +220,19 @@ class Run {
     const max = instant(this.refValue(r.max));
     if (!Number.isNaN(min) && !Number.isNaN(f) && f < min) this.add(`${path}/from`, "x-ui-range", { rule: "min", min: this.refValue(r.min) });
     if (!Number.isNaN(max) && !Number.isNaN(t) && t > max) this.add(`${path}/to`, "x-ui-range", { rule: "max", max: this.refValue(r.max) });
+  }
+
+  /** Times of one day ("09:00"); with `overnight`, `to` before `from` runs past midnight. */
+  timeRange(r: UiRange, from: unknown, to: unknown, path: string): void {
+    const f = minutes(from);
+    const t = minutes(to);
+    if (!missing(from) && Number.isNaN(f)) this.add(`${path}/from`, "format", { format: "time" });
+    if (!missing(to) && Number.isNaN(t)) this.add(`${path}/to`, "format", { format: "time" });
+    if (!r.overnight && f > t) this.add(path, "x-ui-range", { rule: "order" });
+    const min = minutes(this.refValue(r.min));
+    const max = minutes(this.refValue(r.max));
+    if (f < min) this.add(`${path}/from`, "x-ui-range", { rule: "min", min: this.refValue(r.min) });
+    if (t > max) this.add(`${path}/to`, "x-ui-range", { rule: "max", max: this.refValue(r.max) });
   }
 
   rule(s: UiSchema, v: unknown, path: string): void {
