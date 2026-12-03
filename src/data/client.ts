@@ -5,6 +5,8 @@
  *   `revision(resource)` (a signal) lets tables and selects re-read.
  * - A call whose every caller went away (its signals aborted) is cancelled on the wire.
  * - Labels of chosen ids are asked for in one batch (`filter[id][in]=5,9`), whatever asks for them.
+ * - `patch` with `optimistic` shows a change in every cached read before the server answers, and
+ *   takes it back if the server says no.
  */
 import { signal, type UiSignal, type UiReadonlySignal } from "../core/signal.ts";
 import type { UiAdapter, UiId, UiListQuery, UiPage, UiRecord } from "./types.ts";
@@ -14,6 +16,8 @@ interface Entry {
   controller: AbortController;
   waiting: number;
   settled: boolean;
+  /** The page, once it came: what `patch` changes in place. */
+  page?: UiPage;
 }
 
 export interface UiOption {
@@ -60,6 +64,7 @@ export class UiDataClient {
       entry.promise = this.adapter.list(resource, query, { signal: controller.signal }).then(
         (page) => {
           entry.settled = true;
+          entry.page = page;
           for (const r of page.items) if (r["id"] !== undefined) this.#labels.set(`${resource}:${String(r["id"])}`, labelOf(r));
           return page;
         },
@@ -146,6 +151,38 @@ export class UiDataClient {
     return saved;
   }
 
+  /**
+   * Changes some fields of `record` (which carries `id` and `version`). With `optimistic`, every
+   * cached read holding the record shows the change at once (the revision grows, so tables re-read
+   * from the cache, without a request); if the write fails the old rows come back and the error is
+   * thrown. Either way, after the server answers, cached reads are dropped and read again.
+   */
+  async patch(resource: string, record: UiRecord, change: UiRecord, opts: { optimistic?: boolean } = {}): Promise<UiRecord> {
+    const id = record["id"] as UiId;
+    const undo: (() => void)[] = [];
+    if (opts.optimistic) {
+      for (const [key, entry] of this.#reads) {
+        if (!key.startsWith(`${resource}?`) || !entry.page) continue;
+        const items = entry.page.items;
+        items.forEach((row, i) => {
+          if (row["id"] !== id) return;
+          items[i] = { ...row, ...change };
+          undo.push(() => (items[i] = row));
+        });
+      }
+      if (undo.length) this.#bump(resource);
+    }
+    try {
+      const saved = await this.adapter.update(resource, id, { ...record, ...change }, Number(record["version"] ?? 0));
+      this.#changed(resource);
+      return saved;
+    } catch (err) {
+      for (const back of undo) back();
+      if (undo.length) this.#bump(resource);
+      throw err;
+    }
+  }
+
   async remove(resource: string, id: UiId, version: number): Promise<void> {
     await this.adapter.remove(resource, id, version);
     this.#changed(resource);
@@ -154,6 +191,10 @@ export class UiDataClient {
   #changed(resource: string): void {
     for (const key of [...this.#reads.keys()]) if (key.startsWith(`${resource}?`)) this.#reads.delete(key);
     for (const key of [...this.#labels.keys()]) if (key.startsWith(`${resource}:`)) this.#labels.delete(key);
+    this.#bump(resource);
+  }
+
+  #bump(resource: string): void {
     const s = this.revision(resource) as UiSignal<number>;
     s.value = s.peek() + 1;
   }

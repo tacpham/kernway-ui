@@ -136,3 +136,27 @@ test("client: labels in one batch; writes drop cached reads and bump the revisio
   assert.equal(rev.value, 3);
   assert.equal((await client.get("people", 2))["name"], "Björn 2");
 });
+
+test("client: an optimistic patch shows at once, and comes back when the server says no", async () => {
+  const log: string[] = [];
+  const db = new UiMemoryAdapter({ people }, { latency: 10, onRequest: (c) => log.push(c.method) });
+  const client = new UiDataClient(db);
+  const page = await client.list("people");
+  const rev = client.revision("people");
+  const row = page.items.find((r) => r["id"] === 3)!;
+
+  const ok = client.patch("people", row, { name: "Carl B" }, { optimistic: true });
+  assert.equal(rev.value, 1, "the revision grows before the server answers");
+  assert.equal((await client.list("people")).items.find((r) => r["id"] === 3)?.["name"], "Carl B", "read from the cache");
+  assert.deepEqual(log, ["GET", "PUT"], "no new read for the optimistic change");
+  assert.equal((await ok)["version"], 2);
+  assert.equal(rev.value, 2);
+
+  const fresh = (await client.list("people")).items.find((r) => r["id"] === 3)!;
+  const stale = { ...fresh, version: 1 };
+  const bad = client.patch("people", stale, { name: "Nope" }, { optimistic: true });
+  assert.equal((await client.list("people")).items.find((r) => r["id"] === 3)?.["name"], "Nope");
+  await assert.rejects(bad, (e: UiProblem) => e.status === 409);
+  assert.equal((await client.list("people")).items.find((r) => r["id"] === 3)?.["name"], "Carl B", "the old row is back");
+  assert.equal(rev.value, 4, "grown once for the change and once for taking it back");
+});
