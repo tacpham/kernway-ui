@@ -1,6 +1,7 @@
 // Gallery shell. URL: /gallery/<page>?style=crisp|soft&theme=light|dark|high-contrast
 //   &density=compact|normal|comfortable&width=<px>&lang=de&check=1
 import { watchErrors, check, writeReport } from "./check.ts";
+import { uiAutoload, uiLoadIn } from "../src/dom/loader.ts";
 import * as overview from "./pages/overview.ts";
 import * as form from "./pages/form.ts";
 import * as inputs from "./pages/inputs.ts";
@@ -65,8 +66,11 @@ for (const [key, look] of Object.entries(LOOKS)) {
 const page = pages[name];
 const status = document.getElementById("ui-check") as HTMLElement;
 try {
+  uiAutoload(frame);
   if (page) await page.render(frame);
   else frame.textContent = `Unknown gallery page "${name}".`;
+  // Tags the page uses without importing them are loaded before the checks run.
+  await uiLoadIn(frame);
 } catch (err) {
   frame.textContent = `Page "${name}" failed: ${String(err)}`;
   if (!params.has("check")) throw err;

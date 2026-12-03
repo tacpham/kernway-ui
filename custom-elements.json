@@ -1,0 +1,1890 @@
+{
+  "schemaVersion": "2.1.0",
+  "readme": "",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/accordion/ui-accordion.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiAccordion",
+          "tagName": "ui-accordion",
+          "customElement": true,
+          "description": "<ui-accordion single> <details><summary>Shipping</summary>…</details> <details open><summary>Payment</summary>…</details> </ui-accordion> Sections that open and close (components.md 1.8), on native <details>/<summary>: keyboard, screen reader state and find-in-page (which opens the section it finds text in) come from the platform. - `single`: opening one closes the others (the platform's `name` grouping). - Sends `ui-toggle` { index, open } when a section opens or closes.",
+          "attributes": [
+            {
+              "name": "single"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-accordion",
+          "declaration": {
+            "name": "UiAccordion",
+            "module": "dist/components/accordion/ui-accordion.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/alert/ui-alert.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiAlert",
+          "tagName": "ui-alert",
+          "customElement": true,
+          "description": "<ui-alert tone=\"warning\" heading=\"Payment overdue\">…</ui-alert>: a message inside the page that stays until it is dealt with (components.md 1.9); <ui-banner> is the same across the top of the app (maintenance, a lost connection). - Tones: info (default), success, warning, danger. The heading and text carry the meaning; the coloured edge and mark only repeat it. - `live`: it was added because of something that just happened, so it is read out at once (role=\"alert\" for danger and warning, \"status\" otherwise). Without it, it is part of the page. - `dismissible`: a × hides it and sends `ui-dismiss`; the app decides whether it comes back. - Children are the text and any actions (links, buttons).",
+          "attributes": [
+            {
+              "name": "dismissible"
+            },
+            {
+              "name": "heading"
+            },
+            {
+              "name": "live"
+            },
+            {
+              "name": "tone"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiBanner",
+          "tagName": "ui-banner",
+          "customElement": true,
+          "description": "<ui-alert tone=\"warning\" heading=\"Payment overdue\">…</ui-alert>: a message inside the page that stays until it is dealt with (components.md 1.9); <ui-banner> is the same across the top of the app (maintenance, a lost connection). - Tones: info (default), success, warning, danger. The heading and text carry the meaning; the coloured edge and mark only repeat it. - `live`: it was added because of something that just happened, so it is read out at once (role=\"alert\" for danger and warning, \"status\" otherwise). Without it, it is part of the page. - `dismissible`: a × hides it and sends `ui-dismiss`; the app decides whether it comes back. - Children are the text and any actions (links, buttons).",
+          "attributes": [
+            {
+              "name": "dismissible"
+            },
+            {
+              "name": "heading"
+            },
+            {
+              "name": "live"
+            },
+            {
+              "name": "tone"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-alert",
+          "declaration": {
+            "name": "UiAlert",
+            "module": "dist/components/alert/ui-alert.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-banner",
+          "declaration": {
+            "name": "UiBanner",
+            "module": "dist/components/alert/ui-alert.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/layout/ui-layout.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiAnchor",
+          "tagName": "ui-anchor",
+          "customElement": true,
+          "description": "Layout helpers (components.md 1.8), plain CSS behind small elements so templates read well: - <ui-stack gap=\"3\" direction=\"row\" align=\"center\" wrap>: children in a column (or row) with a space token between them. - <ui-grid min=\"16rem\" gap=\"4\">: as many equal columns as fit, each at least `min` wide (one column on a phone); a child with `data-ui-span=\"2\"` or `\"full\"` takes more. - <ui-divider label=\"or\" vertical>: a line between content; with `label`, text in the middle. A separator to screen readers only when it is not just decoration (`role` stays off by default). - <ui-anchor>: an \"on this page\" list of links to the headings (h2) of `for` (an id), marking the one being read as aria-current while scrolling. Attributes map to custom properties, so a theme can still restyle them.",
+          "attributes": []
+        },
+        {
+          "kind": "class",
+          "name": "UiDivider",
+          "tagName": "ui-divider",
+          "customElement": true,
+          "description": "Layout helpers (components.md 1.8), plain CSS behind small elements so templates read well: - <ui-stack gap=\"3\" direction=\"row\" align=\"center\" wrap>: children in a column (or row) with a space token between them. - <ui-grid min=\"16rem\" gap=\"4\">: as many equal columns as fit, each at least `min` wide (one column on a phone); a child with `data-ui-span=\"2\"` or `\"full\"` takes more. - <ui-divider label=\"or\" vertical>: a line between content; with `label`, text in the middle. A separator to screen readers only when it is not just decoration (`role` stays off by default). - <ui-anchor>: an \"on this page\" list of links to the headings (h2) of `for` (an id), marking the one being read as aria-current while scrolling. Attributes map to custom properties, so a theme can still restyle them.",
+          "attributes": [
+            {
+              "name": "label"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiGrid",
+          "tagName": "ui-grid",
+          "customElement": true,
+          "description": "Layout helpers (components.md 1.8), plain CSS behind small elements so templates read well: - <ui-stack gap=\"3\" direction=\"row\" align=\"center\" wrap>: children in a column (or row) with a space token between them. - <ui-grid min=\"16rem\" gap=\"4\">: as many equal columns as fit, each at least `min` wide (one column on a phone); a child with `data-ui-span=\"2\"` or `\"full\"` takes more. - <ui-divider label=\"or\" vertical>: a line between content; with `label`, text in the middle. A separator to screen readers only when it is not just decoration (`role` stays off by default). - <ui-anchor>: an \"on this page\" list of links to the headings (h2) of `for` (an id), marking the one being read as aria-current while scrolling. Attributes map to custom properties, so a theme can still restyle them.",
+          "attributes": [
+            {
+              "name": "align"
+            },
+            {
+              "name": "direction"
+            },
+            {
+              "name": "gap"
+            },
+            {
+              "name": "justify"
+            },
+            {
+              "name": "min"
+            },
+            {
+              "name": "wrap"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiStack",
+          "tagName": "ui-stack",
+          "customElement": true,
+          "description": "Layout helpers (components.md 1.8), plain CSS behind small elements so templates read well: - <ui-stack gap=\"3\" direction=\"row\" align=\"center\" wrap>: children in a column (or row) with a space token between them. - <ui-grid min=\"16rem\" gap=\"4\">: as many equal columns as fit, each at least `min` wide (one column on a phone); a child with `data-ui-span=\"2\"` or `\"full\"` takes more. - <ui-divider label=\"or\" vertical>: a line between content; with `label`, text in the middle. A separator to screen readers only when it is not just decoration (`role` stays off by default). - <ui-anchor>: an \"on this page\" list of links to the headings (h2) of `for` (an id), marking the one being read as aria-current while scrolling. Attributes map to custom properties, so a theme can still restyle them.",
+          "attributes": [
+            {
+              "name": "align"
+            },
+            {
+              "name": "direction"
+            },
+            {
+              "name": "gap"
+            },
+            {
+              "name": "justify"
+            },
+            {
+              "name": "min"
+            },
+            {
+              "name": "wrap"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-anchor",
+          "declaration": {
+            "name": "UiAnchor",
+            "module": "dist/components/layout/ui-layout.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-divider",
+          "declaration": {
+            "name": "UiDivider",
+            "module": "dist/components/layout/ui-layout.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-grid",
+          "declaration": {
+            "name": "UiGrid",
+            "module": "dist/components/layout/ui-layout.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-stack",
+          "declaration": {
+            "name": "UiStack",
+            "module": "dist/components/layout/ui-layout.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/autocomplete/ui-autocomplete.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiAutocomplete",
+          "tagName": "ui-autocomplete",
+          "customElement": true,
+          "description": "<ui-autocomplete path=\"/city\">: free text with suggestions while typing (components.md 1.1). The value is the text itself, typed or picked; a suggestion only saves typing. That is the difference from ui-select, whose value must be one of its options.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-autocomplete",
+          "declaration": {
+            "name": "UiAutocomplete",
+            "module": "dist/components/autocomplete/ui-autocomplete.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/avatar/ui-avatar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiAvatar",
+          "tagName": "ui-avatar",
+          "customElement": true,
+          "description": "<ui-avatar name=\"Ann Lee\" src=\"/photos/ann.jpg\" size=\"small|medium|large\">: a person or account (components.md 1.4). The picture when there is one and it loads; otherwise the initials on a colour that stays the same for the same name. It is an image named by `name` (role=\"img\"); add `decorative` when the name is already written next to it, so it is not read twice.",
+          "attributes": [
+            {
+              "name": "decorative"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "src"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-avatar",
+          "declaration": {
+            "name": "UiAvatar",
+            "module": "dist/components/avatar/ui-avatar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/badge/ui-badge.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiBadge",
+          "tagName": "ui-badge",
+          "customElement": true,
+          "description": "<ui-badge tone=\"success\">Paid</ui-badge>, <ui-tag>Wholesale</ui-tag>: short labels (components.md 1.5). A badge states a status and is filled with its tone's container colour; a tag names a category and is outlined. Tones: neutral (default), primary, success, warning, danger.",
+          "attributes": [
+            {
+              "name": "tone"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiBadgeField",
+          "tagName": "ui-badge-field",
+          "customElement": true,
+          "description": "<ui-badge-field path=\"/status\">: the form widget for `\"widget\": \"badge\"`, so a schema whose table shows a status as a badge can be used by a form too: the value is shown, labelled and toned, and not edited here (a status usually changes through an action).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiTag",
+          "tagName": "ui-tag",
+          "customElement": true,
+          "description": "<ui-badge tone=\"success\">Paid</ui-badge>, <ui-tag>Wholesale</ui-tag>: short labels (components.md 1.5). A badge states a status and is filled with its tone's container colour; a tag names a category and is outlined. Tones: neutral (default), primary, success, warning, danger.",
+          "attributes": [
+            {
+              "name": "tone"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-badge",
+          "declaration": {
+            "name": "UiBadge",
+            "module": "dist/components/badge/ui-badge.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-badge-field",
+          "declaration": {
+            "name": "UiBadgeField",
+            "module": "dist/components/badge/ui-badge.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-tag",
+          "declaration": {
+            "name": "UiTag",
+            "module": "dist/components/badge/ui-badge.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/breadcrumb/ui-breadcrumb.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiBreadcrumb",
+          "tagName": "ui-breadcrumb",
+          "customElement": true,
+          "description": "<ui-breadcrumb><a href=\"/\">Home</a><a href=\"/orders\">Orders</a><span>ORD-0042</span></ui-breadcrumb>: where this screen sits (components.md 1.8). - A nav landmark (\"Breadcrumb\") holding an ordered list; the last child is the current page (aria-current=\"page\", not a link). Separators are drawn by CSS, so they are not read out. - When there are more than four levels, the middle ones fold into a \"…\" button that shows them.",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-breadcrumb",
+          "declaration": {
+            "name": "UiBreadcrumb",
+            "module": "dist/components/breadcrumb/ui-breadcrumb.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/card/ui-card.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiCard",
+          "tagName": "ui-card",
+          "customElement": true,
+          "description": "<ui-card heading=\"Customer\">…</ui-card>: a group of content on a page (components.md 1.5). Children with `data-ui-slot=\"actions\"` go to the end of the header, `data-ui-slot=\"footer\"` below the body; the rest is the body. The heading is an h3 (`level` changes it).",
+          "attributes": [
+            {
+              "name": "heading"
+            },
+            {
+              "name": "level"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiStat",
+          "tagName": "ui-stat",
+          "customElement": true,
+          "description": "<ui-card heading=\"Customer\">…</ui-card>: a group of content on a page (components.md 1.5). Children with `data-ui-slot=\"actions\"` go to the end of the header, `data-ui-slot=\"footer\"` below the body; the rest is the body. The heading is an h3 (`level` changes it).",
+          "attributes": [
+            {
+              "name": "currency"
+            },
+            {
+              "name": "format"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lower-is-better"
+            },
+            {
+              "name": "period"
+            },
+            {
+              "name": "previous"
+            },
+            {
+              "name": "value"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-card",
+          "declaration": {
+            "name": "UiCard",
+            "module": "dist/components/card/ui-card.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-stat",
+          "declaration": {
+            "name": "UiStat",
+            "module": "dist/components/card/ui-card.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/checkbox/ui-checkbox.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiCheckbox",
+          "tagName": "ui-checkbox",
+          "customElement": true,
+          "description": "<ui-checkbox path=\"/active\">: true / false. The whole label row is the touch target.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-checkbox",
+          "declaration": {
+            "name": "UiCheckbox",
+            "module": "dist/components/checkbox/ui-checkbox.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/checkbox/ui-checkbox-group.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiCheckboxGroup",
+          "tagName": "ui-checkbox-group",
+          "customElement": true,
+          "description": "<ui-checkbox-group path=\"/channels\">: several of a few options (components.md 1.1), for an array whose `items.enum` lists them (the default up to 5 options; more go to ui-chips). Native checkboxes in a fieldset whose legend is the label; labels from `items[\"x-ui-options\"].labels`. - The value keeps the order of the enum, whatever order they were ticked in; none is \"no value\". - `x-ui-options.selectAll: true` adds an \"All\" box first: ticked when all are, mixed (indeterminate, aria-checked=\"mixed\") when some are; clicking it ticks or clears them all.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-checkbox-group",
+          "declaration": {
+            "name": "UiCheckboxGroup",
+            "module": "dist/components/checkbox/ui-checkbox-group.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/chips/ui-chips.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiChips",
+          "tagName": "ui-chips",
+          "customElement": true,
+          "description": "<ui-chips path=\"/tags\">: several values as tags (components.md 1.2), for an array of strings. - Enter, a comma or leaving the field adds what was typed; pasting \"a, b, c\" adds three. - Each tag has a remove button; Backspace in the empty box removes the last tag. - With `items.enum` only those values are taken (typed as the value or its label, any case), and the box suggests them; `maxItems` stops adding; the same value is never added twice. Empty is \"no value\"; the value is otherwise the array.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-chips",
+          "declaration": {
+            "name": "UiChips",
+            "module": "dist/components/chips/ui-chips.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/confirm/ui-confirm.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiConfirm",
+          "tagName": "ui-confirm",
+          "customElement": true,
+          "description": "<ui-confirm>: asks before a step that cannot be undone (a delete), in a modal <dialog> (components.md 1.9).",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-confirm",
+          "declaration": {
+            "name": "UiConfirm",
+            "module": "dist/components/confirm/ui-confirm.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/date/ui-date.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiDate",
+          "tagName": "ui-date",
+          "customElement": true,
+          "description": "<ui-date>, <ui-time>, <ui-datetime>: the browser's own date and time controls (a calendar or wheels on touch, typed parts with arrow keys, the person's locale), around the stored values of components.md 4.1: - ui-date \"2026-12-02\", ui-time \"14:30\": as typed, no time zone. - ui-datetime: ISO UTC (\"2026-12-02T07:30:00.000Z\"), shown in the browser's zone or the field's `x-ui-timezone` (then named after the label, so nobody misreads the hour). Empty is \"no value\". Limits: `x-ui-options.min` / `max` in the stored form.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiDateTime",
+          "tagName": "ui-datetime",
+          "customElement": true,
+          "description": "<ui-date>, <ui-time>, <ui-datetime>: the browser's own date and time controls (a calendar or wheels on touch, typed parts with arrow keys, the person's locale), around the stored values of components.md 4.1: - ui-date \"2026-12-02\", ui-time \"14:30\": as typed, no time zone. - ui-datetime: ISO UTC (\"2026-12-02T07:30:00.000Z\"), shown in the browser's zone or the field's `x-ui-timezone` (then named after the label, so nobody misreads the hour). Empty is \"no value\". Limits: `x-ui-options.min` / `max` in the stored form.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiTime",
+          "tagName": "ui-time",
+          "customElement": true,
+          "description": "<ui-date>, <ui-time>, <ui-datetime>: the browser's own date and time controls (a calendar or wheels on touch, typed parts with arrow keys, the person's locale), around the stored values of components.md 4.1: - ui-date \"2026-12-02\", ui-time \"14:30\": as typed, no time zone. - ui-datetime: ISO UTC (\"2026-12-02T07:30:00.000Z\"), shown in the browser's zone or the field's `x-ui-timezone` (then named after the label, so nobody misreads the hour). Empty is \"no value\". Limits: `x-ui-options.min` / `max` in the stored form.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-date",
+          "declaration": {
+            "name": "UiDate",
+            "module": "dist/components/date/ui-date.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-datetime",
+          "declaration": {
+            "name": "UiDateTime",
+            "module": "dist/components/date/ui-date.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-time",
+          "declaration": {
+            "name": "UiTime",
+            "module": "dist/components/date/ui-date.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/date-range/ui-date-range.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiDateRange",
+          "tagName": "ui-date-range",
+          "customElement": true,
+          "description": "<ui-date-range path=\"/period\">, <ui-datetime-range>: a from/to range (components.md 4.2). - Two native date controls (the platform's calendar, keyboard and locale) and the schema's presets (`x-ui-range.presets`: \"today\", \"last7\", \"thisMonth\"…), computed in the display zone. - The controls cannot reach a wrong range: `to` stops at `from` and at `maxSpanDays`, `from` the other way round, both within `min` / `max`. - The value is stored half-open (range-model.ts): `ui-date-range` dates with `to` the day after the last one picked; `ui-datetime-range` UTC instants of 00:00 in the display zone (`x-ui-timezone`, else the browser's). The validator checks it the same way on the server.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiDateTimeRange",
+          "tagName": "ui-datetime-range",
+          "customElement": true,
+          "description": "<ui-date-range path=\"/period\">, <ui-datetime-range>: a from/to range (components.md 4.2). - Two native date controls (the platform's calendar, keyboard and locale) and the schema's presets (`x-ui-range.presets`: \"today\", \"last7\", \"thisMonth\"…), computed in the display zone. - The controls cannot reach a wrong range: `to` stops at `from` and at `maxSpanDays`, `from` the other way round, both within `min` / `max`. - The value is stored half-open (range-model.ts): `ui-date-range` dates with `to` the day after the last one picked; `ui-datetime-range` UTC instants of 00:00 in the display zone (`x-ui-timezone`, else the browser's). The validator checks it the same way on the server.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-date-range",
+          "declaration": {
+            "name": "UiDateRange",
+            "module": "dist/components/date-range/ui-date-range.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-datetime-range",
+          "declaration": {
+            "name": "UiDateTimeRange",
+            "module": "dist/components/date-range/ui-date-range.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/descriptions/ui-descriptions.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiDescriptions",
+          "tagName": "ui-descriptions",
+          "customElement": true,
+          "description": "<ui-descriptions>: label/value pairs for a detail page (components.md 1.5), from the same schema the form and the table use:",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-descriptions",
+          "declaration": {
+            "name": "UiDescriptions",
+            "module": "dist/components/descriptions/ui-descriptions.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/dialog/ui-dialog.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiDialog",
+          "tagName": "ui-dialog",
+          "customElement": true,
+          "description": "<ui-dialog heading=\"Edit customer\">…</ui-dialog>, <ui-drawer side=\"end\">…</ui-drawer>: content over the page in a modal native <dialog> (components.md 1.9).",
+          "attributes": [
+            {
+              "name": "heading"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiDrawer",
+          "tagName": "ui-drawer",
+          "customElement": true,
+          "description": "<ui-dialog heading=\"Edit customer\">…</ui-dialog>, <ui-drawer side=\"end\">…</ui-drawer>: content over the page in a modal native <dialog> (components.md 1.9).",
+          "attributes": [
+            {
+              "name": "heading"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-dialog",
+          "declaration": {
+            "name": "UiDialog",
+            "module": "dist/components/dialog/ui-dialog.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-drawer",
+          "declaration": {
+            "name": "UiDrawer",
+            "module": "dist/components/dialog/ui-dialog.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/text/ui-email.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiEmail",
+          "tagName": "ui-email",
+          "customElement": true,
+          "description": "<ui-email path=\"/email\">, <ui-url path=\"/site\">: one line of text for an address (components.md 1.1). The phone keyboard shows \"@\" or \"/\", the browser offers saved addresses, spell check and auto-capitalisation stay off, and spaces around the value are dropped (a pasted \" a@b.co \"). The format check is the schema's `format` (email, uri), run by the validator like any rule.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiUrl",
+          "tagName": "ui-url",
+          "customElement": true,
+          "description": "<ui-email path=\"/email\">, <ui-url path=\"/site\">: one line of text for an address (components.md 1.1). The phone keyboard shows \"@\" or \"/\", the browser offers saved addresses, spell check and auto-capitalisation stay off, and spaces around the value are dropped (a pasted \" a@b.co \"). The format check is the schema's `format` (email, uri), run by the validator like any rule.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-email",
+          "declaration": {
+            "name": "UiEmail",
+            "module": "dist/components/text/ui-email.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-url",
+          "declaration": {
+            "name": "UiUrl",
+            "module": "dist/components/text/ui-email.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/result/ui-result.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiEmpty",
+          "tagName": "ui-empty",
+          "customElement": true,
+          "description": "<ui-empty>, <ui-result>: a message in place of content (components.md 1.5).",
+          "attributes": [
+            {
+              "name": "description"
+            },
+            {
+              "name": "heading"
+            },
+            {
+              "name": "level"
+            },
+            {
+              "name": "status"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiResult",
+          "tagName": "ui-result",
+          "customElement": true,
+          "description": "<ui-empty>, <ui-result>: a message in place of content (components.md 1.5).",
+          "attributes": [
+            {
+              "name": "description"
+            },
+            {
+              "name": "heading"
+            },
+            {
+              "name": "level"
+            },
+            {
+              "name": "status"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-empty",
+          "declaration": {
+            "name": "UiEmpty",
+            "module": "dist/components/result/ui-result.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-result",
+          "declaration": {
+            "name": "UiResult",
+            "module": "dist/components/result/ui-result.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/form/ui-form.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiFormElement",
+          "tagName": "ui-form",
+          "customElement": true,
+          "description": "<ui-form>: owns a UiForm and gives it to every field inside through context.",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-form",
+          "declaration": {
+            "name": "UiFormElement",
+            "module": "dist/components/form/ui-form.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/list/ui-list.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiList",
+          "tagName": "ui-list",
+          "customElement": true,
+          "description": "<ui-list>: a list of records shown as rows with a title, a line of description and a figure at the end (components.md 1.6), e.g. recent orders on a dashboard.",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-list",
+          "declaration": {
+            "name": "UiList",
+            "module": "dist/components/list/ui-list.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/listbox/ui-listbox.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiListbox",
+          "tagName": "ui-listbox",
+          "customElement": true,
+          "description": "<ui-listbox path=\"/region\">: a selection list that is always on screen (components.md 1.2), for a choice people scan rather than open: a side filter, a short list of templates. One value, or several when the schema is an array (`items.enum`).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-listbox",
+          "declaration": {
+            "name": "UiListbox",
+            "module": "dist/components/listbox/ui-listbox.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/loading/ui-loading.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiLoadingOverlay",
+          "tagName": "ui-loading-overlay",
+          "customElement": true,
+          "description": "Waiting states (components.md 1.9): - <ui-spinner label=\"Saving\">: a small turning ring, read out as its label (\"Loading…\" by default). - <ui-skeleton lines=\"3\">, <ui-skeleton shape=\"circle|block\">: grey placeholders in the shape of what is coming, so the page does not jump when it arrives. Hidden from screen readers; the container being filled should carry aria-busy. - <ui-loading-overlay active>: covers its parent (which it makes position: relative) with a spinner, marks the parent aria-busy and makes it inert while active, for a panel that reloads in place. Remove `active` when done.",
+          "attributes": [
+            {
+              "name": "active"
+            },
+            {
+              "name": "label"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiSkeleton",
+          "tagName": "ui-skeleton",
+          "customElement": true,
+          "description": "Waiting states (components.md 1.9): - <ui-spinner label=\"Saving\">: a small turning ring, read out as its label (\"Loading…\" by default). - <ui-skeleton lines=\"3\">, <ui-skeleton shape=\"circle|block\">: grey placeholders in the shape of what is coming, so the page does not jump when it arrives. Hidden from screen readers; the container being filled should carry aria-busy. - <ui-loading-overlay active>: covers its parent (which it makes position: relative) with a spinner, marks the parent aria-busy and makes it inert while active, for a panel that reloads in place. Remove `active` when done.",
+          "attributes": [
+            {
+              "name": "lines"
+            },
+            {
+              "name": "shape"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiSpinner",
+          "tagName": "ui-spinner",
+          "customElement": true,
+          "description": "Waiting states (components.md 1.9): - <ui-spinner label=\"Saving\">: a small turning ring, read out as its label (\"Loading…\" by default). - <ui-skeleton lines=\"3\">, <ui-skeleton shape=\"circle|block\">: grey placeholders in the shape of what is coming, so the page does not jump when it arrives. Hidden from screen readers; the container being filled should carry aria-busy. - <ui-loading-overlay active>: covers its parent (which it makes position: relative) with a spinner, marks the parent aria-busy and makes it inert while active, for a panel that reloads in place. Remove `active` when done.",
+          "attributes": [
+            {
+              "name": "label"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-loading-overlay",
+          "declaration": {
+            "name": "UiLoadingOverlay",
+            "module": "dist/components/loading/ui-loading.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-skeleton",
+          "declaration": {
+            "name": "UiSkeleton",
+            "module": "dist/components/loading/ui-loading.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-spinner",
+          "declaration": {
+            "name": "UiSpinner",
+            "module": "dist/components/loading/ui-loading.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/menu/ui-menu.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiMenu",
+          "tagName": "ui-menu",
+          "customElement": true,
+          "description": "<ui-menu>: a list of actions in a popover (WAI-ARIA menu pattern), opened from a `⋯` button, a toolbar button or a right click (components.md 1.9, 2.6).",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-menu",
+          "declaration": {
+            "name": "UiMenu",
+            "module": "dist/components/menu/ui-menu.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/money/ui-money.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiMoney",
+          "tagName": "ui-money",
+          "customElement": true,
+          "description": "<ui-money path=\"/creditLimit\">: an amount, grouped in the person's locale while they are not in the field (\"20.000.000,00\"), plain while they type (\"20000000\"). The currency (`x-ui-options.currency`) goes into the label, so it is read with it. Text that is not an amount stays text, so the validator reports it.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-money",
+          "declaration": {
+            "name": "UiMoney",
+            "module": "dist/components/money/ui-money.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/shell/ui-nav-menu.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiNavMenu",
+          "tagName": "ui-nav-menu",
+          "customElement": true,
+          "description": "<ui-nav-menu>: the app's navigation, several levels deep (components.md 1.8).",
+          "attributes": [
+            {
+              "name": "current"
+            },
+            {
+              "name": "label"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-nav-menu",
+          "declaration": {
+            "name": "UiNavMenu",
+            "module": "dist/components/shell/ui-nav-menu.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/number/ui-number.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiNumber",
+          "tagName": "ui-number",
+          "customElement": true,
+          "description": "<ui-number path=\"/age\">: a number typed as text (inputmode decimal: no spinner, any locale's keyboard). Empty is \"no value\"; text that is not a number is kept as typed, so the validator reports it (`type`) instead of the widget silently dropping it.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-number",
+          "declaration": {
+            "name": "UiNumber",
+            "module": "dist/components/number/ui-number.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/page/ui-page.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiPage",
+          "tagName": "ui-page",
+          "customElement": true,
+          "description": "<ui-page>: a whole CRUD screen from one schema (architecture.md 6.1, level 2).",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-page",
+          "declaration": {
+            "name": "UiPage",
+            "module": "dist/components/page/ui-page.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/pagination/ui-pagination.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiPagination",
+          "tagName": "ui-pagination",
+          "customElement": true,
+          "description": "<ui-pagination page=\"3\" total=\"248\" size=\"20\"></ui-pagination>: moves through pages of a list that is not a ui-table (cards, search results) (components.md 1.8). ui-table's own footer is built from the same parts and styles. - \"21–40 of 248\", first / previous / numbers / next / last; on a narrow container only the current number stays between the arrows. - `sizes` (\"10 20 50\") adds page size buttons. - Sends `ui-page` { page, size }; the app loads that page and sets `page` (and `size`) back.",
+          "attributes": [
+            {
+              "name": "page"
+            },
+            {
+              "name": "size"
+            },
+            {
+              "name": "sizes"
+            },
+            {
+              "name": "total"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-pagination",
+          "declaration": {
+            "name": "UiPagination",
+            "module": "dist/components/pagination/ui-pagination.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/password/ui-password.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiPassword",
+          "tagName": "ui-password",
+          "customElement": true,
+          "description": "<ui-password path=\"/password\">: a password with a show/hide toggle (components.md 1.1). The toggle is a button with aria-pressed and a fixed name (\"Show password\"), so a screen reader says whether the text is shown. While shown, spell check and auto-capitalisation stay off, so the password is not sent to a spelling service or changed by the keyboard.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-password",
+          "declaration": {
+            "name": "UiPassword",
+            "module": "dist/components/password/ui-password.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/percent/ui-percent.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiPercent",
+          "tagName": "ui-percent",
+          "customElement": true,
+          "description": "<ui-percent path=\"/discount\">: a percentage, the value being the percent number (12.5 = 12.5 %). Shown with the locale's pattern while the person is not in the field (\"12,5 %\"), plain while they type (\"12,5\"). Text that is not a number stays text, so the validator reports it.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-percent",
+          "declaration": {
+            "name": "UiPercent",
+            "module": "dist/components/percent/ui-percent.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/popover/ui-popover.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiPopover",
+          "tagName": "ui-popover",
+          "customElement": true,
+          "description": "<button id=\"filters-btn\">Filters</button> <ui-popover for=\"filters-btn\" heading=\"Filters\">…fields…</ui-popover> Rich content that opens from a button and stays until dismissed (components.md 1.9): filters, a quick edit, details of an item. Not modal: the page stays usable. - The platform popover (`popover=\"auto\"`, the button's `popovertarget`): top layer, a click outside or Escape closes it, aria-expanded on the button, focus back to it. - Opens below the button (above when there is more room), inside the window; a bottom sheet on a narrow screen. - Focus moves to its first field or button; it is a dialog named by `heading` (shown) or `label`. - `show()`, `hide()`, `toggle()`; events `ui-open`, `ui-close`.",
+          "attributes": [
+            {
+              "name": "for"
+            },
+            {
+              "name": "heading"
+            },
+            {
+              "name": "label"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-popover",
+          "declaration": {
+            "name": "UiPopover",
+            "module": "dist/components/popover/ui-popover.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/progress/ui-progress.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiProgress",
+          "tagName": "ui-progress",
+          "customElement": true,
+          "description": "<ui-progress value=\"40\" label=\"Uploading\"></ui-progress>: how far a task has got (components.md 1.5). A bar by default, a ring with `shape=\"ring\"`; without `value` it is indeterminate (moving, or still when the person asked for reduced motion). - `value` and `max` (100) set the share; the percentage shows next to the bar and is read out (`aria-valuetext`), as is `label`, the task's name. - `tone=\"success\" | \"warning\" | \"danger\"` colours it (a failed upload); the text should say so too.",
+          "attributes": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "max"
+            },
+            {
+              "name": "shape"
+            },
+            {
+              "name": "tone"
+            },
+            {
+              "name": "value"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-progress",
+          "declaration": {
+            "name": "UiProgress",
+            "module": "dist/components/progress/ui-progress.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/radio-group/ui-radio-group.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiRadioGroup",
+          "tagName": "ui-radio-group",
+          "customElement": true,
+          "description": "<ui-radio-group path=\"/kind\">: one of a few options (the schema's `enum`), as native radios in a fieldset, so arrow keys, the group name and the legend work as everywhere else. Option labels come from `x-ui-options.labels` (`{ \"person\": \"Person\" }`) or the values themselves.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-radio-group",
+          "declaration": {
+            "name": "UiRadioGroup",
+            "module": "dist/components/radio-group/ui-radio-group.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/repeater/ui-repeater.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiRepeater",
+          "tagName": "ui-repeater",
+          "customElement": true,
+          "description": "<ui-repeater path=\"/lines\">: the rows of an array of objects in a form (components.md 5, field array), such as the lines of an order. The default for an array whose `items` is an object.",
+          "attributes": [
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-repeater",
+          "declaration": {
+            "name": "UiRepeater",
+            "module": "dist/components/repeater/ui-repeater.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/search/ui-search.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiSearch",
+          "tagName": "ui-search",
+          "customElement": true,
+          "description": "<ui-search path=\"/q\">: a search box (components.md 1.2). The value follows what is typed after a pause (300 ms, `x-ui-options.debounce`), so whatever depends on it (`$field` filters, a table's query) asks the server once per pause, not per key. Enter or the clear button apply at once. Each new search sends `ui-search` { q, signal }: `signal` aborts when the next one starts, so a listener's fetch for an old query is cancelled.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-search",
+          "declaration": {
+            "name": "UiSearch",
+            "module": "dist/components/search/ui-search.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/segmented/ui-segmented.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiSegmented",
+          "tagName": "ui-segmented",
+          "customElement": true,
+          "description": "<ui-segmented path=\"/view\">: one of 2–5 short options shown as joined buttons (components.md 1.1), for a choice that switches a view or a mode. Underneath it is ui-radio-group: native radios, so arrow keys, the group name and form reset behave as everywhere else; only the look differs.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-segmented",
+          "declaration": {
+            "name": "UiSegmented",
+            "module": "dist/components/segmented/ui-segmented.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/select/ui-select.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiSelect",
+          "tagName": "ui-select",
+          "customElement": true,
+          "description": "<ui-select path=\"/district\">: choose one value. Not the native <select> (roadmap F4): a combobox button and a listbox in a popover (the top layer, so no overflow clips it), with a search box, full keyboard use, and a bottom sheet on narrow or touch screens.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-select",
+          "declaration": {
+            "name": "UiSelect",
+            "module": "dist/components/select/ui-select.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/shell/ui-shell.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiShell",
+          "tagName": "ui-shell",
+          "customElement": true,
+          "description": "<ui-shell>: the app frame (components.md 1.8, architecture.md 8.4): a header across the top, the navigation at the side, the screen in the middle.",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-shell",
+          "declaration": {
+            "name": "UiShell",
+            "module": "dist/components/shell/ui-shell.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/steps/ui-steps.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiSteps",
+          "tagName": "ui-steps",
+          "customElement": true,
+          "description": "<ui-steps current=\"2\" steps=\"Customer,Items,Delivery,Review\"></ui-steps>: where a person is in a flow of several steps, such as a wizard (components.md 1.8, 5). - An ordered list: done steps show a tick, the current one is aria-current=\"step\", later ones are plain. Each step's state is in its text for screen readers (\"done\", \"current\"). - `steps` is a comma list, or set the `steps` property to [{ label, hint?, error? }]; a step with `error` shows the error mark (a wizard step that failed validation). - `clickable`: done steps become buttons that send `ui-step` { index } (go back, losing nothing). - Across the top; on a narrow container a column. `current` counts from 1; 0 means not started, steps + 1 means all done.",
+          "attributes": [
+            {
+              "name": "clickable"
+            },
+            {
+              "name": "current"
+            },
+            {
+              "name": "steps"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-steps",
+          "declaration": {
+            "name": "UiSteps",
+            "module": "dist/components/steps/ui-steps.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/switch/ui-switch.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiSwitch",
+          "tagName": "ui-switch",
+          "customElement": true,
+          "description": "<ui-switch path=\"/notify\">: on/off that takes effect as a setting, not a choice in a list. A native checkbox with role=\"switch\" (screen readers say on/off; Space toggles); the whole label row is the target, like ui-checkbox.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-switch",
+          "declaration": {
+            "name": "UiSwitch",
+            "module": "dist/components/switch/ui-switch.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/table/ui-table.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiTable",
+          "tagName": "ui-table",
+          "customElement": true,
+          "description": "<ui-table>: rows of a resource, read from the server in one of two modes (components.md 2.2): - `pages`: numbered pages, one request each (`page`, `size`); - `infinite`: rows are appended as the person scrolls near the end (`offset`, `limit`), with a \"Load more\" button for keyboards and screen readers. Sort, search or a filter start over at offset 0; a write to the resource re-reads the rows already shown, in one request. Set it with `x-ui-table.mode` or the `mode` property (switchable at run time).",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-table",
+          "declaration": {
+            "name": "UiTable",
+            "module": "dist/components/table/ui-table.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/tabs/ui-tabs.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiTabs",
+          "tagName": "ui-tabs",
+          "customElement": true,
+          "description": "<ui-tabs>: panels shown one at a time (WAI-ARIA tabs pattern, automatic activation).",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-tabs",
+          "declaration": {
+            "name": "UiTabs",
+            "module": "dist/components/tabs/ui-tabs.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/text/ui-text.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiText",
+          "tagName": "ui-text",
+          "customElement": true,
+          "description": "<ui-text path=\"/name\" label=\"Name\">: one line of text. `format` in the schema picks the keyboard (email, uri) and the browser's autofill hint; the value is always a string, \"\" when cleared.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-text",
+          "declaration": {
+            "name": "UiText",
+            "module": "dist/components/text/ui-text.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/textarea/ui-textarea.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiTextarea",
+          "tagName": "ui-textarea",
+          "customElement": true,
+          "description": "<ui-textarea path=\"/note\">: several lines; grows with its content (CSS field-sizing where supported).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-textarea",
+          "declaration": {
+            "name": "UiTextarea",
+            "module": "dist/components/textarea/ui-textarea.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/date-range/ui-time-range.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiTimeRange",
+          "tagName": "ui-time-range",
+          "customElement": true,
+          "description": "<ui-time-range path=\"/openingHours\">: from/to times of one day (components.md 4.2), such as opening hours or a shift. The default for an object with `x-ui-range` and `\"format\": \"time\"`. - Two native time controls (the platform's 12/24-hour display and keyboard); the value is `{ \"from\": \"09:00\", \"to\": \"17:30\" }`, the same text a time field stores, with no time zone. - `to` cannot be picked before `from`, both within `x-ui-range.min` / `max` (\"06:00\"). - `\"overnight\": true` lets the range run past midnight (22:00 to 06:00): the controls then allow any order and \"next day\" is shown after `to` when it is earlier than `from`. The validator checks the same rules (conformance/range.json).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-time-range",
+          "declaration": {
+            "name": "UiTimeRange",
+            "module": "dist/components/date-range/ui-time-range.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/tooltip/ui-tooltip.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiTooltip",
+          "tagName": "ui-tooltip",
+          "customElement": true,
+          "description": "<ui-tooltip text=\"…\">: gives its first child element a tooltip.",
+          "attributes": [
+            {
+              "name": "text"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-tooltip",
+          "declaration": {
+            "name": "UiTooltip",
+            "module": "dist/components/tooltip/ui-tooltip.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/truncate/ui-truncate.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiTruncate",
+          "tagName": "ui-truncate",
+          "customElement": true,
+          "description": "<ui-truncate lines=\"2\">A long text…</ui-truncate>: text cut to one line (or `lines`) with \"…\" (components.md 1.5). Only when it is actually cut does it become focusable and show the whole text in a tooltip on hover or focus, so keyboard and screen reader users can reach it too; the full text stays in the DOM, so search in the page and copying still get all of it.",
+          "attributes": [
+            {
+              "name": "lines"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-truncate",
+          "declaration": {
+            "name": "UiTruncate",
+            "module": "dist/components/truncate/ui-truncate.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/list/ui-virtual-list.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiVirtualList",
+          "tagName": "ui-virtual-list",
+          "customElement": true,
+          "description": "<ui-virtual-list>: a scrolling list that draws only the rows in view, for thousands to millions of rows (components.md 1.6). Table, select, kanban and calendar build on it.",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-virtual-list",
+          "declaration": {
+            "name": "UiVirtualList",
+            "module": "dist/components/list/ui-virtual-list.js"
+          }
+        }
+      ]
+    }
+  ]
+}

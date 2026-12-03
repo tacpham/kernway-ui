@@ -12,24 +12,31 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./loader": {
+      "types": "./dist/dom/loader.d.ts",
+      "default": "./dist/dom/loader.js"
     }
   },
   "files": [
-    "dist",
-    "conformance"
+    "conformance",
+    "custom-elements.json",
+    "dist"
   ],
   "scripts": {
-    "lint": "node tools/lint.ts && node src/cli/lint.ts examples",
+    "lint": "node tools/lint.ts && node tools/manifest.ts --check && node src/cli/lint.ts examples",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test \"test/**/*.test.ts\"",
     "build": "node tools/build.ts",
     "size": "node tools/size.ts",
-    "dev": "node tools/dev.ts"
+    "dev": "node tools/dev.ts",
+    "manifest": "node tools/manifest.ts"
   },
   "devDependencies": {
     "typescript": "7.0.2"
   },
   "bin": {
     "kernway-ui": "./dist/cli/lint.js"
-  }
+  },
+  "customElements": "custom-elements.json"
 }

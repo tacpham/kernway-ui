@@ -2,7 +2,7 @@
 import "../../src/components/breadcrumb/ui-breadcrumb.ts";
 import "../../src/components/pagination/ui-pagination.ts";
 import "../../src/components/steps/ui-steps.ts";
-import "../../src/components/accordion/ui-accordion.ts";
+// ui-accordion is not imported: the loader (started in gallery.ts) brings it when it appears.
 import "../../src/components/layout/ui-layout.ts";
 import type { UiSteps } from "../../src/components/steps/ui-steps.ts";
 
