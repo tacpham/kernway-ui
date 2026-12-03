@@ -80,6 +80,12 @@ if (params.has("check")) {
   // Let pages that load data settle: wait (up to 3 s) until nothing in the frame is busy.
   for (let i = 0; i < 60 && frame.querySelector("[aria-busy='true']"); i++) await new Promise((r) => setTimeout(r, 50));
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // Every animation (spinners, skeleton shimmer) held at its first frame, so screenshots taken after
+  // "ui-check: done" are the same picture on every run (tools/visual.ts).
+  for (const a of document.getAnimations()) {
+    a.pause();
+    a.currentTime = 0;
+  }
   const problems = check(frame);
   if (!page) problems.unshift({ rule: "page", message: `unknown gallery page "${name}"` });
   writeReport(status, problems);

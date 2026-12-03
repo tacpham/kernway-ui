@@ -4,8 +4,9 @@ description: >
   Opens the component gallery in Chrome through Reins. Every page, in 2 style packs (crisp, soft),
   3 themes and 7 widths: reads the accessibility tree (what a screen reader sees) and the report of
   the in-page checker
-  (?check=1: a11y, overflow, clipped text, touch targets), and keeps a screenshot. Catches pages
-  that fail to render, unnamed controls, layouts that break at a width, and visual changes.
+  (?check=1: a11y, overflow, clipped text, touch targets), and takes a screenshot that
+  tools/visual.ts compares with its baseline. Catches pages that fail to render, unnamed
+  controls, layouts that break at a width, and visual changes.
 tags: [ui, a11y, visual, responsive]
 
 inputs:
@@ -59,8 +60,19 @@ steps:
                     message: "${page.component} ${style} ${theme} ${width}px: no accessible name on ${found.unnamed.join(' | ')}"
                   - check: found.problems.length == 0
                     message: "${page.component} ${style} ${theme} ${width}px: ${found.problems.join(' | ')}"
-                  - tool: reins_screenshot
+                  - name: "shot ${page.component} ${style} ${theme} ${width}"
+                    tool: reins_screenshot
                     save: { shot: "$" }
+
+  # V8: every picture against its baseline (flows/baselines/gallery-smoke, local, not in git). The
+  # first run makes the baselines; a change past 0.1% of the pixels fails here and leaves a marked
+  # copy in the run's visual/ folder. After a change meant to look different: node tools/visual.ts --update
+  - name: Compare the pictures with their baselines (V8)
+    tool: run_task
+    args: { command: "node tools/visual.ts", wait: true }
+    save: { visual: "$" }
+  - check: visual.success
+    message: "${visual.output_tail}"
 
 # The tab stays open for the person to look at; the next run opens a new one.
 finally:

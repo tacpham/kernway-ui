@@ -4,3 +4,5 @@ build/
 coverage/
 .DS_Store
 flows/runs/
+# Screenshot baselines: local to this machine (tools/visual.ts writes them).
+flows/baselines/

@@ -55,6 +55,7 @@ declare module "node:path" {
   export function join(...parts: string[]): string;
   export function resolve(...parts: string[]): string;
   export function relative(from: string, to: string): string;
+  export function basename(p: string, ext?: string): string;
   export function dirname(p: string): string;
   export function extname(p: string): string;
   export function normalize(p: string): string;
@@ -68,6 +69,7 @@ declare module "node:url" {
 declare module "node:zlib" {
   export function gzipSync(data: Uint8Array, options?: { level?: number }): Uint8Array;
   export function inflateSync(data: Uint8Array): Uint8Array;
+  export function deflateSync(data: Uint8Array, options?: { level?: number }): Uint8Array;
 }
 
 declare module "node:child_process" {
