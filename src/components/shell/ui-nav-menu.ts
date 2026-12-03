@@ -16,6 +16,9 @@
  *   else the longest that starts the page's path. Its groups open.
  * - A group whose items are all hidden by role is hidden too.
  * - Sends `ui-navigate` { item } when a link is followed (ui-shell closes its drawer on it).
+ * - `rail` (set by ui-shell while it is an icon rail): groups show no items, so they all say
+ *   aria-expanded="false", and pressing one opens it (never closes it) and sends `ui-nav-group`,
+ *   on which ui-shell unfolds the sidebar.
  * Hiding by role is only for the person's convenience: the server must still refuse (403).
  */
 import { el, uid } from "../../dom/field-element.ts";
@@ -26,7 +29,7 @@ import { containsHref, currentHref, visibleItems, type UiNavItem } from "./nav-i
 export type { UiNavItem } from "./nav-items.ts";
 
 export class UiNavMenu extends HTMLElement {
-  static readonly observedAttributes = ["current", "label"];
+  static readonly observedAttributes = ["current", "label", "rail"];
   #items: readonly UiNavItem[] = [];
   #roles: readonly string[] | null = null;
 
@@ -51,8 +54,18 @@ export class UiNavMenu extends HTMLElement {
     this.#draw();
   }
 
-  attributeChangedCallback(): void {
-    this.#draw();
+  attributeChangedCallback(name: string): void {
+    if (name === "rail") this.#syncGroups();
+    else this.#draw();
+  }
+
+  /** Each group's aria-expanded: whether its items can be seen. */
+  #syncGroups(): void {
+    const rail = this.hasAttribute("rail");
+    for (const button of this.querySelectorAll<HTMLElement>(".ui-nav-menu__group")) {
+      const sub = document.getElementById(button.getAttribute("aria-controls") ?? "");
+      button.setAttribute("aria-expanded", String(!rail && sub !== null && !sub.hidden));
+    }
   }
 
   #draw(): void {
@@ -63,6 +76,7 @@ export class UiNavMenu extends HTMLElement {
     const nav = el("nav", { class: "ui-nav-menu__nav" }, this.#list(items, current, 0));
     nav.setAttribute("aria-label", this.getAttribute("label") ?? t(localeOf(this), "ui.nav.label"));
     this.replaceChildren(nav);
+    this.#syncGroups();
   }
 
   #list(items: readonly UiNavItem[], current: string | null, depth: number): HTMLUListElement {
@@ -90,9 +104,9 @@ export class UiNavMenu extends HTMLElement {
         if (open) button.dataset["uiCurrent"] = "";
         sub.hidden = !open;
         button.addEventListener("click", () => {
-          const show = button.getAttribute("aria-expanded") !== "true";
-          button.setAttribute("aria-expanded", String(show));
+          const show = this.hasAttribute("rail") || sub.hidden;
           sub.hidden = !show;
+          this.#syncGroups();
           this.dispatchEvent(new CustomEvent("ui-nav-group", { bubbles: true, detail: { item, open: show } }));
         });
         li.append(button, sub);

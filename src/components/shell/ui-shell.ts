@@ -132,6 +132,7 @@ export class UiShell extends HTMLElement {
     // The drawer is out of reach (and out of the tab order) while closed.
     nav.inert = mode === "drawer" && !open;
     toggle.setAttribute("aria-expanded", String(mode === "full" || open));
+    for (const menu of nav.querySelectorAll("ui-nav-menu")) menu.toggleAttribute("rail", mode === "rail" && !open);
     if (!moveFocus || open === was) return;
     if (open) nav.querySelector<HTMLElement>("[aria-current], a, button")?.focus();
     else if (nav.contains(document.activeElement)) toggle.focus();
