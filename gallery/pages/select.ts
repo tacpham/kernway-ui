@@ -39,6 +39,21 @@ export const address: UiSchema = {
       "x-ui-options": { resource: "streets", filter: { districtId: { $field: "/district" } } },
       description: "Suggestions from the server for the chosen district; any other street is fine too.",
     },
+    courier: {
+      title: "Courier",
+      widget: "listbox",
+      enum: ["post", "express", "bike", "pickup"],
+      "x-ui-options": { labels: { post: "Standard post", express: "Express (next day)", bike: "Bike courier", pickup: "Pick up in store" } },
+    },
+    extras: {
+      title: "Extras",
+      type: "array",
+      widget: "listbox",
+      items: { enum: ["gift", "insured", "signature", "eco", "call", "photo", "weekend", "doorstep", "quiet"] },
+      uniqueItems: true,
+      "x-ui-options": { labels: { gift: "Gift wrap", insured: "Insurance", signature: "Signature on delivery", eco: "Eco packaging", call: "Call before delivery", photo: "Photo on delivery", weekend: "Weekend delivery", doorstep: "Leave at the door", quiet: "Do not ring" } },
+      description: "Several: Space ticks, Shift+arrows tick while moving, Ctrl/Cmd+A ticks all.",
+    },
     delivery: {
       title: "Delivery window",
       enum: ["any", "morning", "noon", "afternoon", "evening", "weekend"],
@@ -63,7 +78,7 @@ export function render(frame: HTMLElement): void {
   const form = new UiFormElement();
   form.data = new UiDataClient(db);
   form.schema = address;
-  form.value = { recipient: "Ann Lee", province: "river", district: "lake", ward: "lake-2", delivery: "morning" };
+  form.value = { recipient: "Ann Lee", province: "river", district: "lake", ward: "lake-2", delivery: "morning", courier: "express", extras: ["gift", "eco"] };
   form.save = (data) => data;
 
   const heading = document.createElement("h2");
