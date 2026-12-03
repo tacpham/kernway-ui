@@ -15,15 +15,20 @@ import { placeAbove } from "../../dom/popup.ts";
 const SHOW_DELAY = 400;
 const HIDE_DELAY = 120;
 
-/** Gives `anchor` a tooltip with `text` (or the text a function returns when it opens). */
-export function tooltip(anchor: HTMLElement, text: string | (() => string)): () => void {
+/**
+ * Gives `anchor` a tooltip with `text` (or the text a function returns when it opens; "" shows
+ * nothing). `describe: false` when the text only repeats the element's name (an icon-only link whose
+ * label is hidden), so screen readers do not hear it twice.
+ */
+export function tooltip(anchor: HTMLElement, text: string | (() => string), opts: { describe?: boolean } = {}): () => void {
   const tip = document.createElement("div");
   tip.className = "ui-tooltip";
   tip.id = uid("ui-tooltip");
   tip.setAttribute("role", "tooltip");
   tip.setAttribute("popover", "manual");
   const described = anchor.getAttribute("aria-describedby");
-  anchor.setAttribute("aria-describedby", described ? `${described} ${tip.id}` : tip.id);
+  if (opts.describe !== false) anchor.setAttribute("aria-describedby", described ? `${described} ${tip.id}` : tip.id);
+  else tip.setAttribute("aria-hidden", "true");
   const read = (): string => (typeof text === "function" ? text() : text);
   tip.textContent = read();
   anchor.after(tip);
@@ -34,6 +39,8 @@ export function tooltip(anchor: HTMLElement, text: string | (() => string)): () 
     const value = read();
     if (!value || !anchor.isConnected) return;
     tip.textContent = value;
+    // The anchor may have had no parent yet when the tooltip was made.
+    if (!tip.isConnected) anchor.after(tip);
     if (!tip.matches(":popover-open")) tip.showPopover();
     placeAbove(tip, anchor);
   };

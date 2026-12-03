@@ -24,6 +24,9 @@
     "component": "navigation"
   },
   {
+    "component": "shell"
+  },
+  {
     "component": "page"
   }
 ]
