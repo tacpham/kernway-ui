@@ -14,6 +14,8 @@
 
   .ui-table__toolbar { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
   .ui-table__search { flex: 1 1 14rem; inline-size: auto; max-inline-size: var(--ui-measure-field); }
+  /* Search, its Clear and the export note at the start; Columns and Export flush with the end. */
+  .ui-table__columns { margin-inline-start: auto; }
 
 
   .ui-table__bulk {
@@ -109,6 +111,8 @@
 
   /* Narrow container: each row a card, the column title before each value. */
   @container (max-width: 36rem) {
+    /* Search takes the whole row, so Columns and Export stay together at the end of the next one. */
+    .ui-table__search { flex-basis: 100%; max-inline-size: none; }
     .ui-table__scroll { border: 0; overflow: visible; }
     .ui-table__grid,
     .ui-table__grid tbody,

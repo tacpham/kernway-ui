@@ -289,7 +289,7 @@ export class UiTable extends HTMLElement {
     // Outcomes of an export, read out without moving focus.
     this.#note = el("span", { class: "ui-table__note" });
     this.#note.setAttribute("role", "status");
-    const toolbar = el("div", { class: "ui-table__toolbar" }, this.#search, this.#clear, this.#columnsButton, this.#exportButton, this.#note);
+    const toolbar = el("div", { class: "ui-table__toolbar" }, this.#search, this.#clear, this.#note, this.#columnsButton, this.#exportButton);
     this.#bulk = el("div", { class: "ui-table__bulk", hidden: true });
     this.#bulk.setAttribute("role", "status");
     this.#grid = el("table", { class: "ui-table__grid", id: `${this.#id}-grid` });
