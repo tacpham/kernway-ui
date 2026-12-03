@@ -9,6 +9,8 @@ const messages: Record<string, Dict> = {
   en: {
     "ui.form.save": "Save",
     "ui.form.reset": "Reset",
+    "ui.form.next": "Next",
+    "ui.form.back": "Back",
     "ui.form.saving": "Saving…",
     "ui.form.saved": "Saved",
     "ui.form.errors": "{count} field(s) need attention",

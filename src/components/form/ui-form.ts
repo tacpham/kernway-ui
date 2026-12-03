@@ -5,7 +5,8 @@
  *   form.value = record;               // the record to edit (never mutated)
  *   form.save = (data) => api.put(…);  // optional; throw UiProblem(422, errors) for field errors
  *
- * Without children it renders the fields from the schema, then Save / Reset. With children (a page
+ * Without children it renders the fields from the schema, then Save / Reset; a schema with
+ * `x-ui-steps` becomes a wizard (form-wizard.ts: a step bar, Back / Next, Save on the last step). With children (a page
  * written by hand) it renders nothing: the fields inside find it on their own.
  *   form.data = new UiDataClient(adapter);  // for selects with `x-ui-options.resource`
  * Events: `ui-submit` { data, result } after a save, `ui-invalid` { errors } when submit stops.
@@ -30,6 +31,8 @@ import { clearDraft, draftOffer, loadDraft, saveDraft } from "../../form/drafts.
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import "../alert/ui-alert.ts";
 import { renderFields } from "../../dom/render.ts";
+import { stepsOf } from "../../schema/steps.ts";
+import { UiFormWizard } from "./form-wizard.ts";
 import "../text/ui-text.ts";
 import "../number/ui-number.ts";
 import "../money/ui-money.ts";
@@ -68,6 +71,7 @@ export class UiFormElement extends HTMLElement {
   #status!: HTMLElement;
   #draftTimer: ReturnType<typeof setTimeout> | undefined;
   #offer: HTMLElement | null = null;
+  #wizard: UiFormWizard | null = null;
 
   /** Saves the data; without it, `ui-submit` carries the data and the form takes it as saved. */
   save: ((data: unknown) => unknown) | undefined;
@@ -264,18 +268,21 @@ export class UiFormElement extends HTMLElement {
     }
     const locale = localeOf(this);
     const body = el("form", { class: "ui-form__body", noValidate: true });
-    const fields = el("div", { class: "ui-form__fields" });
-    fields.append(renderFields(this.#schema));
+    const wizard = (this.#wizard = stepsOf(this.#schema) ? new UiFormWizard(this.#schema, this.#form, locale) : null);
+    const fields = wizard ? [wizard.bar, ...wizard.panels] : [el("div", { class: "ui-form__fields" }, renderFields(this.#schema))];
     const save = el("button", { type: "submit", class: "ui-button ui-form__button", value: "save" }, t(locale, "ui.form.save"));
     save.dataset["uiPrimary"] = "";
     const reset = el("button", { type: "button", class: "ui-button ui-form__button" }, t(locale, "ui.form.reset"));
     reset.addEventListener("click", () => this.reset());
     this.#status = el("p", { class: "ui-form__status" });
     this.#status.setAttribute("role", "status");
-    const actions = el("div", { class: "ui-form__actions" }, save, reset, this.#status);
-    body.append(fields, actions);
+    const actions = wizard
+      ? el("div", { class: "ui-form__actions" }, wizard.back, wizard.next, save, reset, this.#status)
+      : el("div", { class: "ui-form__actions" }, save, reset, this.#status);
+    body.append(...fields, actions);
     this.replaceChildren(body);
     this.#generated = true;
+    if (wizard) this.#cleanups.push(wizard.watch(save));
     this.#cleanups.push(
       effect(() => {
         const form = this.#form.value;
@@ -310,6 +317,7 @@ export class UiFormElement extends HTMLElement {
   #focusFirstError(errors: readonly UiError[]): void {
     for (const field of this.querySelectorAll<HTMLElement>("[path]")) {
       if (field.hidden || !errors.some((e) => e.path === field.getAttribute("path"))) continue;
+      this.#wizard?.reveal(field);
       // A field on a closed tab: open every tab around it first.
       for (let at = field.closest("ui-tabs"); at; at = at.parentElement?.closest("ui-tabs") ?? null) {
         (at as HTMLElement & { reveal?(n: Node): boolean }).reveal?.(field);
@@ -323,6 +331,11 @@ export class UiFormElement extends HTMLElement {
     e.preventDefault();
     const submitter = (e as SubmitEvent).submitter;
     if (submitter?.getAttribute("aria-disabled") === "true" && !this.form.dirty.peek()) return;
+    // Enter in a wizard's field moves on; only the last step saves.
+    if (this.#wizard && !this.#wizard.atLast) {
+      this.#wizard.go(1);
+      return;
+    }
     void this.submit();
   };
 

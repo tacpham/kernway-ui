@@ -86,4 +86,35 @@ export function render(frame: HTMLElement): void {
   order.value = { lines: [{ product: "Desk lamp", qty: 2 }, { product: "", qty: 1 }, { product: "Notebook", qty: 0 }] };
   order.form.touchAll();
   frame.append(title, order);
+  renderWizard(frame);
+}
+
+/** A wizard: x-ui-steps. The "Company" step is taken only for a company. */
+export const signup: UiSchema = {
+  type: "object",
+  required: ["kind", "name", "company", "email"],
+  properties: {
+    kind: { title: "Account for", enum: ["person", "company"], "x-ui-options": { labels: { person: "Myself", company: "A company" } }, widget: "segmented" },
+    name: { type: "string", title: "Your name", minLength: 2 },
+    company: { type: "string", title: "Company name", minLength: 2 },
+    taxId: { type: "string", title: "Tax ID", pattern: "^[0-9]{8,12}$" },
+    email: { type: "string", title: "Email", format: "email" },
+    news: { type: "boolean", title: "Send me product news" },
+  },
+  "x-ui-steps": [
+    { title: "Account", fields: ["kind", "name"] },
+    { title: "Company", fields: ["company", "taxId"], visibleWhen: { $field: "/kind", eq: "company" } },
+    { title: "Contact", fields: ["email", "news"] },
+  ],
+};
+
+export function renderWizard(frame: HTMLElement): void {
+  const title = document.createElement("h2");
+  title.className = "gallery-subtitle";
+  title.textContent = "Wizard (x-ui-steps)";
+  const wizard = new UiFormElement();
+  wizard.setAttribute("no-guard", "");
+  wizard.schema = signup;
+  wizard.value = { kind: "company" };
+  frame.append(title, wizard);
 }

@@ -222,3 +222,26 @@ test("output drops hidden values inside rows and nested objects", () => {
   form.set("/show", true);
   assert.deepEqual(form.output(), { show: true, rows: [{ t: 1, extra: 2 }, { t: 3 }] });
 });
+
+test("x-ui-steps: fields of a skipped step are hidden, not checked and not sent", () => {
+  const schema: UiSchema = {
+    type: "object",
+    required: ["kind", "company"],
+    properties: { kind: { enum: ["person", "company"] }, company: { type: "string" }, email: { type: "string" } },
+    "x-ui-steps": [
+      { title: "Who", fields: ["kind"] },
+      { title: "Company", fields: ["company"], visibleWhen: { $field: "/kind", eq: "company" } },
+      { title: "Contact", fields: ["email"] },
+    ],
+  };
+  const form = createForm({ schema, value: { kind: "person", company: "Left over" } });
+  const company = form.field("/company");
+  assert.equal(company.visible.value, false);
+  assert.equal(form.valid.value, true);
+  assert.deepEqual(form.output(), { kind: "person" });
+  form.set("/kind", "company");
+  form.set("/company", "");
+  assert.equal(company.visible.value, true);
+  assert.deepEqual(form.validatePaths(["/company"]).map((e) => e.code), ["required"], "one step's errors");
+  assert.deepEqual(form.validatePaths(["/kind", "/email"]), []);
+});

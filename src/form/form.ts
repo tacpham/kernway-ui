@@ -14,6 +14,7 @@
 import { UiProblem } from "../core/problem.ts";
 import { batch, computed, signal, untrack, type UiReadonlySignal, type UiSignal } from "../core/signal.ts";
 import { schemaAt } from "../schema/at.ts";
+import { skippedFields } from "../schema/steps.ts";
 import { evaluate, jsonEqual } from "../schema/condition.ts";
 import { escapeToken, getAt, parsePointer, setAt } from "../schema/pointer.ts";
 import type { UiError, UiRegistry, UiSchema } from "../schema/types.ts";
@@ -308,6 +309,8 @@ export class UiForm {
     const tokens = parsePointer(path);
     const root = this.#draft.value;
     for (let i = 1; i <= tokens.length; i++) {
+      const parent = schemaAt(this.schema, tokens.slice(0, i - 1).map((t) => `/${escapeToken(t)}`).join(""));
+      if (skippedFields(parent, root, this.registry).has(tokens[i - 1] as string)) return false;
       const at = tokens.slice(0, i).map(escapeToken).map((t) => `/${t}`).join("");
       const cond = schemaAt(this.schema, at)?.["x-ui-visibleWhen"];
       if (cond !== undefined && !evaluate(cond, root, this.registry)) return false;
@@ -344,12 +347,13 @@ export class UiForm {
     const sub = path === "" ? s : schemaAt(s, path);
     const root = this.#draft.peek();
     const out: string[] = [];
+    const skipped = skippedFields(sub, root, this.registry);
     for (const [name, child] of Object.entries(sub?.properties ?? {})) {
       const value = (data as Record<string, unknown>)[name];
       if (value === undefined) continue;
       const at = `${path}/${escapeToken(name)}`;
       const cond = child["x-ui-visibleWhen"];
-      if (cond !== undefined && !evaluate(cond, root, this.registry)) out.push(at);
+      if (skipped.has(name) || (cond !== undefined && !evaluate(cond, root, this.registry))) out.push(at);
       else out.push(...this.#hiddenPaths(value, s, at));
     }
     return out;

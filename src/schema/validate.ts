@@ -4,12 +4,14 @@
  *
  * Rules worth knowing (all covered by conformance vectors):
  * - `required` (and `x-ui-requiredWhen`) fails for a missing key, `null` and `""`.
- * - A field whose `x-ui-visibleWhen` is false is neither required nor validated.
+ * - A field whose `x-ui-visibleWhen` is false, or that sits in an `x-ui-steps` step whose
+ *   `visibleWhen` is false, is neither required nor validated.
  * - A value of the wrong `type` reports only `type`: no follow-up errors on it.
  * - `minLength`/`maxLength` count Unicode code points, not UTF-16 units.
  * - `date-time` is UTC with `Z` (`2026-12-02T07:30:00Z`); `time` is `HH:MM` or `HH:MM:SS`.
  * - Named rules that are not registered throw: a rule is never skipped silently.
  */
+import { skippedFields } from "./steps.ts";
 import { evaluate, isEmpty, jsonEqual } from "./condition.ts";
 import { escapeToken, getAt } from "./pointer.ts";
 import type { UiError, UiFieldRef, UiJsonType, UiRange, UiRegistry, UiRuleContext, UiRuleResult, UiSchema } from "./types.ts";
@@ -150,11 +152,12 @@ class Run {
   object(s: UiSchema, v: Record<string, unknown>, path: string, depth: number): void {
     const props = s.properties ?? {};
     const required = new Set(s.required ?? []);
+    const skipped = skippedFields(s, this.root, this.registry);
     const hidden = new Set<string>();
     for (const [name, sub] of Object.entries(props)) {
       const at = `${path}/${escapeToken(name)}`;
       const visible = sub["x-ui-visibleWhen"];
-      if (visible !== undefined && !evaluate(visible, this.root, this.registry)) {
+      if (skipped.has(name) || (visible !== undefined && !evaluate(visible, this.root, this.registry))) {
         hidden.add(name);
         continue;
       }

@@ -68,6 +68,8 @@ export interface UiSchema {
   "x-ui-asyncValidate"?: { fn: string; debounce?: number };
   "x-ui-unique"?: boolean;
   "x-ui-range"?: UiRange;
+  /** A wizard over the object's properties (schema/steps.ts). */
+  "x-ui-steps"?: { title: string; fields: string[]; visibleWhen?: UiCondition }[];
   [key: `x-ui-${string}`]: unknown;
 }
 

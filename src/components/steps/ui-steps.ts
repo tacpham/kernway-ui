@@ -54,7 +54,8 @@ export class UiSteps extends HTMLElement {
         if (body.localName === "button") this.dispatchEvent(new CustomEvent("ui-step", { bubbles: true, detail: { index: n } }));
       });
       const li = el("li", { class: "ui-steps__step", "data-ui-state": state }, body);
-      if (state === "current") li.setAttribute("aria-current", "step");
+      // The step a person is on stays "current" for assistive tech even when it shows an error.
+      if (n === current) li.setAttribute("aria-current", "step");
       list.append(li);
     });
     this.replaceChildren(list);

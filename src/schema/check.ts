@@ -32,7 +32,7 @@ const CORE = [
 export const UI_KEYWORDS = [
   "x-ui-visibleWhen", "x-ui-readonlyWhen", "x-ui-requiredWhen", "x-ui-validate", "x-ui-asyncValidate", "x-ui-unique", "x-ui-range",
   "x-ui-default", "x-ui-compute", "x-ui-options", "x-ui-roles", "x-ui-timezone", "x-ui-disabledDates", "x-ui-sortable",
-  "x-ui-filterable", "x-ui-table", "x-ui-layout", "x-ui-tabs", "x-ui-page", "resource",
+  "x-ui-filterable", "x-ui-table", "x-ui-layout", "x-ui-tabs", "x-ui-steps", "x-ui-page", "resource",
 ];
 
 const TYPES = ["string", "number", "integer", "boolean", "object", "array", "null"];
@@ -206,6 +206,28 @@ class Checker {
           fields.forEach((f, j) => {
             if (!names.includes(f as string)) this.add(`${path}/x-ui-tabs/${i}/fields/${j}`, "field-unknown", `${JSON.stringify(f)} is not a property here`);
           });
+        });
+    }
+
+    const steps = s["x-ui-steps"];
+    if (steps !== undefined) {
+      const names = isObject(s["properties"]) ? Object.keys(s["properties"]) : [];
+      if (tabs !== undefined) this.add(`${path}/x-ui-steps`, "steps", "an object has x-ui-tabs or x-ui-steps, not both");
+      if (!Array.isArray(steps) || steps.length === 0) this.add(`${path}/x-ui-steps`, "steps", "x-ui-steps is a list of { \"title\": …, \"fields\": [names], \"visibleWhen\"?: condition }");
+      else
+        steps.forEach((step, i) => {
+          const fields = isObject(step) ? step["fields"] : undefined;
+          if (!isObject(step) || typeof step["title"] !== "string" || !Array.isArray(fields)) {
+            this.add(`${path}/x-ui-steps/${i}`, "steps", "a step is { \"title\": \"…\", \"fields\": [names] }");
+            return;
+          }
+          fields.forEach((f, j) => {
+            if (!names.includes(f as string)) this.add(`${path}/x-ui-steps/${i}/fields/${j}`, "field-unknown", `${JSON.stringify(f)} is not a property here`);
+          });
+          if (step["visibleWhen"] !== undefined) {
+            if (i === 0) this.add(`${path}/x-ui-steps/0/visibleWhen`, "steps", "the first step is always taken");
+            else this.condition(`${path}/x-ui-steps/${i}/visibleWhen`, step["visibleWhen"]);
+          }
         });
     }
 

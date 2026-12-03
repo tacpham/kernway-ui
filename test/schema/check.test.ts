@@ -117,3 +117,17 @@ test("x-ui-tabs: tabs name properties that exist", () => {
   assert.deepEqual(bad.map((p) => [p.path, p.code]), [["/x-ui-tabs/0/fields/1", "field-unknown"], ["/x-ui-tabs/1", "tabs"]]);
   assert.deepEqual(checkSchema({ "x-ui-tabs": 3 }).map((p) => p.code), ["tabs"]);
 });
+
+test("x-ui-steps: fields exist, conditions are checked, the first step is always taken", () => {
+  const props = { a: {}, b: {} };
+  assert.deepEqual(checkSchema({ type: "object", properties: props, "x-ui-steps": [{ title: "One", fields: ["a"] }, { title: "Two", fields: ["b"], visibleWhen: { $field: "/a", eq: 1 } }] }), []);
+  const bad = checkSchema({
+    type: "object",
+    properties: props,
+    "x-ui-steps": [{ title: "One", fields: ["zz"], visibleWhen: { $field: "/a", eq: 1 } }, { title: "Two", fields: ["b"], visibleWhen: { $field: "a", eq: 1 } }, { fields: [] }],
+  });
+  assert.deepEqual(bad.map((p) => [p.path, p.code]).slice(0, 2), [["/x-ui-steps/0/fields/0", "field-unknown"], ["/x-ui-steps/0/visibleWhen", "steps"]]);
+  assert.ok(bad.some((p) => p.path.startsWith("/x-ui-steps/1/visibleWhen")), "a bad condition is reported");
+  assert.ok(bad.some((p) => p.path === "/x-ui-steps/2" && p.code === "steps"));
+  assert.deepEqual(checkSchema({ type: "object", properties: props, "x-ui-tabs": [{ title: "T", fields: ["a"] }], "x-ui-steps": [{ title: "S", fields: ["a"] }] }).map((p) => p.code), ["steps"]);
+});

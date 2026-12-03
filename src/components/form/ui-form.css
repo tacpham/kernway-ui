@@ -22,6 +22,8 @@
     border: var(--ui-border-width) solid var(--ui-border-subtle);
     border-radius: var(--ui-radius-surface);
   }
+  /* Wizard: one step's panel at a time (the grid above would otherwise show hidden ones). */
+  .ui-form__step[hidden] { display: none; }
   .ui-form__legend { font-weight: var(--ui-weight-strong); padding-inline: var(--ui-space-1); }
   .ui-form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-3); }
   .ui-form__status { color: var(--ui-text-muted); font-size: var(--ui-font-size-2); }

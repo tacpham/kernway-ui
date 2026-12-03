@@ -17,7 +17,8 @@ interface UiTab {
 
 /**
  * The fields of `schema`. With `x-ui-tabs` they go into a <ui-tabs>, one panel per tab, in the
- * tab's order; properties no tab names go into the first panel.
+ * tab's order; properties no tab names go into the first panel. (`x-ui-steps` at the top is
+ * drawn by <ui-form> as a wizard; deeper down its fields are drawn in place.)
  */
 export function renderFields(root: UiSchema, schema: UiSchema = root, base = ""): DocumentFragment {
   const s = deref(root, schema) ?? schema;
@@ -38,7 +39,8 @@ export function renderFields(root: UiSchema, schema: UiSchema = root, base = "")
   return out;
 }
 
-function renderNames(root: UiSchema, s: UiSchema, base: string, names: readonly string[]): DocumentFragment {
+/** The named properties of `s` only, in that order (a wizard step, a tab). */
+export function renderNames(root: UiSchema, s: UiSchema, base: string, names: readonly string[]): DocumentFragment {
   const out = document.createDocumentFragment();
   for (const name of names) {
     const raw = s.properties?.[name];

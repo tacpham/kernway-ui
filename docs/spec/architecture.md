@@ -160,7 +160,8 @@ Example of a report screen: a filter bar, table, chart and export button all con
   - The record is replaced with the data the server returns.
   - Every list of the same resource is marked stale and reloaded in the background if it is on screen.
 - **Optimistic updates** (optional per action, e.g. toggles, dragging a kanban card): change the screen first; on error
-  revert and report the error.
+  revert and report the error. `client.patch(resource, record, change, { optimistic: true })`: every cached read holding
+  the record shows the change at once (no request); a failed write puts the old rows back and throws.
 - **Every request is tied to the component lifecycle.** When the component leaves the DOM, or the query changes, the in-flight
   request is cancelled.
 - **Data types are converted only at the boundary.**

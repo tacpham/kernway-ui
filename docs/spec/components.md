@@ -348,7 +348,7 @@ declared; everything else calls a function by name.
 | Field array (repeater) | Add/remove/drag to reorder rows, `minItems/maxItems`, duplicate a row; each row can be a nested object |
 | Child table in a form | Order line items: inline-editable `ui-table`, totals computed automatically |
 | Nested objects | Address, contact info: reuse a child schema |
-| Wizard (multi-step) | `ui-steps`; per-step validation; going back loses no data; conditional steps |
+| Wizard (multi-step) | `ui-steps`; per-step validation; going back loses no data; conditional steps. Schema: `"x-ui-steps": [{ "title": "Company", "fields": ["company", "taxId"], "visibleWhen": { "$field": "/kind", "eq": "company" } }]`; properties no step names go into the first step, and the first step is always taken. A skipped step's fields are hidden: not required, not validated, not sent (client and server alike) |
 | Layout | Column count by screen size, fields spanning several columns, labels aligned left/top |
 
 ### 3.4 Form lifecycle
