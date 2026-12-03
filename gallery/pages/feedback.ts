@@ -27,7 +27,7 @@ export function render(frame: HTMLElement): void {
     frame,
     "Dialog and drawer",
     `<button type="button" class="ui-button" data-ui-primary data-open="dialog">Rename order</button>
-     <button type="button" class="ui-button" data-open="drawer">Order history</button>
+     <button type="button" class="ui-button" commandfor="gallery-history" command="--open">Order history</button>
      <button type="button" class="ui-button" id="gallery-filters">Filters</button>
      <ui-popover for="gallery-filters" heading="Filter orders">
        <label class="gallery-field">Status <select class="ui-control"><option>Any</option><option>Paid</option><option>Shipped</option></select></label>
@@ -38,11 +38,13 @@ export function render(frame: HTMLElement): void {
        <button type="button" class="ui-button" data-ui-slot="footer" data-close="">Cancel</button>
        <button type="button" class="ui-button" data-ui-primary data-ui-slot="footer" data-close="save">Save</button>
      </ui-dialog>
-     <ui-drawer heading="Order history">
+     <ui-drawer id="gallery-history" heading="Order history">
        <ol class="gallery-history"><li>Nov 14 · created by Cara Park</li><li>Nov 15 · paid</li><li>Nov 16 · shipped</li></ol>
-       <button type="button" class="ui-button" data-ui-slot="footer" data-close="">Close</button>
+       <button type="button" class="ui-button" data-ui-slot="footer" commandfor="gallery-history" command="--close">Close</button>
      </ui-drawer>`,
   );
+  // The drawer opens and closes through commands (command + commandfor), with no script here.
+  overlays.querySelector("ui-drawer")?.addEventListener("ui-close", () => (log.textContent = "drawer closed"));
   overlays.addEventListener("click", (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>("button");
     if (!b) return;

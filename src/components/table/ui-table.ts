@@ -32,6 +32,7 @@
  */
 import { effect, signal, untrack, type UiCleanup } from "../../core/signal.ts";
 import type { UiDataClient } from "../../data/client.ts";
+import { uiCommands } from "../../dom/command.ts";
 import type { UiId, UiPage, UiRecord } from "../../data/types.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { consume } from "../../dom/context.ts";
@@ -57,6 +58,8 @@ interface Query {
 }
 
 export class UiTable extends HTMLElement {
+  /** Commands it answers to (`command="--reload"`, architecture.md 4.5). */
+  static readonly commands = ["reload", "export", "clear-selection"];
   readonly #id = uid("ui-table");
   readonly #schema = signal<UiSchema | null>(null);
   readonly #client = signal<UiDataClient | null>(null);
@@ -221,6 +224,12 @@ export class UiTable extends HTMLElement {
 
   #build(): void {
     this.#built = true;
+    uiCommands(this, {
+      reload: () => this.reload(),
+      // The export menu opens at the button that asked, else at the table's own.
+      export: (source) => this.#exportMenu(source instanceof HTMLElement ? source : this.#exportButton),
+      "clear-selection": () => this.clearSelection(),
+    });
     this.classList.add("ui-table");
     const locale = this.#locale;
     this.#search = el("input", { type: "search", class: "ui-control ui-table__search" });

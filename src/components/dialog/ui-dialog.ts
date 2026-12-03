@@ -14,14 +14,18 @@
  * - `size` small | medium (default) | large; on a narrow screen a dialog fills it.
  * - ui-drawer slides in from a side: `side` end (default), start or bottom.
  * - Events: `ui-open`, `ui-close` { value }.
+ * - Commands: `<button commandfor="edit" command="--open">` opens it, `--close` closes it.
  */
 import { el, uid } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
+import { uiCommands } from "../../dom/command.ts";
 
 const FOCUSABLE = "[autofocus], input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])";
 
 export class UiDialog extends HTMLElement {
   static readonly observedAttributes = ["heading"];
+  /** Commands it answers to (architecture.md 4.5). */
+  static readonly commands = ["open", "close"];
   protected box: HTMLDialogElement | null = null;
   #heading: HTMLElement | null = null;
   #close: HTMLButtonElement | null = null;
@@ -47,6 +51,7 @@ export class UiDialog extends HTMLElement {
   connectedCallback(): void {
     if (this.box) return;
     this.classList.add("ui-dialog");
+    uiCommands(this, { open: () => this.show(), close: () => this.close() });
     const kids = [...this.childNodes];
     const footer = el("div", { class: "ui-dialog__footer" }, ...kids.filter((k) => k instanceof HTMLElement && k.dataset["uiSlot"] === "footer"));
     footer.hidden = footer.childElementCount === 0;

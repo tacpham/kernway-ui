@@ -758,6 +758,14 @@
             {
               "name": "heading"
             }
+          ],
+          "commands": [
+            {
+              "name": "close"
+            },
+            {
+              "name": "open"
+            }
           ]
         },
         {
@@ -769,6 +777,14 @@
           "attributes": [
             {
               "name": "heading"
+            }
+          ],
+          "commands": [
+            {
+              "name": "close"
+            },
+            {
+              "name": "open"
             }
           ]
         }
@@ -928,7 +944,18 @@
           "tagName": "ui-form",
           "customElement": true,
           "description": "<ui-form>: owns a UiForm and gives it to every field inside through context.",
-          "attributes": []
+          "attributes": [],
+          "commands": [
+            {
+              "name": "reset"
+            },
+            {
+              "name": "submit"
+            },
+            {
+              "name": "validate"
+            }
+          ]
         }
       ],
       "exports": [
@@ -1574,7 +1601,15 @@
           "tagName": "ui-shell",
           "customElement": true,
           "description": "<ui-shell>: the app frame (components.md 1.8, architecture.md 8.4): a header across the top, the navigation at the side, the screen in the middle.",
-          "attributes": []
+          "attributes": [],
+          "commands": [
+            {
+              "name": "close-nav"
+            },
+            {
+              "name": "toggle-nav"
+            }
+          ]
         }
       ],
       "exports": [
@@ -1666,7 +1701,18 @@
           "tagName": "ui-table",
           "customElement": true,
           "description": "<ui-table>: rows of a resource, read from the server in one of two modes (components.md 2.2): - `pages`: numbered pages, one request each (`page`, `size`); - `infinite`: rows are appended as the person scrolls near the end (`offset`, `limit`), with a \"Load more\" button for keyboards and screen readers. Sort, search or a filter start over at offset 0; a write to the resource re-reads the rows already shown, in one request. Set it with `x-ui-table.mode` or the `mode` property (switchable at run time).",
-          "attributes": []
+          "attributes": [],
+          "commands": [
+            {
+              "name": "clear-selection"
+            },
+            {
+              "name": "export"
+            },
+            {
+              "name": "reload"
+            }
+          ]
         }
       ],
       "exports": [

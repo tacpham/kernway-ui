@@ -23,6 +23,7 @@ import { computed, effect, signal, untrack, type UiCleanup } from "../../core/si
 import { createForm, type UiForm } from "../../form/form.ts";
 import type { UiError, UiRegistry, UiSchema } from "../../schema/types.ts";
 import { provide } from "../../dom/context.ts";
+import { uiCommands } from "../../dom/command.ts";
 import { el } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
 import { clearDraft, draftOffer, loadDraft, saveDraft } from "../../form/drafts.ts";
@@ -55,6 +56,8 @@ import "../repeater/ui-repeater.ts";
 import type { UiDataClient } from "../../data/client.ts";
 
 export class UiFormElement extends HTMLElement {
+  /** Commands it answers to (`command="--submit"`, architecture.md 4.5). */
+  static readonly commands = ["submit", "reset", "validate"];
   readonly #form = signal<UiForm>(createForm());
   readonly #data = signal<UiDataClient | null>(null);
   #schema: UiSchema | undefined;
@@ -72,6 +75,7 @@ export class UiFormElement extends HTMLElement {
   constructor() {
     super();
     provide(this, "form", computed(() => this.#form.value));
+    uiCommands(this, { submit: () => this.submit(), reset: () => this.reset(), validate: () => this.validate() });
   }
 
   /** The data client fields inside use (selects load options through it). */

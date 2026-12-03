@@ -20,6 +20,7 @@
  */
 import { el, uid } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
+import { uiCommands } from "../../dom/command.ts";
 
 type Mode = "full" | "rail" | "drawer";
 const SMALL = "(max-width: 47.99rem)";
@@ -27,6 +28,8 @@ const MEDIUM = "(max-width: 63.99rem)";
 const KEY = "ui-shell:folded";
 
 export class UiShell extends HTMLElement {
+  /** Commands it answers to (`command="--toggle-nav"`, architecture.md 4.5). */
+  static readonly commands = ["toggle-nav", "close-nav"];
   #nav: HTMLElement | null = null;
   #toggle: HTMLButtonElement | null = null;
   #main: HTMLElement | null = null;
@@ -57,6 +60,7 @@ export class UiShell extends HTMLElement {
 
   #build(): void {
     this.classList.add("ui-shell");
+    uiCommands(this, { "toggle-nav": () => this.#flip(), "close-nav": () => this.close() });
     const locale = localeOf(this);
     const slot = (name: string): HTMLElement[] => [...this.children].filter((c): c is HTMLElement => c instanceof HTMLElement && c.dataset["uiSlot"] === name);
     const brand = slot("brand");

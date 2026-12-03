@@ -12,6 +12,7 @@ interface Element {
   module: string;
   description: string;
   attributes: string[];
+  commands: string[];
 }
 
 const FIELD_ATTRIBUTES = ["path", "label", "hint"];
@@ -46,6 +47,17 @@ function classBody(src: string, name: string): string {
   return next < 0 ? rest : rest.slice(0, next);
 }
 
+/** The strings of `static readonly <field> = [...]` in the class and the classes it extends. */
+function listOf(field: string, src: string, name: string, seen = new Set<string>()): string[] {
+  if (seen.has(name)) return [];
+  seen.add(name);
+  const own = new RegExp(`static readonly ${field}\\s*=\\s*\\[([^\\]]*)\\]`).exec(classBody(src, name));
+  const list = own ? [...(own[1] ?? "").matchAll(/"([^"]+)"/g)].map((x) => x[1] as string) : [];
+  const parent = new RegExp(`class ${name}(?:<[^>]*>)? extends (\\w+)`).exec(src)?.[1];
+  if (parent && parent !== "HTMLElement") list.push(...listOf(field, allSources, parent, seen));
+  return [...new Set(list)].sort();
+}
+
 function attributesOf(src: string, name: string, seen = new Set<string>()): string[] {
   if (seen.has(name)) return [];
   seen.add(name);
@@ -68,7 +80,7 @@ for (const file of files) {
     ...[...src.matchAll(/\["(ui-[a-z-]+)",\s*(Ui\w+)\]/g)].map((m) => [m[1], m[2]]),
   ] as [string, string][];
   for (const [tag, name] of pairs) {
-    elements.push({ tag, name, module: file, description: summary(src, name), attributes: attributesOf(src, name) });
+    elements.push({ tag, name, module: file, description: summary(src, name), attributes: attributesOf(src, name), commands: listOf("commands", src, name) });
   }
 }
 elements.sort((a, b) => a.tag.localeCompare(b.tag));
@@ -95,6 +107,8 @@ const manifest = {
       customElement: true,
       description: e.description,
       attributes: e.attributes.map((a) => ({ name: a })),
+      // Not in the manifest schema: the custom commands it answers to (`command="--name"`).
+      ...(e.commands.length ? { commands: e.commands.map((c) => ({ name: c })) } : {}),
     })),
     exports: list.map((e) => ({ kind: "custom-element-definition", name: e.tag, declaration: { name: e.name, module: `dist/${module.slice("src/".length).replace(/\.ts$/, ".js")}` } })),
   })),
