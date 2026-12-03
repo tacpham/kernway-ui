@@ -1,0 +1,20 @@
+/* ui-virtual-list: the element scrolls; the spacer has the full height; drawn rows sit in a window
+   moved to the first drawn row. ui-list: rows of title, description and a figure. */
+@layer ui.components {
+  .ui-virtual-list { display: block; overflow: auto; overflow-anchor: none; overscroll-behavior: contain; contain: content; }
+  .ui-virtual-list__spacer { position: relative; }
+  .ui-virtual-list__window { position: absolute; inset-inline: 0; inset-block-start: 0; will-change: translate; }
+  .ui-virtual-list__row { display: block; }
+
+  .ui-list { display: flex; flex-direction: column; min-block-size: 0; }
+  .ui-list > .ui-virtual-list { flex: 1 1 0; min-block-size: 0; }
+  .ui-list__items { margin: 0; padding: 0; list-style: none; }
+  .ui-list__item { box-sizing: border-box; display: flex; align-items: center; min-block-size: var(--ui-control-height); gap: var(--ui-space-3); padding: var(--ui-space-2) var(--ui-space-3); }
+  .ui-list__items > li + li, .ui-list .ui-virtual-list__row + .ui-virtual-list__row { border-block-start: var(--ui-border-width) solid var(--ui-border-subtle); }
+  .ui-list__main { display: flex; flex: 1; flex-direction: column; min-inline-size: 0; }
+  .ui-list__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  a.ui-list__title { color: var(--ui-color-primary); }
+  .ui-list__description { color: var(--ui-text-muted); font-size: var(--ui-font-size-2); overflow-wrap: anywhere; }
+  .ui-list__meta { flex: none; color: var(--ui-text-muted); font-size: var(--ui-font-size-2); font-variant-numeric: tabular-nums; }
+  .ui-list__empty { padding: var(--ui-space-4); color: var(--ui-text-muted); text-align: center; }
+}

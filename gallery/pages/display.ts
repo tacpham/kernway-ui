@@ -9,6 +9,7 @@ import "../../src/components/result/ui-result.ts";
 import "../../src/components/card/ui-card.ts";
 import "../../src/components/avatar/ui-avatar.ts";
 import { UiDescriptions } from "../../src/components/descriptions/ui-descriptions.ts";
+import { UiList, type UiListItem } from "../../src/components/list/ui-list.ts";
 import { ordersSchema } from "./table.ts";
 
 function section(frame: HTMLElement, title: string, html: string): void {
@@ -101,4 +102,24 @@ export function render(frame: HTMLElement): void {
      <ui-result status="403" style="flex: 1 1 16rem"></ui-result>
      <ui-result status="404" style="flex: 1 1 16rem"><a href="/gallery/overview">Back to the start</a></ui-result>`,
   );
+  section(
+    frame,
+    "Lists",
+    `<ui-list data-demo="recent" label="Recent orders" style="flex: 1 1 18rem"></ui-list>
+     <ui-list data-demo="all" label="All orders" style="flex: 1 1 18rem; block-size: 20rem"></ui-list>`,
+  );
+  const names = ["Ana Lima", "Ben Moss", "Cara Park", "Émile Martin", "Dan Reed", "Ola Nowak"];
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const order = (i: number): UiListItem => ({
+    id: i,
+    title: `ORD-${String(i + 1).padStart(6, "0")}`,
+    // Every seventh row has a longer note, so rows differ in height.
+    description: i % 7 === 3 ? `${names[i % names.length]} · deliver to the back door, call ten minutes before arriving, the bell does not work` : (names[i % names.length] as string),
+    meta: money.format(((i * 7919) % 50000) / 100),
+    href: `#order-${i + 1}`,
+  });
+  const recent = frame.querySelector<UiList>("ui-list[data-demo=recent]");
+  if (recent) recent.items = Array.from({ length: 4 }, (_, i) => order(i));
+  const all = frame.querySelector<UiList>("ui-list[data-demo=all]");
+  if (all) all.items = Array.from({ length: 100_000 }, (_, i) => order(i));
 }
