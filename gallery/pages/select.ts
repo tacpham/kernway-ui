@@ -1,5 +1,5 @@
 // Dependent selects (components.md 3.1, acceptance C1) over an in-memory backend with latency:
-// Province → District → Ward. The record being edited already has all three: their labels show at
+// Province → District → Ward, and a street suggested by the server for the district. The record being edited already has all three: their labels show at
 // once, asked for by id. The request log shows what goes over the wire (cache, batching, cancels).
 import { effect } from "../../src/core/signal.ts";
 import { UiDataClient } from "../../src/data/client.ts";
@@ -20,6 +20,8 @@ const districts = [
   { id: "central", provinceId: "hill", label: "Central" },
   { id: "west", provinceId: "hill", label: "Westgate" },
 ];
+const streetNames = ["Mill Road", "Station Street", "Church Lane", "Park Avenue", "Bridge Street", "Garden Row", "Market Square", "Harbor View"];
+const streets = districts.flatMap((d) => streetNames.map((s, n) => ({ id: `${d.id}-s${n}`, districtId: d.id, label: s })));
 const wards = districts.flatMap((d) => [1, 2, 3].map((n) => ({ id: `${d.id}-${n}`, districtId: d.id, label: `${d.label} – ward ${n}` })));
 
 export const address: UiSchema = {
@@ -30,6 +32,13 @@ export const address: UiSchema = {
     province: { title: "Province", widget: "select", "x-ui-options": { resource: "provinces" } },
     district: { title: "District", widget: "select", "x-ui-options": { resource: "districts", filter: { provinceId: { $field: "/province" } } } },
     ward: { title: "Ward", widget: "select", "x-ui-options": { resource: "wards", filter: { districtId: { $field: "/district" } } } },
+    street: {
+      title: "Street",
+      type: "string",
+      widget: "autocomplete",
+      "x-ui-options": { resource: "streets", filter: { districtId: { $field: "/district" } } },
+      description: "Suggestions from the server for the chosen district; any other street is fine too.",
+    },
     delivery: {
       title: "Delivery window",
       enum: ["any", "morning", "noon", "afternoon", "evening", "weekend"],
@@ -42,10 +51,10 @@ export function render(frame: HTMLElement): void {
   const log = document.createElement("ol");
   log.className = "gallery-log";
   log.setAttribute("aria-label", "Requests");
-  const db = new UiMemoryAdapter({ provinces, districts, wards }, {
+  const db = new UiMemoryAdapter({ provinces, districts, wards, streets }, {
     latency: 400,
     onRequest: (c) => {
-      const q = c.query ? decodeURIComponent(new URLSearchParams(Object.entries({ ...(c.query.filter ? { filter: JSON.stringify(c.query.filter) } : {}) })).toString()) : "";
+      const q = c.query ? decodeURIComponent(new URLSearchParams(Object.entries({ ...(c.query.filter ? { filter: JSON.stringify(c.query.filter) } : {}), ...(c.query.q ? { q: c.query.q } : {}) })).toString()) : "";
       const li = document.createElement("li");
       li.textContent = `${c.method} /${c.resource}${c.id !== undefined ? `/${c.id}` : ""}${q ? ` ${q}` : ""}`;
       log.append(li);

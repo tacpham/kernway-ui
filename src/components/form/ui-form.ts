@@ -28,6 +28,7 @@ import "../date-range/ui-date-range.ts";
 import "../switch/ui-switch.ts";
 import "../password/ui-password.ts";
 import "../text/ui-email.ts";
+import "../autocomplete/ui-autocomplete.ts";
 import "../chips/ui-chips.ts";
 import "../search/ui-search.ts";
 import "../textarea/ui-textarea.ts";

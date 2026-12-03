@@ -58,6 +58,7 @@ const messages: Record<string, Dict> = {
     "ui.table.rowActions": "Actions for {row}",
     "ui.table.confirm": "{action} {row}?",
     "ui.confirm.ok": "OK",
+    "ui.autocomplete.count": "{count} suggestion(s), use the arrow keys to pick one",
     "ui.password.show": "Show password",
     "ui.password.showShort": "Show",
     "ui.password.strength": "Strength: {level}",

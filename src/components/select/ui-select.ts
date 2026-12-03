@@ -24,6 +24,7 @@ import type { UiFieldRef } from "../../schema/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el, labelFromPath, uid, UiFieldElement } from "../../dom/field-element.ts";
 import { t } from "../../dom/i18n.ts";
+import { placeBelow } from "../../dom/popup.ts";
 
 export interface UiOptionsSpec {
   resource?: string;
@@ -342,13 +343,7 @@ export class UiSelect extends UiFieldElement {
       s.insetBlockStart = s.insetInlineStart = s.inlineSize = "";
       return;
     }
-    const r = this.trigger.getBoundingClientRect();
-    const rtl = getComputedStyle(this).direction === "rtl";
-    s.inlineSize = `${r.width}px`;
-    s.insetInlineStart = `${rtl ? innerWidth - r.right : r.left}px`;
-    const below = innerHeight - r.bottom;
-    const height = Math.min(this.#popup.scrollHeight, 320);
-    s.insetBlockStart = below < height && r.top > below ? `${Math.max(8, r.top - height - 4)}px` : `${r.bottom + 4}px`;
+    placeBelow(this.#popup, this.trigger);
   }
 
   #choose(i: number): void {

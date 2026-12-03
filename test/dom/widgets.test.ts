@@ -19,6 +19,7 @@ test("widgets: the type picks one, the schema can name one, apps add theirs (F3)
   assert.equal(widgetTag({ type: "string", format: "email" }), "ui-email");
   assert.equal(widgetTag({ type: "string", format: "uri" }), "ui-url");
   assert.equal(widgetTag({ type: "string", widget: "password" }), "ui-password");
+  assert.equal(widgetTag({ type: "string", widget: "autocomplete" }), "ui-autocomplete");
   assert.equal(widgetTag({ widget: "percent" }), "ui-percent");
   assert.equal(widgetTag({ widget: "search" }), "ui-search");
   assert.equal(widgetTag({ type: "boolean", widget: "switch" }), "ui-switch");
