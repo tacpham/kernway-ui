@@ -692,7 +692,7 @@ export class UiTable extends HTMLElement {
             td.setAttribute("role", "gridcell");
             td.dataset["label"] = c.title;
             if (c.schema.type === "number" || c.schema.type === "integer") td.classList.add("ui-table__num");
-            fillCell(td, text, c, row, ci === 0 && spec.rowClick === "open" && spec.detailRoute ? routeFor(spec.detailRoute, row) : null);
+            fillCell(td, text, c, row, ci === 0 && spec.rowClick === "open" && spec.detailRoute ? routeFor(spec.detailRoute, row) : null, locale);
             tr.append(td);
           });
           if (actions) {
