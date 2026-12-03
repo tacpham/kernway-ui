@@ -15,6 +15,9 @@
     "component": "table"
   },
   {
+    "component": "display"
+  },
+  {
     "component": "page"
   }
 ]

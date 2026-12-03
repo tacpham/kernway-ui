@@ -7,9 +7,10 @@ import * as inputs from "./pages/inputs.ts";
 import * as select from "./pages/select.ts";
 import * as table from "./pages/table.ts";
 import * as pageTemplates from "./pages/page.ts";
+import * as display from "./pages/display.ts";
 
 interface Page { render(frame: HTMLElement): void | Promise<void> }
-const pages: Record<string, Page> = { overview, form, inputs, select, table, page: pageTemplates };
+const pages: Record<string, Page> = { overview, form, inputs, select, table, display, page: pageTemplates };
 
 const params = new URLSearchParams(location.search);
 if (params.has("check")) watchErrors();

@@ -66,7 +66,7 @@ export class UiAutocomplete extends UiFieldElement {
     this.#list.setAttribute("aria-labelledby", this.labelEl.id);
     this.#popup = el("div", { class: "ui-surface ui-autocomplete__popup" }, this.#list);
     this.#popup.setAttribute("popover", "manual");
-    this.#status = el("p", { class: "ui-autocomplete__status" });
+    this.#status = el("p", { class: "ui-visually-hidden" });
     this.#status.setAttribute("aria-live", "polite");
 
     this.input.addEventListener("input", () => {

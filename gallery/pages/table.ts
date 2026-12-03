@@ -42,7 +42,12 @@ export const ordersSchema: UiSchema = {
     customer: { title: "Customer", type: "string", "x-ui-sortable": true, "x-ui-filterable": "text" },
     orderedOn: { title: "Ordered on", type: "string", format: "date", "x-ui-sortable": true },
     total: { title: "Total", type: "number", widget: "money", "x-ui-sortable": true },
-    status: { title: "Status", enum: statuses, "x-ui-options": { labels: { new: "New", paid: "Paid", shipped: "Shipped", cancelled: "Cancelled" } } },
+    status: {
+      title: "Status",
+      enum: statuses,
+      widget: "badge",
+      "x-ui-options": { labels: { new: "New", paid: "Paid", shipped: "Shipped", cancelled: "Cancelled" }, tones: { new: "primary", paid: "success", shipped: "neutral", cancelled: "danger" } },
+    },
     paid: { title: "Paid", type: "boolean" },
   },
 } as UiSchema;

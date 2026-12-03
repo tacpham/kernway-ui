@@ -38,6 +38,7 @@ import { consume } from "../../dom/context.ts";
 import { el, uid } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
 import { localStateStore, type UiStateStore } from "../../dom/state-store.ts";
+import { badge, toneFor } from "../badge/ui-badge.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import { openMenu } from "../menu/ui-menu.ts";
 import {
@@ -652,6 +653,8 @@ export class UiTable extends HTMLElement {
               const a = el("a", { href: routeFor(spec.detailRoute, row), class: "ui-table__link" }, text);
               a.tabIndex = -1;
               td.append(a);
+            } else if ((c.widget ?? c.schema.widget) === "badge" && text !== "") {
+              td.append(badge(text, toneFor(c.schema["x-ui-options"], row[c.field])));
             } else td.textContent = text;
             tr.append(td);
           });

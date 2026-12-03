@@ -1,0 +1,32 @@
+/* ui-badge (filled) and ui-tag (outlined): one line, never wider than their box. */
+@layer ui.components {
+  .ui-badge, .ui-tag {
+    --_fg: var(--ui-text);
+    --_bg: var(--ui-surface-sunken);
+    --_edge: var(--ui-border);
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    min-block-size: calc(var(--ui-control-height) * 0.6);
+    padding-inline: var(--ui-space-2);
+    overflow: hidden;
+    color: var(--_fg);
+    background: var(--_bg);
+    border-radius: var(--ui-radius-chip);
+    font-size: var(--ui-font-size-2);
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .ui-badge[hidden] { display: none; }
+  .ui-badge-field__value { display: flex; align-items: center; min-block-size: var(--ui-control-height); }
+  .ui-badge { font-weight: var(--ui-weight-strong); }
+  .ui-tag { background: transparent; border: var(--ui-border-width) solid var(--_edge); }
+  :is(.ui-badge, .ui-tag)[data-ui-tone="primary"] { --_fg: var(--ui-color-on-primary-container); --_bg: var(--ui-color-primary-container); --_edge: var(--ui-color-primary); }
+  :is(.ui-badge, .ui-tag)[data-ui-tone="success"] { --_fg: var(--ui-color-on-success-container); --_bg: var(--ui-color-success-container); --_edge: var(--ui-color-success); }
+  :is(.ui-badge, .ui-tag)[data-ui-tone="warning"] { --_fg: var(--ui-color-on-warning-container); --_bg: var(--ui-color-warning-container); --_edge: var(--ui-color-warning); }
+  :is(.ui-badge, .ui-tag)[data-ui-tone="danger"] { --_fg: var(--ui-color-on-danger-container); --_bg: var(--ui-color-danger-container); --_edge: var(--ui-color-danger); }
+  /* An outlined tag keeps readable text: the container's text colour on the page. */
+  .ui-tag[data-ui-tone]:not([data-ui-tone="neutral"]) { --_fg: var(--ui-text); }
+}

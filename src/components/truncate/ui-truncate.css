@@ -1,0 +1,15 @@
+/* ui-truncate: one line with an ellipsis, or a few lines (line clamp) when lines > 1. */
+@layer ui.components {
+  .ui-truncate {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--_lines, 1);
+    line-clamp: var(--_lines, 1);
+    max-inline-size: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  /* Focusable when cut: one line stays tall enough to be a 24 px target (WCAG 2.5.8). */
+  .ui-truncate:is(:not([lines]), [lines="1"]) { line-height: max(var(--ui-line-height) * 1em, var(--ui-check-size)); }
+  .ui-truncate:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
+}

@@ -1,0 +1,29 @@
+/* ui-avatar: a round picture or initials, three sizes tied to the control height. */
+@layer ui.components {
+  .ui-avatar {
+    --_size: var(--ui-control-height);
+    --_fg: var(--ui-text);
+    --_bg: var(--ui-surface-sunken);
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    overflow: hidden;
+    color: var(--_fg);
+    background: var(--_bg);
+    border-radius: 50%;
+    font-size: calc(var(--_size) * 0.4);
+    font-weight: var(--ui-weight-strong);
+    line-height: 1;
+    user-select: none;
+    vertical-align: middle;
+  }
+  .ui-avatar[data-ui-size="small"] { --_size: calc(var(--ui-control-height) * 0.7); }
+  .ui-avatar[data-ui-size="large"] { --_size: calc(var(--ui-control-height) * 1.75); }
+  .ui-avatar[data-ui-tone="primary"] { --_fg: var(--ui-color-on-primary-container); --_bg: var(--ui-color-primary-container); }
+  .ui-avatar[data-ui-tone="success"] { --_fg: var(--ui-color-on-success-container); --_bg: var(--ui-color-success-container); }
+  .ui-avatar[data-ui-tone="warning"] { --_fg: var(--ui-color-on-warning-container); --_bg: var(--ui-color-warning-container); }
+  .ui-avatar__img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  @media (forced-colors: active) { .ui-avatar { border: var(--ui-border-width) solid CanvasText; } }
+}

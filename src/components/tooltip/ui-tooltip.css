@@ -1,0 +1,23 @@
+/* ui-tooltip: a small dark label in the top layer; it never takes clicks from what is under it
+   except its own text (so the pointer can move onto it, WCAG 1.4.13). */
+@layer ui.components {
+  .ui-tooltip-host { display: contents; }
+  .ui-tooltip {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-inline-size: min(20rem, calc(100vw - 1rem));
+    padding: var(--ui-space-1) var(--ui-space-2);
+    color: var(--ui-surface);
+    background: var(--ui-text);
+    border: 0;
+    border-radius: var(--ui-radius-1);
+    font-size: var(--ui-font-size-2);
+    line-height: var(--ui-line-height);
+    overflow-wrap: anywhere;
+    box-shadow: var(--ui-shadow-2);
+  }
+  @media (forced-colors: active) {
+    .ui-tooltip { border: var(--ui-border-width) solid CanvasText; }
+  }
+}

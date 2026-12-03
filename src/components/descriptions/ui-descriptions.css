@@ -1,0 +1,15 @@
+/* ui-descriptions: label above value, rows in as many columns as the container fits. */
+@layer ui.components {
+  .ui-descriptions { display: block; container-type: inline-size; }
+  .ui-descriptions__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: var(--ui-space-4) var(--ui-space-6);
+    margin: 0;
+  }
+  .ui-descriptions__row { display: flex; flex-direction: column; gap: var(--ui-space-1); min-inline-size: 0; }
+  .ui-descriptions__label { color: var(--ui-text-muted); font-size: var(--ui-label-size); font-weight: var(--ui-label-weight); }
+  .ui-descriptions__value { margin: 0; overflow-wrap: anywhere; }
+  .ui-descriptions__num { font-variant-numeric: tabular-nums; }
+  .ui-descriptions__empty { color: var(--ui-text-muted); }
+}
