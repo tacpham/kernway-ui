@@ -9,10 +9,10 @@ export class UiCheckbox extends UiFieldElement {
   }
 
   protected build(): void {
-    this.box = el("input", { class: "ui-checkbox__input", id: `${this.id_}-input`, type: "checkbox" });
+    this.box = el("input", { class: "ui-choice__input", id: `${this.id_}-input`, type: "checkbox" });
     (this.labelEl as HTMLLabelElement).htmlFor = this.box.id;
     this.box.addEventListener("change", () => this.commit(this.box.checked));
-    const row = el("div", { class: "ui-checkbox__row" }, this.box, this.labelEl);
+    const row = el("div", { class: "ui-choice" }, this.box, this.labelEl);
     this.append(row, this.hintEl, this.errorEl);
   }
 

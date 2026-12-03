@@ -1,6 +1,6 @@
 /* ui-switch: a track with a thumb that sits at the end when on (logical, so it follows RTL). */
 @layer ui.components {
-  .ui-checkbox__input.ui-switch__input {
+  .ui-choice__input.ui-switch__input {
     appearance: none;
     display: inline-grid;
     align-items: center;

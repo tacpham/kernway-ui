@@ -14,6 +14,7 @@ const messages: Record<string, Dict> = {
     "ui.form.errors": "{count} field(s) need attention",
     "ui.field.required": "required",
     "ui.chips.add": "Add…",
+    "ui.choices.all": "All",
     "ui.chips.remove": "Remove {value}",
     "ui.tabs.errors": "{count} field(s) need attention",
     "ui.page.new": "New",

@@ -1,0 +1,29 @@
+/* ui-segmented: the radios are hidden but stay focusable; each label is a segment of one bar. */
+@layer ui.components {
+  .ui-segmented { display: inline-flex; flex-wrap: wrap; column-gap: 0; }
+  .ui-segmented > .ui-choice {
+    position: relative;
+    justify-content: center;
+    min-block-size: var(--ui-control-height);
+    padding-inline: var(--ui-space-4);
+    color: var(--ui-color-primary);
+    border: var(--ui-border-width) solid var(--ui-border);
+    margin-inline-start: calc(-1 * var(--ui-border-width));
+    transition: background-color var(--ui-duration-1) var(--ui-ease);
+  }
+  .ui-segmented > .ui-choice:first-of-type { margin-inline-start: 0; border-start-start-radius: var(--ui-radius-button); border-end-start-radius: var(--ui-radius-button); }
+  .ui-segmented > .ui-choice:last-of-type { border-start-end-radius: var(--ui-radius-button); border-end-end-radius: var(--ui-radius-button); }
+  .ui-segmented > .ui-choice:hover { background: color-mix(in oklab, transparent, var(--ui-color-primary) var(--ui-state-hover)); }
+  .ui-segmented .ui-choice__input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: inherit; }
+  .ui-segmented > .ui-choice:has(:checked) {
+    z-index: 1;
+    color: var(--ui-color-on-primary-container);
+    background: var(--ui-color-primary-container);
+    border-color: var(--ui-color-primary);
+  }
+  .ui-segmented > .ui-choice:has(:focus-visible) {
+    z-index: 2;
+    outline: var(--ui-focus-width) solid var(--ui-focus-ring);
+    outline-offset: var(--ui-focus-offset);
+  }
+}

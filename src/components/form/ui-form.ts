@@ -27,6 +27,8 @@ import "../date/ui-date.ts";
 import "../date-range/ui-date-range.ts";
 import "../date-range/ui-time-range.ts";
 import "../switch/ui-switch.ts";
+import "../checkbox/ui-checkbox-group.ts";
+import "../segmented/ui-segmented.ts";
 import "../password/ui-password.ts";
 import "../text/ui-email.ts";
 import "../autocomplete/ui-autocomplete.ts";

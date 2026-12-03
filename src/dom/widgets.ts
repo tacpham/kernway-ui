@@ -4,7 +4,7 @@
  *   registerWidget("tax-code", "my-tax-code");
  * Without `widget`, the type picks one: enum → radio-group (select past 5 options), boolean → checkbox, number → number,
  * format date / time / date-time / email / uri → date / time / datetime / email / url, x-ui-range → date-range (datetime-range with
- * format date-time, time-range with format time), array of strings → chips, long text → textarea,
+ * format date-time, time-range with format time), array of a few enum values → checkbox-group (chips past 5), other arrays of strings → chips, long text → textarea,
  * other strings → text.
  */
 import type { UiSchema } from "../schema/types.ts";
@@ -37,10 +37,12 @@ export function widgetTag(s: UiSchema): string {
   if (type === "string" && s.format === "date-time") return "ui-datetime";
   if (type === "string" && s.format === "email") return "ui-email";
   if (type === "string" && s.format === "uri") return "ui-url";
-  if (type === "array" && s.items && !Array.isArray(s.items) && (s.items as UiSchema).type === "string") return "ui-chips";
+  const items = type === "array" && s.items && !Array.isArray(s.items) ? (s.items as UiSchema) : undefined;
+  if (items?.enum !== undefined) return items.enum.length > 5 ? "ui-chips" : "ui-checkbox-group";
+  if (items?.type === "string") return "ui-chips";
   if (type === "number" || type === "integer") return "ui-number";
   if (type === "string" && (s.maxLength ?? 0) > 200) return "ui-textarea";
   return "ui-text";
 }
 
-for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "date-range", "datetime-range", "time-range", "textarea", "checkbox", "switch", "password", "email", "url", "autocomplete", "radio-group", "select"]) registerWidget(name);
+for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "date-range", "datetime-range", "time-range", "textarea", "checkbox", "checkbox-group", "segmented", "switch", "password", "email", "url", "autocomplete", "radio-group", "select"]) registerWidget(name);

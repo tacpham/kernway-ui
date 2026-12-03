@@ -14,23 +14,24 @@
   .ui-field__error { color: var(--ui-color-danger); font-size: var(--ui-font-size-1); }
   .ui-field__error:empty { display: none; }
 
-  /* choices: checkbox row and radio options; the whole row is the target. */
-  .ui-checkbox__row, .ui-radio-group__option {
+  /* choices: a checkbox, switch or radio with its text (.ui-choice); the whole row is the target.
+     A set of them (.ui-choices) is a fieldset whose legend is the field label. */
+  .ui-choice {
     display: flex;
     align-items: center;
     gap: var(--ui-space-2);
     min-block-size: var(--ui-control-height);
     cursor: pointer;
   }
-  .ui-checkbox__input, .ui-radio-group__input {
+  .ui-choice__input {
     inline-size: var(--ui-check-size);
     block-size: var(--ui-check-size);
     margin: 0;
     accent-color: var(--ui-color-primary);
     flex: none;
   }
-  .ui-checkbox__input[aria-invalid="true"] { outline: var(--ui-border-width) solid var(--ui-color-danger); }
-  .ui-radio-group__set { display: flex; flex-wrap: wrap; column-gap: var(--ui-space-4); }
-  .ui-radio-group__set > .ui-field__label { inline-size: 100%; margin-block-end: var(--ui-space-1); }
-  .ui-radio-group__set:disabled .ui-radio-group__option { cursor: not-allowed; opacity: 0.6; }
+  .ui-choice__input[aria-invalid="true"] { outline: var(--ui-border-width) solid var(--ui-color-danger); }
+  .ui-choices { display: flex; flex-wrap: wrap; column-gap: var(--ui-space-4); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+  .ui-choices > .ui-field__label { inline-size: 100%; margin-block-end: var(--ui-space-1); padding: 0; }
+  .ui-choices:disabled .ui-choice { cursor: not-allowed; opacity: 0.6; }
 }

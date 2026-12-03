@@ -55,8 +55,23 @@ export const inputs: UiSchema = {
     },
     remindAt: { title: "Reminder", type: "string", format: "date-time", description: "Shown in this browser's time zone." },
     tags: { title: "Tags", type: "array", items: { type: "string" }, maxItems: 6, description: "Enter or a comma adds a tag; paste a list to add several." },
+    view: {
+      title: "View",
+      enum: ["list", "board", "calendar"],
+      widget: "segmented",
+      "x-ui-options": { labels: { list: "List", board: "Board", calendar: "Calendar" } },
+    },
+    channels: {
+      title: "Notify me by",
+      type: "array",
+      items: { type: "string", enum: ["email", "sms", "push"], "x-ui-options": { labels: { email: "Email", sms: "Text message", push: "App notification" } } },
+      uniqueItems: true,
+      "x-ui-options": { selectAll: true },
+      description: "\"All\" shows mixed when only some are ticked.",
+    },
     colors: {
       title: "Colors",
+      widget: "chips",
       type: "array",
       items: { type: "string", enum: ["red", "green", "blue", "black"], "x-ui-options": { labels: { red: "Red", green: "Green", blue: "Blue", black: "Black" } } },
       uniqueItems: true,
@@ -67,7 +82,7 @@ export const inputs: UiSchema = {
 export function render(frame: HTMLElement): void {
   const form = new UiFormElement();
   form.schema = inputs;
-  form.value = { price: 1234.5, discount: 12.5, startsOn: "2026-12-02", opensAt: "09:30", meeting: "2026-12-02T13:00:00.000Z", period: { from: "2026-11-01", to: "2026-12-01" }, hours: { from: "09:00", to: "17:30" }, shift: { from: "22:00", to: "06:00" }, tags: ["urgent", "wholesale"], colors: ["blue"] };
+  form.value = { price: 1234.5, discount: 12.5, startsOn: "2026-12-02", opensAt: "09:30", meeting: "2026-12-02T13:00:00.000Z", period: { from: "2026-11-01", to: "2026-12-01" }, hours: { from: "09:00", to: "17:30" }, shift: { from: "22:00", to: "06:00" }, tags: ["urgent", "wholesale"], colors: ["blue"], view: "board", channels: ["email"] };
   form.save = async (data) => data;
   const out = document.createElement("pre");
   out.className = "gallery-json";

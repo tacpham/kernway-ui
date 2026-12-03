@@ -13,7 +13,7 @@ export class UiRadioGroup extends UiFieldElement {
   }
 
   protected build(): void {
-    this.group = el("fieldset", { class: "ui-radio-group__set" });
+    this.group = el("fieldset", { class: "ui-choices" });
     this.group.setAttribute("role", "radiogroup");
     this.group.setAttribute("aria-labelledby", this.labelEl.id);
     this.labelEl = this.#legend(this.labelEl);
@@ -36,11 +36,11 @@ export class UiRadioGroup extends UiFieldElement {
     if (options !== this.#options) {
       this.#options = options;
       const labels = (s?.["x-ui-options"] as { labels?: Record<string, string> } | undefined)?.labels ?? {};
-      this.group.querySelectorAll(".ui-radio-group__option").forEach((o) => o.remove());
+      this.group.querySelectorAll(".ui-choice").forEach((o) => o.remove());
       options.forEach((opt, i) => {
-        const input = el("input", { type: "radio", name: this.#name, value: String(i), id: `${this.#name}-${i}`, class: "ui-radio-group__input" });
+        const input = el("input", { type: "radio", name: this.#name, value: String(i), id: `${this.#name}-${i}`, class: "ui-choice__input" });
         const text = labels[String(opt)] ?? (opt === null ? "—" : String(opt));
-        this.group.append(el("label", { class: "ui-radio-group__option", htmlFor: input.id }, input, el("span", {}, text)));
+        this.group.append(el("label", { class: "ui-choice", htmlFor: input.id }, input, el("span", {}, text)));
       });
     }
     this.group.querySelectorAll<HTMLInputElement>("input").forEach((r, i) => {

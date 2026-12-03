@@ -16,6 +16,9 @@ test("widgets: the type picks one, the schema can name one, apps add theirs (F3)
   assert.equal(widgetTag({ type: "string", format: "time" }), "ui-time");
   assert.equal(widgetTag({ type: "string", format: "date-time" }), "ui-datetime");
   assert.equal(widgetTag({ type: "array", items: { type: "string" } }), "ui-chips");
+  assert.equal(widgetTag({ type: "array", items: { enum: ["a", "b", "c"] } }), "ui-checkbox-group");
+  assert.equal(widgetTag({ type: "array", items: { enum: ["a", "b", "c", "d", "e", "f"] } }), "ui-chips");
+  assert.equal(widgetTag({ enum: ["a", "b"], widget: "segmented" }), "ui-segmented");
   assert.equal(widgetTag({ type: "string", format: "email" }), "ui-email");
   assert.equal(widgetTag({ type: "string", format: "uri" }), "ui-url");
   assert.equal(widgetTag({ type: "string", widget: "password" }), "ui-password");
