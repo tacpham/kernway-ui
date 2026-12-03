@@ -29,6 +29,8 @@ export function widgetTag(s: UiSchema): string {
     return tag;
   }
   if (s["x-ui-range"] !== undefined) return s.format === "date-time" ? "ui-datetime-range" : s.format === "time" ? "ui-time-range" : "ui-date-range";
+  // Options read from a resource: a select, whatever the id's type.
+  if ((s["x-ui-options"] as { resource?: unknown } | undefined)?.resource !== undefined) return "ui-select";
   if (s.enum !== undefined) return s.enum.length > 5 ? "ui-select" : "ui-radio-group";
   const type = Array.isArray(s.type) ? s.type.find((x) => x !== "null") : s.type;
   if (type === "boolean") return "ui-checkbox";

@@ -7,6 +7,7 @@ test("widgets: the type picks one, the schema can name one, apps add theirs (F3)
   assert.equal(widgetTag({ type: "string" }), "ui-text");
   assert.equal(widgetTag({ type: "string", maxLength: 1000 }), "ui-textarea");
   assert.equal(widgetTag({ type: ["integer", "null"] }), "ui-number");
+  assert.equal(widgetTag({ type: "integer", "x-ui-options": { resource: "customers" } }), "ui-select", "options from a resource");
   assert.equal(widgetTag({ type: "boolean" }), "ui-checkbox");
   assert.equal(widgetTag({ enum: ["a", "b"] }), "ui-radio-group");
   assert.equal(widgetTag({}), "ui-text");
