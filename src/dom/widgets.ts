@@ -41,4 +41,4 @@ export function widgetTag(s: UiSchema): string {
   return "ui-text";
 }
 
-for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "date-range", "datetime-range", "textarea", "checkbox", "radio-group", "select"]) registerWidget(name);
+for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "date-range", "datetime-range", "textarea", "checkbox", "switch", "radio-group", "select"]) registerWidget(name);

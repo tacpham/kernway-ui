@@ -14,6 +14,7 @@ export const inputs: UiSchema = {
     startsOn: { title: "Starts on", type: "string", format: "date", "x-ui-options": { min: "2026-01-01", max: "2027-12-31" } },
     opensAt: { title: "Opens at", type: "string", format: "time" },
     meeting: { title: "Meeting", type: "string", format: "date-time", "x-ui-timezone": "Europe/Berlin", description: "Shown in Berlin time, stored in UTC." },
+    notify: { title: "Email me when an order ships", type: "boolean", widget: "switch" },
     period: {
       title: "Period",
       type: "object",

@@ -25,6 +25,7 @@ import "../money/ui-money.ts";
 import "../percent/ui-percent.ts";
 import "../date/ui-date.ts";
 import "../date-range/ui-date-range.ts";
+import "../switch/ui-switch.ts";
 import "../chips/ui-chips.ts";
 import "../search/ui-search.ts";
 import "../textarea/ui-textarea.ts";

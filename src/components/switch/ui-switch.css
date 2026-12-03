@@ -1,0 +1,26 @@
+/* ui-switch: a track with a thumb that sits at the end when on (logical, so it follows RTL). */
+@layer ui.components {
+  .ui-checkbox__input.ui-switch__input {
+    appearance: none;
+    display: inline-grid;
+    align-items: center;
+    inline-size: calc(var(--ui-check-size) * 2);
+    padding: var(--ui-border-width-strong);
+    background: var(--ui-border);
+    border-radius: var(--ui-check-size);
+    cursor: pointer;
+    transition: background-color var(--ui-duration-1) var(--ui-ease);
+  }
+  .ui-switch__input::before {
+    content: "";
+    justify-self: start;
+    inline-size: calc(var(--ui-check-size) - 2 * var(--ui-border-width-strong));
+    aspect-ratio: 1;
+    background: var(--ui-surface);
+    border-radius: 50%;
+    box-shadow: var(--ui-shadow-2);
+  }
+  .ui-switch__input:checked { background: var(--ui-color-primary); }
+  .ui-switch__input:checked::before { justify-self: end; }
+  .ui-switch__input:disabled { cursor: not-allowed; opacity: 0.6; }
+}
