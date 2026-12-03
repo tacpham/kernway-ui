@@ -6,6 +6,7 @@
  * Defaults are left out, and what the schema does not allow (a column that is not sortable or
  * filterable, a size out of range) is ignored when read, so a hand-edited link cannot ask more of the server.
  */
+import { effect, type UiCleanup, type UiReadonlySignal, type UiSignal } from "../../core/signal.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { tableSpec, type UiSortKey, type UiTableColumn } from "./table-model.ts";
 
@@ -83,4 +84,37 @@ export function tableUrlQuery(schema: UiSchema, columns: readonly UiTableColumn[
 export function tableUrlSearch(schema: UiSchema, state: UiTableUrlState, search: string): string | null {
   const prefix = prefixOf(schema);
   return prefix === null ? null : writeTableUrl(search, prefix, state, tableSpec(schema).pageSize);
+}
+
+/**
+ * Keeps a table's query and the address in step while the table is on screen: a discrete change
+ * (page, sort, size) is a new history entry, so Back undoes it; typing (`typing()` true) replaces
+ * the entry, so a search is not one entry per key. Back / Forward read the address again and call
+ * `restored` so the table can show the restored texts in its inputs.
+ */
+export function syncTableUrl(
+  schema: UiReadonlySignal<UiSchema | null>,
+  query: UiSignal<UiTableUrlState>,
+  columns: () => readonly UiTableColumn[],
+  typing: () => boolean,
+  restored: (state: UiTableUrlState) => void,
+): UiCleanup {
+  const stop = effect(() => {
+    const s = schema.value;
+    const search = s && tableUrlSearch(s, query.value, location.search);
+    if (search == null || search === location.search) return;
+    history[typing() ? "replaceState" : "pushState"](history.state, "", location.pathname + search + location.hash);
+  });
+  const back = (): void => {
+    const s = schema.peek();
+    const state = s && tableUrlQuery(s, columns(), location.search);
+    if (!state) return;
+    query.value = state;
+    restored(state);
+  };
+  addEventListener("popstate", back);
+  return () => {
+    stop();
+    removeEventListener("popstate", back);
+  };
 }

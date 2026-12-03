@@ -45,7 +45,7 @@ import {
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
 import { pagerParts, sizeButtons } from "./table-pager.ts";
-import { tableUrlQuery, tableUrlSearch } from "./table-url.ts";
+import { syncTableUrl, tableUrlQuery } from "./table-url.ts";
 
 interface Query {
   page: number;
@@ -77,6 +77,7 @@ export class UiTable extends HTMLElement {
   #controller: AbortController | null = null;
   #timer: ReturnType<typeof setTimeout> | undefined;
   #reload = signal(0);
+  #typing = false;
   #built = false;
   /** Every column of the schema, and those shown (not hidden by the person). */
   #allColumns: UiResolvedColumn[] = [];
@@ -188,10 +189,9 @@ export class UiTable extends HTMLElement {
     if (!this.#client.peek()) this.#stopData = consume<UiDataClient>(this, "data", (d) => (this.#client.value = d.peek()));
     this.#cleanups.push(
       effect(() => this.#load()),
-      effect(() => {
-        const s = this.#schema.value;
-        const search = s && tableUrlSearch(s, this.#query.value, location.search);
-        if (search != null && search !== location.search) history.replaceState(history.state, "", location.pathname + search + location.hash);
+      syncTableUrl(this.#schema, this.#query, () => this.#allColumns, () => this.#typing, (q) => {
+        this.#search.value = q.q;
+        this.#head.querySelectorAll<HTMLInputElement>(".ui-table__filter").forEach((i) => (i.value = q.filters[i.dataset["field"] ?? ""] ?? ""));
       }),
       effect(() => {
         this.#result.value;
@@ -278,6 +278,7 @@ export class UiTable extends HTMLElement {
   /** A query change; text changes wait 300 ms. Sort, filter or search go back to page 1. */
   #change(patch: Partial<Query>, debounce: boolean): void {
     clearTimeout(this.#timer);
+    this.#typing = debounce;
     const apply = (): void => {
       const next = { ...this.#query.peek(), ...patch };
       if (!("page" in patch)) next.page = 1;

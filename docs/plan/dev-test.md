@@ -111,6 +111,9 @@ Order of work, by when kernway-ui needs it:
    Since then every call is checked against the tool's schema first (`mcp.rs` `check_args`): a missing required
    argument, a wrong type or an unknown name (`value` for `text`) is an error naming what the tool takes, instead of
    typing nothing and still clearing the field.
+   `reins_history` (level 1) goes back or forward in the tab's history (`Page.navigateToHistoryEntry`); entries a page
+   added with `pushState` count, so a flow can check that Back restores a table's query (T2). Live test:
+   `back_and_forward_go_through_the_tabs_history`.
 2. **Once the data client and `ui-table` exist:** `reins_network`, `reins_throttle`.
 3. **When measuring performance and memory:** `reins_metrics`.
 4. **When building `ui-file` / `ui-import` (W2):** `reins_upload`.
