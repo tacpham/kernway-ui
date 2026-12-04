@@ -229,6 +229,7 @@ const messages: Record<string, Dict> = {
     "ui.select.loading": "Loading…",
     "ui.select.failed": "Could not load the options.",
     "ui.select.parentFirst": "Choose {parent} first.",
+    "ui.cascader.back": "Back",
     "ui.tree.search": "Search",
     "ui.tree.loading": "Loading…",
     "ui.tree.failed": "Could not load the list.",

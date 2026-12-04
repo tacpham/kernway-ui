@@ -450,6 +450,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/cascader/ui-cascader.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiCascader",
+          "tagName": "ui-cascader",
+          "customElement": true,
+          "description": "<ui-cascader path=\"/ward\">: a choice down a hierarchy in one field (components.md 1.2): Province › District › Ward, each level read when the one above is chosen. A combobox trigger showing the chosen path, and a popover of columns, one per level (on narrow or touch screens a bottom sheet showing one level at a time, with Back).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-cascader",
+          "declaration": {
+            "name": "UiCascader",
+            "module": "dist/components/cascader/ui-cascader.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/checkbox/ui-checkbox.js",
       "declarations": [
         {

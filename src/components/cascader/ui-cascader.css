@@ -1,0 +1,28 @@
+/* ui-cascader: the select's trigger and popover (ui-select.css), holding one column per level side by
+   side; a bottom sheet shows the current level only, under Back and where it is. */
+@layer ui.components {
+  .ui-cascader__popup { overflow: visible; max-block-size: none; padding: 0; }
+  .ui-cascader__popup:not([data-ui-sheet]) { inline-size: max-content; max-inline-size: calc(100vw - 2 * var(--ui-space-2)); }
+  .ui-cascader__head { display: none; align-items: center; gap: var(--ui-space-2); padding: var(--ui-space-1); border-block-end: var(--ui-border-width) solid var(--ui-border-subtle); }
+  .ui-cascader__popup[data-ui-sheet][data-ui-deep] .ui-cascader__head { display: flex; }
+  .ui-cascader__where { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ui-text-muted); }
+  .ui-cascader__columns { display: flex; max-inline-size: 100%; overflow-x: auto; }
+  .ui-cascader__column {
+    flex: none;
+    list-style: none;
+    margin: 0;
+    padding: var(--ui-space-1);
+    min-inline-size: var(--ui-measure-cell);
+    max-block-size: calc(var(--ui-control-height) * 8);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .ui-cascader__column + .ui-cascader__column { border-inline-start: var(--ui-border-width) solid var(--ui-border-subtle); }
+  .ui-cascader__column:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: calc(var(--ui-focus-width) * -1); }
+  .ui-cascader__column:not(:focus) > [data-ui-active]:not([aria-selected="true"], :hover) { background: transparent; }
+  .ui-cascader__popup[data-ui-sheet] .ui-cascader__column { flex: 1; max-block-size: 60dvh; }
+  .ui-cascader__popup[data-ui-sheet] .ui-cascader__column:not([data-ui-current]) { display: none; }
+  .ui-cascader__label { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ui-cascader__option[aria-haspopup]::after { content: "›" / ""; color: var(--ui-text-muted); }
+  .ui-cascader__option[aria-haspopup]:dir(rtl)::after { content: "‹" / ""; }
+}

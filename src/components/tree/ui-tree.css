@@ -4,6 +4,8 @@
   .ui-tree { display: flex; flex-direction: column; gap: var(--ui-space-2); min-inline-size: 0; }
   .ui-tree__search { inline-size: 100%; }
   .ui-tree__list {
+    /* One row high while empty or loading: still a target for the keyboard and the pointer. */
+    min-block-size: var(--ui-control-height);
     max-block-size: calc(var(--ui-control-height) * 12);
     overflow: auto;
     overscroll-behavior: contain;

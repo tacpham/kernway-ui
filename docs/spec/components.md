@@ -464,7 +464,7 @@ How `<ui-import>` does it (`schema` with its `resource`, `data` a `UiDataClient`
   Without `startImport` the rows are created one by one, their errors in the same report.
 - Afterwards the resource's tables and selects read it again (`UiDataClient.invalidate`).
 
-## 6. Trees (`ui-tree`, `ui-tree-select`, wave W2)
+## 6. Trees (`ui-tree`, `ui-tree-select`, `ui-cascader`, wave W2)
 
 Nodes come from a tree written in the schema (`x-ui-options.tree: [{ id, label, children, disabled }]`)
 or from a **tree resource** read level by level (backend-contract.md 2): each record names its parent
@@ -490,6 +490,15 @@ or from a **tree resource** read level by level (backend-contract.md 2): each re
   tree with its search in a popover placed again as levels arrive (a bottom sheet on narrow or touch
   screens). It is the default widget for `x-ui-options` with `tree` or `parentField`; an array
   schema ticks. A `{ "$field": … }` in its `filter` makes it depend on another field as in 3.1.
+- **`ui-cascader`** chooses down a hierarchy in one field: a popover of columns, one per level (a
+  bottom sheet with one level at a time and Back on narrow or touch screens). Its levels are a tree
+  as above, or one resource per level: `x-ui-options.levels: [{ resource, title },
+  { resource, parentField, title }, …]` (provinces › districts › wards, the default widget when
+  `levels` is given); each level is read when the one above is chosen, and the value's path is read
+  upwards, a request per level. The value is the id chosen at the last level; `anyLevel: true` lets
+  any level be chosen (Enter or a click on a branch chooses it and opens its level). Each column is
+  a listbox named by its level: Up/Down/Home/End and letters move, Right or Enter opens, Left goes
+  back, Escape closes.
 
 ## 7. Cross-cutting behavior
 | Group | Requirement |

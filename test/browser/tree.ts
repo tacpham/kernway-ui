@@ -3,6 +3,7 @@
 import "../../src/components/tree/ui-tree.ts";
 import "../../src/components/tree/ui-tree-select.ts";
 import "../../src/components/form/ui-form.ts";
+import "../../src/components/cascader/ui-cascader.ts";
 import type { UiTree } from "../../src/components/tree/ui-tree.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 import { UiDataClient } from "../../src/data/client.ts";
@@ -164,6 +165,66 @@ export const treeTests: [string, () => Promise<void>][] = [
         await until(() => place!.textContent === "North › North 1 › North 1.001", `place path: ${place!.textContent}`);
         form.value = { category: "r", group: "b", place: 3 };
         await until(() => (form.value as Record<string, unknown>)["place"] === undefined, "the parent changed: cleared");
+      } finally {
+        form.remove();
+      }
+    },
+  ],
+  [
+    "ui-cascader: one resource per level, opened on the value's path, columns by keyboard, anyLevel",
+    async () => {
+      const calls: string[] = [];
+      const db = new UiMemoryAdapter(
+        {
+          provinces: [{ id: 1, label: "Northland" }, { id: 2, label: "Riverside" }],
+          districts: [{ id: 1, label: "Harbor", provinceId: 1 }, { id: 2, label: "Old Town", provinceId: 1 }, { id: 3, label: "Lakeside", provinceId: 2 }],
+          wards: [{ id: 1, label: "Harbor 1", districtId: 1 }, { id: 2, label: "Old Town 1", districtId: 2 }, { id: 3, label: "Old Town 2", districtId: 2 }, { id: 4, label: "Lakeside 1", districtId: 3 }],
+        },
+        { onRequest: (c) => void calls.push(`${c.resource} ${JSON.stringify(c.query?.filter ?? {})}`) },
+      );
+      const levels = [{ resource: "provinces", title: "Province" }, { resource: "districts", parentField: "provinceId", title: "District" }, { resource: "wards", parentField: "districtId", title: "Ward" }];
+      const form = new UiFormElement();
+      form.data = new UiDataClient(db);
+      form.schema = {
+        type: "object",
+        properties: {
+          ward: { title: "Ward", type: "integer", "x-ui-options": { levels } },
+          area: { title: "Area", type: "integer", "x-ui-options": { levels, anyLevel: true } },
+        },
+      } as UiSchema;
+      form.value = { ward: 3 };
+      document.getElementById("stage")!.append(form);
+      const value = (k: string): unknown => (form.value as Record<string, unknown>)[k];
+      try {
+        await until(() => form.querySelectorAll("ui-cascader [role=combobox]").length === 2, "the fields");
+        const [ward, area] = [...form.querySelectorAll<HTMLElement>("ui-cascader [role=combobox]")];
+        await until(() => ward!.textContent === "Northland › Old Town › Old Town 2", `the path: ${ward!.textContent}`);
+        if (calls.join(" | ") !== 'wards {"id":{"in":[3]}} | districts {"id":{"in":[2]}} | provinces {"id":{"in":[1]}}') throw new Error(`path read upwards: ${calls.join(" | ")}`);
+        ward!.click();
+        const popup = ward!.closest("ui-cascader")!.querySelector<HTMLElement>("[popover]")!;
+        const cols = (): HTMLElement[] => [...popup.querySelectorAll<HTMLElement>("[role=listbox]")];
+        await until(() => cols().length === 3 && !popup.querySelector("[aria-busy=true]"), "three columns");
+        const chosen = cols().map((c) => c.querySelector("[aria-selected=true]")?.textContent).join();
+        if (chosen !== "Northland,Old Town,Old Town 2") throw new Error(`chosen in each column: ${chosen}`);
+        if (cols().map((c) => c.getAttribute("aria-label")).join() !== "Province,District,Ward") throw new Error("columns named by level");
+        if (document.activeElement !== cols()[2]) throw new Error("the last column has focus");
+        const key2 = (k: string): void => key(document.activeElement!, k);
+        key2("ArrowLeft");
+        key2("ArrowLeft");
+        key2("ArrowDown");
+        key2("ArrowRight");
+        await until(() => cols().length === 2 && cols()[1]!.textContent === "Lakeside", "Riverside's districts");
+        key2("Enter");
+        await until(() => cols().length === 3 && cols()[2]!.textContent === "Lakeside 1", "Lakeside's wards");
+        key2("Enter");
+        await until(() => value("ward") === 4 && !popup.matches(":popover-open"), "a ward chosen, closed");
+        await until(() => ward!.textContent === "Riverside › Lakeside › Lakeside 1", "the new path");
+        // anyLevel: Enter on a branch chooses it and opens its level.
+        area!.click();
+        const popup2 = area!.closest("ui-cascader")!.querySelector<HTMLElement>("[popover]")!;
+        await until(() => !!popup2.querySelector("[role=option]"), "provinces");
+        key(document.activeElement!, "Enter");
+        await until(() => value("area") === 1 && popup2.querySelectorAll("[role=listbox]").length === 2, "a province chosen, its districts open");
       } finally {
         form.remove();
       }

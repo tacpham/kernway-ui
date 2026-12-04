@@ -76,7 +76,14 @@ export function render(frame: HTMLElement): void {
   const log = document.createElement("ol");
   log.className = "gallery-log";
   log.setAttribute("aria-label", "Requests");
-  const db = new UiMemoryAdapter({ places: places() }, {
+  const all = places();
+  // The same places as one resource per level, for the cascader.
+  const regions = all.filter((r) => r["parentId"] === null).map(({ id, label }) => ({ id, label }));
+  const regionIds = new Set(regions.map((r) => r.id));
+  const areas = all.filter((r) => regionIds.has(r["parentId"] as number)).map(({ id, label, parentId }) => ({ id, label, regionId: parentId }));
+  const areaIds = new Set(areas.map((a) => a.id));
+  const sites = all.filter((r) => areaIds.has(r["parentId"] as number)).map(({ id, label, parentId }) => ({ id, label, areaId: parentId }));
+  const db = new UiMemoryAdapter({ places: all, regions, areas, sites }, {
     latency: 300,
     onRequest: (c) => {
       const li = document.createElement("li");
@@ -95,7 +102,7 @@ export function render(frame: HTMLElement): void {
 
   const h = document.createElement("h2");
   h.className = "gallery-subtitle";
-  h.textContent = "In a form (ui-tree-select)";
+  h.textContent = "In a form (ui-tree-select, ui-cascader)";
   const form = new UiFormElement();
   form.data = new UiDataClient(db);
   form.schema = {
@@ -104,9 +111,15 @@ export function render(frame: HTMLElement): void {
     properties: {
       category: { title: "Category", type: "string", "x-ui-options": { tree: categories }, description: "One node; the field shows its path." },
       sites: { title: "Sites", type: "array", items: { type: "integer" }, "x-ui-options": { resource: "places", parentField: "parentId" }, description: "Ticks, read level by level from the server." },
+      site: {
+        title: "Delivery site",
+        type: "integer",
+        "x-ui-options": { levels: [{ resource: "regions", title: "Region" }, { resource: "areas", parentField: "regionId", title: "Area" }, { resource: "sites", parentField: "areaId", title: "Site" }] },
+        description: "A cascader: one resource per level (ui-cascader).",
+      },
     },
   } as UiSchema;
-  form.value = { category: "tea-green", sites: [2, 63] };
+  form.value = { category: "tea-green", sites: [2, 63], site: 1220 };
   const out = document.createElement("output");
   out.className = "gallery-log";
   form.addEventListener("ui-change", () => (out.textContent = JSON.stringify(form.value)));
