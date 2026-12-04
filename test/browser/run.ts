@@ -1,11 +1,13 @@
 // Browser tests: code that needs a real DOM (node --test has none). Served by the dev server at
 // /test/; flows/browser-tests.flow.yaml opens it in Chrome through Reins and reads the summary.
 // Each test is an async function that throws on failure; they run one after another.
+import { customWidgetTests } from "./custom-widget.ts";
 import { navMenuTests } from "./nav-menu.ts";
 import { screenTests } from "./screen.ts";
+import { touchTests } from "./touch.ts";
 
 type Case = [name: string, fn: () => Promise<void>];
-const cases: Case[] = [...screenTests, ...navMenuTests];
+const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests];
 
 const results = document.getElementById("results") as HTMLElement;
 const summary = document.getElementById("summary") as HTMLElement;
