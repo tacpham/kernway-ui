@@ -1107,6 +1107,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/image/ui-image.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiImage",
+          "tagName": "ui-image",
+          "customElement": true,
+          "description": "<ui-image path=\"/photo\">: attach images (components.md 4.7): ui-file with a preview in each row and an editor before sending. The editor (a modal dialog) turns the picture by quarters and crops it: a frame dragged by pointer (its corner resizes it), or moved by the arrow keys (Shift resizes); `x-ui-options.aspect` (\"1:1\", \"16:9\") keeps its shape. Then the picture is drawn at most `maxWidth` × `maxHeight` (default 2048) and sent as JPEG (`quality`, default 0.85), or PNG / WebP when it was one (they may be transparent), or as `format` says. `edit: false` skips the editor; closing it drops the file. The orientation a camera wrote (EXIF) is applied first.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-image",
+          "declaration": {
+            "name": "UiImage",
+            "module": "dist/components/image/ui-image.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/import/ui-import.js",
       "declarations": [
         {

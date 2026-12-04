@@ -1,0 +1,36 @@
+/* ui-image: ui-file's rows with a thumbnail, and the editor: the picture with a crop frame over it
+   (outside the frame dimmed), the turn buttons, then Cancel / Use. */
+@layer ui.components {
+  .ui-image__thumb {
+    inline-size: var(--ui-control-height); block-size: var(--ui-control-height);
+    object-fit: cover; border-radius: var(--ui-radius-control); background: var(--ui-surface-sunken);
+  }
+  .ui-image__editor {
+    inline-size: min(48rem, 100%); max-block-size: 100%;
+    padding: var(--ui-space-4); border: var(--ui-border-width) solid var(--ui-border);
+    color: var(--ui-text); box-sizing: border-box; overflow: auto;
+  }
+  .ui-image__editor::backdrop { background: color-mix(in oklab, var(--ui-text) 40%, transparent); }
+  .ui-image__title { margin: 0 0 var(--ui-space-3); font-size: var(--ui-font-size-4); overflow-wrap: anywhere; }
+  /* The picture's own axes: the frame is placed by left/top whatever the writing direction. */
+  .ui-image__stage { direction: ltr; position: relative; overflow: hidden; touch-action: none; inline-size: fit-content; max-inline-size: 100%; margin-inline: auto; }
+  .ui-image__canvas { display: block; max-inline-size: 100%; max-block-size: 60dvb; inline-size: auto; block-size: auto; }
+  .ui-image__crop {
+    position: absolute; box-sizing: border-box; cursor: move;
+    border: var(--ui-border-width) dashed var(--ui-surface);
+    outline: var(--ui-border-width) solid var(--ui-text);
+    box-shadow: 0 0 0 100vmax color-mix(in oklab, var(--ui-text) 50%, transparent);
+  }
+  .ui-image__crop:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); }
+  .ui-image__handle {
+    position: absolute; inset-block-end: 0; inset-inline-end: 0; translate: 50% 50%;
+    inline-size: var(--ui-touch-target); block-size: var(--ui-touch-target); cursor: nwse-resize;
+  }
+  .ui-image__handle::after {
+    content: ""; position: absolute; inset: 30%;
+    background: var(--ui-surface); border: var(--ui-border-width) solid var(--ui-text);
+  }
+  .ui-image__help { margin: var(--ui-space-2) 0; color: var(--ui-text-muted); }
+  .ui-image__tools, .ui-image__actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+  .ui-image__actions { justify-content: flex-end; margin-block-start: var(--ui-space-3); }
+}

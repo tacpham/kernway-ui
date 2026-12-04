@@ -524,6 +524,27 @@ the server keeps `id` and fills in the rest when it reads the record.
   (`components/file/memory-uploads.ts`) adds uploads kept in memory to any adapter, for tests,
   demos and prototypes.
 
+### 4.7 Images (`ui-image`, wave W2)
+`widget: "image"` is `ui-file` (4.6) for pictures: `accept` defaults to `image/*`, each row shows a
+thumbnail, and a picture is changed in the browser before it is sent, so the server stores what is
+shown and the upload is small. `x-ui-options`:
+
+| Option | Default | What it does |
+|---|---|---|
+| `maxWidth`, `maxHeight` | 2048 | the picture is drawn at most this size (never enlarged) |
+| `quality` | 0.85 | for JPEG and WebP |
+| `format` | — | `image/jpeg`, `image/png` or `image/webp`; else PNG and WebP stay (transparency), the rest become JPEG |
+| `aspect` | free | `"1:1"`, `"16:9"`…: the crop keeps this shape |
+| `edit` | `true` | `false` sends at once, with no editor |
+
+The orientation a camera wrote (EXIF) is applied first. The **editor** is a modal dialog (the top
+layer; Escape closes it and drops the file): the picture with a crop frame, outside it dimmed. The
+frame is dragged by pointer, or resized by its corner (a touch-sized handle); it is one tab stop
+where the arrow keys move it and Shift with the arrows resizes it (2 % a press), its size in pixels
+given as its value text. "Turn left" / "Turn right" turn by quarters (the crop starts again, centred).
+"Use the image" sends it; the file name takes the new type's extension. Pasting a screenshot into the
+field adds it like a chosen file.
+
 ## 5. Importing data from files (`ui-import`, wave W2)
 Symmetric with `ui-export`:
 1. The user picks a CSV/TSV/XLSX/JSON file.

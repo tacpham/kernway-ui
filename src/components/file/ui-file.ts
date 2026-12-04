@@ -70,6 +70,8 @@ export class UiFile extends UiFieldElement {
   #live!: HTMLElement;
   protected items: UiFileItem[] = [];
   #nextKey = 1;
+  /** The i18n group of the choose button's words (`ui.<noun>.choose`, `.chooseMany`, `.replace`). */
+  protected noun = "file";
   #locked = false;
   #data: UiReadonlySignal<UiDataClient> | null = null;
   #stopData: UiCleanup = () => {};
@@ -147,7 +149,7 @@ export class UiFile extends UiFieldElement {
     const { accept, maxSize } = this.options;
     this.#input.multiple = this.#many;
     if (accept) this.#input.accept = accept;
-    this.#choose.textContent = t(locale, this.#many ? "ui.file.chooseMany" : "ui.file.choose");
+    this.#choose.textContent = t(locale, `ui.${this.noun}.${this.#many ? "chooseMany" : "choose"}`);
     const limits = [maxSize ? t(locale, "ui.file.upTo", { size: fileSize(maxSize, locale) }) : "", accept ?? ""].filter(Boolean).join(" · ");
     this.#note.textContent = t(locale, "ui.file.drop") + (limits ? ` (${limits})` : "");
     return [];
@@ -224,6 +226,8 @@ export class UiFile extends UiFieldElement {
       this.#live.textContent = t(locale, "ui.file.done", { name: item.name });
     } catch (e) {
       if (item.stop?.signal.aborted) return;
+      // `prepare` gave up (the person closed the editor): the file is dropped.
+      if (e instanceof DOMException && e.name === "AbortError") return this.#remove(item);
       item.state = "failed";
       const first = e instanceof UiProblem ? e.errors[0] : undefined;
       item.message = first ? errorText(locale, first) : t(locale, "ui.file.failed");
@@ -296,7 +300,7 @@ export class UiFile extends UiFieldElement {
     this.list.replaceChildren(...rows);
     this.list.hidden = rows.length === 0;
     const full = !this.#many && this.items.some((i) => i.state !== "rejected");
-    this.#choose.textContent = t(locale, full ? "ui.file.replace" : this.#many ? "ui.file.chooseMany" : "ui.file.choose");
+    this.#choose.textContent = t(locale, `ui.${this.noun}.${full ? "replace" : this.#many ? "chooseMany" : "choose"}`);
   }
 
   protected show(value: unknown): void {
