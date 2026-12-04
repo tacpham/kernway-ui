@@ -64,6 +64,8 @@ export interface UiTableSpec {
   bulkActions?: (string | UiRowAction)[];
   /** Export formats offered; default all the client can make. */
   export?: string[];
+  /** In-cell editing (components.md 2.10): saved per row, or kept as drafts until "Save changes". */
+  edit?: "row" | "batch";
   /**
    * Saved views (components.md 2.10): `true` keeps them on this device (the table's state store), a
    * resource name keeps them on the backend, shared (backend-contract.md 2.3).

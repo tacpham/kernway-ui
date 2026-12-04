@@ -12,6 +12,7 @@
  *   pinned side; the column menu and its keys do the same without a pointer.
  */
 import { t } from "../../dom/i18n.ts";
+import { uiConfirm } from "../confirm/ui-confirm.ts";
 import type { UiRowContext } from "./table-cell.ts";
 import type { UiPage } from "../../data/types.ts";
 import { cellText, type UiRowAction } from "./table-model.ts";
@@ -429,4 +430,13 @@ export function searchBox(locale: string, grid: string, value: string, typed: (t
   box.value = value;
   box.addEventListener("input", () => typed(box.value));
   return box;
+}
+
+/**
+ * Runs `action` on `what` (a row's name, or "12 rows"): asks first when it says `confirm`, then
+ * sends `event` with `detail` from `table`.
+ */
+export async function runAction(table: HTMLElement, locale: string, action: UiRowAction, label: string, what: string, event: string, detail: Record<string, unknown>): Promise<void> {
+  if (action.confirm && !(await uiConfirm(table, { title: t(locale, "ui.table.confirm", { action: label, row: what }), message: t(locale, "ui.confirm.irreversible"), confirm: label, ...(action.danger ? { danger: true } : {}) }))) return;
+  table.dispatchEvent(new CustomEvent(event, { bubbles: true, detail: { name: action.name, ...detail } }));
 }

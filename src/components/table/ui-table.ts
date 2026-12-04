@@ -46,13 +46,12 @@ import { localStateStore, type UiStateStore } from "../../dom/state-store.ts";
 import { gridAt, gridPosition, gridStop, rowElement, skeletonRow, windowRows, type UiRowContext } from "./table-cell.ts";
 import type { UiTableVirtual } from "./table-virtual.ts";
 import type { UiRowExpander } from "./table-expand.ts";
-import { uiConfirm } from "../confirm/ui-confirm.ts";
 import {
   aggregateQuery, allowedActions, bulkActionList, cellText, columnsFrom, filterParam, gridMove, nextSort, routeFor, sortParam, tableSpec, UiSelection,
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
 import { countPart, moreParts, pagerParts, sizeButtons } from "../pagination/pager.ts";
-import { applyLayout, bulkBar, fitWidth, footRow, headRows, menuButton, resizeGrips, searchBox, statusParts } from "./table-head.ts";
+import { applyLayout, bulkBar, fitWidth, footRow, headRows, menuButton, resizeGrips, runAction, searchBox, statusParts } from "./table-head.ts";
 import { layoutToSave, readLayout, resizeColumn, shownColumns, type UiColumnLayout } from "./table-columns.ts";
 import { syncTableUrl, tableUrlQuery } from "./table-url.ts";
 
@@ -108,6 +107,7 @@ export class UiTable extends HTMLElement {
   #columnsButton!: HTMLButtonElement;
   /** The condition builder's button and panel (the panel made on first use). */
   #extras!: UiToolbarExtras;
+  #editing?: Promise<unknown>;
   #exportButton!: HTMLButtonElement;
   #note!: HTMLElement;
   #rows: UiRecord[] = [];
@@ -552,20 +552,10 @@ export class UiTable extends HTMLElement {
     const button = this.#body.querySelector<HTMLElement>(`tr[data-index="${index}"] .ui-table__more`);
     if (!row || !button) return;
     void import("./table-menus.ts").then(({ openRowMenu }) =>
-      openRowMenu(button, at, this.#locale, this.#actions(), this.#rowName(row), (a, label) => void this.#runAction(a, row, label)),
+      openRowMenu(button, at, this.#locale, this.#actions(), this.#rowName(row), (a, label) => void runAction(this, this.#locale, a, label, this.#rowName(row), "ui-row-action", { id: this.#key_(row), row })),
     );
   }
 
-
-  async #runAction(action: UiRowAction, row: UiRecord, label: string): Promise<void> {
-    const name = this.#rowName(row);
-    if (action.confirm) {
-      const locale = this.#locale;
-      const ok = await uiConfirm(this, { title: t(locale, "ui.table.confirm", { action: label, row: name }), message: t(locale, "ui.confirm.irreversible"), confirm: label, ...(action.danger ? { danger: true } : {}) });
-      if (!ok) return;
-    }
-    this.dispatchEvent(new CustomEvent("ui-row-action", { bubbles: true, detail: { name: action.name, id: this.#key_(row), row } }));
-  }
 
   // --- export and bulk actions -------------------------------------------------------------------
 
@@ -604,15 +594,9 @@ export class UiTable extends HTMLElement {
   /** The selection bar's buttons: `bulkActions` the person may use. */
 
 
-  async #bulk_(action: UiRowAction, label: string, count: number): Promise<void> {
+  #bulk_(action: UiRowAction, label: string, count: number): void {
     const locale = this.#locale;
-    const q = this.#query.peek();
-    if (action.confirm) {
-      const rows = t(locale, "ui.table.rows", { count: new Intl.NumberFormat(locale).format(count) });
-      const ok = await uiConfirm(this, { title: t(locale, "ui.table.confirm", { action: label, row: rows }), message: t(locale, "ui.confirm.irreversible"), confirm: label, ...(action.danger ? { danger: true } : {}) });
-      if (!ok) return;
-    }
-    this.dispatchEvent(new CustomEvent("ui-bulk-action", { bubbles: true, detail: { name: action.name, count, request: this.#request(q) } }));
+    void runAction(this, locale, action, label, t(locale, "ui.table.rows", { count: new Intl.NumberFormat(locale).format(count) }), "ui-bulk-action", { count, request: this.#request(this.#query.peek()) });
   }
 
   /** Clears the selection (after a bulk action ran, say). */
@@ -652,6 +636,7 @@ export class UiTable extends HTMLElement {
     const actions = this.#actions().length > 0;
     const virtual = this.#mode.peek() === "virtual";
     if (!virtual) this.#rows = page?.items ?? [];
+    if (spec.edit) this.#editing ??= import("./table-edit.ts").then(({ UiTableEditing }) => new UiTableEditing(this, { grid: this.#grid, note: this.#note, schema: this.#schema, client: this.#client, resource: () => this.#resourceOf(this.#schema.peek()), rows: () => this.#rows, columns: () => this.#columns }));
     const total = page?.total ?? this.#rows.length;
     const ids = this.#rows.map((r) => this.#key_(r));
     const focused = this.contains(document.activeElement) ? this.#position(document.activeElement as HTMLElement) : null;

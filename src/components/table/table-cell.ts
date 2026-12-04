@@ -52,6 +52,7 @@ export function rowElement(ctx: UiRowContext, row: Record<string, unknown>, inde
     const text = cellText(row[c.field], c, locale, [t(locale, "ui.value.yes"), t(locale, "ui.value.no")]);
     const td = cell(c.schema.type === "number" || c.schema.type === "integer" ? "ui-table__num" : "");
     td.dataset["label"] = c.title;
+    td.dataset["field"] = c.field;
     fillCell(td, text, c, row, ci === 0 && spec.rowClick === "open" && spec.detailRoute ? routeFor(spec.detailRoute, row) : null, locale);
     if (ci === 0 && spec.expand) {
       // ▸ opens the row's details under it (table-expand.ts); its state is set once drawn.

@@ -298,7 +298,22 @@ Common rules for all three modes:
 
 ### 2.10 Table extras (wave W3)
 - Inline cell editing: uses the field's own widget and validation rules; save per row or
-  save in batch.
+  save in batch. Done, with `x-ui-table.edit`:
+  - `"row"`: a row's changes go in one `patch` when focus leaves the row, or on Enter.
+    `"batch"`: changes stay as drafts until "Save changes" in a bar under the toolbar ("Changed
+    rows: n", Save changes, Discard changes); drafts outlive paging, sorting and redraws.
+  - Double click or F2 on a cell opens the widget a form would use (a list of choices is a
+    select), bound to a form of the row, so the schema's rules check it. Its label stays for
+    screen readers only; the column title names it.
+  - Enter or leaving the cell keeps the value; an invalid one keeps the editor open with its
+    message. Tab keeps it and edits the next editable cell (Shift+Tab: the previous one). Escape
+    puts the old value back.
+  - Read-only columns (`readOnly`) and the row key are not editable.
+  - Changed cells are marked (`data-ui-changed`); a cell the server refused has `aria-invalid`
+    and the message as its title, and its editor opens again with the server's message.
+  - Saving uses the data client's optimistic `patch` (rows show the change at once and go back
+    if refused); rows need their `version` (backend-contract.md 2). Outcomes are said in the
+    table's status note.
 - Row grouping (group by) with subtotals, groups loaded lazily server-side.
 - Pivot.
 - Tree data in a table (`ui-tree-table`).

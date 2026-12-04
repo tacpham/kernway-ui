@@ -139,7 +139,36 @@ export function render(frame: HTMLElement): void {
   frame.append(modes, table, log, counts, picked);
   sharedQuery(frame);
   rowDetails(frame);
+  cellEditing(frame);
   millionRows(frame);
+}
+
+/**
+ * In-cell editing (components.md 2.10), batch mode: double click or F2 on a cell opens its widget;
+ * changed cells are marked until "Save changes". The code is read-only; a customer needs 2
+ * characters, a total cannot be negative.
+ */
+function cellEditing(frame: HTMLElement): void {
+  const title = document.createElement("h2");
+  title.className = "gallery-subtitle";
+  title.textContent = "Editing in cells";
+  const p = ordersSchema.properties!;
+  const table = new UiTable();
+  table.data = new UiDataClient(new UiMemoryAdapter({ orders: orders.slice(0, 6).map((o) => ({ ...o, version: 1 })) }, { latency: 200 }));
+  table.schema = {
+    type: "object",
+    resource: "orders",
+    required: ["customer"],
+    properties: {
+      code: { ...p["code"], readOnly: true },
+      customer: { ...p["customer"], minLength: 2 },
+      total: { ...p["total"], minimum: 0 },
+      status: p["status"],
+      paid: p["paid"],
+    },
+    "x-ui-table": { pageSize: 6, edit: "batch" },
+  } as UiSchema;
+  frame.append(title, table);
 }
 
 /**
