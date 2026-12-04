@@ -336,7 +336,7 @@ export class UiSelect extends UiFieldElement {
 
   /** Below the trigger (above when there is no room); a bottom sheet on narrow or touch screens. */
   #place(): void {
-    const sheet = innerWidth < 480 || matchMedia("(pointer: coarse)").matches;
+    const sheet = innerWidth < 480 || matchMedia("(pointer: coarse)").matches || !!this.closest('[data-ui-input="touch"]');
     this.#popup.toggleAttribute("data-ui-sheet", sheet);
     const s = this.#popup.style;
     if (sheet) {
