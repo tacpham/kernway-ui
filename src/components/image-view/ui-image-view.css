@@ -26,7 +26,7 @@
   .ui-image-view__caption { margin: 0; text-align: center; }
   .ui-image-view__caption[hidden] { display: none; }
 
-  ui-gallery { display: grid; gap: var(--ui-space-2); container-type: inline-size; }
+  ui-gallery { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-2); container-type: inline-size; }
   .ui-gallery__stage { position: relative; }
   .ui-gallery__track {
     display: grid; grid-auto-flow: column; grid-auto-columns: 100%;

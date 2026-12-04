@@ -12,7 +12,7 @@ const names = ["Ann Lee", "Ben Moore", "Cara Park", "Dan Reed", "Eva Shaw", "Fin
 const statuses = ["new", "paid", "shipped", "cancelled"];
 // Long enough to be cut in the `truncate` column at most widths.
 const notes = ["", "Leave the parcel with the neighbour at number 12 if nobody answers the door.", "Gift wrap, no invoice in the box.", "Call before delivery: the gate code changes every week and the office closes at 17:00."];
-const orders = Array.from({ length: 237 }, (_, i) => {
+export const orders = Array.from({ length: 237 }, (_, i) => {
   const n = i + 1;
   const day = 1 + ((n * 7) % 28);
   return {

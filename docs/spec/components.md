@@ -751,3 +751,61 @@ the key it names in the text (or its nearest parent). The report is a live regio
 schema. Properties: `schema` (an object or JSON text), `registry`, `samples` (`{ name, schema }[]`,
 a "Start from a sample" select), `problems` (read only); `ui-change { schema, problems }` after each
 read.
+
+## 11. Charts (wave W3)
+
+Hand-written SVG, no library (roadmap decision 7). Each chart is its own file, loaded when its tag
+first appears.
+
+### 11.1 Bar, line and area (`ui-chart-bar`, `ui-chart-line`, `ui-chart-area`)
+```html
+<ui-query id="orders" resource="orders"></ui-query>
+<ui-chart-bar query="orders" x="createdAt:month" y="total:sum" series="status" stacked label="Sales"></ui-chart-bar>
+<ui-chart-line query="orders" x="createdAt:week" y="id:count"></ui-chart-line>
+```
+- **Data.** `x` is the category field, with a bucket for dates (`day`, `week`, `month`, `quarter`,
+  `year`); `y` the measures (`field:op`, op `sum` by default; several separated by commas, each a
+  series); `series` a second field whose values become the series (then one measure); `names` names the measures' series
+  ("Sales,Orders"). The chart sends
+  **one** grouped request (`group=`, `aggregate=`, `limit=0`: backend-contract.md 2) and sends it
+  again when the shared query's search or filters change. `resource` reads without a shared query;
+  `tz` sets the zone of date buckets. `values` (`{ categories, series: [{ name, values }] }`) draws
+  numbers given by hand. `data` is the data client, as on a form or a table.
+- **Time axes have no silent gaps**: missing buckets between the first and the last are filled
+  (0 for `sum` and `count`, a gap in the line for `avg`, `min`, `max`). Empty values form a "(none)"
+  category.
+- **Bars:** side by side, or `stacked` (negatives stack below zero); `horizontal` for long category
+  names. **Lines:** a dot per value while there are at most 40 categories; a missing value breaks the
+  line. **Areas:** filled to zero, or piled up with `stacked`.
+- **Reading it.** A title (`label`). The plot is one tab stop: the arrow keys, Home and End move
+  through the categories, a tooltip shows the values and a live region reads them ("Mar 2026: North
+  1,200, South 900"); the pointer shows the same tooltip. Its name says what it is ("Sales: 12
+  categories, 3 series"). Below: a legend whose keys (`aria-pressed`) hide and show series (one always
+  stays), and a "Data table" disclosure with the same numbers. `format` is `Intl.NumberFormat` options
+  as JSON (`{"style":"currency","currency":"USD"}`); axis ticks use the compact form of it.
+- **Downloads:** SVG and PNG (twice the size, for sharp prints), with the theme's colours written in.
+  `ui-download { kind, blob, name }` fires first; cancel it to handle the file yourself.
+- **Responsive:** the drawing takes its container's width and `--ui-chart-height` (18rem; 14rem in
+  a container under 24rem); value ticks thin out with the height, category labels with the width,
+  long labels end in "…". Colours are `--ui-chart-1…12`: the theme's primary hue turned by the golden
+  angle, each at 3:1 or more on the surface in every theme (tested for seeds of every hue).
+
+### 11.2 Pie and donut (`ui-chart-pie`)
+```html
+<ui-chart-pie query="orders" x="status" y="id:count" donut label="Orders by status"></ui-chart-pie>
+```
+- One slice per category of the first measure; negative and empty values count as 0. `donut` leaves
+  a hole with the total in it.
+- The legend lists the **slices**: hiding one makes the others share the whole again. The tooltip and
+  the arrow keys go slice by slice, with the value and its share ("c: Orders 4 (50%)"); the plot's
+  name counts the slices. A share is written on its slice when the slice has room for it.
+- Use it for a few parts of one whole (up to about 6); more, or values to compare closely: a bar chart.
+
+### 11.3 Bars and lines together (`ui-chart-combo`)
+```html
+<ui-chart-combo query="orders" x="createdAt:month" y="total:sum,id:count" names="Sales,Orders" dual></ui-chart-combo>
+```
+- The last `lines` measures (1 by default) are drawn as lines, the others as bars side by side.
+- `dual` gives the lines their own scale on the right (two kinds of number, such as money and a
+  count); with one line, that axis is drawn in the line's colour. `format` applies to every value, so
+  leave it out when the two scales are different kinds of number.

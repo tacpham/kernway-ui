@@ -518,6 +518,294 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/chart/ui-chart-line.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiChartArea",
+          "tagName": "ui-chart-area",
+          "customElement": true,
+          "description": "<ui-chart-line query=\"orders\" x=\"createdAt:week\" y=\"total:sum,total:avg\">: lines (components.md 11.1), a dot on each value while there are few; a missing value breaks the line. <ui-chart-area>: the same with the area under each line filled, or the series piled up with `stacked`.",
+          "attributes": [
+            {
+              "name": "format"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "names"
+            },
+            {
+              "name": "query"
+            },
+            {
+              "name": "resource"
+            },
+            {
+              "name": "series"
+            },
+            {
+              "name": "stacked"
+            },
+            {
+              "name": "tz"
+            },
+            {
+              "name": "x"
+            },
+            {
+              "name": "y"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiChartLine",
+          "tagName": "ui-chart-line",
+          "customElement": true,
+          "description": "<ui-chart-line query=\"orders\" x=\"createdAt:week\" y=\"total:sum,total:avg\">: lines (components.md 11.1), a dot on each value while there are few; a missing value breaks the line. <ui-chart-area>: the same with the area under each line filled, or the series piled up with `stacked`.",
+          "attributes": [
+            {
+              "name": "format"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "names"
+            },
+            {
+              "name": "query"
+            },
+            {
+              "name": "resource"
+            },
+            {
+              "name": "series"
+            },
+            {
+              "name": "stacked"
+            },
+            {
+              "name": "tz"
+            },
+            {
+              "name": "x"
+            },
+            {
+              "name": "y"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-chart-area",
+          "declaration": {
+            "name": "UiChartArea",
+            "module": "dist/components/chart/ui-chart-line.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-chart-line",
+          "declaration": {
+            "name": "UiChartLine",
+            "module": "dist/components/chart/ui-chart-line.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/chart/ui-chart-bar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiChartBar",
+          "tagName": "ui-chart-bar",
+          "customElement": true,
+          "description": "<ui-chart-bar query=\"orders\" x=\"createdAt:month\" y=\"total:sum\" series=\"region\" stacked horizontal>: bars (components.md 11.1). Several series stand side by side, or on top of each other with `stacked`; `horizontal` lays the bars down (long category names read better). Negative values go below the zero line. Everything else (data, legend, tooltip, table, downloads): chart-element.ts.",
+          "attributes": [
+            {
+              "name": "format"
+            },
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "names"
+            },
+            {
+              "name": "query"
+            },
+            {
+              "name": "resource"
+            },
+            {
+              "name": "series"
+            },
+            {
+              "name": "stacked"
+            },
+            {
+              "name": "tz"
+            },
+            {
+              "name": "x"
+            },
+            {
+              "name": "y"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-chart-bar",
+          "declaration": {
+            "name": "UiChartBar",
+            "module": "dist/components/chart/ui-chart-bar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/chart/ui-chart-combo.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiChartCombo",
+          "tagName": "ui-chart-combo",
+          "customElement": true,
+          "description": "<ui-chart-combo query=\"orders\" x=\"orderedOn:month\" y=\"total:sum,id:count\" dual>: bars and lines on one chart (components.md 11.3). The last `lines` measures (1 by default) are lines, the others bars side by side. With `dual` the lines have their own scale, on the right (two kinds of number: money and a count), its axis line in the line's colour when there is one line.",
+          "attributes": [
+            {
+              "name": "dual"
+            },
+            {
+              "name": "format"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "lines"
+            },
+            {
+              "name": "names"
+            },
+            {
+              "name": "query"
+            },
+            {
+              "name": "resource"
+            },
+            {
+              "name": "series"
+            },
+            {
+              "name": "tz"
+            },
+            {
+              "name": "x"
+            },
+            {
+              "name": "y"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-chart-combo",
+          "declaration": {
+            "name": "UiChartCombo",
+            "module": "dist/components/chart/ui-chart-combo.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/chart/ui-chart-pie.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiChartPie",
+          "tagName": "ui-chart-pie",
+          "customElement": true,
+          "description": "<ui-chart-pie query=\"orders\" x=\"status\" y=\"id:count\" donut>: shares of a whole (components.md 11.2), one slice per category of the first measure; `donut` leaves a hole with the total in it. The legend lists the slices and hides or shows them (the rest share the whole again); the tooltip and the arrow keys go slice by slice, with its value and percentage. A slice too thin for its label shows it in the tooltip only.",
+          "attributes": [
+            {
+              "name": "donut"
+            },
+            {
+              "name": "format"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "names"
+            },
+            {
+              "name": "query"
+            },
+            {
+              "name": "resource"
+            },
+            {
+              "name": "series"
+            },
+            {
+              "name": "tz"
+            },
+            {
+              "name": "x"
+            },
+            {
+              "name": "y"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-chart-pie",
+          "declaration": {
+            "name": "UiChartPie",
+            "module": "dist/components/chart/ui-chart-pie.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/checkbox/ui-checkbox.js",
       "declarations": [
         {

@@ -34,6 +34,7 @@ export function render(frame: HTMLElement): void {
   h.className = "gallery-subtitle";
   h.textContent = "Files and images in a form (ui-file, ui-image)";
   const drop = document.createElement("label");
+  drop.className = "gallery-toggle";
   const box = document.createElement("input");
   box.type = "checkbox";
   box.addEventListener("change", () => (offline = box.checked));

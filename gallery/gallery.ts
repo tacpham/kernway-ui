@@ -16,9 +16,10 @@ import * as importPage from "./pages/import.ts";
 import * as tree from "./pages/tree.ts";
 import * as files from "./pages/files.ts";
 import * as playground from "./pages/playground.ts";
+import * as charts from "./pages/charts.ts";
 
 interface Page { render(frame: HTMLElement): void | Promise<void> }
-const pages: Record<string, Page> = { overview, form, inputs, select, tree, table, import: importPage, files, display, feedback, navigation, shell, page: pageTemplates, playground };
+const pages: Record<string, Page> = { overview, form, inputs, select, tree, table, import: importPage, files, display, feedback, navigation, shell, page: pageTemplates, playground, charts };
 
 const params = new URLSearchParams(location.search);
 if (params.has("check")) watchErrors();

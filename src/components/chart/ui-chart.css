@@ -1,0 +1,61 @@
+/* Charts: the drawing sizes to its container (--ui-chart-height tall); text and lines take the
+   theme's tokens, series their --ui-chart-N colour (set per mark as --_c). The legend sits below. */
+@layer ui.components {
+  .ui-chart { display: block; container-type: inline-size; color: var(--ui-text); }
+  .ui-chart__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
+  .ui-chart__title { margin: 0; font-weight: bold; }
+  .ui-chart__tools { display: flex; gap: var(--ui-space-1); margin-inline-start: auto; }
+  .ui-chart__status { margin: var(--ui-space-2) 0; color: var(--ui-text-muted); }
+  .ui-chart__status[hidden] { display: none; }
+  .ui-chart__stage { position: relative; }
+  .ui-chart__plot { block-size: var(--ui-chart-height, 18rem); border-radius: var(--ui-radius-control); }
+  .ui-chart__plot:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
+  .ui-chart__svg { display: block; overflow: visible; }
+  .ui-chart__grid { stroke: var(--ui-border-subtle); stroke-width: 1; }
+  .ui-chart__zero { stroke: var(--ui-border); stroke-width: 1; }
+  .ui-chart__tick { fill: var(--ui-text-muted); font-size: var(--ui-font-size-1); font-family: var(--ui-font-family); }
+  .ui-chart__axis2 { stroke: var(--_c); stroke-width: 3; }
+  .ui-chart__bar { fill: var(--_c); }
+  .ui-chart__bar[data-ui-active] { stroke: var(--ui-text); stroke-width: 2; }
+  .ui-chart__line { fill: none; stroke: var(--_c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .ui-chart__area { fill: var(--_c); fill-opacity: 0.25; stroke: none; }
+  .ui-chart__slice { fill: var(--_c); stroke: var(--ui-surface); stroke-width: 2; }
+  .ui-chart__slice[data-ui-active] { stroke: var(--ui-text); }
+  .ui-chart__slice-label { fill: var(--ui-text); stroke: var(--ui-surface); stroke-width: 3; paint-order: stroke; font-size: var(--ui-font-size-1); font-family: var(--ui-font-family); font-weight: bold; pointer-events: none; }
+  .ui-chart__total { fill: var(--ui-text); font-size: var(--ui-font-size-3); font-family: var(--ui-font-family); font-weight: bold; }
+  .ui-chart__dot { fill: var(--ui-surface); stroke: var(--_c); stroke-width: 2; }
+  .ui-chart__dot--hidden { opacity: 0; }
+  .ui-chart__dot[data-ui-active] { opacity: 1; fill: var(--_c); r: 5; }
+  .ui-chart__tip {
+    position: absolute; z-index: 1; pointer-events: none; min-inline-size: 8rem; max-inline-size: 16rem;
+    padding: var(--ui-space-2); border: var(--ui-border-width) solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-control); background: var(--ui-surface-raised); box-shadow: var(--ui-shadow-2);
+    font-size: var(--ui-font-size-1);
+  }
+  .ui-chart__tip[hidden] { display: none; }
+  .ui-chart__tip p { margin: 0; }
+  .ui-chart__tip-title { font-weight: bold; margin-block-end: var(--ui-space-1); }
+  .ui-chart__tip-row { display: flex; align-items: center; gap: var(--ui-space-1); }
+  .ui-chart__swatch { inline-size: var(--ui-space-3); block-size: var(--ui-space-3); border-radius: var(--ui-radius-control); background: var(--_c); flex: none; }
+  .ui-chart__legend { display: flex; flex-wrap: wrap; gap: var(--ui-space-1) var(--ui-space-3); margin-block-start: var(--ui-space-2); }
+  .ui-chart__legend[hidden] { display: none; }
+  .ui-chart__key {
+    display: inline-flex; align-items: center; gap: var(--ui-space-1); min-block-size: var(--ui-touch-target);
+    padding: 0 var(--ui-space-1); border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  }
+  .ui-chart__key[aria-pressed="false"] { color: var(--ui-text-muted); text-decoration: line-through; }
+  .ui-chart__key[aria-pressed="false"] .ui-chart__swatch { background: none; border: var(--ui-border-width) solid var(--_c); }
+  .ui-chart__key:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); }
+  .ui-chart__data { margin-block-start: var(--ui-space-2); }
+  .ui-chart__data summary { cursor: pointer; min-block-size: var(--ui-touch-target); display: flex; align-items: center; color: var(--ui-text-muted); }
+  .ui-chart__table-wrap { overflow-x: auto; }
+  .ui-chart__table { border-collapse: collapse; font-size: var(--ui-font-size-1); font-variant-numeric: tabular-nums; }
+  .ui-chart__table caption { text-align: start; font-weight: bold; }
+  .ui-chart__table th, .ui-chart__table td { padding: var(--ui-space-1) var(--ui-space-2); border-block-end: var(--ui-border-width) solid var(--ui-border-subtle); text-align: end; }
+  .ui-chart__table th[scope="row"], .ui-chart__table thead th:first-child { text-align: start; }
+  @media (forced-colors: active) {
+    .ui-chart__bar, .ui-chart__area, .ui-chart__swatch { forced-color-adjust: none; }
+    .ui-chart__line, .ui-chart__dot { forced-color-adjust: none; }
+  }
+  @container (inline-size < 24rem) { .ui-chart__plot { block-size: var(--ui-chart-height-small, 14rem); } }
+}
