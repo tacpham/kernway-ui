@@ -141,9 +141,18 @@ export function fitWidth(grid: HTMLTableElement, ctx: UiRowContext, i: number): 
     const cell = row.cells[at];
     if (!cell || row.matches(".ui-table__filters, .ui-table__detail")) continue;
     const pad = parseFloat(getComputedStyle(cell).paddingInlineStart) + parseFloat(getComputedStyle(cell).paddingInlineEnd);
+    // The content without the grip (placed in the padding, at the cell's end).
     const range = document.createRange();
-    range.selectNodeContents(cell);
-    w = Math.max(w, range.getBoundingClientRect().width + pad);
+    let left = Infinity;
+    let right = -Infinity;
+    for (const n of cell.childNodes) {
+      if ((n as Element).classList?.contains("ui-table__grip")) continue;
+      range.selectNode(n);
+      const r = range.getBoundingClientRect();
+      left = Math.min(left, r.left);
+      right = Math.max(right, r.right);
+    }
+    if (right > left) w = Math.max(w, right - left + pad);
   }
   return Math.ceil(w);
 }

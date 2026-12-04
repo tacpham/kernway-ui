@@ -98,9 +98,20 @@ export function check(frame: HTMLElement): UiCheckProblem[] {
     // Text that does not fit the content box (scrollWidth misses this on buttons and inputs).
     // Inline boxes have no clientWidth; their line box is checked through the block around them.
     if (style.display === "inline" || style.overflowX !== "visible" || ![...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())) continue;
+    // The children in the flow (an absolutely placed handle, like a column's resize grip, sits in
+    // the padding on purpose).
     const range = document.createRange();
-    range.selectNodeContents(el);
-    const text = range.getBoundingClientRect().width;
+    let left = Infinity;
+    let right = -Infinity;
+    for (const n of el.childNodes) {
+      if (n instanceof HTMLElement && /absolute|fixed/.test(getComputedStyle(n).position)) continue;
+      range.selectNode(n);
+      const r = range.getBoundingClientRect();
+      if (!r.width) continue;
+      left = Math.min(left, r.left);
+      right = Math.max(right, r.right);
+    }
+    const text = Math.max(0, right - left);
     const box = el.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd);
     if (text > box + 1) {
       out.push({ rule: "spill", message: `${describe(el)} text is ${Math.round(text)}px wide, its box ${Math.round(box)}px` });
