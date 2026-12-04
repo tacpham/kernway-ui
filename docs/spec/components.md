@@ -518,9 +518,9 @@ declared; everything else calls a function by name.
 - **The control.** By default the browser's own (its calendar, the system's look). Where that does
   not fit (a touch screen with a brand colour, a rule against system pickers), `ui-date`,
   `ui-datetime`, `ui-date-range` and `ui-datetime-range` draw their own: per field with
-  `"x-ui-options": { "picker": "calendar" }`, for a whole app or screen with
-  `data-ui-picker="calendar"` on an ancestor (`<html>`); `"picker": "native"` keeps the browser's on
-  one field. The day is typed in the person's order (`dd/mm/yyyy` for `vi` or `en-GB`, any marks
+  `"x-ui-options": { "picker": "drawn" }`, for a whole app or screen with
+  `data-ui-picker="drawn"` on an ancestor (`<html>`; `"calendar"` is read the same); `"picker":
+  "native"` keeps the browser's on one field. The day is typed in the person's order (`dd/mm/yyyy` for `vi` or `en-GB`, any marks
   between the numbers, two-digit years are 20xx) or chosen in the months of `ui-calendar` in a
   popover: a bottom sheet with full-size days on narrow or touch screens, two months for a range
   when there is room. ↓ in the box opens it, Enter chooses, Escape closes, focus comes back to the
@@ -903,7 +903,12 @@ star is a half. Clicking the value it has clears it (0 is no value) unless the f
 The native colour input (the platform's picker), a code box that takes `#rgb`, `#rrggbb`, `rgb()`,
 `hsl()` and CSS names, and a palette of swatches (`palette`: codes or `{ value, label }`; a default
 set otherwise), the chosen one pressed and ticked in the ink that reads on it. Where the browser has
-the EyeDropper API a button picks a colour from the screen.
+the EyeDropper API a button picks a colour from the screen. In a narrow column the code box keeps
+room for `#rrggbb` and the eyedropper goes to the next line.
+With `"x-ui-options": { "picker": "drawn" }` (or `data-ui-picker="drawn"` on an ancestor, as for
+dates, 4.1) the swatch opens a drawn picker instead of the system's dialog: an area of saturation
+(across) and brightness (up) and a hue bar, both sliders for the keyboard (arrows, Shift for ten
+steps, Home / End) and for a pointer; each change is the value at once; Escape or Enter closes.
 
 ### 9.7 Mentions (`ui-mention`, wave W3)
 ```json

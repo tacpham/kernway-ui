@@ -241,6 +241,7 @@ export function render(frame: HTMLElement): void {
       price: { title: "Price range", type: "object", widget: "slider", minimum: 0, maximum: 500, multipleOf: 50, properties: { from: { type: "number" }, to: { type: "number" } }, "x-ui-options": { ticks: true, labels: true, format: { style: "currency", currency: "USD", maximumFractionDigits: 0 } } },
       score: { title: "Your rating", type: "number", widget: "rating", maximum: 5, "x-ui-options": { half: true }, description: "Arrows step by half a star; click the value again to clear it." },
       brand: { title: "Brand colour", type: "string", widget: "color", pattern: "^#[0-9a-f]{6}$", description: "Type #0f766e, rgb(…), hsl(…) or a name like teal." },
+      accent: { title: "Accent (drawn picker)", type: "string", widget: "color", "x-ui-options": { picker: "drawn" }, description: "The swatch opens a drawn area and hue bar instead of the system's dialog." },
       signature: { title: "Signature", type: "string", widget: "signature", description: "Draw with a finger, pen or mouse, or type your name." },
       comment: {
         title: "Comment",

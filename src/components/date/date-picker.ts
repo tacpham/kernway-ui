@@ -1,8 +1,9 @@
 /**
  * The drawn date picker (components.md 4.1): for screens where the browser's own date control does
  * not fit (its look and its calendar come from the system, its targets are small on touch screens).
- * A field asks for it with `x-ui-options.picker: "calendar"`; a whole app or screen with
- * `data-ui-picker="calendar"` on an ancestor (`<html>`); `"native"` keeps the browser's control.
+ * A field asks for it with `x-ui-options.picker: "drawn"` (or "calendar"); a whole app or screen
+ * with `data-ui-picker="drawn"` on an ancestor (`<html>`); `"native"` keeps the browser's control
+ * (popup.ts `wantsDrawn`).
  *
  * What it adds to a date field: a text box where the day is typed in the person's order
  * ("05/12/2026", read with any marks between the numbers), and a button that opens the months
@@ -11,17 +12,11 @@
  */
 import { el, uid } from "../../dom/field-element.ts";
 import { localize } from "../../dom/i18n.ts";
-import { placeBelow } from "../../dom/popup.ts";
+import { placePopover } from "../../dom/popup.ts";
+export { wantsDrawn } from "../../dom/popup.ts";
 import type { UiDayRange } from "../date-range/range-model.ts";
 import type { UiDayRules } from "../calendar/calendar-model.ts";
 import { UiCalendarView } from "../calendar/calendar-view.ts";
-
-/** Whether `element` (a date field with `schema`) uses the drawn picker. */
-export function wantsCalendar(element: Element, options: unknown): boolean {
-  const own = (options as { picker?: unknown } | undefined)?.picker;
-  if (own === "calendar" || own === "native") return own === "calendar";
-  return element.closest("[data-ui-picker]")?.getAttribute("data-ui-picker") === "calendar";
-}
 
 export interface UiDatePickerHost {
   element: HTMLElement;
@@ -101,8 +96,12 @@ export class UiDatePicker {
     this.#view.focus();
   }
 
+  /** Closes it; focus inside goes back to the text box. */
   close(): void {
-    if (this.isOpen) this.popup.hidePopover();
+    if (!this.isOpen) return;
+    const inside = this.popup.contains(document.activeElement);
+    this.popup.hidePopover();
+    if (inside) this.#h.back().focus();
   }
 
   /** The value changed from outside: the open months show it. */
@@ -119,18 +118,6 @@ export class UiDatePicker {
   }
 
   #place(): void {
-    if (!this.isOpen) return;
-    const host = this.#h.element;
-    const sheet = innerWidth < 480 || matchMedia("(pointer: coarse)").matches || !!host.closest('[data-ui-input="touch"]');
-    this.popup.toggleAttribute("data-ui-sheet", sheet);
-    const s = this.popup.style;
-    if (sheet) {
-      s.insetBlockStart = s.insetInlineStart = s.inlineSize = "";
-      return;
-    }
-    placeBelow(this.popup, this.#h.back().parentElement ?? host, innerHeight);
-    s.inlineSize = "";
-    const box = this.popup.getBoundingClientRect();
-    if (getComputedStyle(host).direction !== "rtl" && box.right > innerWidth - 8) s.insetInlineStart = `${Math.max(8, innerWidth - box.width - 8)}px`;
+    if (this.isOpen) placePopover(this.popup, this.#h.back().parentElement ?? this.#h.element, this.#h.element);
   }
 }

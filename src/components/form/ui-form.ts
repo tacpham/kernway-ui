@@ -31,6 +31,7 @@ import { clearDraft, draftOffer, loadDraft, saveDraft } from "../../form/drafts.
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import "../alert/ui-alert.ts";
 import { renderFields } from "../../dom/render.ts";
+import { uiAutoload } from "../../dom/loader.ts";
 import { stepsOf } from "../../schema/steps.ts";
 import { UiFormWizard } from "./form-wizard.ts";
 import "../text/ui-text.ts";
@@ -284,6 +285,8 @@ export class UiFormElement extends HTMLElement {
     body.append(...fields, actions);
     this.replaceChildren(body);
     this.#generated = true;
+    // Widgets the form does not bring itself (color, rich text, file…) load as their fields appear.
+    this.#cleanups.push(uiAutoload(body));
     if (wizard) this.#cleanups.push(wizard.watch(save));
     this.#cleanups.push(
       effect(() => {

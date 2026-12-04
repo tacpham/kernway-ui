@@ -1,8 +1,10 @@
 /* ui-color: the native picker as a swatch, the code beside it, the palette below. A chosen swatch
-   carries a tick in the ink that reads on it. */
+   carries a tick in the ink that reads on it. In a narrow column the code keeps room for #rrggbb and
+   the eyedropper goes to the next line. The drawn picker: an area of saturation (across) and
+   brightness (up) over the hue, and a hue bar, each with a ring for a thumb. */
 @layer ui.components {
   .ui-color__parts { display: grid; gap: var(--ui-space-2); }
-  .ui-color__row { display: flex; gap: var(--ui-space-2); align-items: center; }
+  .ui-color__row { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
   .ui-color__picker {
     flex: none; inline-size: var(--ui-control-height); block-size: var(--ui-control-height); padding: 0;
     border: var(--ui-border-width) solid var(--ui-border); border-radius: var(--ui-radius-control);
@@ -10,7 +12,33 @@
   }
   .ui-color__picker::-webkit-color-swatch-wrapper { padding: var(--ui-space-1); }
   .ui-color__picker::-webkit-color-swatch { border: 0; border-radius: var(--ui-radius-control); }
-  .ui-color__code { flex: 1 1 8rem; min-inline-size: 0; font-variant-numeric: tabular-nums; }
+  .ui-color__code { flex: 1 1 8rem; min-inline-size: 7.5rem; font-variant-numeric: tabular-nums; }
+  button.ui-color__picker { background: var(--ui-color-value); }
+  .ui-color__popup { overflow: visible; max-block-size: none; inline-size: min(18rem, 90vw); display: grid; gap: var(--ui-space-3); padding: var(--ui-space-3); }
+  .ui-color__popup[data-ui-sheet] { inline-size: auto; }
+  .ui-color__area, .ui-color__hue { position: relative; border-radius: var(--ui-radius-control); touch-action: none; cursor: crosshair; }
+  .ui-color__area {
+    aspect-ratio: 3 / 2;
+    background: linear-gradient(to top, black, transparent), linear-gradient(to right, white, hsl(calc(var(--_hue) * 1deg) 100% 50%));
+  }
+  .ui-color__hue {
+    block-size: var(--ui-touch-target);
+    background: linear-gradient(to right in hsl longer hue, hsl(0deg 100% 50%), hsl(360deg 100% 50%));
+  }
+  .ui-color__hue:dir(rtl) { scale: -1 1; }
+  .ui-color__thumb {
+    position: absolute;
+    inline-size: var(--ui-space-4); block-size: var(--ui-space-4);
+    translate: -50% -50%;
+    border: var(--ui-border-width-strong) solid white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 var(--ui-border-width) black;
+    pointer-events: none;
+  }
+  .ui-color__area .ui-color__thumb { inset-inline-start: calc(var(--_s) * 100%); inset-block-start: calc((1 - var(--_v)) * 100%); }
+  .ui-color__hue .ui-color__thumb { inset-inline-start: calc(var(--_hue) / 360 * 100%); inset-block-start: 50%; }
+  .ui-color__area:dir(rtl) .ui-color__thumb { translate: 50% -50%; }
+  .ui-color__area:focus-visible, .ui-color__hue:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-width); }
   .ui-color__swatches { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
   .ui-color__swatch {
     inline-size: var(--ui-touch-target); block-size: var(--ui-touch-target); padding: 0;

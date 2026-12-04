@@ -7,7 +7,7 @@
  * - The value is stored half-open (range-model.ts): `ui-date-range` dates with `to` the day after
  *   the last one picked; `ui-datetime-range` UTC instants of 00:00 in the display zone
  *   (`x-ui-timezone`, else the browser's). The validator checks it the same way on the server.
- * - The drawn picker (`x-ui-options.picker: "calendar"` or `data-ui-picker="calendar"` on an
+ * - The drawn picker (`x-ui-options.picker: "drawn"` or `data-ui-picker="drawn"` on an
  *   ancestor, date/date-picker.ts): both days typed in the person's order, or chosen as a range in
  *   the months of a popover.
  */
@@ -16,7 +16,7 @@ import { el, UiFieldElement } from "../../dom/field-element.ts";
 import { t } from "../../dom/i18n.ts";
 import type { UiField, UiForm } from "../../form/form.ts";
 import { dayHint, dayText, parseDay } from "../date/date-format.ts";
-import { UiDatePicker, wantsCalendar } from "../date/date-picker.ts";
+import { UiDatePicker, wantsDrawn } from "../date/date-picker.ts";
 import { fromValue, pickLimits, presetRange, toValue, UI_RANGE_PRESETS, type UiDayRange, type UiRangePreset, type UiRangeRules } from "./range-model.ts";
 
 export class UiDateRange extends UiFieldElement {
@@ -124,7 +124,7 @@ export class UiDateRange extends UiFieldElement {
   }
 
   protected override bound(form: UiForm, field: UiField): UiCleanup[] {
-    if (!this.#picker && wantsCalendar(this, field.schema?.["x-ui-options"])) this.#drawn();
+    if (!this.#picker && wantsDrawn(this, field.schema?.["x-ui-options"])) this.#drawn();
     return this.#presetButtons();
   }
 

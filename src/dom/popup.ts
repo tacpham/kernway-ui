@@ -43,3 +43,34 @@ export function placeBeside(popup: HTMLElement, anchor: Element, gap = 4): void 
   const below = innerHeight - r.bottom;
   s.top = `${below < p.height + gap && r.top > below ? Math.max(8, r.top - p.height - gap) : r.bottom + gap}px`;
 }
+
+/**
+ * Whether a field draws its own picker (a calendar, a colour area) instead of the browser's: its
+ * `x-ui-options.picker` ("drawn", or "calendar" for dates; "native" keeps the browser's), else
+ * `data-ui-picker` on an ancestor (`<html data-ui-picker="drawn">` for a whole app).
+ */
+export function wantsDrawn(element: Element, options: unknown): boolean {
+  const drawn = (v: unknown): boolean => v === "drawn" || v === "calendar";
+  const own = (options as { picker?: unknown } | undefined)?.picker;
+  if (own === "native" || drawn(own)) return drawn(own);
+  return drawn(element.closest("[data-ui-picker]")?.getAttribute("data-ui-picker"));
+}
+
+/**
+ * A field's popover (a drawn picker): a bottom sheet on narrow or touch screens (`data-ui-sheet`,
+ * styled by the select's popup), else below `anchor` (above when there is more room), kept inside
+ * the window. `host` gives the writing direction and the touch mode.
+ */
+export function placePopover(popup: HTMLElement, anchor: Element, host: Element): void {
+  const sheet = innerWidth < 480 || matchMedia("(pointer: coarse)").matches || !!host.closest('[data-ui-input="touch"]');
+  popup.toggleAttribute("data-ui-sheet", sheet);
+  const s = popup.style;
+  if (sheet) {
+    s.insetBlockStart = s.insetInlineStart = s.inlineSize = "";
+    return;
+  }
+  placeBelow(popup, anchor, innerHeight);
+  s.inlineSize = "";
+  const box = popup.getBoundingClientRect();
+  if (getComputedStyle(host).direction !== "rtl" && box.right > innerWidth - 8) s.insetInlineStart = `${Math.max(8, innerWidth - box.width - 8)}px`;
+}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { contrast, inkOn, normalizeColor } from "../../src/components/color/color-model.ts";
+import { contrast, hexToHsv, hsvToHex, inkOn, normalizeColor } from "../../src/components/color/color-model.ts";
 
 test("color: codes typed in the usual forms become #rrggbb", () => {
   assert.equal(normalizeColor("#F0A"), "#ff00aa");
@@ -19,4 +19,17 @@ test("color: contrast and the ink that reads on a colour", () => {
   assert.equal(contrast("#777777", "#777777"), 1);
   assert.equal(inkOn("#ffff00"), "#000000");
   assert.equal(inkOn("#1e3a8a"), "#ffffff");
+});
+
+test("hexToHsv / hsvToHex: the drawn picker's hue, saturation and value, and back", () => {
+  assert.deepEqual(hexToHsv("#ff0000"), { h: 0, s: 1, v: 1 });
+  assert.deepEqual(hexToHsv("#000000"), { h: 0, s: 0, v: 0 });
+  assert.equal(hexToHsv("#00ff00").h, 120);
+  assert.equal(hsvToHex(0, 1, 1), "#ff0000");
+  assert.equal(hsvToHex(240, 1, 1), "#0000ff");
+  assert.equal(hsvToHex(0, 0, 1), "#ffffff");
+  for (const hex of ["#0f766e", "#2563eb", "#db2777", "#ca8a04", "#475569"]) {
+    const { h, s, v } = hexToHsv(hex);
+    assert.equal(hsvToHex(h, s, v), hex, hex);
+  }
 });

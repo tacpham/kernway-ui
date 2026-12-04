@@ -3,6 +3,7 @@
 import "../../src/components/date/ui-date.ts";
 import "../../src/components/date-range/ui-date-range.ts";
 import "../../src/components/form/ui-form.ts";
+import "../../src/components/color/ui-color.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 import type { UiSchema } from "../../src/schema/types.ts";
 
@@ -27,7 +28,7 @@ export const datePickerTests: [string, () => Promise<void>][] = [
     async () => {
       const form = new UiFormElement();
       form.lang = "en-GB";
-      form.setAttribute("data-ui-picker", "calendar");
+      form.setAttribute("data-ui-picker", "drawn");
       form.schema = {
         type: "object",
         properties: {
@@ -80,6 +81,40 @@ export const datePickerTests: [string, () => Promise<void>][] = [
         sheet.querySelector<HTMLElement>(`[data-ui-day="${later}"]:not([data-ui-outside])`)!.click();
         const ends = [...stay.querySelectorAll<HTMLInputElement>(".ui-date-range__input")].map((i) => i.value);
         check(!!(value("stay") as { from?: string } | undefined)?.from && ends[0] !== "" && ends[1] !== "" && !sheet.matches(":popover-open"), `range: ${JSON.stringify(value("stay"))} ${ends}`);
+      } finally {
+        form.remove();
+      }
+    },
+  ],
+  [
+    "color picker: the drawn area and hue bar by keyboard, the swatch follows, Escape closes",
+    async () => {
+      const form = new UiFormElement();
+      form.lang = "en-GB";
+      form.schema = { type: "object", properties: { brand: { title: "Brand", type: "string", widget: "color", "x-ui-options": { picker: "drawn" } } } } as UiSchema;
+      form.value = { brand: "#ff0000" };
+      document.getElementById("stage")!.append(form);
+      const value = (): unknown => (form.value as Record<string, unknown>)["brand"];
+      try {
+        await until(() => !!form.querySelector("button.ui-color__picker"), "the swatch is a button");
+        const swatch = form.querySelector<HTMLButtonElement>("button.ui-color__picker")!;
+        check(!form.querySelector('input[type="color"]'), "no system picker");
+        swatch.click();
+        const popup = form.querySelector<HTMLElement>(".ui-color__popup")!;
+        const area = popup.querySelector<HTMLElement>(".ui-color__area")!;
+        check(popup.matches(":popover-open") && document.activeElement === area, "opens on the area");
+        key(area, "ArrowDown", { shiftKey: true });
+        check(value() === "#e60000", `brightness down: ${String(value())}`);
+        key(area, "Home");
+        check(value() === "#e6e6e6", `no saturation: ${String(value())}`);
+        key(area, "End");
+        const hue = popup.querySelector<HTMLElement>(".ui-color__hue")!;
+        for (let i = 0; i < 3; i++) key(hue, "ArrowRight", { shiftKey: true });
+        check(value() === "#e67300" && hue.getAttribute("aria-valuenow") === "30", `hue 30: ${String(value())} ${hue.getAttribute("aria-valuenow")}`);
+        check(/Saturation 100%, brightness 90%/.test(area.getAttribute("aria-valuetext") ?? ""), `read out: ${area.getAttribute("aria-valuetext")}`);
+        key(hue, "Escape");
+        check(!popup.matches(":popover-open") && document.activeElement === swatch, "Escape closes, focus back");
+        check(form.querySelector<HTMLInputElement>(".ui-color__code")!.value === "#e67300", "the code follows");
       } finally {
         form.remove();
       }

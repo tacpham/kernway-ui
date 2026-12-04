@@ -46,11 +46,27 @@ export function uiLoad(tag: string): Promise<void> {
   return p;
 }
 
+const warned = new Set<string>();
+
+/**
+ * A tag no module is known for, still undefined a moment later (the app did not import it, nor
+ * gave its URL with `uiTags`): said once in the console, since the element stays an empty box.
+ */
+function unknown(tag: string): void {
+  if (warned.has(tag)) return;
+  warned.add(tag);
+  setTimeout(() => {
+    if (!customElements.get(tag)) console.warn(`UI1205: <${tag}> is not defined; import its module, or give the loader its URL with uiTags`);
+  }, 2000);
+}
+
 /** Loads every undefined, known tag in `root` (an element or the document). */
 export function uiLoadIn(root: ParentNode): Promise<void> {
   const tags = new Set<string>();
   const visit = (el: Element): void => {
-    if (el.localName.includes("-") && !customElements.get(el.localName) && moduleOf(el.localName) !== null) tags.add(el.localName);
+    if (!el.localName.includes("-") || customElements.get(el.localName)) return;
+    if (moduleOf(el.localName) !== null) tags.add(el.localName);
+    else if (el.localName.startsWith("ui-")) unknown(el.localName);
   };
   if (root instanceof Element) visit(root);
   for (const el of root.querySelectorAll(":not(:defined)")) visit(el);

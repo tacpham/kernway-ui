@@ -3,11 +3,16 @@
  * once: the platform's colour picker (a native `<input type="color">`), the code typed (`#0f766e`,
  * `rgb(…)`, `hsl(…)` or a CSS name, taken when it is one), and a palette of swatches
  * (`x-ui-options.palette`: codes, or `{ value, label }`). Where the browser has the EyeDropper, a
- * button picks a colour from the screen.
+ * button picks a colour from the screen. With `x-ui-options.picker: "drawn"` (or `data-ui-picker`
+ * on an ancestor) the swatch opens a drawn picker instead of the system's (color-picker.ts).
  */
+import type { UiCleanup } from "../../core/signal.ts";
 import { el, UiFieldElement } from "../../dom/field-element.ts";
 import { t } from "../../dom/i18n.ts";
+import { wantsDrawn } from "../../dom/popup.ts";
+import type { UiField, UiForm } from "../../form/form.ts";
 import { inkOn, normalizeColor } from "./color-model.ts";
+import { UiColorPicker } from "./color-picker.ts";
 
 type Swatch = string | { value: string; label?: string };
 
@@ -28,6 +33,8 @@ export class UiColor extends UiFieldElement {
   #picker!: HTMLInputElement;
   #swatches!: HTMLElement;
   #drop: HTMLButtonElement | null = null;
+  #drawn: UiColorPicker | null = null;
+  #locked = false;
   #listed = "";
 
   protected get control(): HTMLElement {
@@ -57,6 +64,26 @@ export class UiColor extends UiFieldElement {
     this.#swatches = el("div", { class: "ui-color__swatches" });
     this.#swatches.setAttribute("role", "group");
     this.frame(el("div", { class: "ui-color__parts" }, row, this.#swatches));
+  }
+
+  protected override bound(form: UiForm, field: UiField): UiCleanup[] {
+    if (!this.#drawn && wantsDrawn(this, field.schema?.["x-ui-options"])) {
+      const drawn = new UiColorPicker({
+        element: this,
+        locale: () => this.locale,
+        value: () => {
+          const v = this.field?.value.peek();
+          return typeof v === "string" ? normalizeColor(v) : null;
+        },
+        locked: () => this.#locked,
+        take: (hex) => this.#take(hex),
+      });
+      this.#drawn = drawn;
+      this.#picker.replaceWith(drawn.button);
+      this.append(drawn.popup);
+      this.show(this.field?.value.peek());
+    }
+    return super.bound(form, field);
   }
 
   #take(hex: string, showCode = true): void {
@@ -94,14 +121,17 @@ export class UiColor extends UiFieldElement {
     this.#list();
     const hex = typeof value === "string" ? normalizeColor(value) : null;
     this.#picker.value = hex ?? "#000000";
+    this.#drawn?.show();
     this.style.setProperty("--ui-color-value", hex ?? "transparent");
     if (document.activeElement !== this.input) this.input.value = hex ?? "";
     for (const b of this.#swatches.children) b.setAttribute("aria-pressed", String((b as HTMLElement).dataset["uiColor"] === hex));
   }
 
   protected lock(locked: boolean): void {
+    this.#locked = locked;
     this.input.readOnly = locked;
     this.#picker.disabled = locked;
+    if (this.#drawn) this.#drawn.button.disabled = locked;
     if (this.#drop) this.#drop.disabled = locked;
     for (const b of this.#swatches.children) (b as HTMLButtonElement).disabled = locked;
   }

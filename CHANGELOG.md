@@ -36,8 +36,11 @@ development, and removed no sooner than the next major version.
   `title: false`; the `duplicate` row action.
 - `ui-table`: row actions as buttons in the row (`inline`, `icon`), `refresh`, `search: "end"`,
   `table.lead`, the `check` widget for yes / no columns; `reload()` reads from the server.
-- Date fields draw their own calendar on request (`x-ui-options.picker: "calendar"`,
-  `data-ui-picker="calendar"`): the day typed in the person's order or chosen in a popover.
+- Date fields and `ui-color` draw their own picker on request (`x-ui-options.picker: "drawn"`,
+  `data-ui-picker="drawn"`): the day typed in the person's order or chosen in a popover; a colour
+  area and hue bar.
+- `ui-form` loads the modules of the widgets its schema uses that it does not bring itself; a `ui-*`
+  tag nobody defines is reported once (`UI1205`).
 
 ### Wave 3 (0.3)
 - Charts: bar, line, area, pie, donut, combo, scatter, heat map, funnel, sparkline, gauge (own SVG,

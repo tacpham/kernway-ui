@@ -6,8 +6,8 @@
  * - ui-datetime: ISO UTC ("2026-12-02T07:30:00.000Z"), shown in the browser's zone or the field's
  *   `x-ui-timezone` (then named after the label, so nobody misreads the hour).
  * Empty is "no value". Limits: `x-ui-options.min` / `max` in the stored form.
- * ui-date and ui-datetime can draw their own calendar instead (`x-ui-options.picker: "calendar"`, or
- * `data-ui-picker="calendar"` on an ancestor, date-picker.ts): the day is typed in the person's order
+ * ui-date and ui-datetime can draw their own calendar instead (`x-ui-options.picker: "drawn"`, or
+ * `data-ui-picker="drawn"` on an ancestor, date-picker.ts): the day is typed in the person's order
  * or chosen in a popover; ui-datetime adds a typed time ("14:30").
  */
 import type { UiCleanup } from "../../core/signal.ts";
@@ -16,7 +16,7 @@ import { localize, t } from "../../dom/i18n.ts";
 import type { UiField, UiForm } from "../../form/form.ts";
 import { isDay } from "../calendar/calendar-model.ts";
 import { dayHint, dayText, localToUtc, parseDay, parseTime, utcToLocal } from "./date-format.ts";
-import { UiDatePicker, wantsCalendar } from "./date-picker.ts";
+import { UiDatePicker, wantsDrawn } from "./date-picker.ts";
 
 type Kind = "date" | "time" | "datetime-local";
 
@@ -44,7 +44,7 @@ abstract class UiDateBase extends UiFieldElement {
   }
 
   protected override bound(form: UiForm, field: UiField): UiCleanup[] {
-    if (this.kind !== "time" && !this.#picker && wantsCalendar(this, field.schema?.["x-ui-options"])) this.#drawn();
+    if (this.kind !== "time" && !this.#picker && wantsDrawn(this, field.schema?.["x-ui-options"])) this.#drawn();
     return super.bound(form, field);
   }
 

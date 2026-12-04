@@ -17,6 +17,7 @@ const ALSO: Record<string, string | string[]> = {
   "chart/chart-element": "chart/ui-chart.css",
   "calendar/calendar-view": "calendar/ui-calendar.css",
   "date/date-picker": ["date/ui-date.css", "select/ui-select.css", "calendar/ui-calendar.css"],
+  "color/color-picker": ["color/ui-color.css", "select/ui-select.css"],
 };
 
 /** Comments out, runs of white space shortened (component CSS has no strings that hold either). */

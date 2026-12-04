@@ -52,3 +52,23 @@ export function contrast(a: string, b: string): number {
 
 /** Black or white, whichever reads better on `hex`. */
 export const inkOn = (hex: string): "#000000" | "#ffffff" => (contrast(hex, "#000000") >= contrast(hex, "#ffffff") ? "#000000" : "#ffffff");
+
+/** `#rrggbb` → hue (0–360), saturation and value (0–1), for the drawn picker's area and hue bar. */
+export function hexToHsv(hex: string): { h: number; s: number; v: number } {
+  const n = normalizeColor(hex) ?? "#000000";
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(n.slice(i, i + 2), 16) / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (h * 60) % 360, s: max ? d / max : 0, v: max };
+}
+
+/** Hue (0–360), saturation and value (0–1) → `#rrggbb`. */
+export function hsvToHex(h: number, s: number, v: number): string {
+  const f = (n: number): number => {
+    const k = (n + h / 60) % 6;
+    return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255);
+  };
+  return rgbToHex(f(5), f(3), f(1));
+}
