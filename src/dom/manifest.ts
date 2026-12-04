@@ -51,6 +51,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-password": "../components/password/ui-password.js",
   "ui-percent": "../components/percent/ui-percent.js",
   "ui-phone": "../components/phone/ui-phone.js",
+  "ui-playground": "../components/playground/ui-playground.js",
   "ui-popover": "../components/popover/ui-popover.js",
   "ui-progress": "../components/progress/ui-progress.js",
   "ui-quarter": "../components/period/ui-period.js",

@@ -731,3 +731,17 @@ in a `<time datetime>` (the full date and time as its title), a title, a note an
 dot coloured by `tone` (info, success, warning, danger). It is a list of lists, so screen readers
 count days and events. Newest first unless `order="asc"`; an empty list says so. The time sits
 beside the event, or above it in a narrow container.
+
+### 10.3 Playground (`ui-playground`)
+Type a schema, see the screen. A JSON editor (a textarea: Tab and Shift+Tab indent the lines,
+Escape leaves it, so the keyboard is never trapped) and, beside it in a `ui-split` (stacked when
+narrow), the `ui-form` the schema makes and the value it holds. The text is read again 300 ms after
+typing stops. A JSON syntax error is reported with its line and column and a button that selects the
+place; the form keeps the last schema that parsed. A schema that parses goes through `checkSchema`,
+the same meta-validator the lint and the server use (with the app's `registry`, so unknown rule names
+show too): each problem is listed with its JSON Pointer, message and code, and a button that selects
+the key it names in the text (or its nearest parent). The report is a live region; the editor is
+`aria-invalid` while there are problems. Values typed into the form stay across edits of the
+schema. Properties: `schema` (an object or JSON text), `registry`, `samples` (`{ name, schema }[]`,
+a "Start from a sample" select), `problems` (read only); `ui-change { schema, problems }` after each
+read.

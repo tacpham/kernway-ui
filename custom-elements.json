@@ -1862,6 +1862,30 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/playground/ui-playground.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiPlayground",
+          "tagName": "ui-playground",
+          "customElement": true,
+          "description": "<ui-playground>: type a schema, see the screen (components.md 10.3). A JSON editor and, beside it (in a ui-split; stacked when narrow), the form the schema makes and the value it holds. While typing, the text is re-read after a short pause: a JSON syntax error is shown with its line and column; otherwise the schema goes through the meta-validator (`checkSchema`, the one the lint and the server use) and its problems are listed, each a button that selects the place it names in the text. The form shows the last schema that parsed. Tab indents. `schema` sets the text (an object or JSON), `registry` the app's named rules (also checked by name), `samples` a list to start from. `ui-change` tells `{ schema, problems }` after each read.",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-playground",
+          "declaration": {
+            "name": "UiPlayground",
+            "module": "dist/components/playground/ui-playground.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/popover/ui-popover.js",
       "declarations": [
         {

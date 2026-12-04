@@ -37,5 +37,8 @@
   },
   {
     "component": "page"
+  },
+  {
+    "component": "playground"
   }
 ]

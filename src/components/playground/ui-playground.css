@@ -1,0 +1,35 @@
+/* ui-playground: the editor and its report on one side, the form and its value on the other. */
+@layer ui.components {
+  ui-playground { display: block; }
+  .ui-playground__split { block-size: clamp(28rem, 75vh, 60rem); }
+  .ui-playground__source, .ui-playground__preview { display: flex; flex-direction: column; gap: var(--ui-space-2); block-size: 100%; min-block-size: 0; }
+  .ui-playground__preview { overflow: auto; padding-inline: var(--ui-space-2); }
+  .ui-playground__bar { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
+  .ui-playground__bar .ui-playground__title { flex: 1 1 auto; }
+  .ui-playground__title { margin: 0; font-size: var(--ui-font-size-2); font-weight: bold; }
+  .ui-playground__samples { inline-size: auto; max-inline-size: 12rem; }
+  .ui-playground__source { min-inline-size: 0; overflow: hidden; }
+  .ui-playground__editor {
+    box-sizing: border-box; inline-size: 100%; min-inline-size: 0;
+    flex: 1 1 12rem; min-block-size: 12rem; resize: none; tab-size: 2; white-space: pre;
+    font-family: ui-monospace, monospace; font-size: var(--ui-font-size-1); line-height: var(--ui-line-height);
+  }
+  .ui-playground__report { flex: 0 1 auto; max-block-size: 40%; overflow: auto; font-size: var(--ui-font-size-1); }
+  .ui-playground__report p { margin: 0 0 var(--ui-space-1); }
+  .ui-playground__ok { color: var(--ui-color-success); }
+  .ui-playground__error { color: var(--ui-color-danger); }
+  .ui-playground__problems { margin: 0; padding-inline-start: var(--ui-space-4); }
+  .ui-playground__problems li { margin-block-end: var(--ui-space-1); }
+  .ui-playground__problems code { color: var(--ui-text-muted); }
+  .ui-playground__jump {
+    padding: 0; border: 0; background: none; color: var(--ui-color-primary); font: inherit;
+    text-decoration: underline; cursor: pointer; min-block-size: var(--ui-space-6);
+  }
+  .ui-playground__jump:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); }
+  .ui-playground__value {
+    margin: 0; padding: var(--ui-space-2); overflow: auto; border-radius: var(--ui-radius-control);
+    background: var(--ui-surface-sunken); font-size: var(--ui-font-size-1);
+  }
+  /* Stacked (a narrow container): the split grows with its content. */
+  @container (inline-size < 36rem) { .ui-playground__split { block-size: auto; } .ui-playground__editor { min-block-size: 16rem; } }
+}
