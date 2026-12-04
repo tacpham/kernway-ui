@@ -188,9 +188,15 @@ when a request exceeds permissions, even if the client has hidden it.
 - Export only the fields the caller has permission to view; permissions are checked when the job runs.
 - Download links expire and can only be downloaded by the user who created the job.
 - Large bulk actions (e.g. deleting 1 million rows) use the same job mechanism.
-- Data import (`ui-import`) uses the same job mechanism: `POST /{resource}/import` (multipart: file + column mapping
-  template + duplicate handling) → `202 { jobId }`; the job result has a `report` containing the number of successful rows and a
-  list of errors `{ row, path, code, params }`, downloadable as CSV.
+- Data import (`ui-import`) uses the same job mechanism: `POST /{resource}/import` body
+  `{ "rows": [{ "code": "C-1", "name": "Ann Lee" }, …], "duplicates": "skip|overwrite|error", "key": "code" }`
+  → `202 { jobId }`. The client has already read the file (CSV, TSV, XLSX, JSON), mapped its columns
+  to fields and checked each row with the schema, so the rows come as records keyed by field and the
+  server needs no file parsing. It still checks every row as a create (or, for an overwritten
+  duplicate, an update). A row is a duplicate when a record has its `key` value already (default:
+  the resource's unique business key). The job's `result` has a `report`:
+  `{ "done": 120, "skipped": 3, "failed": [{ "row": 7, "path": "/email", "code": "format" }] }`
+  (`row` 1 = the first row sent), and its `url` gives the failed rows as CSV.
 
 ## 10. Backend capabilities (optional)
 

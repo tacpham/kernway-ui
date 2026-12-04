@@ -4,7 +4,7 @@
  */
 import { UiProblem } from "../core/problem.ts";
 import type { UiError } from "../schema/types.ts";
-import type { UiAdapter, UiCallOptions, UiExportRequest, UiFilter, UiId, UiJob, UiListQuery, UiPage, UiRecord } from "./types.ts";
+import type { UiAdapter, UiCallOptions, UiExportRequest, UiFilter, UiId, UiImportRequest, UiJob, UiListQuery, UiPage, UiRecord } from "./types.ts";
 
 export interface UiRestOptions {
   baseUrl: string;
@@ -83,6 +83,9 @@ export class UiRestAdapter implements UiAdapter {
   }
   startExport(resource: string, request: UiExportRequest, opts: UiCallOptions = {}): Promise<{ jobId: string }> {
     return this.#call("POST", `/${resource}/export`, request, opts.signal) as Promise<{ jobId: string }>;
+  }
+  startImport(resource: string, request: UiImportRequest, opts: UiCallOptions = {}): Promise<{ jobId: string }> {
+    return this.#call("POST", `/${resource}/import`, request, opts.signal) as Promise<{ jobId: string }>;
   }
   async job(jobId: string, opts: UiCallOptions = {}): Promise<UiJob> {
     const job = (await this.#call("GET", `/ui-jobs/${encodeURIComponent(jobId)}`, undefined, opts.signal)) as UiJob;

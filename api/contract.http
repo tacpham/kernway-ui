@@ -141,6 +141,21 @@ Content-Type: application/json
 # @assert json.status != null
 GET {{baseUrl}}/ui-jobs/{{jobId}}
 
+### import
+# Contract 9: rows as records; the first is a duplicate of the item above (skipped), the last fails.
+# @assert status == 202
+# @capture importJobId = json.jobId
+POST {{baseUrl}}/{{resource}}/import
+Content-Type: application/json
+
+{"rows": [{"code": "{{code}}", "name": "Imported twice", "qty": 1, "status": "active"}, {"code": "I-{{$uuid}}", "name": "Imported", "qty": 2, "status": "active"}, {"code": "I-{{$uuid}}", "name": "Bad", "qty": -1, "status": "active"}], "duplicates": "skip", "key": "code"}
+
+### import-job
+# A job may still run on a real backend: its status, and the report once done.
+# @assert status == 200
+# @assert json.status != null
+GET {{baseUrl}}/ui-jobs/{{importJobId}}
+
 ### delete-stale-version
 # @assert status == 409
 DELETE {{baseUrl}}/{{resource}}/{{id}}?version={{version}}

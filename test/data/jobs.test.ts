@@ -34,7 +34,7 @@ test("followJob: aborting cancels the job on the server", async () => {
   await assert.rejects(followJob(base, "j3"), /no jobs/);
 });
 
-test("rest adapter: export, job (a result path is under the API), cancel", async () => {
+test("rest adapter: export, job (a result path is under the API), import, cancel", async () => {
   const calls: string[] = [];
   const fake = (async (url: string, init: RequestInit) => {
     calls.push(`${init.method} ${url}${init.body ? ` ${String(init.body)}` : ""}`);
@@ -45,10 +45,12 @@ test("rest adapter: export, job (a result path is under the API), cancel", async
   const api = new UiRestAdapter({ baseUrl: "https://x.test/api/", fetch: fake });
   const { jobId } = await api.startExport("orders", { format: "csv", columns: ["code"], selection: { ids: [1] } });
   assert.equal((await api.job(jobId)).result?.url, "https://x.test/api/ui-jobs/j1/file");
+  await api.startImport("orders", { rows: [{ code: "C1" }], duplicates: "skip", key: "code" });
   await api.cancelJob(jobId);
   assert.deepEqual(calls, [
     'POST https://x.test/api/orders/export {"format":"csv","columns":["code"],"selection":{"ids":[1]}}',
     "GET https://x.test/api/ui-jobs/j%201",
+    'POST https://x.test/api/orders/import {"rows":[{"code":"C1"}],"duplicates":"skip","key":"code"}',
     "DELETE https://x.test/api/ui-jobs/j%201",
   ]);
 });

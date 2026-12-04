@@ -65,6 +65,22 @@ export interface UiExportRequest {
   locale?: string;
 }
 
+/** A server import (backend-contract.md 9): the rows as records, read and checked by the client. */
+export interface UiImportRequest {
+  rows: UiRecord[];
+  /** A row whose `key` value a record has already: skipped, overwrites it, or fails. */
+  duplicates: "skip" | "overwrite" | "error";
+  key?: string;
+}
+
+/** An import's outcome: rows imported, skipped as duplicates, and the errors of those that failed. */
+export interface UiImportReport {
+  done: number;
+  skipped?: number;
+  /** `row`: 1 for the first row sent. */
+  failed: { row: number; path?: string; code: string; params?: Record<string, unknown> }[];
+}
+
 export type UiJobStatus = "queued" | "running" | "done" | "failed" | "cancelled";
 
 /** A long-running server job (backend-contract.md 9). */
@@ -73,7 +89,7 @@ export interface UiJob {
   /** 0..1, when the server knows. */
   progress?: number;
   /** When done: the file, its `url` absolute (the adapter resolves a path against the API). */
-  result?: { url: string; expiresAt?: string };
+  result?: { url: string; expiresAt?: string; report?: UiImportReport };
   error?: { title?: string; detail?: string };
 }
 
@@ -89,6 +105,7 @@ export interface UiAdapter {
    * up to its limit.
    */
   startExport?(resource: string, request: UiExportRequest, opts?: UiCallOptions): Promise<{ jobId: string }>;
+  startImport?(resource: string, request: UiImportRequest, opts?: UiCallOptions): Promise<{ jobId: string }>;
   job?(jobId: string, opts?: UiCallOptions): Promise<UiJob>;
   cancelJob?(jobId: string): Promise<void>;
 }

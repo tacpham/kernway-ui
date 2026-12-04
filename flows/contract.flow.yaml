@@ -34,6 +34,8 @@ data:
       - { name: get-after-bulk }
       - { name: export }
       - { name: export-job }
+      - { name: import }
+      - { name: import-job }
       - { name: delete-stale-version }
       - { name: delete }
       - { name: get-deleted }

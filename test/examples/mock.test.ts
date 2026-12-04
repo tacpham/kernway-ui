@@ -55,6 +55,14 @@ test("mock: the contract suite, in order (api/contract.http)", () => {
   assert.equal(state.status, "done");
   const file = m.handle({ method: "GET", url: state.result.url });
   assert.ok(String(file.body).startsWith("﻿code,name,qty\r\n"));
+  const imported = call(m, "POST", `${R}/import`, {
+    rows: [{ code, name: "Imported twice", qty: 1, status: "active" }, { code: "I-1", name: "Imported", qty: 2, status: "active" }, { code: "I-2", name: "Bad", qty: -1, status: "active" }],
+    duplicates: "skip",
+    key: "code",
+  });
+  assert.equal(imported.status, 202);
+  const report = call(m, "GET", `/ui-jobs/${imported.json.jobId}`).json.result.report;
+  assert.deepEqual([report.done, report.skipped, report.failed.map((f: Json) => `${f.row} ${f.path} ${f.code}`)], [1, 1, ["3 /qty minimum"]]);
   assert.equal(call(m, "DELETE", `${R}/${id}?version=${version}`).status, 409);
   assert.equal(call(m, "DELETE", `${R}/${id}?version=${after.version}`).status, 204);
   assert.equal(call(m, "GET", `${R}/${id}`).status, 404);
@@ -94,4 +102,19 @@ test("mock: bad parameters and unknown things are problem details", () => {
   assert.equal(call(m, "POST", `/${ITEMS}/actions/explode`, { ids: [1] }).status, 404);
   assert.equal(call(m, "GET", `/ui-schemas/${ITEMS}`).json.version, 1);
   assert.equal(call(m, "GET", "/ui-schemas/other").status, 404);
+});
+
+test("mock: import overwrites or refuses duplicates, and reports failed rows as CSV", () => {
+  const m = new UiMock(42);
+  const R = `/${ITEMS}`;
+  const run = (body: unknown): Json => call(m, "GET", `/ui-jobs/${call(m, "POST", `${R}/import`, body).json.jobId}`).json;
+  const over = run({ rows: [{ code: "C-001", name: "Renamed" }], duplicates: "overwrite" });
+  assert.equal(over.result.report.done, 1);
+  const c1 = call(m, "GET", `${R}?filter[code]=C-001`).json.items[0];
+  assert.deepEqual([c1.name, c1.version > 1], ["Renamed", true]);
+  const refused = run({ rows: [{ code: "C-001", name: "Again" }], duplicates: "error" });
+  assert.deepEqual(refused.result.report.failed, [{ row: 1, path: "/code", code: "x-ui-unique" }]);
+  assert.match(String(m.handle({ method: "GET", url: refused.result.url }).body), /^\ufeffrow,path,code\r\n1,\/code,x-ui-unique\r\n$/);
+  assert.equal(call(m, "POST", `${R}/import`, { rows: {}, duplicates: "skip" }).status, 400);
+  assert.equal(call(m, "POST", `${R}/import`, { rows: [], duplicates: "maybe" }).status, 400);
 });

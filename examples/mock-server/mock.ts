@@ -90,6 +90,8 @@ const compare = (a: unknown, b: unknown): number => {
 interface Job {
   status: "done" | "cancelled";
   csv: string;
+  /** An import's outcome (contract 9). */
+  report?: { done: number; skipped: number; failed: (UiError & { row: number })[] };
 }
 
 export class UiMock {
@@ -143,7 +145,7 @@ export class UiMock {
       return { status: 200, body: this.#stats };
     }
     const parts = path.split("/").filter(Boolean).map(decodeURIComponent);
-    const route = `${method} /${parts.map((p, i) => (i === 0 || ["actions", "validate", "export"].includes(p) || parts[i - 1] === "actions" ? p : ":id")).join("/")}`;
+    const route = `${method} /${parts.map((p, i) => (i === 0 || ["actions", "validate", "export", "import"].includes(p) || parts[i - 1] === "actions" ? p : ":id")).join("/")}`;
     this.#stats.requests++;
     this.#stats.routes[route] = (this.#stats.routes[route] ?? 0) + 1;
     this.#stats.log.push({ method, url: req.url });
@@ -175,6 +177,7 @@ export class UiMock {
     }
     if (second === "validate" && method === "POST") return this.#validateCall(body);
     if (second === "export" && method === "POST") return this.#export(body);
+    if (second === "import" && method === "POST") return this.#import(body);
     if (second === "actions" && third && method === "POST") return this.#action(third, body);
     const record = this.#items.find((r) => String(r["id"]) === second);
     if (!record) return problem(404, `${ITEMS}/${second} not found`);
@@ -353,6 +356,48 @@ export class UiMock {
     return { status: 202, body: { jobId: id } };
   }
 
+  /**
+   * An import (contract 9): each row checked like a create or an update. A row whose `key` value is
+   * a record's already is skipped, overwrites it, or fails (`duplicates`). Done at once; the report
+   * lists the failed rows, also as a CSV file.
+   */
+  #import(body: unknown): UiMockResponse {
+    const b = (body ?? {}) as { rows?: unknown; duplicates?: string; key?: string };
+    if (!Array.isArray(b.rows)) return problem(400, "rows: an array of records is expected");
+    const duplicates = b.duplicates ?? "error";
+    if (!["skip", "overwrite", "error"].includes(duplicates)) return problem(400, `duplicates: skip, overwrite or error, not "${duplicates}"`);
+    const key = b.key ?? "code";
+    const report: NonNullable<Job["report"]> = { done: 0, skipped: 0, failed: [] };
+    b.rows.forEach((raw, i) => {
+      const row = i + 1;
+      const data = this.#writable(raw);
+      const same = data[key] === undefined ? undefined : this.#items.find((r) => String(r[key]) === String(data[key]));
+      if (same && duplicates === "skip") {
+        report.skipped++;
+        return;
+      }
+      if (same && duplicates === "error") {
+        report.failed.push({ row, path: `/${key}`, code: "x-ui-unique" });
+        return;
+      }
+      const next = same ? { ...this.#writable(same), ...data } : data;
+      const errors = this.#errors(next, same);
+      if (errors.length) {
+        report.failed.push(...errors.map((e) => ({ row, ...e })));
+        return;
+      }
+      if (same) {
+        Object.assign(same, data, { version: (same["version"] as number) + 1 });
+        same["label"] = `${String(same["code"])} — ${String(same["name"])}`;
+      } else this.#insert({ status: "active", ...data });
+      report.done++;
+    });
+    const csv = `\uFEFFrow,path,code\r\n${report.failed.map((f) => `${f.row},${f.path},${f.code}`).join("\r\n")}\r\n`;
+    const id = `j${this.#nextJob++}`;
+    this.#jobs.set(id, { status: "done", csv, report });
+    return { status: 202, body: { jobId: id } };
+  }
+
   #job(method: string, id: string, file?: string): UiMockResponse {
     const job = this.#jobs.get(id);
     if (!job) return problem(404, `no job "${id}"`);
@@ -361,6 +406,7 @@ export class UiMock {
       return { status: 204 };
     }
     if (file === "file") return { status: 200, type: "text/csv; charset=utf-8", body: job.csv };
-    return { status: 200, body: { status: job.status, progress: 1, ...(job.status === "done" ? { result: { url: `/ui-jobs/${id}/file`, expiresAt: new Date(this.#clock + 3_600_000).toISOString() } } : {}) } };
+    const result = { url: `/ui-jobs/${id}/file`, expiresAt: new Date(this.#clock + 3_600_000).toISOString(), ...(job.report ? { report: job.report } : {}) };
+    return { status: 200, body: { status: job.status, progress: 1, ...(job.status === "done" ? { result } : {}) } };
   }
 }
