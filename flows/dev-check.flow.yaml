@@ -27,6 +27,14 @@ steps:
   - check: tsc.success
     message: "${tsc.output_tail}"
 
+  # coverage_run reports lines, not failures: the tests themselves must pass first.
+  - name: Unit tests (node --test)
+    tool: run_task
+    args: { command: "npm test", wait: true }
+    save: { unit: "$" }
+  - check: unit.success
+    message: "${unit.output_tail}"
+
   - name: Unit tests with coverage (node --test, V8)
     tool: coverage_run
     save: { cov: "$" }
