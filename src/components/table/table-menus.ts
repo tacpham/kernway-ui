@@ -13,7 +13,7 @@ import { el } from "../../dom/field-element.ts";
 import { t } from "../../dom/i18n.ts";
 import { openMenu, type UiMenu, type UiMenuItem } from "../menu/ui-menu.ts";
 import { gatherRows, toDelimited, toJson, UI_EXPORT_LIMIT, UiExportTooLarge, type UiExportFormat } from "./table-export.ts";
-import type { UiResolvedColumn, UiSelectionRequest } from "./table-model.ts";
+import type { UiResolvedColumn, UiRowAction, UiSelectionRequest } from "./table-model.ts";
 import { moveColumn, pinColumn, readLayout, resizeColumn, shownColumns, toggleColumn, type UiColumnLayout } from "./table-columns.ts";
 
 /**
@@ -79,6 +79,21 @@ export function openColumnMenu(anchor: HTMLElement, at: { x: number; y: number }
       else if (name === "fit") apply(resizeColumn(layout, field, fit()));
       else if (name === "width") apply(resizeColumn(layout, field, null));
       else if (name === "hide") apply(toggleColumn(layout, field));
+    },
+  });
+}
+
+/** The menu of a row's actions, at its ⋯ button (`at`: the pointer, for a right click). */
+export function openRowMenu(anchor: HTMLElement, at: { x: number; y: number } | undefined, locale: string, actions: UiRowAction[], rowName: string, run: (action: UiRowAction, label: string) => void): void {
+  const label = (a: UiRowAction): string => (a.label ? t(locale, a.label) : a.name ?? "");
+  openMenu({
+    anchor,
+    ...(at ? { at } : {}),
+    label: t(locale, "ui.table.rowActions", { row: rowName }),
+    items: actions.map((a) => (a.type === "separator" ? { type: "separator" as const } : { label: label(a), ...(a.name ? { name: a.name } : {}), ...(a.danger ? { danger: true } : {}) })),
+    onPick: (_item, i) => {
+      const action = actions[i];
+      if (action) run(action, label(action));
     },
   });
 }

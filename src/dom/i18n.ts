@@ -76,6 +76,7 @@ const messages: Record<string, Dict> = {
     "ui.table.showAll": "Show all",
     "ui.table.resetColumns": "Reset to default",
     "ui.table.column": "Column {column}",
+    "ui.table.expand": "Details of {row}",
     "ui.table.pinStart": "Pin to start",
     "ui.table.pinEnd": "Pin to end",
     "ui.table.unpin": "Unpin",

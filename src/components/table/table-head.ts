@@ -6,11 +6,13 @@
  *   columns, which stick to their side while the rest scrolls under them;
  * - dragging a grip resizes its column (all widths are frozen at the first drag, so the others stay
  *   put); a double click fits the column to its content;
+ * - the selection bar's buttons;
  * - dragging a title (past a few px, so a click still sorts) moves the column among those on its
  *   pinned side; the column menu and its keys do the same without a pointer.
  */
 import { t } from "../../dom/i18n.ts";
 import type { UiRowContext } from "./table-cell.ts";
+import type { UiRowAction } from "./table-model.ts";
 import { dropIndex } from "../../dom/drop-index.ts";
 import { moveColumnTo, pinOffsets, resizeColumn, type UiColumnLayout } from "./table-columns.ts";
 
@@ -114,11 +116,12 @@ export function applyLayout(grid: HTMLTableElement, ctx: UiRowContext, layout: U
   });
   if (ctx.actions && anyEnd) stick.push([cells.length - 1, "end", 0]);
   for (const row of grid.rows) {
-    for (const cell of row.querySelectorAll<HTMLElement>("[data-ui-pin]")) {
+    if (row.matches(".ui-table__detail")) continue;
+    for (const cell of row.querySelectorAll<HTMLElement>(":scope > [data-ui-pin]")) {
       cell.removeAttribute("data-ui-pin");
       cell.style.insetInlineStart = cell.style.insetInlineEnd = "";
     }
-    if (row.classList.contains("ui-table__spacer") || row.classList.contains("ui-table__skeleton")) continue;
+    if (row.matches(".ui-table__spacer, .ui-table__skeleton")) continue;
     for (const [i, side, px] of stick) {
       const cell = row.cells[i] as HTMLElement | undefined;
       if (!cell) continue;
@@ -134,7 +137,7 @@ export function fitWidth(grid: HTMLTableElement, ctx: UiRowContext, i: number): 
   let w = 0;
   for (const row of grid.rows) {
     const cell = row.cells[at];
-    if (!cell || row.classList.contains("ui-table__filters")) continue;
+    if (!cell || row.matches(".ui-table__filters, .ui-table__detail")) continue;
     const pad = parseFloat(getComputedStyle(cell).paddingInlineStart) + parseFloat(getComputedStyle(cell).paddingInlineEnd);
     const range = document.createRange();
     range.selectNodeContents(cell);
@@ -148,7 +151,8 @@ export function fitWidth(grid: HTMLTableElement, ctx: UiRowContext, i: number): 
  * layout when the drag ends; a double click on a grip fits its column.
  */
 export function resizeGrips(grid: HTMLTableElement, ctx: () => UiRowContext, layout: () => UiColumnLayout, commit: (next: UiColumnLayout) => void): void {
-  const th = (e: Event): HTMLTableCellElement | null => ((e.target as HTMLElement).closest(".ui-table__grip") ? (e.target as HTMLElement).closest("th") : null);
+  // A nested table's grips are its own.
+  const th = (e: Event): HTMLTableCellElement | null => ((e.target as HTMLElement).closest(".ui-table__grip") && (e.target as HTMLElement).closest("table") === grid ? (e.target as HTMLElement).closest("th") : null);
   grid.addEventListener("pointerdown", (e) => {
     const cell = th(e);
     const field = cell?.dataset["field"];
@@ -201,7 +205,7 @@ function dragTitles(grid: HTMLTableElement, ctx: () => UiRowContext, layout: () 
     const target = e.target as HTMLElement;
     const cell = target.closest<HTMLElement>("thead tr:first-child th[data-field]");
     const field = cell?.dataset["field"];
-    if (!cell || !field || e.button !== 0 || target.closest(".ui-table__grip, input")) return;
+    if (!cell || !field || e.button !== 0 || target.closest(".ui-table__grip, input") || cell.closest("table") !== grid) return;
     const c = ctx();
     const all = [...cell.parentElement!.children].slice(firstColumn(c), firstColumn(c) + c.columns.length) as HTMLElement[];
     const from = all.indexOf(cell);
@@ -255,4 +259,24 @@ function dragTitles(grid: HTMLTableElement, ctx: () => UiRowContext, layout: () 
     e.stopPropagation();
     e.preventDefault();
   }, true);
+}
+
+/** The selection bar's buttons: "export" opens the export menu at its button, others `run`. */
+export function bulkButtons(locale: string, actions: UiRowAction[], exportMenu: (button: HTMLElement) => void, run: (action: UiRowAction, label: string) => void): HTMLElement[] {
+  return actions
+    .filter((a) => a.type !== "separator")
+    .map((a) => {
+      const label = a.label ? t(locale, a.label) : a.name ?? "";
+      const b = node("button", "ui-button ui-table__button");
+      b.type = "button";
+      b.textContent = label;
+      if (a.danger) b.dataset["uiDanger"] = "";
+      if (a.name === "export") {
+        b.textContent = t(locale, "ui.table.export");
+        b.setAttribute("aria-haspopup", "menu");
+        b.setAttribute("aria-expanded", "false");
+        b.addEventListener("click", () => exportMenu(b));
+      } else b.addEventListener("click", () => run(a, label));
+      return b;
+    });
 }

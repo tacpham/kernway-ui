@@ -32,12 +32,28 @@ export interface UiRowAction {
   roles?: string[];
 }
 
+/**
+ * What an expanded row shows: `"table"`, a nested ui-table of `resource` (`{field}` filled from the
+ * row) with `schema`'s columns; `"record"`, the row's own values read-only (ui-descriptions, `fields`
+ * picking them, `schema` default the table's); any other name, an app's renderer
+ * (registerRowRenderer). `single`: one row open at a time.
+ */
+export interface UiTableExpandSpec {
+  type: string;
+  resource?: string;
+  schema?: UiSchema;
+  fields?: string[];
+  single?: boolean;
+}
+
 export interface UiTableSpec {
   mode?: "pages" | "virtual" | "infinite";
   rowKey?: string;
   selection?: "none" | "single" | "multi";
-  rowClick?: "open" | "select" | "none";
+  rowClick?: "open" | "select" | "expand" | "none";
   detailRoute?: string;
+  /** Row expansion (components.md 2.6): what an expanded row shows under it. */
+  expand?: UiTableExpandSpec;
   pageSize?: number;
   columns?: UiTableColumn[];
   rowActions?: UiRowAction[];

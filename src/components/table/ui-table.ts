@@ -42,16 +42,16 @@ import { consume } from "../../dom/context.ts";
 import { el, uid } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
 import { localStateStore, type UiStateStore } from "../../dom/state-store.ts";
-import { rowElement, skeletonRow, windowRows, type UiRowContext } from "./table-cell.ts";
+import { gridAt, gridPosition, gridStop, rowElement, skeletonRow, windowRows, type UiRowContext } from "./table-cell.ts";
 import type { UiTableVirtual } from "./table-virtual.ts";
+import type { UiRowExpander } from "./table-expand.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
-import { openMenu } from "../menu/ui-menu.ts";
 import {
   allowedActions, bulkActionList, cellText, columnsFrom, filterParam, gridMove, nextSort, routeFor, sortParam, tableSpec, UiSelection,
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
 import { countPart, moreParts, pagerParts, sizeButtons } from "../pagination/pager.ts";
-import { applyLayout, fitWidth, headRows, resizeGrips } from "./table-head.ts";
+import { applyLayout, bulkButtons, fitWidth, headRows, resizeGrips } from "./table-head.ts";
 import { layoutToSave, readLayout, resizeColumn, shownColumns, type UiColumnLayout } from "./table-columns.ts";
 import { syncTableUrl, tableUrlQuery } from "./table-url.ts";
 
@@ -75,6 +75,7 @@ export class UiTable extends HTMLElement {
   readonly #current = signal<UiId | null>(null);
   readonly #mode = signal<Mode>("pages");
   #virtual: UiTableVirtual | null = null;
+  #expander: UiRowExpander | null = null;
   #scroll!: HTMLElement;
   readonly #more = signal<"idle" | "loading" | "failed">("idle");
   #moreController: AbortController | null = null;
@@ -266,6 +267,8 @@ export class UiTable extends HTMLElement {
     this.#observer?.disconnect();
     this.#virtual?.stop();
     this.#virtual = null;
+    this.#expander?.stop();
+    this.#expander = null;
     clearTimeout(this.#timer);
   }
 
@@ -323,7 +326,7 @@ export class UiTable extends HTMLElement {
       const tr = target.closest<HTMLElement>("tbody tr[data-index]");
       const th = target.closest<HTMLElement>("th[data-field]");
       // Shift + right click keeps the browser's own menu (copy, inspect).
-      if (e.shiftKey || (!th && (!tr || !this.#actions().length))) return;
+      if (e.shiftKey || !this.#position(target) || (!th && (!tr || !this.#actions().length))) return;
       e.preventDefault();
       const at = { x: e.clientX, y: e.clientY };
       if (th) this.#columnMenu(th, at);
@@ -388,6 +391,7 @@ export class UiTable extends HTMLElement {
             fetch: (o, l, sig) => this.#read(o, l, sig),
             draw: (rows, start, before, after) => {
               this.#rows = windowRows(this.#body, this.#rowContext(), rows, start, before, after, this.#head.rows.length, (r) => this.#rowState(r));
+              this.#expander?.place(this.#body);
               applyLayout(this.#grid, this.#rowContext(), this.#layout);
             },
             total: (total, failed) => (this.#result.value = { state: failed ? "failed" : "ready", page: { items: [], total } }),
@@ -522,20 +526,11 @@ export class UiTable extends HTMLElement {
     const row = this.#rows[index];
     const button = this.#body.querySelector<HTMLElement>(`tr[data-index="${index}"] .ui-table__more`);
     if (!row || !button) return;
-    const locale = this.#locale;
-    const actions = this.#actions();
-    const label = (a: UiRowAction): string => (a.label ? t(locale, a.label) : a.name ?? "");
-    openMenu({
-      anchor: button,
-      ...(at ? { at } : {}),
-      label: t(locale, "ui.table.rowActions", { row: this.#rowName(row) }),
-      items: actions.map((a) => (a.type === "separator" ? { type: "separator" as const } : { label: label(a), ...(a.name ? { name: a.name } : {}), ...(a.danger ? { danger: true } : {}) })),
-      onPick: (_item, i) => {
-        const action = actions[i];
-        if (action) void this.#runAction(action, row, label(action));
-      },
-    });
+    void import("./table-menus.ts").then(({ openRowMenu }) =>
+      openRowMenu(button, at, this.#locale, this.#actions(), this.#rowName(row), (a, label) => void this.#runAction(a, row, label)),
+    );
   }
+
 
   async #runAction(action: UiRowAction, row: UiRecord, label: string): Promise<void> {
     const name = this.#rowName(row);
@@ -581,27 +576,7 @@ export class UiTable extends HTMLElement {
   }
 
   /** The selection bar's buttons: `bulkActions` the person may use. */
-  #bulkButtons(count: number): HTMLElement[] {
-    const locale = this.#locale;
-    const spec = tableSpec(this.#schema.peek() ?? {});
-    const actions = allowedActions(bulkActionList(spec), this.#roles);
-    return actions
-      .filter((a) => a.type !== "separator")
-      .map((a) => {
-        const label = a.label ? t(locale, a.label) : a.name ?? "";
-        const b = el("button", { type: "button", class: "ui-button ui-table__button" }, label);
-        if (a.danger) b.dataset["uiDanger"] = "";
-        if (a.name === "export") {
-          b.textContent = t(locale, "ui.table.export");
-          b.setAttribute("aria-haspopup", "menu");
-          b.setAttribute("aria-expanded", "false");
-          b.addEventListener("click", () => this.#exportMenu(b, true));
-          return b;
-        }
-        b.addEventListener("click", () => void this.#bulk_(a, label, count));
-        return b;
-      });
-  }
+
 
   async #bulk_(action: UiRowAction, label: string, count: number): Promise<void> {
     const locale = this.#locale;
@@ -719,11 +694,12 @@ export class UiTable extends HTMLElement {
         more.addEventListener("click", () => this.#select(() => this.#selection.selectAllMatching()));
         this.#bulk.append(more);
       }
-      this.#bulk.append(...this.#bulkButtons(count));
+      this.#bulk.append(...bulkButtons(this.#locale, allowedActions(bulkActionList(tableSpec(this.#schema.peek() ?? {})), this.#roles), (b) => this.#exportMenu(b, true), (a, label) => void this.#bulk_(a, label, count)));
       const none = el("button", { type: "button", class: "ui-button ui-table__button" }, t(locale, "ui.table.clearSelection"));
       none.addEventListener("click", () => this.#select(() => this.#selection.clear()));
       this.#bulk.append(none);
     }
+    if (!virtual) this.#expander?.place(this.#body);
     applyLayout(this.#grid, this.#rowContext(), this.#layout);
     this.#renderPager(total);
   }
@@ -770,6 +746,8 @@ export class UiTable extends HTMLElement {
 
   #click(e: MouseEvent): void {
     const target = e.target as HTMLElement;
+    // Clicks in an expanded row's content are its own.
+    if (!this.#position(target)) return;
     const action = target.closest<HTMLElement>("[data-ui-action]")?.dataset["uiAction"];
     const ids = this.#rows.map((r) => this.#key_(r));
     if (action === "sort" && e.type === "click") {
@@ -782,6 +760,7 @@ export class UiTable extends HTMLElement {
     const index = Number(tr?.dataset["index"] ?? -1);
     if (index < 0) return;
     if (action === "select-row") return this.#select(() => this.#selection.click(ids, index, e.shiftKey));
+    if (action === "expand") return void (e.type === "click" && this.#expand(index));
     if (action === "row-menu") {
       if (e.type === "click") this.#rowMenu(index);
       return;
@@ -800,11 +779,25 @@ export class UiTable extends HTMLElement {
     this.#activate(index, e);
   }
 
+  /** Opens or closes row `index`'s details (`open`: the state wanted). */
+  #expand(index: number, open?: boolean): void {
+    const row = this.#rows[index];
+    const tr = this.#body.querySelector<HTMLElement>(`tr[data-index="${index}"]`);
+    const schema = this.#schema.peek();
+    if (!row || !tr || !schema) return;
+    void import("./table-expand.ts").then(({ UiRowExpander }) => {
+      (this.#expander ??= new UiRowExpander(() => this.#virtual?.update())).toggle(tr, row, schema, this.#client.peek(), this.#locale, open);
+      if (this.#virtual) this.#virtual.update();
+      else this.#expander.place(this.#body);
+    });
+  }
+
   /** `rowClick` on row `index`. */
   #activate(index: number, e: MouseEvent | KeyboardEvent): void {
     const spec = tableSpec(this.#schema.peek() ?? {});
     const row = this.#rows[index];
     if (!row) return;
+    if (spec.rowClick === "expand") return this.#expand(index);
     if (spec.rowClick === "select") {
       this.#select(() => this.#selection.click(this.#rows.map((r) => this.#key_(r)), index, e.shiftKey));
       return;
@@ -818,32 +811,14 @@ export class UiTable extends HTMLElement {
     else location.assign(href);
   }
 
-  /** [row, column] of a cell or of the control inside it. */
   #position(node: HTMLElement): [number, number] | null {
-    const cell = node.closest<HTMLElement>("td, th");
-    const tr = cell?.parentElement as HTMLTableRowElement | null;
-    if (!cell || !tr || !this.#grid.contains(tr)) return null;
-    return [tr.rowIndex, (cell as HTMLTableCellElement).cellIndex];
+    return gridPosition(this.#grid, node);
   }
-
-  /** The focus target of a cell: its control when it has one, else the cell. */
   #at(r: number, c: number): HTMLElement | null {
-    const rows = this.#grid.rows;
-    const row = rows[Math.max(0, Math.min(r, rows.length - 1))];
-    const cell = row?.cells[Math.max(0, Math.min(c, (row?.cells.length ?? 1) - 1))];
-    if (!cell) return null;
-    return cell.querySelector<HTMLElement>("a, button, input") ?? cell;
+    return gridAt(this.#grid, r, c);
   }
-
-  /** One tab stop for the whole grid: the last cell focused (or the first). */
   #roving(target: HTMLElement | null): void {
-    const t = target && this.#grid.contains(target) ? target : this.#at(this.#head.rows.length, 0) ?? this.#at(0, 0);
-    this.#grid.querySelectorAll<HTMLElement>("[tabindex='0'], a, button, input").forEach((x) => (x.tabIndex = -1));
-    this.#grid.querySelectorAll<HTMLElement>("td, th").forEach((x) => x.removeAttribute("tabindex"));
-    if (t) {
-      t.tabIndex = 0;
-      if (document.activeElement && this.#grid.contains(document.activeElement) && document.activeElement !== t && target) t.focus();
-    }
+    gridStop(this.#grid, target, this.#head.rows.length);
   }
 
   #key(e: KeyboardEvent): void {
@@ -853,6 +828,12 @@ export class UiTable extends HTMLElement {
     const typing = node instanceof HTMLInputElement && node.type === "search";
     const [r, c] = pos;
     if (!e.altKey && this.#virtual?.key(e, node.closest("td, th")!)) return e.preventDefault();
+    // → opens a closed row, ← closes an open one (on its ▸ button); otherwise they move.
+    const want = e.key === "ArrowRight";
+    if (node.dataset["uiAction"] === "expand" && e.key.startsWith("Arrow") && want !== (node.getAttribute("aria-expanded") === "true") && (want || e.key === "ArrowLeft")) {
+      e.preventDefault();
+      return this.#expand(Number(node.closest<HTMLElement>("tr")?.dataset["index"]), want);
+    }
     const to = e.altKey ? null : gridMove(e.key, r, c, { last: this.#grid.rows.length - 1, page: Math.max(1, this.#body.rows.length >> 1), ctrl: e.ctrlKey, typing });
     if (to) {
       e.preventDefault();

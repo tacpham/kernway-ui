@@ -136,7 +136,57 @@ export function render(frame: HTMLElement): void {
   }
   frame.append(modes, table, log, counts, picked);
   sharedQuery(frame);
+  rowDetails(frame);
   millionRows(frame);
+}
+
+/**
+ * Row expansion (components.md 2.6, acceptance T3): ▸ opens an order's lines in a nested table,
+ * read on the first opening only; one order open at a time.
+ */
+function rowDetails(frame: HTMLElement): void {
+  const title = document.createElement("h2");
+  title.className = "gallery-subtitle";
+  title.textContent = "Row details";
+  const items = ["Paper", "Ink", "Stapler", "Folder", "Pens"];
+  const lines = (id: number): UiRecord[] =>
+    Array.from({ length: 1 + (id % 4) }, (_, k) => ({ id: k + 1, item: items[(id + k) % items.length], qty: 1 + ((id * (k + 3)) % 9), price: (((id + k) * 37) % 90) * 1000 + 5000 }));
+  const db = new UiMemoryAdapter({ orders: orders.slice(0, 12) }, { latency: 200 });
+  const adapter: UiAdapter = {
+    list: (resource, q, opts) => {
+      const order = /^orders\/(\d+)\/lines$/.exec(resource);
+      if (!order) return db.list(resource, q, opts);
+      return new Promise((resolve) => setTimeout(() => resolve({ items: lines(Number(order[1])), total: lines(Number(order[1])).length }), 200));
+    },
+    get: (r, id, o) => db.get(r, id, o),
+    create: (r, d) => db.create(r, d),
+    update: (r, id, d, v) => db.update(r, id, d, v),
+    remove: (r, id, v) => db.remove(r, id, v),
+  };
+  const table = new UiTable();
+  table.data = new UiDataClient(adapter);
+  table.schema = {
+    type: "object",
+    resource: "orders",
+    properties: { code: ordersSchema.properties!["code"], customer: ordersSchema.properties!["customer"], total: ordersSchema.properties!["total"] },
+    "x-ui-table": {
+      pageSize: 5,
+      expand: {
+        type: "table",
+        resource: "orders/{id}/lines",
+        single: true,
+        schema: {
+          properties: {
+            item: { type: "string", title: "Item" },
+            qty: { type: "integer", title: "Qty" },
+            price: { type: "number", title: "Price", widget: "money" },
+          },
+          "x-ui-table": { pageSize: 10 },
+        },
+      },
+    },
+  } as UiSchema;
+  frame.append(title, table);
 }
 
 /**

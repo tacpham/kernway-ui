@@ -273,6 +273,7 @@ by special cases in the framework.
 | Need | Point | Example |
 |---|---|---|
 | A field of its own (numeric keypad, phone input, barcode scan) | `kernway-ui/dom`: `UiFieldElement` + `registerWidget` | below |
+| What an expanded table row shows (a chart, lines with stock levels) | `kernway-ui/dom`: `registerRowRenderer`; schema `"expand": { "type": name }` | components.md 2.6 |
 | Larger touch targets | `--ui-touch-target` token (44px default) | `:root { --ui-touch-target: 3rem; }` |
 | Touch sizing on a panel that reports a fine pointer | `data-ui-input="touch"` on any element | `<html data-ui-input="touch">` |
 | Rows per page that fit the screen | `ui-table` property `pageSize` (over `x-ui-table.pageSize`) | `table.pageSize = Math.floor(free / rowHeight)` |

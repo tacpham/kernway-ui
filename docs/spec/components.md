@@ -235,11 +235,17 @@ Common rules for all three modes:
   - `none`: click does nothing.
 - Clicking the checkbox, the expand button or the `⋯` menu button does **not** trigger `rowClick`.
 - Row expansion (`expand`):
-  - A ▸ button at the start of the row.
-  - The child content is a child `ui-table`, a read-only `ui-form`, or a renderer registered by name.
-  - Child data is loaded only on first expansion (lazy) and then kept in the cache.
+  - A ▸ button at the start of the row's first cell; → on it opens the row, ← closes it.
+  - `expand.type`: `"table"`, a child `ui-table` of `expand.resource` (`{field}` filled from the row,
+    e.g. `orders/{id}/lines`) with the columns of `expand.schema`; `"record"`, the row's values
+    read-only (`ui-descriptions`, `expand.fields` picking them); any other name, a renderer the app
+    registers with `registerRowRenderer(name, (host, row, { data, locale }) => …)` (`kernway-ui/dom`).
+  - The content is made on the first expansion (lazy) and kept by row key: opening the row again,
+    another page drawn or the row scrolled back into view reads nothing.
   - Expand several rows at once or only one row (`expand.single`).
-  - The virtual list measures the real height of expanded rows so the scrollbar does not jump.
+  - Keys, clicks and focus inside the content belong to it, not to the outer grid.
+  - In virtual mode the space below the drawn rows takes up the expanded rows' real height (also
+    when it changes later), so the scroll range and position do not move.
 - Row menu: the `⋯` button at the end of the row opens a `ui-menu` with the `rowActions` (text + optional icon). Right-clicking a row
   opens the same menu. Items are hidden or disabled by role/condition; `danger` items ask for confirmation.
 

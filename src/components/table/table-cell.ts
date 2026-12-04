@@ -37,6 +37,7 @@ export function rowElement(ctx: UiRowContext, row: Record<string, unknown>, inde
   tr.setAttribute("role", "row");
   tr.setAttribute("aria-rowindex", String(rowIndex));
   tr.dataset["index"] = String(index);
+  tr.dataset["key"] = String(row[spec.rowKey ?? "id"]);
   if (current) tr.setAttribute("aria-current", "true");
   if (spec.selection !== "none") tr.setAttribute("aria-selected", String(selected));
   if (ctx.multi) {
@@ -52,6 +53,17 @@ export function rowElement(ctx: UiRowContext, row: Record<string, unknown>, inde
     const td = cell(c.schema.type === "number" || c.schema.type === "integer" ? "ui-table__num" : "");
     td.dataset["label"] = c.title;
     fillCell(td, text, c, row, ci === 0 && spec.rowClick === "open" && spec.detailRoute ? routeFor(spec.detailRoute, row) : null, locale);
+    if (ci === 0 && spec.expand) {
+      // ▸ opens the row's details under it (table-expand.ts); its state is set once drawn.
+      const open = make("button", "ui-button ui-table__expander");
+      open.type = "button";
+      open.dataset["uiAction"] = "expand";
+      open.dataset["uiQuiet"] = "";
+      open.dataset["uiSize"] = "small";
+      open.setAttribute("aria-expanded", "false");
+      open.setAttribute("aria-label", t(locale, "ui.table.expand", { row: ctx.name(row) }));
+      td.prepend(open);
+    }
   });
   if (ctx.actions) {
     const more = make("button", "ui-button ui-table__more");
@@ -137,4 +149,46 @@ export function fillCell(td: HTMLElement, text: string, c: UiResolvedColumn, row
     cut.textContent = text;
     td.append(cut);
   } else td.textContent = text;
+}
+
+// --- the grid's own cells ------------------------------------------------------------------------
+// An expanded row's content (a nested table, a record, an app's renderer) is not part of the grid:
+// its keys, clicks and focus are its own.
+
+/** `node` is inside the content of one of `grid`'s expanded rows (not the row's cell itself). */
+function nested(grid: HTMLTableElement, node: Element): boolean {
+  const td = node.parentElement?.closest(".ui-table__detail > td");
+  return !!td && grid.contains(td);
+}
+
+/** [row, cell] of a cell of `grid` or of the control inside it; null in an expanded row's content. */
+export function gridPosition(grid: HTMLTableElement, node: HTMLElement): [number, number] | null {
+  const cell = node.closest<HTMLTableCellElement>("td, th");
+  const tr = cell?.parentElement as HTMLTableRowElement | null;
+  if (!cell || !tr || tr.closest("table") !== grid || nested(grid, node)) return null;
+  return [tr.rowIndex, cell.cellIndex];
+}
+
+/** The focus target of cell [r, c]: its control when it has one, else the cell (an expanded row: its cell). */
+export function gridAt(grid: HTMLTableElement, r: number, c: number): HTMLElement | null {
+  const rows = grid.rows;
+  const row = rows[Math.max(0, Math.min(r, rows.length - 1))];
+  const cell = row?.cells[Math.max(0, Math.min(c, (row?.cells.length ?? 1) - 1))];
+  if (!cell) return null;
+  return (row!.classList.contains("ui-table__detail") ? null : cell.querySelector<HTMLElement>("a, button, input")) ?? cell;
+}
+
+/** One tab stop for the whole grid: `target` (or the first body cell, after `heads` header rows). */
+export function gridStop(grid: HTMLTableElement, target: HTMLElement | null, heads: number): void {
+  if (target && nested(grid, target)) return;
+  const t = target && gridPosition(grid, target) ? target : gridAt(grid, heads, 0) ?? gridAt(grid, 0, 0);
+  for (const x of grid.querySelectorAll<HTMLElement>("[tabindex='0'], a, button, input, td, th")) {
+    if (nested(grid, x)) continue;
+    if (x.matches("td, th")) x.removeAttribute("tabindex");
+    else x.tabIndex = -1;
+  }
+  if (t) {
+    t.tabIndex = 0;
+    if (document.activeElement && grid.contains(document.activeElement) && document.activeElement !== t && target) t.focus();
+  }
 }
