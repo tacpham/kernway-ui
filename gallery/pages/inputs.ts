@@ -2,6 +2,7 @@
 // browser's), chips (free and from a list), search. The JSON shows what each stores.
 import type { UiSchema } from "../../src/schema/types.ts";
 import { effect } from "../../src/core/signal.ts";
+import "../../src/components/calendar/ui-calendar.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 
 export const inputs: UiSchema = {
@@ -92,4 +93,24 @@ export function render(frame: HTMLElement): void {
   effect(() => {
     out.textContent = JSON.stringify(form.form.value.value, null, 2);
   });
+
+  // ui-calendar: on the page, no popup. The values sit away from today's month, so the pictures
+  // the visual check compares do not change with the day they are taken.
+  const cal = new UiFormElement();
+  cal.registry = { dates: { holidays: (d: string) => ["2027-03-17", "2027-04-02", "2027-04-05"].includes(d) } };
+  cal.schema = {
+    type: "object",
+    properties: {
+      visit: { title: "Visit day", type: "string", format: "date", widget: "calendar", "x-ui-disabledDates": "holidays", "x-ui-options": { weekNumbers: true, min: "2027-03-03" }, description: "Holidays are greyed out; week numbers are ISO." },
+      stay: { title: "Stay", type: "object", widget: "calendar", "x-ui-range": { maxSpanDays: 14 }, "x-ui-disabledDates": "holidays", "x-ui-options": { months: 2 }, description: "Two months; the first day starts the range, the second ends it (at most 14 days)." },
+    },
+  } as UiSchema;
+  cal.value = { visit: "2027-03-10", stay: { from: "2027-03-29", to: "2027-04-02" } };
+  const h = document.createElement("h2");
+  h.className = "gallery-subtitle";
+  h.textContent = "Calendars (ui-calendar)";
+  const out2 = document.createElement("output");
+  out2.className = "gallery-log";
+  cal.addEventListener("ui-change", () => (out2.textContent = JSON.stringify(cal.value)));
+  frame.append(h, cal, out2);
 }

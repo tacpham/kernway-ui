@@ -10,6 +10,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-badge-field": "../components/badge/ui-badge.js",
   "ui-banner": "../components/alert/ui-alert.js",
   "ui-breadcrumb": "../components/breadcrumb/ui-breadcrumb.js",
+  "ui-calendar": "../components/calendar/ui-calendar.js",
   "ui-card": "../components/card/ui-card.js",
   "ui-cascader": "../components/cascader/ui-cascader.js",
   "ui-checkbox": "../components/checkbox/ui-checkbox.js",

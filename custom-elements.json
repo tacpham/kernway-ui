@@ -381,6 +381,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/calendar/ui-calendar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiCalendar",
+          "tagName": "ui-calendar",
+          "customElement": true,
+          "description": "<ui-calendar path=\"/day\">: a calendar on the page (components.md 4), no popup. One date (\"2026-12-02\") for a `date` field; a from/to range for an object field with `x-ui-range`, stored half-open as ui-date-range stores it (range-model.ts): the first day chosen starts it, the range follows the pointer or the keyboard, the second day ends it (either order).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-calendar",
+          "declaration": {
+            "name": "UiCalendar",
+            "module": "dist/components/calendar/ui-calendar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/card/ui-card.js",
       "declarations": [
         {

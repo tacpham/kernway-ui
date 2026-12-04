@@ -428,10 +428,9 @@ declared; everything else calls a function by name.
   - `ui-time-range` (with `"format": "time"`) stores times of one day with no zone:
     `{ "from": "09:00", "to": "17:30" }`. `"overnight": true` lets it run past midnight
     (`22:00` to `06:00`, shown with "next day"); `min` / `max` are times.
-- **Calendar (W1 status):** the first version uses the platform's two date inputs, whose `min`/`max`
-  follow the other end and `maxSpanDays`, so a wrong range cannot be picked. Planned for W2 (with
-  `ui-calendar`): two months side by side; after picking the first date the range is highlighted on
-  hover; the dates can still be typed into the input fields with the keyboard.
+- **Calendar:** `ui-date-range` uses the platform's two date inputs, whose `min`/`max` follow the
+  other end and `maxSpanDays`, so a wrong range cannot be picked, and the dates can be typed. A range
+  chosen on two months side by side, highlighted as the pointer moves, is `ui-calendar` (4.3).
 - **Presets:** computed in the display time zone; the app can add its own presets.
 - **Constraints:**
   - `min`, `max`, `maxSpanDays`.
@@ -445,6 +444,21 @@ declared; everything else calls a function by name.
 - **Time:** minute step (`minuteStep`), 12h/24h per locale, with or without seconds.
 - **Weeks:** start on Monday or Sunday per locale; ISO week numbering.
 - **Shared use:** the same component serves as the `date-range` column filter in `ui-table`.
+
+### 4.3 A calendar on the page (`ui-calendar`, wave W2)
+`widget: "calendar"` shows the months on the page, no popup. On a `date` field it chooses one day; on
+an object field with `x-ui-range` it chooses a range, stored half-open as in 4.2: the first day
+chosen starts it, the range follows the pointer or the keyboard day, the second day ends it (in
+either order); Escape drops a half-chosen range. `x-ui-options`: `months` (1 or 2, side by side
+when there is room), `weekNumbers` (ISO, taken from each row's Thursday), `min`, `max` (a range
+reads `min`, `max`, `maxSpanDays` from `x-ui-range`: past the span from the first day, days are
+disabled). `x-ui-disabledDates` greys its days out. Weeks start on the locale's first day; today is
+`aria-current="date"`.
+
+Each month is a WAI-ARIA grid named by its month, each day a gridcell named by its full date, with
+one tab stop: arrows move a day (Left/Right swap in RTL) or a week, Home/End the week's ends,
+PageUp/PageDown a month (Shift: a year), Enter or Space chooses; the months shown follow the keyboard
+day, and the Previous/Next buttons move them (the month names are announced).
 
 ## 5. Importing data from files (`ui-import`, wave W2)
 Symmetric with `ui-export`:
