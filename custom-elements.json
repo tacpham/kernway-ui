@@ -2081,6 +2081,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/tree/ui-tree-table.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiTreeTable",
+          "tagName": "ui-tree-table",
+          "customElement": true,
+          "description": "<ui-tree-table label=\"Accounts\">: a tree whose nodes have columns (components.md 6), a WAI-ARIA treegrid. Each branch is read when it is first opened, from a tree resource (backend-contract.md 2: `parentId`, `hasChildren`) with the columns' fields; rows are drawn only while in view.",
+          "attributes": [
+            {
+              "name": "check"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "selection"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-tree-table",
+          "declaration": {
+            "name": "UiTreeTable",
+            "module": "dist/components/tree/ui-tree-table.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/truncate/ui-truncate.js",
       "declarations": [
         {

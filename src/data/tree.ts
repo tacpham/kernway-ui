@@ -16,6 +16,8 @@ export interface UiTreeNode {
   /** true: no children; false: has some; null: not known until opened. */
   leaf: boolean | null;
   disabled?: boolean;
+  /** The node's record (`ui-tree-table` columns): what was read, or `row` of a written node. */
+  row?: UiRecord;
 }
 
 /** A node of a tree written in the schema (`x-ui-options.tree`). */
@@ -24,6 +26,7 @@ export interface UiTreeItem {
   label: string;
   children?: UiTreeItem[];
   disabled?: boolean;
+  row?: UiRecord;
 }
 
 export interface UiTreeSpec {
@@ -36,6 +39,8 @@ export interface UiTreeSpec {
   childrenField?: string;
   /** Applied to every level (`{ "$field": … }` already resolved). */
   filter?: UiFilter;
+  /** More fields to read for each node (a tree table's columns). */
+  fields?: string[];
   /** Children read per level, at most (default 500). */
   limit?: number;
   tree?: UiTreeItem[];
@@ -61,7 +66,7 @@ export class UiTreeSource {
 
   #walk(items: readonly UiTreeItem[], parent: UiId | null): void {
     const level = items.map((it) => {
-      const node: UiTreeNode = { id: it.id, label: it.label, parent, leaf: !it.children?.length, ...(it.disabled ? { disabled: true } : {}) };
+      const node: UiTreeNode = { id: it.id, label: it.label, parent, leaf: !it.children?.length, ...(it.disabled ? { disabled: true } : {}), ...(it.row ? { row: it.row } : {}) };
       this.#nodes.set(key(it.id), node);
       if (it.children?.length) this.#walk(it.children, it.id);
       return node;
@@ -96,6 +101,7 @@ export class UiTreeSource {
       label: String(r[s.labelField ?? "label"] ?? r["label"] ?? r["name"] ?? r["id"]),
       parent: p === undefined || p === null || p === "" ? null : (p as UiId),
       leaf: typeof has === "boolean" ? !has : null,
+      row: r,
     };
     // A node read again keeps what its children told about it.
     const old = this.#nodes.get(key(node.id));
@@ -106,7 +112,7 @@ export class UiTreeSource {
 
   #fields(): string[] {
     const s = this.spec;
-    return ["id", s.labelField ?? "label", s.parentField ?? "parentId", s.childrenField ?? "hasChildren"];
+    return [...new Set(["id", s.labelField ?? "label", s.parentField ?? "parentId", s.childrenField ?? "hasChildren", ...(s.fields ?? [])])];
   }
 
   /** The children of `parent` (null: the top), read once. */

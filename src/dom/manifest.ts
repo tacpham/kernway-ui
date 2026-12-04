@@ -67,6 +67,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-transfer": "../components/transfer/ui-transfer.js",
   "ui-tree": "../components/tree/ui-tree.js",
   "ui-tree-select": "../components/tree/ui-tree-select.js",
+  "ui-tree-table": "../components/tree/ui-tree-table.js",
   "ui-truncate": "../components/truncate/ui-truncate.js",
   "ui-url": "../components/text/ui-email.js",
   "ui-virtual-list": "../components/list/ui-virtual-list.js",

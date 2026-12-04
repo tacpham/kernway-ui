@@ -4,6 +4,7 @@ import "../../src/components/tree/ui-tree.ts";
 import "../../src/components/tree/ui-tree-select.ts";
 import "../../src/components/form/ui-form.ts";
 import "../../src/components/cascader/ui-cascader.ts";
+import { UiTreeTable } from "../../src/components/tree/ui-tree-table.ts";
 import type { UiTree } from "../../src/components/tree/ui-tree.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 import { UiDataClient } from "../../src/data/client.ts";
@@ -227,6 +228,56 @@ export const treeTests: [string, () => Promise<void>][] = [
         await until(() => value("area") === 1 && popup2.querySelectorAll("[role=listbox]").length === 2, "a province chosen, its districts open");
       } finally {
         form.remove();
+      }
+    },
+  ],
+  [
+    "ui-tree-table: a treegrid read level by level with its columns, rows drawn in view, keyboard, ticks, activate",
+    async () => {
+      const { calls, db } = places();
+      const tt = new UiTreeTable();
+      tt.setAttribute("label", "Places");
+      tt.setAttribute("selection", "multi");
+      tt.data = new UiDataClient(db);
+      tt.schema = { resource: "places", type: "object", properties: { label: { title: "Place", type: "string" }, group: { title: "Group", type: "string" } } } as UiSchema;
+      document.getElementById("stage")!.append(tt);
+      const grid = tt.querySelector<HTMLElement>("[role=treegrid]")!;
+      const rows = (): HTMLTableRowElement[] => [...grid.querySelectorAll<HTMLTableRowElement>("tbody tr[role=row]")];
+      const active = (): HTMLTableRowElement => document.getElementById(grid.getAttribute("aria-activedescendant")!) as HTMLTableRowElement;
+      const activated: unknown[] = [];
+      tt.addEventListener("ui-activate", (e) => activated.push((e as CustomEvent<{ row: Record<string, unknown> }>).detail.row["label"]));
+      try {
+        await until(() => rows().length === 2, "the top level");
+        if (grid.getAttribute("aria-label") !== "Places" || grid.getAttribute("aria-multiselectable") === null) throw new Error("named, multi");
+        if ([...grid.querySelectorAll("thead th")].map((t) => t.textContent).join() !== "Place,Group") throw new Error("headers");
+        const r0 = rows()[0]!;
+        if (r0.getAttribute("aria-level") !== "1" || r0.getAttribute("aria-expanded") !== "false" || r0.cells[1]!.textContent !== "a") throw new Error(`a row: ${r0.outerHTML}`);
+        if (calls.length !== 1) throw new Error(`one request: ${calls}`);
+        grid.focus();
+        key(grid, "ArrowRight");
+        await until(() => rows().length === 5, "North opened");
+        key(grid, "ArrowDown");
+        key(grid, "ArrowRight");
+        await until(() => grid.getAttribute("aria-rowcount") === "306", `North 1 opened: ${grid.getAttribute("aria-rowcount")}`);
+        if (rows().length > 80) throw new Error(`only rows in view are drawn: ${rows().length}`);
+        key(grid, "End");
+        if (active().cells[0]!.textContent !== "South" || active().getAttribute("aria-rowindex") !== "306") throw new Error(`End: ${active().cells[0]!.textContent}`);
+        key(grid, "Home");
+        key(grid, "ArrowDown");
+        key(grid, "ArrowDown");
+        if (active().getAttribute("aria-level") !== "3") throw new Error("a site");
+        key(grid, "ArrowLeft");
+        if (active().cells[0]!.textContent !== "North 1") throw new Error(`Left goes to the parent: ${active().textContent}`);
+        key(grid, "ArrowLeft");
+        await until(() => grid.getAttribute("aria-rowcount") === "6", "North 1 closed");
+        key(grid, "Home");
+        key(grid, " ");
+        if (JSON.stringify(tt.value) !== "[1]" || rows()[0]!.getAttribute("aria-selected") !== "true") throw new Error(`a branch ticked: ${JSON.stringify(tt.value)}`);
+        key(grid, "Enter");
+        if (activated.join() !== "North") throw new Error(`activated: ${activated}`);
+        if ((calls.length as number) !== 3) throw new Error(`each level read once: ${calls}`);
+      } finally {
+        tt.remove();
       }
     },
   ],

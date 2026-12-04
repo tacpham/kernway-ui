@@ -473,7 +473,7 @@ How `<ui-import>` does it (`schema` with its `resource`, `data` a `UiDataClient`
   Without `startImport` the rows are created one by one, their errors in the same report.
 - Afterwards the resource's tables and selects read it again (`UiDataClient.invalidate`).
 
-## 6. Trees (`ui-tree`, `ui-tree-select`, `ui-cascader`, wave W2)
+## 6. Trees (`ui-tree`, `ui-tree-select`, `ui-cascader`, `ui-tree-table`, wave W2)
 
 Nodes come from a tree written in the schema (`x-ui-options.tree: [{ id, label, children, disabled }]`)
 or from a **tree resource** read level by level (backend-contract.md 2): each record names its parent
@@ -508,6 +508,16 @@ or from a **tree resource** read level by level (backend-contract.md 2): each re
   any level be chosen (Enter or a click on a branch chooses it and opens its level). Each column is
   a listbox named by its level: Up/Down/Home/End and letters move, Right or Enter opens, Left goes
   back, Escape closes.
+- **`ui-tree-table`** is a tree whose nodes have columns, a WAI-ARIA treegrid (rows with
+  `aria-level`, `aria-expanded`, `aria-rowindex`). Its `schema` gives `resource`, the properties and
+  optionally `x-ui-table.columns`; `x-ui-tree` takes the tree options above (`parentField`,
+  `childrenField`, `filter`, `limit`, or `tree` written out with each node's `row`). Each level is read
+  when first opened, with the columns' fields (`fields=`); only the rows in view are drawn. The first
+  column holds the tree (indent, open/close, tick box). `selection="single"` chooses a row,
+  `selection="multi"` ticks whole branches as above; Enter or a double click sends `ui-activate` with
+  the row. One tab stop: Up/Down/PageUp/PageDown/Home/End, Right/Left open, close and move between
+  levels, `*`, Space, letters. It is not shown as cards on a narrow container: it scrolls sideways
+  with the tree column kept in view. (`ui-table` itself stays flat: its size budget is spent.)
 
 ## 7. Cross-cutting behavior
 | Group | Requirement |

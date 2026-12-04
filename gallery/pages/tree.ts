@@ -2,6 +2,8 @@
 // read level by level from an in-memory backend with latency, ticked a whole branch at a time.
 // The request log shows each level asked for once, when opened.
 import "../../src/components/tree/ui-tree.ts";
+import "../../src/components/tree/ui-tree-table.ts";
+import { UiTreeTable } from "../../src/components/tree/ui-tree-table.ts";
 import type { UiTree } from "../../src/components/tree/ui-tree.ts";
 import { UiDataClient } from "../../src/data/client.ts";
 import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
@@ -39,11 +41,14 @@ export function places(): Record<string, unknown>[] {
   let id = 1;
   for (const r of regions) {
     const rid = id++;
-    rows.push({ id: rid, label: `${r} region`, parentId: null, hasChildren: true });
+    rows.push({ id: rid, label: `${r} region`, code: r.slice(0, 2).toUpperCase(), kind: "region", budget: null, parentId: null, hasChildren: true });
     for (let a = 1; a <= 12; a++) {
       const aid = id++;
-      rows.push({ id: aid, label: `${r} area ${a}`, parentId: rid, hasChildren: true });
-      for (let s = 1; s <= 40; s++) rows.push({ id: id++, label: `${r} ${a}-${String(s).padStart(2, "0")} site`, parentId: aid, hasChildren: false });
+      rows.push({ id: aid, label: `${r} area ${a}`, code: `${r.slice(0, 2).toUpperCase()}-${a}`, kind: "area", budget: null, parentId: rid, hasChildren: true });
+      for (let s = 1; s <= 40; s++) {
+        const site = `${String(s).padStart(2, "0")}`;
+        rows.push({ id: id++, label: `${r} ${a}-${site} site`, code: `${r.slice(0, 2).toUpperCase()}-${a}-${site}`, kind: "site", budget: 1000 * ((id * 37) % 90 + 10), parentId: aid, hasChildren: false });
+      }
     }
   }
   return rows;
@@ -124,4 +129,28 @@ export function render(frame: HTMLElement): void {
   out.className = "gallery-log";
   form.addEventListener("ui-change", () => (out.textContent = JSON.stringify(form.value)));
   frame.append(h, form, out);
+
+  // A tree with columns: the same places, each level read when first opened.
+  const h2 = document.createElement("h2");
+  h2.className = "gallery-subtitle";
+  h2.textContent = "A tree with columns (ui-tree-table)";
+  const tt = new UiTreeTable();
+  tt.setAttribute("label", "Places");
+  tt.setAttribute("selection", "multi");
+  tt.data = new UiDataClient(db);
+  tt.schema = {
+    resource: "places",
+    type: "object",
+    properties: {
+      label: { title: "Place", type: "string" },
+      code: { title: "Code", type: "string" },
+      kind: { title: "Kind", type: "string", "x-ui-options": { labels: { region: "Region", area: "Area", site: "Site" } } },
+      budget: { title: "Budget", type: "number", widget: "money" },
+    },
+  } as UiSchema;
+  const out2 = document.createElement("output");
+  out2.className = "gallery-log";
+  tt.addEventListener("ui-change", () => (out2.textContent = `value: ${JSON.stringify(tt.value)}`));
+  tt.addEventListener("ui-activate", (e) => (out2.textContent = `activated: ${JSON.stringify((e as CustomEvent<{ id: unknown }>).detail.id)}`));
+  frame.append(h2, tt, out2);
 }
