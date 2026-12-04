@@ -19,5 +19,7 @@
     --ui-touch-target: 2.75rem;
     --ui-measure-field: 20rem; --ui-measure-text: 40rem; --ui-measure-cell: 16rem;
     --ui-table-virtual-height: 32rem;
+    /* QR codes and barcodes stay dark on light in every theme: scanners read them that way. */
+    --ui-code-ink: #000; --ui-code-paper: #fff;
   }
 }

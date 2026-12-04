@@ -357,6 +357,46 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/barcode/ui-barcode.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiBarcode",
+          "tagName": "ui-barcode",
+          "customElement": true,
+          "description": "<ui-barcode> (components.md 8.4): a linear barcode of `value`, drawn as SVG, dark on light in every theme, with its quiet zones and the text under the bars. <ui-barcode value=\"ORD-0042\" format=\"code128\"></ui-barcode> <ui-barcode value=\"400638133393\" format=\"ean13\"></ui-barcode> - `format`: `code128` (any printable ASCII, the default) or `ean13` (12 digits get their check digit; 13 are checked). A value the format cannot take says why instead. - `hide-text` leaves out the text under the bars. It is an image named by `label` (default \"Barcode: <value>\"). `svg` gives the drawing as text. Height: `--ui-barcode-height`.",
+          "attributes": [
+            {
+              "name": "format"
+            },
+            {
+              "name": "hide-text"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "value"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-barcode",
+          "declaration": {
+            "name": "UiBarcode",
+            "module": "dist/components/barcode/ui-barcode.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/breadcrumb/ui-breadcrumb.js",
       "declarations": [
         {
@@ -2714,6 +2754,43 @@
           "declaration": {
             "name": "UiProgress",
             "module": "dist/components/progress/ui-progress.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/qrcode/ui-qrcode.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiQrcode",
+          "tagName": "ui-qrcode",
+          "customElement": true,
+          "description": "<ui-qrcode> (components.md 8.4): a QR code of `value`, drawn as SVG, dark on light in every theme (scanners read it that way), with the quiet zone around it. <ui-qrcode value=\"https://example.com/orders/42\" level=\"M\" label=\"Order 42\"></ui-qrcode> - `level`: error correction, L (7%), M (15%, the default), Q (25%) or H (30%: a logo may cover part). - It is an image named by `label` (default \"QR code: <value>\"); too long a value says so instead. - `svg` gives the drawing as text (to download or print). Size: `--ui-qrcode-size`.",
+          "attributes": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "level"
+            },
+            {
+              "name": "value"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-qrcode",
+          "declaration": {
+            "name": "UiQrcode",
+            "module": "dist/components/qrcode/ui-qrcode.js"
           }
         }
       ]

@@ -9,6 +9,8 @@ import "../../src/components/result/ui-result.ts";
 import "../../src/components/card/ui-card.ts";
 import "../../src/components/avatar/ui-avatar.ts";
 import "../../src/components/image-view/ui-image-view.ts";
+import "../../src/components/qrcode/ui-qrcode.ts";
+import "../../src/components/barcode/ui-barcode.ts";
 import { UiTimeline } from "../../src/components/timeline/ui-timeline.ts";
 import { UiDiff } from "../../src/components/diff/ui-diff.ts";
 import { UiGallery } from "../../src/components/image-view/ui-gallery.ts";
@@ -172,6 +174,14 @@ export function render(frame: HTMLElement): void {
   diff.previous = { code: "ORD-0042", customer: "Cara Park", total: 1249000, paid: false, note: "Deliver to the back door before noon." };
   diff.current = { code: "ORD-0042", customer: "Cara Park", total: 1299000, paid: true, note: "Deliver to the front door before 10 am.", status: "paid" };
   frame.append(changes, diff);
+  section(
+    frame,
+    "QR codes and barcodes",
+    `<ui-qrcode value="https://example.com/orders/ORD-0042" label="Link to order ORD-0042"></ui-qrcode>
+     <ui-qrcode value="Order ORD-0042, 3 items, paid" level="H" style="--ui-qrcode-size: 7rem"></ui-qrcode>
+     <ui-barcode value="ORD-0042"></ui-barcode>
+     <ui-barcode value="400638133393" format="ean13"></ui-barcode>`,
+  );
 }
 
 const PICTURES: [string, number][] = [["Front door", 12], ["Counter", 48], ["Shelves", 140], ["Store room", 210], ["Garden", 100]];

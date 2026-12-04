@@ -87,7 +87,7 @@ are part of 1.0.
 | `ui-badge`, `ui-tag`, `ui-truncate`, `ui-tooltip` | Labels; "…" truncation showing the full text on hover/focus | W1 |
 | `ui-image-view`, `ui-gallery` | Zoomed image view, image carousel | W2 |
 | `ui-progress` | Progress bar/ring | W1 |
-| `ui-qrcode`, `ui-barcode` | Generate QR codes, barcodes (Code128, EAN-13) | W3 |
+| `ui-qrcode`, `ui-barcode` | Generate QR codes, barcodes (Code128, EAN-13) (section 8.4) | W3 |
 | `ui-empty`, `ui-result` | Empty state; result page (success, error, 403, 404) | W1 |
 
 ### 1.6 Charts (hand-written SVG)
@@ -733,6 +733,23 @@ End anywhere in it. The slides scroll and snap, so a swipe works on touch, with 
 person asks for less. A slide opens the viewer there; closing it comes back to the picture last
 seen. `ratio` sets the slides' shape; `ui-change` gives `{ index }`; `thumb` is shown in the slides
 and the thumbnails, `src` in the viewer.
+
+### 8.4 Codes to scan (`ui-qrcode`, `ui-barcode`, wave W3)
+```html
+<ui-qrcode value="https://example.com/orders/42" level="M" label="Order 42"></ui-qrcode>
+<ui-barcode value="ORD-0042"></ui-barcode>
+<ui-barcode value="400638133393" format="ean13"></ui-barcode>
+```
+- Drawn as SVG by the framework's own encoders (no library): QR codes in byte mode (UTF-8), the
+  smallest version (1–40) that holds the text, error correction `level` L, M (default), Q or H, the
+  mask that scores best; Code 128 (printable ASCII, runs of digits packed in code set C) and EAN-13
+  (12 digits get their check digit, 13 are checked).
+- Dark on light paper in every theme (`--ui-code-ink`, `--ui-code-paper`), quiet zones included:
+  scanners read them that way. Size: `--ui-qrcode-size`, `--ui-barcode-width`, `--ui-barcode-height`.
+- Each is an image named by `label` (default "QR code: …", "Barcode: …"); the barcode shows its
+  text under the bars unless `hide-text`. A value that does not fit says why instead of drawing.
+- `svg` gives the drawing as text, to download or print.
+- The browser tests read every drawing back with the browser's own detector when it has one.
 
 ## 9. Shaped and picked inputs (wave W2)
 

@@ -1,0 +1,8 @@
+/* ui-qrcode: a square, dark modules on light paper whatever the theme. */
+@layer ui.components {
+  ui-qrcode { display: inline-block; inline-size: var(--ui-qrcode-size, 10rem); max-inline-size: 100%; vertical-align: middle; }
+  ui-qrcode svg { display: block; inline-size: 100%; block-size: auto; }
+  .ui-qrcode__paper { fill: var(--ui-code-paper); }
+  .ui-qrcode__ink { fill: var(--ui-code-ink); }
+  .ui-qrcode__error { margin: 0; color: var(--ui-color-danger); }
+}

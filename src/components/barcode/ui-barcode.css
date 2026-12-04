@@ -1,0 +1,9 @@
+/* ui-barcode: bars dark on light paper whatever the theme, as wide as its box, its own height. */
+@layer ui.components {
+  ui-barcode { display: inline-block; inline-size: var(--ui-barcode-width, 16rem); max-inline-size: 100%; vertical-align: middle; }
+  ui-barcode svg { display: block; inline-size: 100%; block-size: var(--ui-barcode-height, 5rem); }
+  .ui-barcode__paper { fill: var(--ui-code-paper); }
+  .ui-barcode__ink { fill: var(--ui-code-ink); }
+  .ui-barcode__text { fill: var(--ui-code-ink); font-family: var(--ui-font-family-mono); }
+  .ui-barcode__error { margin: 0; color: var(--ui-color-danger); }
+}

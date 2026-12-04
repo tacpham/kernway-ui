@@ -27,6 +27,7 @@ import { tableWhereTests } from "./table-where.ts";
 import { tableEditTests } from "./table-edit.ts";
 import { tableGroupTests } from "./table-group.ts";
 import { pivotTests } from "./pivot.ts";
+import { codeTests } from "./codes.ts";
 import { tableSelectionTests } from "./table-selection.ts";
 import { tableTotalsTests } from "./table-totals.ts";
 import { tableSizeTests } from "./table-size.ts";
@@ -34,7 +35,7 @@ import { tableVirtualTests } from "./table-virtual.ts";
 import { touchTests } from "./touch.ts";
 
 type Case = [name: string, fn: () => Promise<void>];
-const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests, ...tableColumnTests, ...tableExpandTests, ...tableTotalsTests, ...tableSelectionTests, ...tableExportJobTests, ...tablePrintTests, ...importTests, ...treeTests, ...transferTests, ...calendarTests, ...fileTests, ...imageViewTests, ...shapedTests, ...pickedTests, ...layoutExtraTests, ...playgroundTests, ...chartTests, ...recurrenceTests, ...schedulerTests, ...kanbanTests, ...richTextTests, ...tableWhereTests, ...tableEditTests, ...tableGroupTests, ...pivotTests];
+const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests, ...tableColumnTests, ...tableExpandTests, ...tableTotalsTests, ...tableSelectionTests, ...tableExportJobTests, ...tablePrintTests, ...importTests, ...treeTests, ...transferTests, ...calendarTests, ...fileTests, ...imageViewTests, ...shapedTests, ...pickedTests, ...layoutExtraTests, ...playgroundTests, ...chartTests, ...recurrenceTests, ...schedulerTests, ...kanbanTests, ...richTextTests, ...tableWhereTests, ...tableEditTests, ...tableGroupTests, ...pivotTests, ...codeTests];
 
 const results = document.getElementById("results") as HTMLElement;
 const summary = document.getElementById("summary") as HTMLElement;
