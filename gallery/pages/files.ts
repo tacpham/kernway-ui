@@ -3,6 +3,7 @@
 // waits, asks the server what it holds, and the log shows only the missing chunks sent again.
 import "../../src/components/file/ui-file.ts";
 import "../../src/components/image/ui-image.ts";
+import "../../src/components/camera/ui-camera.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 import { UiDataClient } from "../../src/data/client.ts";
 import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
@@ -58,4 +59,22 @@ export function render(frame: HTMLElement): void {
   form.addEventListener("ui-change", show);
   show();
   frame.append(h, drop, form, out, log);
+
+  // The camera asks for access only when "Start camera" is pressed.
+  const h2 = document.createElement("h2");
+  h2.className = "gallery-subtitle";
+  h2.textContent = "Camera (ui-camera): a photo, a code";
+  const photo = document.createElement("ui-camera");
+  photo.id = "gallery-camera-photo";
+  photo.setAttribute("mode", "photo");
+  const scan = document.createElement("ui-camera");
+  scan.id = "gallery-camera-scan";
+  scan.setAttribute("mode", "scan");
+  scan.setAttribute("formats", "qr_code,ean_13,code_128");
+  const said = document.createElement("output");
+  said.className = "gallery-log";
+  said.textContent = "ui-capture and ui-scan show here.";
+  photo.addEventListener("ui-capture", (e) => (said.textContent = `ui-capture: ${(e as CustomEvent<{ blob: Blob }>).detail.blob.size} bytes of JPEG`));
+  scan.addEventListener("ui-scan", (e) => (said.textContent = `ui-scan: ${JSON.stringify((e as CustomEvent).detail)}`));
+  frame.append(h2, photo, scan, said);
 }

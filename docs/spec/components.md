@@ -67,7 +67,7 @@ are part of 1.0.
 | `ui-image` | Image upload, preview, crop, rotate, downscale before sending | W2 |
 | `ui-avatar` | Profile picture, initials when there is no image | W1 |
 | `ui-signature` | Handwritten signature, export PNG/SVG (section 8.5) | W3 |
-| `ui-camera` | Take a photo/scan a code from the camera | W3 |
+| `ui-camera` | Take a photo/scan a code from the camera (section 8.6) | W3 |
 | `ui-rich-text` | Rich text editing: bold/italic, lists, tables, links, images, clean paste from Word | W3 |
 | `ui-markdown` | Markdown editing + preview | W3 |
 | `ui-code` | Code field with syntax highlighting, line numbers | W3 |
@@ -765,6 +765,23 @@ and the thumbnails, `src` in the viewer.
   drawing and typing.
 - The field is a group named by its label; the pad says "Signed" or how to sign. `svg` gives the
   drawing as text, `png(scale)` a PNG blob.
+
+### 8.6 Camera (`ui-camera`, wave W3)
+```html
+<ui-camera mode="photo" facing="user" quality="0.9"></ui-camera>             <!-- ui-capture { blob, type } -->
+<ui-camera mode="scan" formats="qr_code,ean_13,code_128"></ui-camera>        <!-- ui-scan { value, format } -->
+```
+- Nothing is asked of the browser until "Start camera" is pressed, so the permission prompt follows
+  a person's own action. The camera stops with "Stop camera", when the element leaves the page and
+  when the tab is hidden. "Switch camera" flips between front and back (`facing`).
+- Photo: "Take photo" keeps the frame as a JPEG, shows it (with a text alternative) and "Retake".
+  The app sends the blob where it wants, for example through the upload adapter of section 8.1.
+- Scan: the browser's own BarcodeDetector reads the picture a few times a second; a code is said in
+  the status line and sent once (the same code again after 2 s). Where there is no detector or no
+  camera, "Type the code" sends a typed code the same way (`format: "manual"`).
+- Refused access, no camera, an insecure page and other failures are said in words.
+- `stream`: a MediaStream to show instead of asking for the camera (an app's own, a test's); the
+  element never stops a stream it was given.
 
 ## 9. Shaped and picked inputs (wave W2)
 

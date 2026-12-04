@@ -455,6 +455,37 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/camera/ui-camera.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiCamera",
+          "tagName": "ui-camera",
+          "customElement": true,
+          "description": "<ui-camera> (components.md 8.6): the device camera, to take a photo or to scan a code. <ui-camera mode=\"photo\" facing=\"environment\"></ui-camera> → ui-capture { blob, type } <ui-camera mode=\"scan\" formats=\"qr_code,ean_13,code_128\"></ui-camera> → ui-scan { value, format } - Nothing is asked of the browser until \"Start camera\" is pressed (the permission prompt follows a person's own action). The camera stops with \"Stop\", when the element leaves the page or the tab is hidden. - \"Switch camera\" flips between the front and back camera (`facing`: user | environment). - Photo: \"Take photo\" keeps the frame (JPEG, `quality`), shows it with \"Retake\". - Scan: the browser's own BarcodeDetector reads the picture a few times a second; a code is announced and sent once (the same one again after 2 s). Where there is no detector, or no camera, \"Type the code\" lets the code be entered by hand and is sent the same way. - Refusals and failures are said in words (access refused, no camera, not a secure page). - `stream`: a MediaStream to use instead of asking for the camera (an app's own, or a test's).",
+          "attributes": [
+            {
+              "name": "lang"
+            },
+            {
+              "name": "mode"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-camera",
+          "declaration": {
+            "name": "UiCamera",
+            "module": "dist/components/camera/ui-camera.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/card/ui-card.js",
       "declarations": [
         {

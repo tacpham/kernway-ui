@@ -1,0 +1,17 @@
+/* ui-camera: the picture as wide as its box (4:3 until the camera says otherwise), tools under it. */
+@layer ui.components {
+  ui-camera { display: grid; gap: var(--ui-space-2); max-inline-size: var(--ui-measure-text); container-type: inline-size; }
+  .ui-camera__view:has(> :not([hidden])) {
+    display: grid; border-radius: var(--ui-radius-control); overflow: hidden; background: var(--ui-surface-sunken);
+    border: var(--ui-border-width) solid var(--ui-border);
+  }
+  .ui-camera__view > * { grid-area: 1 / 1; inline-size: 100%; block-size: auto; max-block-size: 70vh; object-fit: contain; aspect-ratio: 4 / 3; }
+  .ui-camera__view > [hidden] { display: none; }
+  .ui-camera__tools { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+  .ui-camera__tools > [hidden], .ui-camera__manual[hidden] { display: none; }
+  .ui-camera__status { margin: 0; color: var(--ui-text-muted); }
+  .ui-camera__status:empty { display: none; }
+  .ui-camera__manual { display: flex; flex-wrap: wrap; align-items: end; gap: var(--ui-space-2); }
+  .ui-camera__manual label { flex-basis: 100%; }
+  .ui-camera__manual .ui-control { flex: 1 1 10rem; min-inline-size: 0; inline-size: auto; }
+}

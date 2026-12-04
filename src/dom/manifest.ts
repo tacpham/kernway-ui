@@ -12,6 +12,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-barcode": "../components/barcode/ui-barcode.js",
   "ui-breadcrumb": "../components/breadcrumb/ui-breadcrumb.js",
   "ui-calendar": "../components/calendar/ui-calendar.js",
+  "ui-camera": "../components/camera/ui-camera.js",
   "ui-card": "../components/card/ui-card.js",
   "ui-cascader": "../components/cascader/ui-cascader.js",
   "ui-chart-area": "../components/chart/ui-chart-line.js",
