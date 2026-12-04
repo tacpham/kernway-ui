@@ -105,7 +105,7 @@ and can export PNG/SVG.
 |---|---|---|
 | `ui-scheduler` | Event calendar in month/week/day/list views, drag to create/move/resize events, recurring events | W3 |
 | `ui-resource-timeline` | Calendar by resource (people, rooms, machines) on a time axis | W3 |
-| `ui-gantt` | Gantt: tasks, dependencies, drag to reschedule | W4 |
+| `ui-gantt` | Gantt: tasks, dependencies, drag to reschedule (section 15) | W4 |
 | `ui-kanban` | Column board with drag-and-drop cards, WIP limits, incremental loading per column | W3 |
 
 ### 1.8 Navigation and layout
@@ -128,7 +128,7 @@ and can export PNG/SVG.
 | `ui-toast` (with an Undo button), `ui-alert`, `ui-banner` | W1 |
 | `ui-spinner`, `ui-skeleton`, `ui-loading-overlay` | W1 |
 | `ui-offline` (the connection lost / back, changes waiting; section 7.2) | W3 |
-| `ui-tour` (step-by-step on-screen guide) | W4 |
+| `ui-tour` (step-by-step on-screen guide; section 16) | W4 |
 
 ### 1.10 Tools
 | Tool | Purpose | Wave |
@@ -1271,3 +1271,47 @@ diff.setAttribute("only-changed", "");
 - `diff.ts` is DOM-free (`diffRecords`, `diffText`); the property names are `previous`/`current`
   because `before`/`after` are DOM methods already. Used for history, audit, and a 409 on save
   (backend-contract): the form shows "your version / latest version" with it.
+
+## 15. Plans over time (`ui-gantt`, wave W4)
+```html
+<ui-gantt resource="tasks" scale="week" editable label="Shop refit"></ui-gantt>
+```
+- Tasks are read through the data client (`limit=2000`), or set by hand as `tasks`. Record fields:
+  `name`, `start`, `end` (days; `end` is the last day), `progress` (0–100), `dependsOn` (ids),
+  `parent`, `milestone`; other names through `fields` (JSON). DOM-free parts in `gantt-model.ts`.
+- The outline: children under their parent; a parent is a summary bar spanning its children, with
+  their progress weighted by length; it folds them (a button with `aria-expanded`). A milestone is a
+  diamond on its day.
+- Links are finish-to-start, drawn from the end of a task to the start of the one after it. A task
+  that starts before what it waits for has ended is marked (dashed, in the danger colour) and its
+  label says so; the app decides what to do about it.
+- Scales: day, week, month (`scale`, or the buttons), with a two-line header (months over days,
+  months over weeks, years over months); a line marks today (`today` sets it, for a plan seen from
+  another day); Today scrolls there. The names stay in place while the time scrolls; in a box under
+  36rem only the names show.
+- Keyboard: every bar is a button in one tab stop; Up/Down go from task to task, Home/End to the
+  first and the last; Enter fires `ui-task-open` { task, record }. Its label says the name, dates,
+  length, progress, the tasks it waits for and any conflict.
+- `editable`: drag a bar to move it, its end edge to change its end; Alt + Left/Right move a task a
+  day (a week in the month scale), Alt + Shift + Left/Right move its end; Escape drops a drag.
+  Summaries are not moved by hand. Each change fires `ui-task-change` { task, record, start, end }
+  (cancel it to handle it), then shows at once, is read out, and is saved with a patch of `start` and
+  `end`, one save after another per task; a failed save reads the tasks again and says so.
+- Right-to-left: time runs from the right, links and keys follow it.
+
+## 16. Guided tours (`ui-tour`, wave W4)
+```js
+tour.steps = [{ target: "#new-order", title: "New orders", text: "Start an order here." }, { title: "Done", text: "…" }];
+tour.start();
+```
+- One step at a time: the step's target is lit (the rest of the page dimmed, clicks still go
+  through) and scrolled into view (instantly with reduced motion); the card sits beside it, or in
+  the middle of the window when the step has no target. A target not on the page is skipped, both
+  ways.
+- The card is a non-modal dialog named by the step title and described by its text: "Step 2 of 5"
+  (after the tour's `label`), Back, Next, Done on the last step, Skip. Focus goes to the title and
+  back to where it was when the tour ends; Escape ends it.
+- `start(index)`, `next()`, `back()`, `end()`, `index`; events `ui-tour-step` { index, step },
+  `ui-tour-end` { completed, index }.
+- `storage-key` remembers the tour as seen (finished or skipped); `autostart` starts it on connect
+  only for people who have not seen it (`seen`).

@@ -19,9 +19,10 @@ import * as playground from "./pages/playground.ts";
 import * as charts from "./pages/charts.ts";
 import * as scheduler from "./pages/scheduler.ts";
 import * as kanban from "./pages/kanban.ts";
+import * as gantt from "./pages/gantt.ts";
 
 interface Page { render(frame: HTMLElement): void | Promise<void> }
-const pages: Record<string, Page> = { overview, form, inputs, select, tree, table, import: importPage, files, display, feedback, navigation, shell, page: pageTemplates, playground, charts, scheduler, kanban };
+const pages: Record<string, Page> = { overview, form, inputs, select, tree, table, import: importPage, files, display, feedback, navigation, shell, page: pageTemplates, playground, charts, scheduler, kanban, gantt };
 
 const params = new URLSearchParams(location.search);
 if (params.has("check")) watchErrors();

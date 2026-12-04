@@ -49,5 +49,8 @@
   },
   {
     "component": "kanban"
+  },
+  {
+    "component": "gantt"
   }
 ]

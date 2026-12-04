@@ -1784,6 +1784,52 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/gantt/ui-gantt.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiGantt",
+          "tagName": "ui-gantt",
+          "customElement": true,
+          "description": "<ui-gantt resource=\"tasks\" scale=\"week\" editable label=\"Launch plan\"> (components.md 14): tasks as bars on a time axis, with their outline and finish-to-start links. - Tasks come from `resource`, read through the data client (`data`, else the one an ancestor provides), or from `tasks` set by hand. Record field names: `fields` (JSON, gantt-model's `UiTaskFields`; default name, start, end, progress, dependsOn, parent, milestone). Dates are days; `end` is the last day. - The outline: a parent's bar spans its children (a summary, not edited by hand) and folds them; a milestone is a diamond. Links run from the end of a task to the start of the one after it; a task starting before what it waits for has ended is marked and says so. - Scales: day, week, month (buttons, or `scale`); Today scrolls to today (`today`, a date, sets the day the plan is seen from; default the real one). The task names stay in place while the time scrolls across; on a narrow box only the names show. - Each bar is a button: its label says the name, the dates, the progress and the links. Up/Down go from task to task, Home/End to the first and last; Enter fires `ui-task-open` { task, record }. - With `editable`: drag a bar to move it, its end to change its length; from the keyboard, Alt + Left/Right move a task a day (a week in the month scale), Alt + Shift + Left/Right its end. Every change fires `ui-task-change` { task, record, start, end } first (cancel it to handle it); otherwise the bar moves at once, it is read out, and the dates are saved through the client; a save that fails reads the tasks again and says so.",
+          "attributes": [
+            {
+              "name": "editable"
+            },
+            {
+              "name": "fields"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "resource"
+            },
+            {
+              "name": "scale"
+            },
+            {
+              "name": "today"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-gantt",
+          "declaration": {
+            "name": "UiGantt",
+            "module": "dist/components/gantt/ui-gantt.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/chart/ui-gauge.js",
       "declarations": [
         {
@@ -3869,6 +3915,37 @@
           "declaration": {
             "name": "UiTooltip",
             "module": "dist/components/tooltip/ui-tooltip.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/tour/ui-tour.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiTour",
+          "tagName": "ui-tour",
+          "customElement": true,
+          "description": "<ui-tour label=\"Getting started\" storage-key=\"orders-tour\" autostart> (components.md 16): a guide through a screen, one step at a time. Each step points at a part of the page: tour.steps = [{ target: \"#new-order\", title: \"New orders\", text: \"Start an order here.\" }, …]; - The part is lit (the rest of the page dimmed) and scrolled into view; the step's card sits next to it (in the middle of the window for a step with no `target`). A target not on the page is skipped. - The card is a non-modal dialog named by the step's title and described by its text, with \"Step 2 of 5\", Back, Next (Done on the last) and Skip; focus moves to it and goes back where it was when the tour ends; Escape ends it. The page stays usable. - `start(index)`, `end()`, `next()`, `back()`; events `ui-tour-step` { index, step } and `ui-tour-end` { completed, index }. - `storage-key`: the tour is remembered as seen (localStorage) once finished or skipped; `autostart` then starts it on connect only for people who have not seen it.",
+          "attributes": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-tour",
+          "declaration": {
+            "name": "UiTour",
+            "module": "dist/components/tour/ui-tour.js"
           }
         }
       ]

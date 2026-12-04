@@ -7,6 +7,8 @@ import "../../src/components/popover/ui-popover.ts";
 import type { UiDialog } from "../../src/components/dialog/ui-dialog.ts";
 import { uiToast } from "../../src/components/toast/ui-toast.ts";
 import "../../src/components/offline/ui-offline.ts";
+import "../../src/components/tour/ui-tour.ts";
+import type { UiTour } from "../../src/components/tour/ui-tour.ts";
 import "../../src/components/table/ui-table.ts";
 import type { UiTable } from "../../src/components/table/ui-table.ts";
 import { UiDataClient } from "../../src/data/client.ts";
@@ -103,6 +105,29 @@ export function render(frame: HTMLElement): void {
   });
   frame.append(log);
   live(frame);
+  tour(frame);
+}
+
+/** A tour of this page: three parts of it, then a closing step with no target. */
+function tour(frame: HTMLElement): void {
+  const h = document.createElement("h2");
+  h.className = "gallery-subtitle";
+  h.textContent = "Tour (ui-tour)";
+  const guide = document.createElement("ui-tour") as UiTour;
+  guide.setAttribute("label", "Feedback page");
+  guide.steps = [
+    { target: "#gallery-tour-start", title: "Start here", text: "This button starts the tour again at any time." },
+    { target: "#gallery-frame h2", title: "Dialogs and drawers", text: "Each part of the page shows one family of components." },
+    { target: "ui-offline", title: "Connection", text: "This bar appears when the connection drops and says how many changes wait." },
+    { title: "That is all", text: "Escape or Skip ends a tour at any step." },
+  ];
+  const start = document.createElement("button");
+  start.type = "button";
+  start.id = "gallery-tour-start";
+  start.className = "ui-button";
+  start.textContent = "Take the tour";
+  start.addEventListener("click", () => guide.start());
+  frame.append(h, start, guide);
 }
 
 /** Offline and real time, simulated: a connection of the page's own, and "someone else" writing. */
