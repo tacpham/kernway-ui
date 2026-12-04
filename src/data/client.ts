@@ -7,6 +7,8 @@
  * - Labels of chosen ids are asked for in one batch (`filter[id][in]=5,9`), whatever asks for them.
  * - `patch` with `optimistic` shows a change in every cached read before the server answers, and
  *   takes it back if the server says no.
+ * - The caches are bounded: past `maxReads` reads (200) and `maxLabels` labels (10,000) the least
+ *   recently used go, so scrolling through a million rows does not keep them all.
  */
 import { signal, type UiSignal, type UiReadonlySignal } from "../core/signal.ts";
 import type { UiAdapter, UiId, UiListQuery, UiPage, UiRecord } from "./types.ts";
@@ -36,15 +38,36 @@ export interface UiOptionsQuery {
 
 const labelOf = (r: UiRecord, field?: string): string => String(r[field ?? "label"] ?? r["label"] ?? r["name"] ?? r["id"]);
 
+export interface UiDataClientOptions {
+  /** Cached list reads kept (default 200); ones still loading are never dropped. */
+  maxReads?: number;
+  /** Cached labels of ids kept (default 10,000). */
+  maxLabels?: number;
+}
+
 export class UiDataClient {
   readonly adapter: UiAdapter;
+  readonly #maxReads: number;
+  readonly #maxLabels: number;
   readonly #reads = new Map<string, Entry>();
   readonly #labels = new Map<string, string>();
   readonly #revisions = new Map<string, UiSignal<number>>();
   #batch = new Map<string, { ids: Set<string>; field: string | undefined; done: Promise<void> | null }>();
 
-  constructor(adapter: UiAdapter) {
+  constructor(adapter: UiAdapter, opts: UiDataClientOptions = {}) {
     this.adapter = adapter;
+    this.#maxReads = opts.maxReads ?? 200;
+    this.#maxLabels = opts.maxLabels ?? 10_000;
+  }
+
+  /** Keeps a label, dropping the least recently used past the bound. */
+  #label(key: string, label: string): void {
+    this.#labels.delete(key);
+    this.#labels.set(key, label);
+    for (const k of this.#labels.keys()) {
+      if (this.#labels.size <= this.#maxLabels) break;
+      this.#labels.delete(k);
+    }
   }
 
   /** Grows each time `resource` is written through this client. */
@@ -65,7 +88,7 @@ export class UiDataClient {
         (page) => {
           entry.settled = true;
           entry.page = page;
-          for (const r of page.items) if (r["id"] !== undefined) this.#labels.set(`${resource}:${String(r["id"])}`, labelOf(r));
+          for (const r of page.items) if (r["id"] !== undefined) this.#label(`${resource}:${String(r["id"])}`, labelOf(r));
           return page;
         },
         (err: unknown) => {
@@ -75,6 +98,14 @@ export class UiDataClient {
         },
       );
       this.#reads.set(key, (e = entry));
+      for (const [k, old] of this.#reads) {
+        if (this.#reads.size <= this.#maxReads) break;
+        if (old.settled) this.#reads.delete(k);
+      }
+    } else {
+      // Just used: the last to go.
+      this.#reads.delete(key);
+      this.#reads.set(key, e);
     }
     const entry = e;
     if (!opts.signal) return entry.promise;
@@ -114,7 +145,7 @@ export class UiDataClient {
     const page = await this.list(resource, query, q.signal ? { signal: q.signal } : {});
     return page.items.map((r) => {
       const option = { id: r["id"] as UiId, label: labelOf(r, field) };
-      this.#labels.set(`${resource}:${String(option.id)}`, option.label);
+      this.#label(`${resource}:${String(option.id)}`, option.label);
       return option;
     });
   }
@@ -133,7 +164,7 @@ export class UiDataClient {
       if (!batch) return;
       const field = batch.field ?? "label";
       const page = await this.adapter.list(resource, { filter: { id: { in: [...batch.ids] } }, fields: ["id", field], limit: batch.ids.size });
-      for (const r of page.items) this.#labels.set(`${resource}:${String(r["id"])}`, labelOf(r, field));
+      for (const r of page.items) this.#label(`${resource}:${String(r["id"])}`, labelOf(r, field));
     });
     await b.done;
     return this.#labels.get(key) ?? String(id);

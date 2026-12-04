@@ -160,3 +160,25 @@ test("client: an optimistic patch shows at once, and comes back when the server 
   assert.equal((await client.list("people")).items.find((r) => r["id"] === 3)?.["name"], "Carl B", "the old row is back");
   assert.equal(rev.value, 4, "grown once for the change and once for taking it back");
 });
+
+test("client: bounded caches drop the least recently used reads and labels", async () => {
+  let requests = 0;
+  const db = new UiMemoryAdapter({ people }, { onRequest: () => requests++ });
+  const client = new UiDataClient(db, { maxReads: 2, maxLabels: 2 });
+  await client.list("people", { page: 1 });
+  await client.list("people", { page: 2 });
+  await client.list("people", { page: 1 }); // page 1 used last
+  await client.list("people", { page: 3 }); // page 2 goes
+  assert.equal(requests, 3);
+  await client.list("people", { page: 1 });
+  assert.equal(requests, 3, "page 1 was kept");
+  await client.list("people", { page: 2 });
+  assert.equal(requests, 4, "page 2 was dropped");
+
+  requests = 0;
+  await client.list("people", { size: 4 }); // labels of all four; only the last two stay
+  assert.equal(await client.label("people", 4), "Dana");
+  assert.equal(requests, 1, "a kept label needs no request");
+  await client.label("people", 1);
+  assert.equal(requests, 2, "a dropped one is asked for");
+});

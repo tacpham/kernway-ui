@@ -1,5 +1,5 @@
 export { UiDataClient } from "./client.ts";
-export type { UiOption, UiOptionsQuery } from "./client.ts";
+export type { UiDataClientOptions, UiOption, UiOptionsQuery } from "./client.ts";
 export { mapAdapter } from "./map-adapter.ts";
 export type { UiAdapterMap } from "./map-adapter.ts";
 export { UiMemoryAdapter, matches } from "./memory-adapter.ts";
