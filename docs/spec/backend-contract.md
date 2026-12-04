@@ -243,6 +243,15 @@ is still loaded through the API in section 2. The server only sends events for r
 - A file field in a record stores the `fileId`; it is returned as `{ "id": "f1", "name": "a.pdf", "url": "...", "size": ... }`.
 - The server checks the file type by content (does not trust the file extension) and enforces the same size limit as the schema.
 - Files smaller than `chunkSize` still go through this flow, with just one chunk.
+- A chunk is the raw bytes (`Content-Type: application/octet-stream`); every chunk but the last is
+  exactly `chunkSize` bytes. A wrong index or length is `400`. Sending a chunk again replaces it (the
+  client does so when an answer was lost).
+- `complete` before every chunk has arrived is `409`. A file whose content is not the type it claims,
+  or over the limit, is `422` with `errors[]` (`"x-ui-fileType"`, `"maximum"`).
+- The client asks `GET /ui-uploads/{uploadId}` after any failed chunk and sends only the missing ones;
+  it may keep `uploadId` to resume after a reload, so an unfinished upload should be kept a while
+  (a day, say) before the server drops it.
+- `url` may be a path under the API; it is resolved against the API's base URL.
 
 ## 14. Dates and times
 

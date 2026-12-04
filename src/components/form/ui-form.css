@@ -10,7 +10,7 @@
   }
   @container (min-width: 40rem) {
     .ui-form__fields, .ui-form__group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ui-form__fields > :where(ui-textarea, ui-radio-group, ui-checkbox-group, ui-repeater, ui-transfer, ui-calendar, .ui-form__group) { grid-column: 1 / -1; }
+    .ui-form__fields > :where(ui-textarea, ui-radio-group, ui-checkbox-group, ui-repeater, ui-transfer, ui-calendar, ui-file, .ui-form__group) { grid-column: 1 / -1; }
   }
   @container (min-width: 72rem) {
     .ui-form__fields, .ui-form__group { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -109,4 +109,31 @@ export interface UiAdapter {
   startImport?(resource: string, request: UiImportRequest, opts?: UiCallOptions): Promise<{ jobId: string }>;
   job?(jobId: string, opts?: UiCallOptions): Promise<UiJob>;
   cancelJob?(jobId: string): Promise<void>;
+  /** Optional: chunked uploads (backend-contract.md 13); `ui-file` and `ui-image` need them. */
+  startUpload?(file: UiUploadFile, opts?: UiCallOptions): Promise<UiUploadStart>;
+  putChunk?(uploadId: string, index: number, bytes: Blob, opts?: UiCallOptions): Promise<void>;
+  uploadState?(uploadId: string, opts?: UiCallOptions): Promise<{ received: number[] }>;
+  completeUpload?(uploadId: string, opts?: UiCallOptions): Promise<UiFileRef>;
+}
+
+/** What an upload is asked for with (contract 13). */
+export interface UiUploadFile {
+  name: string;
+  size: number;
+  type: string;
+}
+
+export interface UiUploadStart {
+  uploadId: string;
+  /** Bytes per chunk, chosen by the server; the last chunk may be shorter. */
+  chunkSize: number;
+}
+
+/** A stored file, as a file field holds it: the server keeps `id`, the rest is for showing it. */
+export interface UiFileRef {
+  id: string;
+  name: string;
+  url: string;
+  size: number;
+  type?: string;
 }

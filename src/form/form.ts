@@ -88,6 +88,7 @@ export class UiForm {
   readonly #all = signal(false);
   readonly #server = signal<readonly UiError[]>([]);
   readonly #submitting = signal(false);
+  readonly #holds = signal<readonly UiError[]>([]);
   readonly #fields = new Map<string, UiField>();
   readonly #arrays = new Map<string, { field: UiArrayField; keys: UiSignal<readonly number[]> }>();
   #nextKey = 0;
@@ -117,7 +118,9 @@ export class UiForm {
     this.clientErrors = computed(() => {
       const draft = this.#draft.value;
       const out = this.schema ? validateSchema(this.schema, draft ?? {}, this.registry) : [];
-      return this.#extra ? [...out, ...this.#extra(draft)] : out;
+      const all = this.#extra ? [...out, ...this.#extra(draft)] : out;
+      const holds = this.#holds.value;
+      return holds.length ? [...all, ...holds] : all;
     });
     this.errors = computed(() => [...this.clientErrors.value, ...this.#server.value]);
     this.valid = computed(() => this.errors.value.length === 0);
@@ -274,6 +277,19 @@ export class UiForm {
         a.keys.value = (Array.isArray(v) ? v : []).map(() => this.#nextKey++);
       }
     });
+  }
+
+  /**
+   * Holds the form back while a field's work is unfinished (a file still uploading): until the
+   * returned release is called, `path` has the error `{ code: "x-ui-pending" }`, so the form cannot be
+   * saved and the field says why.
+   */
+  hold(path: string): () => void {
+    const error: UiError = { path, code: "x-ui-pending" };
+    this.#holds.value = [...this.#holds.peek(), error];
+    return () => {
+      this.#holds.value = this.#holds.peek().filter((e) => e !== error);
+    };
   }
 
   /**

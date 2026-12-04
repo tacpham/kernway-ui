@@ -21,6 +21,9 @@
     "component": "import"
   },
   {
+    "component": "files"
+  },
+  {
     "component": "display"
   },
   {

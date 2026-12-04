@@ -37,6 +37,15 @@ data:
       - { name: export-job }
       - { name: import }
       - { name: import-job }
+      - { name: upload-start }
+      - { name: upload-complete-early }
+      - { name: upload-chunk }
+      - { name: upload-chunk-out-of-range }
+      - { name: upload-state }
+      - { name: upload-complete }
+      - { name: upload-wrong-type }
+      - { name: upload-wrong-type-chunk }
+      - { name: upload-wrong-type-complete }
       - { name: delete-stale-version }
       - { name: delete }
       - { name: get-deleted }

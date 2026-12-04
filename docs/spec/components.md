@@ -500,6 +500,30 @@ from UTC now (`(UTC+07:00) Asia/Ho Chi Minh`), in order of offset; the search ma
 the offset. With the full list the browser's own zone comes first. A stored name the browser lists
 under another spelling (an alias) keeps its own spelling.
 
+### 4.6 Files (`ui-file`, wave W2)
+`widget: "file"` on an object field holds one file; on an array field (items objects) several. A file
+is held as the server returns it (backend-contract.md 13): `{ "id", "name", "url", "size", "type" }`;
+the server keeps `id` and fills in the rest when it reads the record.
+
+- **Choosing:** the button (a native file dialog), a drop on the field, or a paste. `x-ui-options`:
+  `accept` (as the HTML attribute: `"image/*,.pdf"`), `maxSize` (bytes), `maxFiles` (or the array's
+  `maxItems`). A file outside them is listed with the reason and never sent; the server checks the
+  same limits from the same schema and the type by content (`422 x-ui-fileType`). One-file fields
+  replace their file.
+- **Sending** (`uploadFile` in `components/file/upload.ts`, DOM-free): the server picks the chunk size; three chunks go at once;
+  progress is the bytes the server holds. A failed chunk waits (0.5 s, doubling to 15 s), waits for
+  the page to be `online`, asks `GET /ui-uploads/{id}` what arrived and sends only the rest; a 4xx
+  answer fails at once. A failed file has Retry; Cancel stops one on its way. The `uploadId` is kept
+  in `localStorage` (keyed by name, size and date), so after a reload choosing the same file resumes.
+- **The form waits:** while a file is on its way the field holds the form (`form.hold(path)`, error
+  `x-ui-pending`): Save stays disabled and the field says why.
+- **Access:** the button is the field's control (named by the label, described by the limits); rows
+  are a list, each action named with its file ("Remove price-list.csv"); a done file links to its
+  `url`; progress is a `<progress>` named "Uploading …"; done and failed are announced politely.
+- **Without a server:** `withUploads(adapter, memoryUploads({ chunkSize, latency }))`
+  (`components/file/memory-uploads.ts`) adds uploads kept in memory to any adapter, for tests,
+  demos and prototypes.
+
 ## 5. Importing data from files (`ui-import`, wave W2)
 Symmetric with `ui-export`:
 1. The user picks a CSV/TSV/XLSX/JSON file.

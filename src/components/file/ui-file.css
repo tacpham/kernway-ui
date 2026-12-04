@@ -1,0 +1,27 @@
+/* ui-file: a drop area with the choose button, then one row per file: name, size, progress or the
+   reason it failed, its actions. Rows wrap their parts on a narrow container. */
+@layer ui.components {
+  ui-file { container-type: inline-size; }
+  .ui-file__drop {
+    display: flex; flex-wrap: wrap; gap: var(--ui-space-2) var(--ui-space-3); align-items: center;
+    padding: var(--ui-space-3);
+    border: var(--ui-border-width) dashed var(--ui-border);
+    border-radius: var(--ui-radius-control);
+  }
+  .ui-file__drop[data-ui-drag] {
+    border-color: var(--ui-color-primary);
+    background: color-mix(in oklab, var(--ui-color-primary) 8%, transparent);
+  }
+  .ui-file__note { color: var(--ui-text-muted); }
+  .ui-file__list { display: grid; gap: var(--ui-space-1); margin: var(--ui-space-2) 0 0; padding: 0; list-style: none; }
+  .ui-file__list[hidden] { display: none; }
+  .ui-file__item {
+    display: flex; flex-wrap: wrap; gap: var(--ui-space-1) var(--ui-space-3); align-items: center;
+    padding-block: var(--ui-space-1);
+  }
+  .ui-file__name { flex: 1 1 12rem; min-inline-size: 0; overflow-wrap: anywhere; }
+  .ui-file__size { color: var(--ui-text-muted); font-variant-numeric: tabular-nums; }
+  .ui-file__progress { flex: 1 1 8rem; accent-color: var(--ui-color-primary); }
+  .ui-file__item[aria-invalid="true"] .ui-file__message { flex-basis: 100%; order: 1; color: var(--ui-color-danger); }
+  .ui-file__item[data-ui-state="rejected"] .ui-file__name { color: var(--ui-text-muted); text-decoration: line-through; }
+}

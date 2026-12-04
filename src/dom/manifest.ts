@@ -28,6 +28,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-duration": "../components/duration/ui-duration.js",
   "ui-email": "../components/text/ui-email.js",
   "ui-empty": "../components/result/ui-result.js",
+  "ui-file": "../components/file/ui-file.js",
   "ui-form": "../components/form/ui-form.js",
   "ui-grid": "../components/layout/ui-layout.js",
   "ui-import": "../components/import/ui-import.js",

@@ -20,12 +20,14 @@ export interface UiMockRequest {
   /** Path and query, as the request line has it: "/ui-conformance-items?page=1". */
   url: string;
   body?: unknown;
+  /** The raw body of a request that is not JSON (an upload chunk). */
+  bytes?: Uint8Array;
 }
 
 export interface UiMockResponse {
   status: number;
   body?: unknown;
-  /** "application/json" (default), "application/problem+json", "text/csv". */
+  /** "application/json" (default), "application/problem+json", "text/csv"; a file's own type for bytes. */
   type?: string;
 }
 
@@ -56,6 +58,22 @@ const problem = (status: number, title: string, errors: UiError[] = []): UiMockR
   type: "application/problem+json",
   body: { type: "about:blank", status, title, ...(errors.length ? { errors } : {}) },
 });
+
+/** Upload chunks in the mock: small, so a test file has several. */
+export const CHUNK = 64 * 1024;
+const MAX_UPLOAD = 50 * 1024 * 1024;
+const KNOWN = ["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"];
+
+/** A file's type from its first bytes, for the kinds the mock knows. */
+function sniff(b: Uint8Array): string | null {
+  const at = (sig: number[], from = 0): boolean => sig.every((x, i) => b[from + i] === x);
+  if (at([0x89, 0x50, 0x4e, 0x47])) return "image/png";
+  if (at([0xff, 0xd8, 0xff])) return "image/jpeg";
+  if (at([0x47, 0x49, 0x46, 0x38])) return "image/gif";
+  if (at([0x52, 0x49, 0x46, 0x46]) && at([0x57, 0x45, 0x42, 0x50], 8)) return "image/webp";
+  if (at([0x25, 0x50, 0x44, 0x46])) return "application/pdf";
+  return null;
+}
 
 /** A small seeded random source (mulberry32), so a seed gives the same data every run. */
 function random(seed: number): () => number {
@@ -97,6 +115,9 @@ interface Job {
 export class UiMock {
   readonly #items: UiRecord[] = [];
   readonly #jobs = new Map<string, Job>();
+  readonly #uploads = new Map<string, { name: string; size: number; type: string; chunks: Map<number, Uint8Array> }>();
+  readonly #files = new Map<string, { name: string; type: string; bytes: Uint8Array }>();
+  #nextUpload = 1;
   #nextId = 1;
   #nextJob = 1;
   #clock: number;
@@ -145,17 +166,69 @@ export class UiMock {
       return { status: 200, body: this.#stats };
     }
     const parts = path.split("/").filter(Boolean).map(decodeURIComponent);
-    const route = `${method} /${parts.map((p, i) => (i === 0 || ["actions", "validate", "export", "import"].includes(p) || parts[i - 1] === "actions" ? p : ":id")).join("/")}`;
+    const route = `${method} /${parts.map((p, i) => (i === 0 || ["actions", "validate", "export", "import", "chunks", "complete"].includes(p) || parts[i - 1] === "actions" ? p : ":id")).join("/")}`;
     this.#stats.requests++;
     this.#stats.routes[route] = (this.#stats.routes[route] ?? 0) + 1;
     this.#stats.log.push({ method, url: req.url });
     if (this.#stats.log.length > 200) this.#stats.log.shift();
     try {
+      if (parts[0] === "ui-uploads" || parts[0] === "ui-files") return this.#uploadRoute(method, parts, req.body, req.bytes);
       return this.#route(method, parts, url.searchParams, req.body);
     } catch (e) {
       if (e instanceof UiListParamError) return problem(400, e.message);
       throw e;
     }
+  }
+
+  /**
+   * Uploads (contract 13): chunks of CHUNK bytes; the type is checked by content for the kinds the
+   * mock knows (PNG, JPEG, GIF, WebP, PDF); a finished file is served at /ui-files/{id}.
+   */
+  #uploadRoute(method: string, parts: string[], body: unknown, bytes?: Uint8Array): UiMockResponse {
+    const [first, id, sub, index] = parts;
+    if (first === "ui-files") {
+      const f = id ? this.#files.get(id) : undefined;
+      return f && method === "GET" ? { status: 200, type: f.type, body: f.bytes } : problem(404, `file ${id ?? ""} not found`);
+    }
+    if (!id) {
+      if (method !== "POST") return problem(405, `${method} is not allowed here`);
+      const b = (body ?? {}) as { name?: unknown; size?: unknown; type?: unknown };
+      const errors: UiError[] = [];
+      if (typeof b.name !== "string" || !b.name) errors.push({ path: "/name", code: "required" });
+      if (typeof b.size !== "number" || !Number.isInteger(b.size) || b.size < 0) errors.push({ path: "/size", code: "type", params: { type: "integer" } });
+      if (typeof b.size === "number" && b.size > MAX_UPLOAD) errors.push({ path: "/size", code: "maximum", params: { limit: MAX_UPLOAD } });
+      if (errors.length) return problem(422, "The upload is not valid", errors);
+      const uploadId = `u${this.#nextUpload++}`;
+      this.#uploads.set(uploadId, { name: b.name as string, size: b.size as number, type: typeof b.type === "string" && b.type ? b.type : "application/octet-stream", chunks: new Map() });
+      return { status: 201, body: { uploadId, chunkSize: CHUNK } };
+    }
+    const u = this.#uploads.get(id);
+    if (!u) return problem(404, `upload ${id} not found`);
+    const count = Math.max(1, Math.ceil(u.size / CHUNK));
+    if (sub === "chunks" && method === "PUT") {
+      const i = Number(index);
+      const want = Math.min(CHUNK, u.size - i * CHUNK);
+      if (!Number.isInteger(i) || i < 0 || i >= count) return problem(400, `chunk ${index ?? ""} is not one of 0…${count - 1}`);
+      const got = bytes ?? new Uint8Array();
+      if (got.length !== want) return problem(400, `chunk ${i} must be ${want} bytes, not ${got.length}`);
+      u.chunks.set(i, got);
+      return { status: 204 };
+    }
+    if (!sub && method === "GET") return { status: 200, body: { received: [...u.chunks.keys()].sort((a, b) => a - b) } };
+    if (sub === "complete" && method === "POST") {
+      const missing = Array.from({ length: count }, (_, i) => i).filter((i) => !u.chunks.has(i));
+      if (missing.length) return problem(409, `chunks ${missing.join(", ")} have not arrived`);
+      const all = new Uint8Array(u.size);
+      for (const [i, c] of u.chunks) all.set(c, i * CHUNK);
+      const sniffed = sniff(all);
+      if (sniffed && sniffed !== u.type) return problem(422, `the content is ${sniffed}, not ${u.type}`, [{ path: "", code: "x-ui-fileType", params: { type: sniffed } }]);
+      if (!sniffed && KNOWN.includes(u.type)) return problem(422, `the content is not ${u.type}`, [{ path: "", code: "x-ui-fileType", params: { type: "unknown" } }]);
+      this.#uploads.delete(id);
+      const fileId = `f${this.#nextUpload++}`;
+      this.#files.set(fileId, { name: u.name, type: u.type, bytes: all });
+      return { status: 200, body: { fileId, name: u.name, url: `/ui-files/${fileId}`, size: u.size, type: u.type } };
+    }
+    return problem(405, `${method} is not allowed here`);
   }
 
   #route(method: string, parts: string[], params: URLSearchParams, body: unknown): UiMockResponse {

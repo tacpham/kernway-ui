@@ -4,7 +4,7 @@
  */
 import { UiProblem } from "../core/problem.ts";
 import type { UiError } from "../schema/types.ts";
-import type { UiAdapter, UiCallOptions, UiExportRequest, UiFilter, UiId, UiImportRequest, UiJob, UiListQuery, UiPage, UiRecord } from "./types.ts";
+import type { UiAdapter, UiCallOptions, UiExportRequest, UiFileRef, UiFilter, UiId, UiImportRequest, UiJob, UiListQuery, UiPage, UiRecord, UiUploadFile, UiUploadStart } from "./types.ts";
 
 export interface UiRestOptions {
   baseUrl: string;
@@ -45,8 +45,9 @@ export class UiRestAdapter implements UiAdapter {
 
   async #call(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<unknown> {
     const f = this.#o.fetch ?? fetch;
-    const init: RequestInit = { method, headers: { accept: "application/json", ...(body !== undefined ? { "content-type": "application/json" } : {}), ...this.#o.headers?.() } };
-    if (body !== undefined) init.body = JSON.stringify(body);
+    const raw = body instanceof Blob;
+    const init: RequestInit = { method, headers: { accept: "application/json", ...(body !== undefined ? { "content-type": raw ? "application/octet-stream" : "application/json" } : {}), ...this.#o.headers?.() } };
+    if (body !== undefined) init.body = raw ? body : JSON.stringify(body);
     if (signal) init.signal = signal;
     const res = await f(`${this.#o.baseUrl}${path}`, init);
     if (res.status === 204) return undefined;
@@ -95,5 +96,19 @@ export class UiRestAdapter implements UiAdapter {
   }
   async cancelJob(jobId: string): Promise<void> {
     await this.#call("DELETE", `/ui-jobs/${encodeURIComponent(jobId)}`);
+  }
+  startUpload(file: UiUploadFile, opts: UiCallOptions = {}): Promise<UiUploadStart> {
+    return this.#call("POST", "/ui-uploads", file, opts.signal) as Promise<UiUploadStart>;
+  }
+  async putChunk(uploadId: string, index: number, bytes: Blob, opts: UiCallOptions = {}): Promise<void> {
+    await this.#call("PUT", `/ui-uploads/${encodeURIComponent(uploadId)}/chunks/${index}`, bytes, opts.signal);
+  }
+  uploadState(uploadId: string, opts: UiCallOptions = {}): Promise<{ received: number[] }> {
+    return this.#call("GET", `/ui-uploads/${encodeURIComponent(uploadId)}`, undefined, opts.signal) as Promise<{ received: number[] }>;
+  }
+  async completeUpload(uploadId: string, opts: UiCallOptions = {}): Promise<UiFileRef> {
+    const f = (await this.#call("POST", `/ui-uploads/${encodeURIComponent(uploadId)}/complete`, undefined, opts.signal)) as { fileId: string; name?: string; url: string; size: number; type?: string };
+    const url = f.url.startsWith("/") ? `${this.#o.baseUrl}${f.url}` : f.url;
+    return { id: f.fileId, name: f.name ?? "", url, size: f.size, ...(f.type ? { type: f.type } : {}) };
   }
 }

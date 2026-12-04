@@ -80,7 +80,7 @@ declare module "node:child_process" {
 }
 
 declare module "node:http" {
-  export interface IncomingMessage extends AsyncIterable<Uint8Array> { url?: string; method?: string }
+  export interface IncomingMessage extends AsyncIterable<Uint8Array> { url?: string; method?: string; headers: Record<string, string | string[] | undefined> }
   export interface ServerResponse {
     statusCode: number;
     setHeader(name: string, value: string | number): void;

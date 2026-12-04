@@ -1038,6 +1038,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/file/ui-file.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiFile",
+          "tagName": "ui-file",
+          "customElement": true,
+          "description": "<ui-file path=\"/contract\">: attach files (components.md 4.6). An object field holds one file, an array field several; each is the server's `UiFileRef` (`{ id, name, url, size, type }`, contract 13). - Choose with the button, drop on the field, or paste. `x-ui-options`: `accept` (\"image/*,.pdf\"), `maxSize` (bytes, checked here and again by the server), `maxFiles` (or the array's `maxItems`). A file outside them is listed with the reason, never sent. - Each file is sent in chunks through the adapter (data/upload.ts), with progress and Cancel; after a network drop it waits until the page is online, asks the server what it holds and sends the rest. A failed file has Retry; an upload cut off by a reload resumes (the id is kept in localStorage). While any file is on its way the form is held (`x-ui-pending`): it cannot be saved. - Subclasses (ui-image) change a file before it goes (`prepare`) and how a row looks (`decorate`).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-file",
+          "declaration": {
+            "name": "UiFile",
+            "module": "dist/components/file/ui-file.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/form/ui-form.js",
       "declarations": [
         {

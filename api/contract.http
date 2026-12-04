@@ -161,6 +161,70 @@ Content-Type: application/json
 # @assert json.status != null
 GET {{baseUrl}}/ui-jobs/{{importJobId}}
 
+### upload-start
+# Contract 13: the server picks the chunk size.
+# @assert status == 201
+# @assert json.chunkSize > 0
+# @capture uploadId = json.uploadId
+POST {{baseUrl}}/ui-uploads
+Content-Type: application/json
+
+{"name": "note.txt", "size": 5, "type": "text/plain"}
+
+### upload-complete-early
+# No chunk has arrived yet: 409.
+# @assert status == 409
+POST {{baseUrl}}/ui-uploads/{{uploadId}}/complete
+
+### upload-chunk
+# @assert status == 204
+PUT {{baseUrl}}/ui-uploads/{{uploadId}}/chunks/0
+Content-Type: application/octet-stream
+
+hello
+
+### upload-chunk-out-of-range
+# @assert status == 400
+PUT {{baseUrl}}/ui-uploads/{{uploadId}}/chunks/7
+Content-Type: application/octet-stream
+
+hello
+
+### upload-state
+# What the server holds, to resume after a network drop.
+# @assert status == 200
+# @assert json.received.length == 1
+# @assert json.received[0] == 0
+GET {{baseUrl}}/ui-uploads/{{uploadId}}
+
+### upload-complete
+# @assert status == 200
+# @assert json.fileId != null
+# @assert json.url != null
+# @assert json.size == 5
+POST {{baseUrl}}/ui-uploads/{{uploadId}}/complete
+
+### upload-wrong-type
+# The type is checked by content: these bytes are not a PNG.
+# @assert status == 201
+# @capture fakeId = json.uploadId
+POST {{baseUrl}}/ui-uploads
+Content-Type: application/json
+
+{"name": "fake.png", "size": 5, "type": "image/png"}
+
+### upload-wrong-type-chunk
+# @assert status == 204
+PUT {{baseUrl}}/ui-uploads/{{fakeId}}/chunks/0
+Content-Type: application/octet-stream
+
+hello
+
+### upload-wrong-type-complete
+# @assert status == 422
+# @assert json.errors[0].code == "x-ui-fileType"
+POST {{baseUrl}}/ui-uploads/{{fakeId}}/complete
+
 ### delete-stale-version
 # @assert status == 409
 DELETE {{baseUrl}}/{{resource}}/{{id}}?version={{version}}

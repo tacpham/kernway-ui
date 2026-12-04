@@ -256,3 +256,19 @@ test("x-ui-disabledDates: an unregistered name is an error of the schema", () =>
   });
   assert.deepEqual(ok.errors.value.map((e) => [e.path, e.code]), [["/day", "x-ui-disabledDates"]]);
 });
+
+test("hold: a field's unfinished work keeps the form from saving until released", async () => {
+  const form = createForm({ schema: { type: "object", properties: { file: { type: "object" } } }, value: {} });
+  form.field("/file").set({ id: "f1" });
+  assert.equal(form.canSave.value, true);
+  const release = form.hold("/file");
+  const other = form.hold("/file");
+  assert.equal(form.canSave.value, false);
+  assert.equal(form.field("/file").error.value?.code, "x-ui-pending");
+  const r = await form.submit(() => "saved");
+  assert.equal(r.ok, false);
+  release();
+  assert.equal(form.canSave.value, false, "one hold is left");
+  other();
+  assert.equal(form.canSave.value, true);
+});
