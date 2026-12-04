@@ -1732,7 +1732,7 @@
           "name": "UiTable",
           "tagName": "ui-table",
           "customElement": true,
-          "description": "<ui-table>: rows of a resource, read from the server in one of two modes (components.md 2.2): - `pages`: numbered pages, one request each (`page`, `size`); - `infinite`: rows are appended as the person scrolls near the end (`offset`, `limit`), with a \"Load more\" button for keyboards and screen readers. Sort, search or a filter start over at offset 0; a write to the resource re-reads the rows already shown, in one request. Set it with `x-ui-table.mode` or the `mode` property (switchable at run time).",
+          "description": "<ui-table>: rows of a resource, read from the server in one of three modes (components.md 2.2): - `pages`: numbered pages, one request each (`page`, `size`); - `infinite`: rows are appended as the person scrolls near the end (`offset`, `limit`), with a \"Load more\" button for keyboards and screen readers. Sort, search or a filter start over at offset 0; a write to the resource re-reads the rows already shown, in one request. - `virtual`: a million rows in one scroll, read by blocks as it moves (table-virtual.ts). Set it with `x-ui-table.mode` or the `mode` property (switchable at run time).",
           "attributes": [
             {
               "name": "query"

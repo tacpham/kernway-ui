@@ -4,6 +4,7 @@ import { UiDataClient } from "../../src/data/client.ts";
 import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
 import { UiQuery } from "../../src/components/query/ui-query.ts";
 import type { UiSchema } from "../../src/schema/types.ts";
+import type { UiAdapter, UiRecord } from "../../src/data/types.ts";
 import { UiTable } from "../../src/components/table/ui-table.ts";
 
 const names = ["Ann Lee", "Ben Moore", "Cara Park", "Dan Reed", "Eva Shaw", "Finn Young", "Gail Lee", "Hugo Moore", "Iris Park", "Jack Reed", "Kim Shaw", "Leo Young"];
@@ -135,6 +136,56 @@ export function render(frame: HTMLElement): void {
   }
   frame.append(modes, table, log, counts, picked);
   sharedQuery(frame);
+  millionRows(frame);
+}
+
+/**
+ * Virtual mode (components.md 2.2, acceptance T1): a million rows made on demand by a small adapter,
+ * read in blocks of 100 as the scroll moves; the DOM holds only the rows in view.
+ */
+function millionRows(frame: HTMLElement): void {
+  const title = document.createElement("h2");
+  title.className = "gallery-subtitle";
+  title.textContent = "A million rows";
+  const total = 1_000_000;
+  const log = document.createElement("p");
+  log.className = "gallery-log";
+  log.setAttribute("aria-label", "Blocks read");
+  let reads = 0;
+  const row = (i: number): UiRecord => ({ id: i + 1, code: `ROW-${String(i + 1).padStart(7, "0")}`, amount: ((i * 7919) % 100_000) / 100 });
+  const adapter: UiAdapter = {
+    list: (_resource, q, opts) =>
+      new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          const offset = q.offset ?? 0;
+          const desc = q.sort === "-id";
+          const items = Array.from({ length: Math.max(0, Math.min(q.limit ?? 100, total - offset)) }, (_, k) => row(desc ? total - 1 - offset - k : offset + k));
+          log.textContent = `blocks read: ${++reads}, last offset ${offset}`;
+          resolve({ items, total });
+        }, 120);
+        opts?.signal?.addEventListener("abort", () => {
+          clearTimeout(timer);
+          reject(opts.signal?.reason);
+        });
+      }),
+    get: (_r, id) => Promise.resolve(row(Number(id) - 1)),
+    create: () => Promise.reject(new Error("read only")),
+    update: () => Promise.reject(new Error("read only")),
+    remove: () => Promise.reject(new Error("read only")),
+  };
+  const table = new UiTable();
+  table.data = new UiDataClient(adapter);
+  table.schema = {
+    resource: "rows",
+    type: "object",
+    properties: {
+      id: { type: "integer", title: "#", "x-ui-sortable": true },
+      code: { type: "string", title: "Code" },
+      amount: { type: "number", title: "Amount" },
+    },
+    "x-ui-table": { mode: "virtual" },
+  } as UiSchema;
+  frame.append(title, table, log);
 }
 
 /**

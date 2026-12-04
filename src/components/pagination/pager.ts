@@ -44,6 +44,11 @@ export function pagerParts(locale: string, page: number, size: number, total: nu
   ];
 }
 
+/** The bar under a list that scrolls through every row: "1,000,000 rows". */
+export function countPart(locale: string, total: number): HTMLElement {
+  return el("span", { class: "ui-pagination__range" }, t(locale, "ui.table.rows", { count: new Intl.NumberFormat(locale).format(total) }));
+}
+
 /**
  * The bar under a list read in chunks: "20 of 237" and a Load more button (Loading…, Retry after a
  * failure), or the end of the list. Sets the bar's name to the same count.

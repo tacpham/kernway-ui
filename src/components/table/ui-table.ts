@@ -1,9 +1,10 @@
 /**
- * <ui-table>: rows of a resource, read from the server in one of two modes (components.md 2.2):
+ * <ui-table>: rows of a resource, read from the server in one of three modes (components.md 2.2):
  * - `pages`: numbered pages, one request each (`page`, `size`);
  * - `infinite`: rows are appended as the person scrolls near the end (`offset`, `limit`), with a
  *   "Load more" button for keyboards and screen readers. Sort, search or a filter start over at
  *   offset 0; a write to the resource re-reads the rows already shown, in one request.
+ * - `virtual`: a million rows in one scroll, read by blocks as it moves (table-virtual.ts).
  * Set it with `x-ui-table.mode` or the `mode` property (switchable at run time).
  *
  *   table.data = client;           // a UiDataClient (or found through context)
@@ -41,17 +42,20 @@ import { consume } from "../../dom/context.ts";
 import { el, uid } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
 import { localStateStore, type UiStateStore } from "../../dom/state-store.ts";
-import { fillCell } from "./table-cell.ts";
+import { rowElement, skeletonRow, windowRows, type UiRowContext } from "./table-cell.ts";
+import type { UiTableVirtual } from "./table-virtual.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import { openMenu } from "../menu/ui-menu.ts";
 import {
   allowedActions, bulkActionList, cellText, columnsFrom, filterParam, gridMove, hiddenColumns, nextSort, routeFor, sortParam, tableSpec, UiSelection,
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
-import { moreParts, pagerParts, sizeButtons } from "../pagination/pager.ts";
+import { countPart, moreParts, pagerParts, sizeButtons } from "../pagination/pager.ts";
+import { headRows } from "./table-head.ts";
 import { syncTableUrl, tableUrlQuery } from "./table-url.ts";
 
 type Query = UiQueryState;
+type Mode = "pages" | "infinite" | "virtual";
 
 export class UiTable extends HTMLElement {
   /** Commands it answers to (`command="--reload"`, architecture.md 4.5). */
@@ -68,7 +72,9 @@ export class UiTable extends HTMLElement {
   readonly #selection = new UiSelection();
   readonly #selectionVersion = signal(0);
   readonly #current = signal<UiId | null>(null);
-  readonly #mode = signal<"pages" | "infinite">("pages");
+  readonly #mode = signal<Mode>("pages");
+  #virtual: UiTableVirtual | null = null;
+  #scroll!: HTMLElement;
   readonly #more = signal<"idle" | "loading" | "failed">("idle");
   #moreController: AbortController | null = null;
   #sentinel!: HTMLElement;
@@ -112,7 +118,7 @@ export class UiTable extends HTMLElement {
     this.#allColumns = s ? columnsFrom(s) : [];
     this.#hidden = hiddenColumns(this.#allColumns, s ? this.#stateStore.get(this.#columnsKey(s)) : undefined);
     this.#applyColumns();
-    if (s) this.#mode.value = tableSpec(s).mode === "infinite" ? "infinite" : "pages";
+    if (s) this.#mode.value = tableSpec(s).mode;
     if (s && !this.#store && !this.hasAttribute("query")) {
       this.#query.value = tableUrlQuery(s, this.#allColumns, location.search) ?? { ...this.#query.peek(), size: tableSpec(s).pageSize, sort: [], filters: {}, page: 1 };
       if (this.#built) this.#search.value = this.#query.peek().q;
@@ -151,11 +157,11 @@ export class UiTable extends HTMLElement {
     this.#columnsVersion.value++;
   }
 
-  /** `pages` (numbered) or `infinite` (appended on scroll, by offset). */
-  get mode(): "pages" | "infinite" {
+  /** `pages` (numbered), `infinite` (appended on scroll) or `virtual` (any count, read by blocks). */
+  get mode(): Mode {
     return this.#mode.peek();
   }
-  set mode(m: "pages" | "infinite") {
+  set mode(m: Mode) {
     if (m === this.#mode.peek()) return;
     this.#query.value = { ...this.#query.peek(), page: 1 };
     this.#mode.value = m;
@@ -257,6 +263,8 @@ export class UiTable extends HTMLElement {
     this.#controller?.abort();
     this.#moreController?.abort();
     this.#observer?.disconnect();
+    this.#virtual?.stop();
+    this.#virtual = null;
     clearTimeout(this.#timer);
   }
 
@@ -316,7 +324,7 @@ export class UiTable extends HTMLElement {
       e.preventDefault();
       this.#rowMenu(Number(tr.dataset["index"]), { x: e.clientX, y: e.clientY });
     });
-    const scroll = el("div", { class: "ui-table__scroll" }, this.#grid);
+    const scroll = (this.#scroll = el("div", { class: "ui-table__scroll" }, this.#grid));
     this.#status = el("div", { class: "ui-table__status" });
     this.#status.setAttribute("role", "status");
     this.#pager = el("nav", { class: "ui-pagination ui-table__pager" });
@@ -356,6 +364,29 @@ export class UiTable extends HTMLElement {
       const controller = (this.#controller = new AbortController());
       const base = this.#base(q);
       const key = `${mode}|${JSON.stringify(base)}|${q.size}`;
+      this.dataset["uiMode"] = mode;
+      if (mode !== "virtual") {
+        this.#virtual?.stop();
+        this.#virtual = null;
+      } else {
+        const keep = key === this.#shownFor;
+        this.#shownFor = key;
+        if (!keep) this.#result.value = { state: "loading", page: null };
+        this.#read = (offset, limit, signal) => client.list(resource, { ...base, offset, limit }, { signal });
+        void import("./table-virtual.ts").then(({ UiTableVirtual }) => {
+          if (controller.signal.aborted || this.#mode.peek() !== "virtual") return;
+          this.#virtual ??= new UiTableVirtual({
+            scroll: this.#scroll,
+            head: this.#head,
+            body: this.#body,
+            fetch: (o, l, sig) => this.#read(o, l, sig),
+            draw: (rows, start, before, after) => (this.#rows = windowRows(this.#body, this.#rowContext(), rows, start, before, after, this.#head.rows.length, (r) => this.#rowState(r))),
+            total: (total, failed) => (this.#result.value = { state: failed ? "failed" : "ready", page: { items: [], total } }),
+          });
+          this.#virtual.reset(keep);
+        });
+        return;
+      }
       const shown = this.#result.peek().page?.items.length ?? 0;
       // Infinite: the same query read again (a save, a retry) keeps the rows already shown.
       const limit = mode === "infinite" && key === this.#shownFor ? Math.min(500, Math.max(q.size, shown)) : q.size;
@@ -374,6 +405,9 @@ export class UiTable extends HTMLElement {
       );
     });
   }
+
+  /** Virtual mode's block reader, for the current query. */
+  #read!: (offset: number, limit: number, signal: AbortSignal) => Promise<UiPage>;
 
   /** Sort, search and filters in the contract's shape. */
   #base(q: Query): { sort?: string; q?: string; filter?: ReturnType<typeof filterParam> } {
@@ -568,61 +602,19 @@ export class UiTable extends HTMLElement {
 
   #buildHead(schema: UiSchema): void {
     this.#headFor = schema;
-    const locale = this.#locale;
-    const multi = tableSpec(schema).selection === "multi";
-    const headRow = el("tr");
-    headRow.setAttribute("aria-rowindex", "1");
-    if (multi) {
-      const all = el("input", { type: "checkbox", class: "ui-table__check" });
-      all.setAttribute("aria-label", t(locale, "ui.table.selectAll"));
-      all.dataset["uiAction"] = "select-page";
-      const th = el("th", { class: "ui-table__select" }, all);
-      th.setAttribute("role", "columnheader");
-      headRow.append(th);
-    }
-    for (const c of this.#columns) {
-      const th = el("th", { scope: "col" });
-      th.setAttribute("role", "columnheader");
-      if (c.schema.type === "number" || c.schema.type === "integer") th.classList.add("ui-table__num");
-      if (c["x-ui-sortable"]) {
-        const b = el("button", { type: "button", class: "ui-table__sort" }, c.title);
-        b.dataset["uiAction"] = "sort";
-        b.dataset["field"] = c.field;
-        const mark = el("span", { class: "ui-table__sort-mark" });
-        mark.setAttribute("aria-hidden", "true");
-        b.append(mark);
-        th.append(b);
-      } else th.textContent = c.title;
-      headRow.append(th);
-    }
-    const actions = this.#actions().length > 0;
-    if (actions) {
-      const th = el("th", { class: "ui-table__actions" }, el("span", { class: "ui-visually-hidden" }, t(locale, "ui.table.actions")));
-      th.setAttribute("role", "columnheader");
-      headRow.append(th);
-    }
-    const rows: HTMLTableRowElement[] = [headRow];
-    if (this.#columns.some((c) => c["x-ui-filterable"])) {
-      const fr = el("tr", { class: "ui-table__filters" });
-      fr.setAttribute("aria-rowindex", "2");
-      if (multi) fr.append(el("td"));
-      for (const c of this.#columns) {
-        const td = el("td");
-        if (c["x-ui-filterable"]) {
-          td.setAttribute("role", "gridcell");
-          const input = el("input", { type: "search", class: "ui-control ui-table__filter" });
-          input.dataset["field"] = c.field;
-          input.value = this.#query.peek().filters[c.field] ?? "";
-          input.setAttribute("aria-label", t(locale, "ui.table.filter", { column: c.title }));
-          input.addEventListener("input", () => this.#change({ filters: { ...this.#query.peek().filters, [c.field]: input.value } }, true));
-          td.append(input);
-        }
-        fr.append(td);
-      }
-      if (actions) fr.append(el("td"));
-      rows.push(fr);
-    }
-    this.#head.replaceChildren(...rows);
+    this.#head.replaceChildren(...headRows(this.#rowContext(), this.#query.peek().filters, (field, value) => this.#change({ filters: { ...this.#query.peek().filters, [field]: value } }, true)));
+  }
+
+  /** Whether a row is selected, and whether it is the one open elsewhere. */
+  #rowState(row: UiRecord): [boolean, boolean] {
+    const id = this.#key_(row);
+    const current = this.#current.peek();
+    return [this.#selection.has(id), current !== null && String(current) === String(id)];
+  }
+
+  #rowContext(): UiRowContext {
+    const spec = tableSpec(this.#schema.peek() ?? {});
+    return { spec, columns: this.#columns, locale: this.#locale, multi: spec.selection === "multi", actions: this.#actions().length > 0, name: (r) => this.#rowName(r) };
   }
 
   #render(): void {
@@ -634,7 +626,8 @@ export class UiTable extends HTMLElement {
     const { state, page } = this.#result.peek();
     const multi = spec.selection === "multi";
     const actions = this.#actions().length > 0;
-    this.#rows = page?.items ?? [];
+    const virtual = this.#mode.peek() === "virtual";
+    if (!virtual) this.#rows = page?.items ?? [];
     const total = page?.total ?? this.#rows.length;
     const ids = this.#rows.map((r) => this.#key_(r));
     const focused = this.contains(document.activeElement) ? this.#position(document.activeElement as HTMLElement) : null;
@@ -663,61 +656,15 @@ export class UiTable extends HTMLElement {
     this.#grid.setAttribute("aria-rowcount", String(total + headCount));
     this.#grid.setAttribute("aria-busy", String(state === "loading"));
     this.#grid.toggleAttribute("data-ui-stale", state === "loading" && page !== null);
-    if (state === "loading" && page === null) {
-      this.#body.replaceChildren(
-        ...Array.from({ length: Math.min(q.size, 8) }, () => {
-          const tr = el("tr", { class: "ui-table__skeleton" });
-          tr.setAttribute("aria-hidden", "true");
-          for (let i = 0; i < this.#columns.length + (multi ? 1 : 0) + (actions ? 1 : 0); i++) tr.append(el("td", {}, el("span")));
-          return tr;
-        }),
-      );
+    if (virtual) this.#virtual?.update();
+    else if (state === "loading" && page === null) {
+      this.#body.replaceChildren(...Array.from({ length: Math.min(q.size, 8) }, () => skeletonRow(this.#columns.length + (multi ? 1 : 0) + (actions ? 1 : 0))));
     } else {
       const from = this.#mode.peek() === "infinite" ? 0 : (q.page - 1) * q.size;
-      this.#body.replaceChildren(
-        ...this.#rows.map((row, i) => {
-          const id = this.#key_(row);
-          const tr = el("tr");
-          tr.setAttribute("role", "row");
-          tr.setAttribute("aria-rowindex", String(from + i + 1 + headCount));
-          tr.dataset["index"] = String(i);
-          const selected = this.#selection.has(id);
-          const current = this.#current.peek();
-          if (current !== null && String(current) === String(id)) tr.setAttribute("aria-current", "true");
-          if (spec.selection !== "none") tr.setAttribute("aria-selected", String(selected));
-          if (multi) {
-            const box = el("input", { type: "checkbox", class: "ui-table__check", checked: selected });
-            box.dataset["uiAction"] = "select-row";
-            const name = this.#rowName(row);
-            box.setAttribute("aria-label", t(locale, "ui.table.selectRow", { row: name }));
-            const td = el("td", { class: "ui-table__select" }, box);
-            td.setAttribute("role", "gridcell");
-            tr.append(td);
-          }
-          this.#columns.forEach((c, ci) => {
-            const text = cellText(row[c.field], c, locale, [t(locale, "ui.value.yes"), t(locale, "ui.value.no")]);
-            const td = el("td");
-            td.setAttribute("role", "gridcell");
-            td.dataset["label"] = c.title;
-            if (c.schema.type === "number" || c.schema.type === "integer") td.classList.add("ui-table__num");
-            fillCell(td, text, c, row, ci === 0 && spec.rowClick === "open" && spec.detailRoute ? routeFor(spec.detailRoute, row) : null, locale);
-            tr.append(td);
-          });
-          if (actions) {
-            const more = el("button", { type: "button", class: "ui-button ui-table__more", "data-ui-quiet": "", "data-ui-size": "small" }, "⋯");
-            more.dataset["uiAction"] = "row-menu";
-            more.setAttribute("aria-haspopup", "menu");
-            more.setAttribute("aria-expanded", "false");
-            more.setAttribute("aria-label", t(locale, "ui.table.rowActions", { row: this.#rowName(row) }));
-            const td = el("td", { class: "ui-table__actions" }, more);
-            td.setAttribute("role", "gridcell");
-            tr.append(td);
-          }
-          return tr;
-        }),
-      );
+      const ctx = this.#rowContext();
+      this.#body.replaceChildren(...this.#rows.map((row, i) => rowElement(ctx, row, i, from + i + 1 + headCount, ...this.#rowState(row))));
     }
-    this.#roving(focused ? this.#at(focused[0], focused[1]) : null);
+    if (!virtual) this.#roving(focused ? this.#at(focused[0], focused[1]) : null);
 
     // status, toolbar, selection bar, pager
     const filters = Object.values(q.filters).filter((v) => v.trim()).length + (q.q.trim() ? 1 : 0);
@@ -762,6 +709,10 @@ export class UiTable extends HTMLElement {
     this.#pager.hidden = this.#result.peek().page === null;
     if (this.#mode.peek() === "infinite") {
       this.#renderMore(total);
+      return;
+    }
+    if (this.#mode.peek() === "virtual") {
+      this.#pager.replaceChildren(countPart(locale, total));
       return;
     }
     const q = this.#query.peek();

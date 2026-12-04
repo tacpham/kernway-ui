@@ -17,5 +17,6 @@
     /* Smallest control height on touch: an app raises it (3rem = 48px) for gloved or kiosk use. */
     --ui-touch-target: 2.75rem;
     --ui-measure-field: 20rem; --ui-measure-text: 40rem; --ui-measure-cell: 16rem;
+    --ui-table-virtual-height: 32rem;
   }
 }

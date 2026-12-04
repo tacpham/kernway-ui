@@ -1,13 +1,119 @@
 /**
- * What a table cell shows (components.md 2): the first column's text as the link to the row's
- * detail page, a `badge` column as a badge in its tone, a `truncate` column cut to one line with
+ * A body row of ui-table (rowElement), and what a table cell shows (components.md 2): the first
+ * column's text as the link to the row's detail page, a `badge` column as a badge in its tone, a `truncate` column cut to one line with
  * "…" (ui-truncate shows the whole text on hover and focus), anything else as text. An empty
  * value shows "—" titled "No value", so the cell is not mistaken for a gap and has a name.
  */
 import { badge, toneFor } from "../badge/ui-badge.ts";
 import { t } from "../../dom/i18n.ts";
 import "../truncate/ui-truncate.ts";
-import type { UiResolvedColumn } from "./table-model.ts";
+import { cellText, routeFor, type UiResolvedColumn, type UiTableSpec } from "./table-model.ts";
+
+export interface UiRowContext {
+  spec: UiTableSpec;
+  columns: UiResolvedColumn[];
+  locale: string;
+  multi: boolean;
+  actions: boolean;
+  /** The row's name, for the checkbox and the ⋯ button. */
+  name: (row: Record<string, unknown>) => string;
+}
+
+/** Row `index` of the drawn rows, `rowIndex` its aria-rowindex. */
+export function rowElement(ctx: UiRowContext, row: Record<string, unknown>, index: number, rowIndex: number, selected: boolean, current: boolean): HTMLTableRowElement {
+  const { spec, locale } = ctx;
+  const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className = ""): HTMLElementTagNameMap[K] => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    return node;
+  };
+  const cell = (className = ""): HTMLTableCellElement => {
+    const td = make("td", className);
+    td.setAttribute("role", "gridcell");
+    tr.append(td);
+    return td;
+  };
+  const tr = make("tr");
+  tr.setAttribute("role", "row");
+  tr.setAttribute("aria-rowindex", String(rowIndex));
+  tr.dataset["index"] = String(index);
+  if (current) tr.setAttribute("aria-current", "true");
+  if (spec.selection !== "none") tr.setAttribute("aria-selected", String(selected));
+  if (ctx.multi) {
+    const box = make("input", "ui-table__check");
+    box.type = "checkbox";
+    box.checked = selected;
+    box.dataset["uiAction"] = "select-row";
+    box.setAttribute("aria-label", t(locale, "ui.table.selectRow", { row: ctx.name(row) }));
+    cell("ui-table__select").append(box);
+  }
+  ctx.columns.forEach((c, ci) => {
+    const text = cellText(row[c.field], c, locale, [t(locale, "ui.value.yes"), t(locale, "ui.value.no")]);
+    const td = cell(c.schema.type === "number" || c.schema.type === "integer" ? "ui-table__num" : "");
+    td.dataset["label"] = c.title;
+    fillCell(td, text, c, row, ci === 0 && spec.rowClick === "open" && spec.detailRoute ? routeFor(spec.detailRoute, row) : null, locale);
+  });
+  if (ctx.actions) {
+    const more = make("button", "ui-button ui-table__more");
+    more.type = "button";
+    more.textContent = "⋯";
+    more.dataset["uiQuiet"] = "";
+    more.dataset["uiSize"] = "small";
+    more.dataset["uiAction"] = "row-menu";
+    more.setAttribute("aria-haspopup", "menu");
+    more.setAttribute("aria-expanded", "false");
+    more.setAttribute("aria-label", t(locale, "ui.table.rowActions", { row: ctx.name(row) }));
+    cell("ui-table__actions").append(more);
+  }
+  return tr;
+}
+
+/**
+ * Virtual mode: `rows` from `start` into `body` (skeletons for those not loaded), between spacers
+ * of `before` and `after` px. Returns the loaded rows, in the order of their `data-index`.
+ */
+export function windowRows(
+  body: HTMLElement,
+  ctx: UiRowContext,
+  rows: (Record<string, unknown> | undefined)[],
+  start: number,
+  before: number,
+  after: number,
+  headCount: number,
+  state: (row: Record<string, unknown>) => [selected: boolean, current: boolean],
+): Record<string, unknown>[] {
+  const cols = ctx.columns.length + (ctx.multi ? 1 : 0) + (ctx.actions ? 1 : 0);
+  const loaded: Record<string, unknown>[] = [];
+  const spacer = (px: number): HTMLTableRowElement => {
+    const tr = document.createElement("tr");
+    tr.className = "ui-table__spacer";
+    tr.setAttribute("aria-hidden", "true");
+    const td = tr.insertCell();
+    td.colSpan = cols;
+    td.style.blockSize = `${px}px`;
+    return tr;
+  };
+  // The cell with focus is drawn again: focus goes to the new one (the grid's focusin keeps the tab stop).
+  const active = document.activeElement;
+  const focus = active && body.contains(active) ? [active.closest("tr")?.getAttribute("aria-rowindex"), active.closest("td")?.cellIndex ?? 0] : null;
+  body.replaceChildren(
+    spacer(before),
+    ...rows.map((row, k) => (row ? rowElement(ctx, row, loaded.push(row) - 1, start + k + 1 + headCount, ...state(row)) : skeletonRow(cols))),
+    spacer(after),
+  );
+  const cell = focus ? body.querySelector<HTMLTableRowElement>(`tr[aria-rowindex="${String(focus[0])}"]`)?.cells[Number(focus[1])] : undefined;
+  (cell?.querySelector<HTMLElement>("a, button, input") ?? cell)?.focus({ preventScroll: true });
+  return loaded;
+}
+
+/** A placeholder row of `cols` cells while its data loads. */
+export function skeletonRow(cols: number): HTMLTableRowElement {
+  const tr = document.createElement("tr");
+  tr.className = "ui-table__skeleton";
+  tr.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < cols; i++) tr.insertCell().append(document.createElement("span"));
+  return tr;
+}
 
 export function fillCell(td: HTMLElement, text: string, c: UiResolvedColumn, row: Record<string, unknown>, href: string | null, locale: string): void {
   if (href !== null) {

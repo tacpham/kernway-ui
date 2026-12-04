@@ -105,6 +105,10 @@
   .ui-table__status:empty { display: none; }
 
   .ui-table__sentinel { block-size: var(--ui-border-width); }
+  /* Virtual mode scrolls inside the table, so it needs a height; spacers stand for the rows not drawn. */
+  .ui-table[data-ui-mode="virtual"] .ui-table__scroll { block-size: var(--ui-table-max-height, var(--ui-table-virtual-height)); overflow-anchor: none; }
+  .ui-table__grid .ui-table__spacer td { padding: 0; border: 0; }
+  .ui-table[data-ui-mode="virtual"] .ui-table__skeleton { block-size: var(--_row); }
   .ui-table__end { color: var(--ui-text-muted); }
   /* A `truncate` column: one line with "…", at most a cell's measure (ui-truncate shows the rest). */
   .ui-table td > ui-truncate { max-inline-size: var(--ui-measure-cell); }
@@ -117,6 +121,7 @@
     /* Search takes the whole row, so Columns and Export stay together at the end of the next one. */
     .ui-table__search { flex-basis: 100%; max-inline-size: none; }
     .ui-table__scroll { border: 0; overflow: visible; }
+    .ui-table[data-ui-mode="virtual"] .ui-table__scroll { overflow: auto; }
     .ui-table__grid,
     .ui-table__grid tbody,
     .ui-table__grid tr,
