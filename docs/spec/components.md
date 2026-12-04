@@ -38,7 +38,7 @@ are part of 1.0.
 | `ui-chips` | Enter multiple values as tags | W1 |
 | `ui-search` | Search field, debounce, cancels the previous request | W1 |
 | `ui-autocomplete` | Type to get suggestions, free values allowed | W1 |
-| `ui-mention` | Type `@` to get person/object suggestions | W3 |
+| `ui-mention` | Type `@` to get person/object suggestions (section 9.7) | W3 |
 
 ### 1.2 Selection
 | Component | Purpose | Wave |
@@ -835,6 +835,23 @@ The native colour input (the platform's picker), a code box that takes `#rgb`, `
 `hsl()` and CSS names, and a palette of swatches (`palette`: codes or `{ value, label }`; a default
 set otherwise), the chosen one pressed and ticked in the ink that reads on it. Where the browser has
 the EyeDropper API a button picks a colour from the screen.
+
+### 9.7 Mentions (`ui-mention`, wave W3)
+```json
+{ "comment": { "type": "string", "widget": "mention", "x-ui-options": { "mentions": [
+    { "trigger": "@", "resource": "users", "labelField": "name" },
+    { "trigger": "#", "items": [{ "id": "42", "label": "ORD-0042" }] } ] } } }
+```
+- Several lines of text; typing a trigger (`@` by default) at the start or after a space lists
+  suggestions: `items` matched in the browser (case and accents ignored), or a `resource` asked
+  through the data client like `ui-select`'s options (a list with `q`, `fields=id,<label>` and
+  `limit=8`, backend-contract.md 2), the request before cancelled. An email address does not open the list.
+- The value keeps each mention as `@[Label](id)`; the box shows `@Label`. `mentionsOf(value)` (from
+  `mention-model.ts`) lists them, for the server to notify people or link records. A mention
+  edited away becomes plain text.
+- The text box keeps the focus (`aria-autocomplete="list"`, `aria-activedescendant`); the first
+  suggestion is marked, arrows move, Enter or Tab takes it, Escape closes the list; the count and
+  the mention added are announced. The list is the shared suggestions popover (as `ui-autocomplete`).
 
 ## 10. Layout and history (wave W2)
 

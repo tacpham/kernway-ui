@@ -1,0 +1,4 @@
+/* ui-mention: a text box that grows with its text; the suggestions use the shared popover (list-item.css). */
+@layer ui.components {
+  .ui-mention__input { min-block-size: 5rem; resize: vertical; field-sizing: content; }
+}

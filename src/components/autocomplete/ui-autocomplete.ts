@@ -61,10 +61,10 @@ export class UiAutocomplete extends UiFieldElement {
     this.input.setAttribute("aria-autocomplete", "list");
     this.input.setAttribute("aria-expanded", "false");
     this.input.setAttribute("aria-controls", this.#listId);
-    this.#list = el("ul", { class: "ui-autocomplete__list", id: this.#listId });
+    this.#list = el("ul", { class: "ui-suggest__list ui-autocomplete__list", id: this.#listId });
     this.#list.setAttribute("role", "listbox");
     this.#list.setAttribute("aria-labelledby", this.labelEl.id);
-    this.#popup = el("div", { class: "ui-surface ui-autocomplete__popup" }, this.#list);
+    this.#popup = el("div", { class: "ui-surface ui-suggest ui-autocomplete__popup" }, this.#list);
     this.#popup.setAttribute("popover", "manual");
     this.#status = el("p", { class: "ui-visually-hidden" });
     this.#status.setAttribute("aria-live", "polite");
@@ -161,7 +161,7 @@ export class UiAutocomplete extends UiFieldElement {
     items.forEach((text, i) => {
       // One span: the list item is a flex row, whose gap would split the word at the match.
       const label = el("span");
-      for (const part of splitMatch(text, q)) label.append(part.match ? el("mark", { class: "ui-autocomplete__match" }, part.text) : part.text);
+      for (const part of splitMatch(text, q)) label.append(part.match ? el("mark", { class: "ui-suggest__match ui-autocomplete__match" }, part.text) : part.text);
       const li = el("li", { class: "ui-list-item ui-autocomplete__option", id: `${this.#listId}-${i}` }, label);
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", String(i === this.#active));

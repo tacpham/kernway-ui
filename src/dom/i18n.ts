@@ -124,6 +124,8 @@ const messages: Record<string, Dict> = {
     "ui.import.downloadFailed": "Download the failed rows (CSV)",
     "ui.import.again": "Import another file",
     "ui.table.columns": "Columns",
+    "ui.mention.list": "Suggestions",
+    "ui.mention.added": "{label} mentioned",
     "ui.camera.start": "Start camera",
     "ui.camera.stop": "Stop camera",
     "ui.camera.switch": "Switch camera",

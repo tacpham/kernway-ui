@@ -17,6 +17,7 @@ import "../../src/components/otp/ui-otp.ts";
 import "../../src/components/slider/ui-slider.ts";
 import "../../src/components/rating/ui-rating.ts";
 import "../../src/components/signature/ui-signature.ts";
+import "../../src/components/mention/ui-mention.ts";
 import "../../src/components/color/ui-color.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 
@@ -230,7 +231,7 @@ export function render(frame: HTMLElement): void {
   // Picked, not typed: a slider (one thumb or two), stars, a colour.
   const h4 = document.createElement("h2");
   h4.className = "gallery-subtitle";
-  h4.textContent = "Picked values (ui-slider, ui-rating, ui-color, ui-signature)";
+  h4.textContent = "Picked values (ui-slider, ui-rating, ui-color, ui-signature, ui-mention)";
   const picked = new UiFormElement();
   picked.schema = {
     type: "object",
@@ -240,9 +241,21 @@ export function render(frame: HTMLElement): void {
       score: { title: "Your rating", type: "number", widget: "rating", maximum: 5, "x-ui-options": { half: true }, description: "Arrows step by half a star; click the value again to clear it." },
       brand: { title: "Brand colour", type: "string", widget: "color", pattern: "^#[0-9a-f]{6}$", description: "Type #0f766e, rgb(…), hsl(…) or a name like teal." },
       signature: { title: "Signature", type: "string", widget: "signature", description: "Draw with a finger, pen or mouse, or type your name." },
+      comment: {
+        title: "Comment",
+        type: "string",
+        widget: "mention",
+        description: "Type @ for a person, # for an order.",
+        "x-ui-options": {
+          mentions: [
+            { trigger: "@", items: [{ id: "u1", label: "Ann Lee" }, { id: "u2", label: "Ben Moss" }, { id: "u3", label: "Cara Park" }, { id: "u4", label: "Émile Martin" }] },
+            { trigger: "#", items: [{ id: "42", label: "ORD-0042" }, { id: "43", label: "ORD-0043" }] },
+          ],
+        },
+      },
     },
   } as UiSchema;
-  picked.value = { volume: 40, price: { from: 100, to: 300 }, score: 3.5, brand: "#2563eb" };
+  picked.value = { volume: 40, price: { from: 100, to: 300 }, score: 3.5, brand: "#2563eb", comment: "@[Ann Lee](u1), can you check #[ORD-0042](42)?" };
   const out4 = document.createElement("output");
   out4.className = "gallery-log";
   // The signature is a long data URL: the log shows its size only.

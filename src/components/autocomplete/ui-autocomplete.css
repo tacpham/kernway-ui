@@ -1,15 +1,5 @@
-/* ui-autocomplete: a plain control, a popover list under it; the typed part of each suggestion in bold. */
+/* ui-autocomplete: a plain control, the shared suggestions popover (list-item.css) under it. */
 @layer ui.components {
-  .ui-autocomplete__popup {
-    position: fixed;
-    inset: auto;
-    margin: 0;
-    padding: var(--ui-space-1);
-    max-block-size: 20rem;
-    overflow: auto;
-  }
-  .ui-autocomplete__list { list-style: none; margin: 0; padding: 0; }
-  .ui-autocomplete__match { color: inherit; background: none; font-weight: var(--ui-weight-strong); }
   .ui-autocomplete__message {
     display: flex;
     align-items: center;

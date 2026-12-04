@@ -2209,6 +2209,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/mention/ui-mention.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiMentionField",
+          "tagName": "ui-mention",
+          "customElement": true,
+          "description": "<ui-mention path=\"/comment\"> (components.md 9.7): several lines of text where typing `@` (or another trigger) suggests people or records to mention. { \"type\": \"string\", \"widget\": \"mention\", \"x-ui-options\": { \"mentions\": [ { \"trigger\": \"@\", \"resource\": \"users\", \"labelField\": \"name\" }, { \"trigger\": \"#\", \"items\": [{ \"id\": \"42\", \"label\": \"ORD-0042\" }] } ] } } - The value keeps each mention as `@[Label](id)`; the box shows `@Label` (mention-model.ts). `mentionsOf(value)` lists them, to notify people or link records. - Suggestions come from `items` (matched in the browser, accents ignored) or a `resource` (asked with `q` after a short pause, the earlier request cancelled). - The text box keeps the focus: arrows move through the suggestions (aria-activedescendant), Enter or Tab takes the one marked, Escape closes the list. A mention edited away is plain text.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-mention",
+          "declaration": {
+            "name": "UiMentionField",
+            "module": "dist/components/mention/ui-mention.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/menu/ui-menu.js",
       "declarations": [
         {
