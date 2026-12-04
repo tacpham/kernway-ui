@@ -161,6 +161,14 @@ export class UiTable extends HTMLElement {
     this.#mode.value = m;
   }
 
+  /** Rows per page. The app may set it (to fit its screen), over `x-ui-table.pageSize`. */
+  get pageSize(): number {
+    return this.#query.peek().size;
+  }
+  set pageSize(n: number) {
+    if (n >= 1 && Math.floor(n) !== this.#query.peek().size) this.#change({ size: Math.floor(n) }, false);
+  }
+
   /** The row open elsewhere (a detail pane): marked with `aria-current`. */
   get current(): UiId | null {
     return this.#current.peek();
