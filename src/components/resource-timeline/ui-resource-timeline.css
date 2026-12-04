@@ -1,0 +1,42 @@
+/* ui-resource-timeline: ui-scheduler's toolbar and events (ui-scheduler.css), drawn as rows: the
+   resource names stay in place while the time axis scrolls across. Bars sit in lanes (--_lane). */
+@layer ui.components {
+  ui-resource-timeline { display: grid; gap: var(--ui-space-2); container-type: inline-size; --_tick: var(--ui-timeline-hour, 4rem); --_lane-size: var(--ui-touch-target); }
+  ui-resource-timeline .ui-scheduler__body { overflow: hidden; }
+  .ui-timeline__scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
+  .ui-timeline__grid {
+    display: grid; position: relative;
+    grid-template-columns: min(12rem, 30cqi) minmax(calc(var(--_ticks) * var(--_tick)), 1fr);
+  }
+  .ui-timeline__grid[data-ui-view="week"] { --_tick: var(--ui-timeline-day, 9rem); }
+  .ui-timeline__grid[data-ui-dragging] { cursor: grabbing; user-select: none; }
+  .ui-timeline__corner, .ui-timeline__name {
+    position: sticky; inset-inline-start: 0; z-index: 4; background: var(--ui-surface);
+    border-inline-end: var(--ui-border-width) solid var(--ui-border-subtle);
+  }
+  .ui-timeline__ticks { display: grid; grid-template-columns: repeat(var(--_ticks), minmax(0, 1fr)); border-block-end: var(--ui-border-width) solid var(--ui-border-subtle); }
+  .ui-timeline__tick { padding: var(--ui-space-1); color: var(--ui-text-muted); font-size: var(--ui-font-size-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-inline-start: var(--ui-border-width) solid var(--ui-border-subtle); }
+  .ui-timeline__name {
+    display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: var(--ui-space-1) var(--ui-space-2); font-weight: bold;
+    border-block-end: var(--ui-border-width) solid var(--ui-border-subtle); overflow-wrap: break-word; hyphens: auto;
+  }
+  .ui-timeline__track {
+    position: relative; min-block-size: calc(var(--_lanes, 1) * (var(--_lane-size) + var(--ui-space-1)) + var(--ui-space-1));
+    border-block-end: var(--ui-border-width) solid var(--ui-border-subtle); touch-action: pan-y;
+    background-image: linear-gradient(to right, var(--ui-border-subtle) var(--ui-border-width), transparent var(--ui-border-width));
+    background-size: calc(100% / var(--_ticks)) 100%;
+  }
+  .ui-timeline__track > .ui-scheduler__event {
+    position: absolute; z-index: 1; box-sizing: border-box; min-inline-size: var(--ui-touch-target);
+    inset-block-start: calc(var(--ui-space-1) + var(--_lane, 0) * (var(--_lane-size) + var(--ui-space-1)));
+    block-size: var(--_lane-size);
+  }
+  .ui-timeline__resize { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: var(--ui-space-2); cursor: ew-resize; }
+  .ui-timeline__now { position: absolute; inset-block: 0; z-index: 2; border-inline-start: calc(var(--ui-border-width) * 2) solid var(--ui-color-danger); pointer-events: none; }
+  .ui-timeline__ghost {
+    position: absolute; inset-block: var(--ui-space-1); z-index: 3; padding: var(--ui-space-1); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    border: calc(var(--ui-border-width) * 2) dashed var(--ui-color-primary); border-radius: var(--ui-radius-control);
+    background: var(--ui-surface-raised); font-size: var(--ui-font-size-1); pointer-events: none;
+  }
+  .ui-timeline__empty { grid-column: 1 / -1; margin: var(--ui-space-3); color: var(--ui-text-muted); }
+}

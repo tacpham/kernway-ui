@@ -43,5 +43,8 @@
   },
   {
     "component": "charts"
+  },
+  {
+    "component": "scheduler"
   }
 ]

@@ -128,8 +128,14 @@ export class UiGallery extends HTMLElement {
     if (!this.#track || !this.#items.length) return;
     const to = Math.min(this.#items.length - 1, Math.max(0, i));
     const slide = this.#track.children[to] as HTMLElement | undefined;
-    // scrollIntoView, not scrollTo: right-to-left pages count scroll positions the other way.
-    if (slide) slide.scrollIntoView({ block: "nearest", inline: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : behavior });
+    // Only the track scrolls (scrollIntoView would scroll the page too). scrollBy by the distance on
+    // screen works the same in right-to-left pages, whose scroll positions count the other way.
+    if (slide) {
+      const track = this.#track.getBoundingClientRect();
+      const box = slide.getBoundingClientRect();
+      const rtl = getComputedStyle(this.#track).direction === "rtl";
+      this.#track.scrollBy({ left: rtl ? box.right - track.right : box.left - track.left, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : behavior });
+    }
     this.#mark(to);
   }
 

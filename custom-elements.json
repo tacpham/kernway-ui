@@ -2633,6 +2633,125 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/resource-timeline/ui-resource-timeline.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiResourceTimeline",
+          "tagName": "ui-resource-timeline",
+          "customElement": true,
+          "description": "<ui-resource-timeline resource=\"bookings\" resources=\"rooms\" view=\"day\" tz=\"Europe/Berlin\" editable>: a calendar by resource (components.md 12.3): a row per resource (person, room, machine), time across, each booking a bar in its resource's row (overlaps in lanes). It is ui-scheduler (12.2) with another drawing: the same reads, series, toolbar, events and saving.",
+          "attributes": [
+            {
+              "name": "date"
+            },
+            {
+              "name": "day-start"
+            },
+            {
+              "name": "editable"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "resource"
+            },
+            {
+              "name": "resource-field"
+            },
+            {
+              "name": "resource-label"
+            },
+            {
+              "name": "resources"
+            },
+            {
+              "name": "slot"
+            },
+            {
+              "name": "tz"
+            },
+            {
+              "name": "view"
+            },
+            {
+              "name": "week-start"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-resource-timeline",
+          "declaration": {
+            "name": "UiResourceTimeline",
+            "module": "dist/components/resource-timeline/ui-resource-timeline.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/scheduler/ui-scheduler.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiScheduler",
+          "tagName": "ui-scheduler",
+          "customElement": true,
+          "description": "<ui-scheduler resource=\"events\" view=\"week\" date=\"2026-12-04\" tz=\"Europe/Berlin\" editable>: an event calendar (components.md 12.2) in month, week, day and list views. Events come from a data client (`data`, or the one an ancestor provides) reading `resource` for the window shown (two reads: single events touching it, and the series that may), or from `events` set by hand. Series (`rrule`) are expanded on their zone's wall clock. A narrow container shows the day and list views.",
+          "attributes": [
+            {
+              "name": "date"
+            },
+            {
+              "name": "day-start"
+            },
+            {
+              "name": "editable"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "resource"
+            },
+            {
+              "name": "slot"
+            },
+            {
+              "name": "tz"
+            },
+            {
+              "name": "view"
+            },
+            {
+              "name": "week-start"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-scheduler",
+          "declaration": {
+            "name": "UiScheduler",
+            "module": "dist/components/scheduler/ui-scheduler.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/search/ui-search.js",
       "declarations": [
         {

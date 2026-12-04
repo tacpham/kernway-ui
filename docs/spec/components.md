@@ -881,3 +881,61 @@ architecture.md 3.3 is for charts drawn from raw rows by the hundred thousand, w
   (BYSETPOS, BYWEEKNO, BYYEARDAY, HOURLY and finer) rather than misread them. As in RFC 5545 the
   first start always counts; days a rule names that a month lacks (the 31st) are skipped; a series
   ends by the year 9999.
+
+### 12.2 Event calendar (`ui-scheduler`)
+```html
+<ui-scheduler resource="events" view="week" tz="Europe/Berlin" editable label="Team calendar"></ui-scheduler>
+```
+- **Events** are records of `resource` with `title`, `start`, `end` (instants in UTC; for
+  `allDay: true`, dates with the end the day after), and optionally `rrule` (12.1), `tz` (the series'
+  zone), `exdates` (starts taken out, wall clock), `color` (1–12: the theme's `--ui-chart-N`). For the
+  window shown the scheduler sends **two** list reads, with filters every backend already has:
+  single events touching it (`filter[rrule][null]=true&filter[start][lt]=…&filter[end][gt]=…`) and
+  the series that may (`filter[rrule][null]=false&filter[start][lt]=…`); series are expanded in the
+  browser. `events` sets them by hand instead. Reads repeat when the window moves or the resource
+  changes (another screen saved one).
+- **Views:** month (weeks of seven days, events as bars in lanes, "+n more" opens the day), week and
+  day (an all-day row, then a scrolling 24-hour grid opened at `day-start`, 08:00; overlaps side by
+  side; a line at the current time), list (the month's days with their events). `date` is the day
+  the view is around (default today), `week-start` 0 (Monday) … 6 (Sunday), `tz` the display zone
+  (default the browser's), `slot` the grid step in minutes (30). In a container under 40rem, week
+  shows as day and month as list, and only those two views are offered.
+- **Toolbar:** Today, Previous, Next, the period shown (read out when it changes), the views
+  (`aria-pressed`). Day headings are buttons: `ui-day-select { day }`, then the day view (cancel the
+  event to stay).
+- **Events are buttons** named with their title, time and day ("Review, 11:00 AM – 12:30 PM, Tuesday,
+  March 9, repeats"); activating one fires `ui-event-open { event, key, start, end }`.
+- **Editing** (`editable`): drag on an empty part of a day column to make a range (`ui-create
+  { start, end, allDay }`: the app opens its form); drag an event to move it (to another day too),
+  its lower edge to change its end, snapped to `slot`; Escape cancels a drag. Bars (all-day row,
+  month view) move by whole days, dropped on a day. From the keyboard, on a focused event: Alt +
+  Up/Down move it by a slot, Alt + Left/Right by a day, Alt + Shift + Up/Down change its end. Every
+  change fires `ui-event-change { event, key, start, end, series }` first (cancel it to handle it
+  yourself). A single event is then saved with the client's `patch` (shown at once; if the save fails
+  it goes back and a status line says so) and the change is read out. **A series is never changed
+  here:** the event says `series: true` and the app asks "this occurrence or all?" (an exception in
+  `exdates` plus a new event, or a new `rrule`).
+- Times move on the display zone's wall clock: an event moved by a day keeps its time across a clock
+  change.
+
+### 12.3 Calendar by resource (`ui-resource-timeline`)
+```html
+<ui-resource-timeline resource="bookings" resources="rooms" resource-field="room" view="day" editable></ui-resource-timeline>
+```
+- `ui-scheduler` (12.2) drawn by resource: the same reads, series, toolbar, events (`ui-event-open`,
+  `ui-event-change`, `ui-create`) and saving; only the drawing and the keys differ.
+- **Rows** are the records of `resources` (one read, sorted by `resource-label`, default `name`), or
+  `rows` (`{ id, label }[]`) set by hand. An event sits in the row its `resource-field` (default
+  `resource`) names; events of no known row go in a last "Unassigned" row, so none is hidden.
+- **Views:** day (24 hours across) and week (7 days across). Time runs across on the wall clock of
+  the display zone; the names stay in place while the axis scrolls across, so narrow containers
+  scroll rather than squeeze. Overlapping bookings of one row stack in lanes; the row grows.
+- Each track is a group named by its row; a bar's name ends with its row ("Board meeting, 9:00 AM –
+  11:00 AM, Wednesday, March 10, Board room").
+- **Editing** (`editable`): drag on an empty part of a row to make a range (`ui-create` adds
+  `resource`), drag a bar along its row or to another row, its end edge to change its end, snapped
+  to `slot`; Escape cancels. Keys on a focused bar: Alt + Left/Right move it by a slot (a day for an
+  all-day bar), Alt + Shift + Left/Right change its end, Alt + Up/Down move it to the row above or
+  below. A change of row is in `ui-event-change` under the `resource-field` name and is saved in that
+  field. Free slots, rules on who may be booked, and conflicts are the server's: it refuses a save
+  with a 409 or 422 (backend-contract) and the bar goes back.
