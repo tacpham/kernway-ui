@@ -395,8 +395,9 @@ declared; everything else calls a function by name.
     `{ "from": "09:00", "to": "17:30" }`. `"overnight": true` lets it run past midnight
     (`22:00` to `06:00`, shown with "next day"); `min` / `max` are times.
 - **Calendar (W1 status):** the first version uses the platform's two date inputs, whose `min`/`max`
-  follow the other end and `maxSpanDays`, so a wrong range cannot be picked. Planned:; after picking the first date the range is highlighted on hover; can also be entered
-  from the input field with the keyboard.
+  follow the other end and `maxSpanDays`, so a wrong range cannot be picked. Planned for W2 (with
+  `ui-calendar`): two months side by side; after picking the first date the range is highlighted on
+  hover; the dates can still be typed into the input fields with the keyboard.
 - **Presets:** computed in the display time zone; the app can add its own presets.
 - **Constraints:**
   - `min`, `max`, `maxSpanDays`.
