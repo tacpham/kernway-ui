@@ -1,0 +1,38 @@
+/* ui-timeline: day headings, then events along a line with a dot each (coloured by tone); the time
+   beside the event in a wide container, above it in a narrow one. */
+@layer ui.components {
+  ui-timeline { display: block; container-type: inline-size; }
+  .ui-timeline__days, .ui-timeline__events { list-style: none; margin: 0; padding: 0; }
+  .ui-timeline__group + .ui-timeline__group { margin-block-start: var(--ui-space-4); }
+  .ui-timeline__day { margin: 0 0 var(--ui-space-2); font-size: var(--ui-font-size-2); color: var(--ui-text-muted); }
+  .ui-timeline__event {
+    --_dot: var(--ui-space-3);
+    position: relative; display: grid; grid-template-columns: 5rem minmax(0, 1fr); column-gap: var(--ui-space-3);
+    padding-block-end: var(--ui-space-3); padding-inline-start: calc(var(--_dot) + var(--ui-space-3));
+    border-inline-start: var(--ui-border-width) solid var(--ui-border); margin-inline-start: calc(var(--_dot) / 2);
+  }
+  .ui-timeline__event:last-child { border-inline-start-color: transparent; }
+  .ui-timeline__event::before {
+    content: ""; position: absolute; inset-inline-start: calc(var(--_dot) / -2 - var(--ui-border-width) / 2); inset-block-start: var(--ui-space-1);
+    inline-size: var(--_dot); block-size: var(--_dot); border-radius: 50%;
+    background: var(--ui-surface); border: var(--ui-border-width) solid var(--_tone, var(--ui-color-primary));
+  }
+  .ui-timeline__event[data-ui-tone]::before { background: var(--_tone); }
+  .ui-timeline__event[data-ui-tone="info"] { --_tone: var(--ui-color-primary); }
+  .ui-timeline__event[data-ui-tone="success"] { --_tone: var(--ui-color-success); }
+  .ui-timeline__event[data-ui-tone="warning"] { --_tone: var(--ui-color-warning); }
+  .ui-timeline__event[data-ui-tone="danger"] { --_tone: var(--ui-color-danger); }
+  .ui-timeline__time { grid-row: span 3; color: var(--ui-text-muted); font-variant-numeric: tabular-nums; }
+  .ui-timeline__event > p { grid-column: 2; margin: 0; }
+  .ui-timeline__event:not(:has(.ui-timeline__time)) > p { grid-column: 1 / -1; }
+  .ui-timeline__title { font-weight: 600; }
+  .ui-timeline__text, .ui-timeline__by { color: var(--ui-text-muted); }
+  .ui-timeline__by { font-size: var(--ui-font-size-1); }
+  .ui-timeline__empty { color: var(--ui-text-muted); }
+  @container (inline-size < 24rem) {
+    .ui-timeline__event { grid-template-columns: minmax(0, 1fr); }
+    .ui-timeline__time { grid-row: auto; }
+    .ui-timeline__event > p { grid-column: 1; }
+  }
+  @media (forced-colors: active) { .ui-timeline__event::before { forced-color-adjust: none; border-color: CanvasText; } }
+}

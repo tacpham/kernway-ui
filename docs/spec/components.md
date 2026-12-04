@@ -708,3 +708,26 @@ The native colour input (the platform's picker), a code box that takes `#rgb`, `
 `hsl()` and CSS names, and a palette of swatches (`palette`: codes or `{ value, label }`; a default
 set otherwise), the chosen one pressed and ticked in the ink that reads on it. Where the browser has
 the EyeDropper API a button picks a colour from the screen.
+
+## 10. Layout and history (wave W2)
+
+### 10.1 Split panes (`ui-split`)
+`<ui-split label="Folders" at="30" min="15" max="70" [vertical] [storage="key"]>` with two children:
+the panes, side by side (or one above the other with `vertical`, which needs a height), and a bar
+between them. The bar is a WAI-ARIA window splitter: `role="separator"`, focusable, `aria-valuenow`
+the first pane's share in %, `aria-controls` that pane. Drag it (mouse, pen, touch: the grip is
+touch-sized though the bar looks thin), or focus it: the arrows move it by 1 % (Shift: 10), Home /
+End go to `min` / `max`, Enter folds the first pane away and back, a double click restores `at`.
+Right to left, the horizontal arrows follow the reading direction. `ui-change { at }` fires when a
+move ends; with `storage` the share is kept in localStorage. In a container narrower than 36rem,
+side-by-side panes stack and the bar goes (one column reads better on a phone than two slivers).
+
+### 10.2 Timelines (`ui-timeline`)
+`<ui-timeline label="Order history" time-zone="Europe/Berlin" order="asc" level="3">` with `items`:
+`{ at, title, text?, by?, tone? }`, `at` an ISO date-time with an offset or a bare date. Events are
+grouped by the day they happened on in `time-zone` (default the browser's), under a heading per day
+("Today", "Yesterday", else the full date in the page's language) at `level`; each event has its time
+in a `<time datetime>` (the full date and time as its title), a title, a note and who did it, and a
+dot coloured by `tone` (info, success, warning, danger). It is a list of lists, so screen readers
+count days and events. Newest first unless `order="asc"`; an empty list says so. The time sits
+beside the event, or above it in a narrow container.

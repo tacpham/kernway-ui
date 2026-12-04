@@ -1,9 +1,11 @@
-// Navigation and layout: breadcrumb, pagination, steps, accordion, divider, stack and grid, anchor.
+// Navigation and layout: breadcrumb, pagination, steps, accordion, divider, stack and grid, anchor,
+// split panes.
 import "../../src/components/breadcrumb/ui-breadcrumb.ts";
 import "../../src/components/pagination/ui-pagination.ts";
 import "../../src/components/steps/ui-steps.ts";
 // ui-accordion is not imported: the loader (started in gallery.ts) brings it when it appears.
 import "../../src/components/layout/ui-layout.ts";
+import "../../src/components/split/ui-split.ts";
 import type { UiSteps } from "../../src/components/steps/ui-steps.ts";
 
 function section(frame: HTMLElement, title: string, html: string, id: string): HTMLElement {
@@ -80,4 +82,18 @@ export function render(frame: HTMLElement): void {
      </ui-stack>`,
     "nav-layout",
   );
+  const split = section(
+    frame,
+    "Split panes (ui-split)",
+    `<ui-split label="Folders" at="30" min="15" max="70" style="flex: 1 1 100%; block-size: 14rem">
+       <div class="gallery-panel" style="block-size: 100%; box-sizing: border-box; margin: 0">Folders: drag the bar, or focus it and use the arrows (Shift by 10), Home, End; Enter folds this pane.</div>
+       <ui-split vertical label="Preview" at="60" style="block-size: 100%">
+         <div class="gallery-panel" style="block-size: 100%; box-sizing: border-box; margin: 0">Messages</div>
+         <div class="gallery-panel" style="block-size: 100%; box-sizing: border-box; margin: 0">Preview</div>
+       </ui-split>
+     </ui-split>
+     <output class="gallery-log"></output>`,
+    "nav-split",
+  );
+  split.addEventListener("ui-change", (e) => (split.querySelector("output")!.textContent = `at: ${(e as CustomEvent<{ at: number }>).detail.at}%`));
 }

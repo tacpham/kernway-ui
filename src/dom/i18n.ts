@@ -275,6 +275,8 @@ const messages: Record<string, Dict> = {
     "ui.color.picker": "Pick a colour",
     "ui.color.drop": "Pick a colour from the screen",
     "ui.color.palette": "Suggested colours",
+    "ui.split.resize": "Resize",
+    "ui.timeline.empty": "Nothing has happened yet.",
     "ui.image.choose": "Choose an image",
     "ui.image.chooseMany": "Choose images",
     "ui.image.replace": "Replace the image",

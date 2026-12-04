@@ -2229,6 +2229,46 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/split/ui-split.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiSplit",
+          "tagName": "ui-split",
+          "customElement": true,
+          "description": "<ui-split label=\"Folders\" at=\"30\" min=\"15\" max=\"70\" vertical>: two panes, its first two children, with a bar between them to resize (components.md 10.1). The bar is a WAI-ARIA window splitter (`role=\"separator\"`, focusable, aria-valuenow = the first pane's share in %): drag it (mouse, pen or touch), or the arrows (Shift: by 10), Home / End to `min` / `max`, Enter to fold the first pane away and back. `vertical` puts the panes one above the other (the element needs a height). In a container narrower than 36rem side-by-side panes stack and the bar goes. `ui-change` tells the new share when a move ends; `storage` keeps it in localStorage under that key.",
+          "attributes": [
+            {
+              "name": "at"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "max"
+            },
+            {
+              "name": "min"
+            },
+            {
+              "name": "vertical"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-split",
+          "declaration": {
+            "name": "UiSplit",
+            "module": "dist/components/split/ui-split.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/steps/ui-steps.js",
       "declarations": [
         {
@@ -2456,6 +2496,46 @@
           "declaration": {
             "name": "UiTimeRange",
             "module": "dist/components/date-range/ui-time-range.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/timeline/ui-timeline.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiTimeline",
+          "tagName": "ui-timeline",
+          "customElement": true,
+          "description": "<ui-timeline label=\"History\" time-zone=\"Europe/Berlin\" order=\"asc\">: what happened when (components.md 10.2), from `items` (`UiTimelineItem[]`). Events are grouped under a heading per day (\"Today\", \"Yesterday\", else the date in the page's language), each with its time in a `<time>` element, a title, a note and who did it; `tone` marks the dot. A list of lists, so screen readers count the days and the events. Newest first unless `order=\"asc\"`; the days are of `time-zone` (default the browser's). `level` sets the day headings' level (default 3).",
+          "attributes": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "level"
+            },
+            {
+              "name": "order"
+            },
+            {
+              "name": "time-zone"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-timeline",
+          "declaration": {
+            "name": "UiTimeline",
+            "module": "dist/components/timeline/ui-timeline.js"
           }
         }
       ]

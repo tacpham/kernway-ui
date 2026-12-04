@@ -9,6 +9,7 @@ import "../../src/components/result/ui-result.ts";
 import "../../src/components/card/ui-card.ts";
 import "../../src/components/avatar/ui-avatar.ts";
 import "../../src/components/image-view/ui-image-view.ts";
+import { UiTimeline } from "../../src/components/timeline/ui-timeline.ts";
 import { UiGallery } from "../../src/components/image-view/ui-gallery.ts";
 import { UiDescriptions } from "../../src/components/descriptions/ui-descriptions.ts";
 import { UiList, type UiListItem } from "../../src/components/list/ui-list.ts";
@@ -141,6 +142,22 @@ export function render(frame: HTMLElement): void {
   const note = document.createElement("p");
   note.textContent = "Double click, pinch, Ctrl + wheel or + − 0 to zoom; drag or the arrows to move. Full screen opens the viewer.";
   frame.append(pics, gallery, out, note, view);
+
+  const history = document.createElement("h2");
+  history.className = "gallery-subtitle";
+  history.textContent = "History (ui-timeline)";
+  const timeline = new UiTimeline();
+  timeline.setAttribute("label", "Order history");
+  const ago = (days: number, hours: number): string => new Date(Date.now() - days * 86_400_000 - hours * 3_600_000).toISOString();
+  timeline.items = [
+    { at: ago(0, 1), title: "Delivered", text: "Left at the front desk.", by: "Courier", tone: "success" },
+    { at: ago(0, 5), title: "Out for delivery", by: "Courier" },
+    { at: ago(1, 2), title: "Payment failed, retried", text: "The card was declined once.", tone: "warning" },
+    { at: ago(1, 3), title: "Paid", by: "Ann Lee" },
+    { at: ago(4, 0), title: "Order placed", by: "Ann Lee", tone: "info" },
+    { at: new Date(Date.now() - 9 * 86_400_000).toISOString().slice(0, 10), title: "Quote sent", text: "A day without a time." },
+  ];
+  frame.append(history, timeline);
 }
 
 const PICTURES: [string, number][] = [["Front door", 12], ["Counter", 48], ["Shelves", 140], ["Store room", 210], ["Garden", 100]];

@@ -1,0 +1,34 @@
+/* ui-split: a grid of [first pane][bar][second pane]; the first pane's share is --ui-split-at. The
+   bar is thin to look at but touch-sized to grab. A narrow container stacks side-by-side panes. */
+@layer ui.components {
+  ui-split { display: block; container-type: inline-size; min-inline-size: 0; }
+  .ui-split__body {
+    --_bar: var(--ui-space-2);
+    display: grid; block-size: 100%; min-block-size: 0;
+    grid-template-columns: minmax(0, calc(var(--ui-split-at, 50%) - var(--_bar) / 2)) var(--_bar) minmax(0, 1fr);
+  }
+  ui-split[vertical] { block-size: 100%; }
+  ui-split[vertical] > .ui-split__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, calc(var(--ui-split-at, 50%) - var(--_bar) / 2)) var(--_bar) minmax(0, 1fr);
+  }
+  .ui-split__pane { min-inline-size: 0; min-block-size: 0; overflow: auto; }
+  ui-split[data-ui-folded] .ui-split__pane--start { visibility: hidden; }
+  .ui-split__bar {
+    position: relative; display: grid; place-items: center; cursor: col-resize; touch-action: none;
+    background: var(--ui-surface-sunken, var(--ui-border)); border-radius: var(--ui-radius-control);
+  }
+  ui-split[vertical] .ui-split__bar { cursor: row-resize; }
+  /* A touch-sized grip around the thin bar. */
+  .ui-split__bar::before { content: ""; position: absolute; inset: 0 calc((var(--_bar) - var(--ui-touch-target)) / 2); }
+  ui-split[vertical] .ui-split__bar::before { inset: calc((var(--_bar) - var(--ui-touch-target)) / 2) 0; }
+  .ui-split__bar::after { content: ""; inline-size: var(--ui-border-width); block-size: var(--ui-space-6); background: var(--ui-text-muted); }
+  ui-split[vertical] .ui-split__bar::after { inline-size: var(--ui-space-6); block-size: var(--ui-border-width); }
+  .ui-split__bar:hover, .ui-split__bar:focus-visible { background: var(--ui-color-primary); }
+  .ui-split__bar:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
+  @container (inline-size < 36rem) {
+    ui-split:not([vertical]) > .ui-split__body { grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-3); }
+    ui-split:not([vertical]) .ui-split__bar { display: none; }
+    ui-split:not([vertical])[data-ui-folded] .ui-split__pane--start { visibility: visible; }
+  }
+}
