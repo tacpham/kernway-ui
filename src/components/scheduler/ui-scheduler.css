@@ -6,6 +6,7 @@
   .ui-scheduler__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
   .ui-scheduler__nav, .ui-scheduler__views { display: flex; gap: var(--ui-space-1); }
   .ui-scheduler__views { margin-inline-start: auto; }
+  .ui-scheduler__views .ui-button { transition: none; }
   .ui-scheduler__views [aria-pressed="true"] { background: var(--ui-color-primary); border-color: var(--ui-color-primary); color: var(--ui-color-on-primary); }
   .ui-scheduler__title { margin: 0; font-weight: bold; font-size: var(--ui-font-size-3); }
   .ui-scheduler__status { margin: 0; color: var(--ui-text-muted); }

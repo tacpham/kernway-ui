@@ -14,6 +14,7 @@
  * `resource-field` name, and is saved in that field.
  */
 import { el } from "../../dom/field-element.ts";
+import { swallowClick } from "../../dom/transfer.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
 import { utcToLocal } from "../date/date-format.ts";
 import { addDays, instant, placeDay, snap, type UiOccurrence } from "../scheduler/schedule-model.ts";
@@ -239,7 +240,7 @@ export class UiResourceTimeline extends UiScheduler {
       const { mode, o, moved, range, row } = s;
       stop();
       if (!moved || !range) return;
-      grid.addEventListener("click", (e) => e.stopPropagation(), { capture: true, once: true });
+      swallowClick();
       const resource = row === NONE ? null : this.#id(row);
       if (mode === "create") {
         this.dispatchEvent(new CustomEvent("ui-create", { detail: { start: new Date(range[0]).toISOString(), end: new Date(range[1]).toISOString(), allDay: false, resource }, bubbles: true }));

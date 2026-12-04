@@ -18,6 +18,7 @@ import type { UiDataClient } from "../../data/client.ts";
 import type { UiRecord } from "../../data/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el } from "../../dom/field-element.ts";
+import { swallowClick } from "../../dom/transfer.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
 import { addDays, dayIn, daysOf, expand, instant, moveAnchor, placeRow, viewDays, type UiEvent, type UiOccurrence, type UiView } from "./schedule-model.ts";
 import { renderTime, type UiSchedulerHost } from "./scheduler-time.ts";
@@ -91,7 +92,9 @@ export class UiScheduler extends HTMLElement {
   connectedCallback(): void {
     if (!this.#built) this.#build();
     if (!this.#given) this.#cleanups.push(consume<UiDataClient>(this, "data", (d) => (this.#client.value = d.peek())));
-    // Drawn in the next frame, not inside the observer (which would report a loop).
+    // The first drawing already fits the width; later changes are drawn in the next frame, not
+    // inside the observer (which would report a loop).
+    if (this.clientWidth > 0) this.#narrow.value = this.clientWidth < 640;
     let frame = 0;
     const resize = new ResizeObserver(() => {
       cancelAnimationFrame(frame);
@@ -251,7 +254,7 @@ export class UiScheduler extends HTMLElement {
         if (Math.hypot(u.clientX - x, u.clientY - y) < 5 || !from) return;
         const to = (document.elementsFromPoint(u.clientX, u.clientY).find((n) => n !== b && n instanceof HTMLElement && n.dataset["uiDay"]) as HTMLElement | undefined)?.dataset["uiDay"];
         if (!to || to === from) return;
-        b.addEventListener("click", (c) => c.stopImmediatePropagation(), { capture: true, once: true });
+        swallowClick();
         const shift = (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`));
         this.#change(o, o.allDay ? o.start + shift : instantShift(o.start, shift, this.#zone), o.allDay ? o.end + shift : instantShift(o.end, shift, this.#zone));
       };
@@ -364,7 +367,7 @@ export class UiScheduler extends HTMLElement {
     this.setAttribute("aria-label", this.getAttribute("label") ?? t(locale, this.labelKey));
     for (const b of this.#views.querySelectorAll<HTMLElement>("button")) {
       b.setAttribute("aria-pressed", String(b.dataset["uiView"] === view));
-      b.hidden = this.#narrow.value && (b.dataset["uiView"] === "week" || b.dataset["uiView"] === "month");
+      b.hidden = this.#narrow.value && this.narrowView(b.dataset["uiView"]!) !== b.dataset["uiView"];
     }
     const title = view === "day" ? new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" }).format(Date.parse(`${days[0]}T00:00:00Z`)) : view === "week" ? new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).formatRange(Date.parse(`${days[0]}T00:00:00Z`), Date.parse(`${days.at(-1)}T00:00:00Z`)) : new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(Date.parse(`${this.date}T00:00:00Z`));
     if (this.#title.textContent !== title) this.#title.textContent = title;

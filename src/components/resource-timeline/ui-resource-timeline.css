@@ -6,7 +6,7 @@
   .ui-timeline__scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
   .ui-timeline__grid {
     display: grid; position: relative;
-    grid-template-columns: min(12rem, 30cqi) minmax(calc(var(--_ticks) * var(--_tick)), 1fr);
+    grid-template-columns: clamp(8rem, 30cqi, 12rem) minmax(calc(var(--_ticks) * var(--_tick)), 1fr);
   }
   .ui-timeline__grid[data-ui-view="week"] { --_tick: var(--ui-timeline-day, 9rem); }
   .ui-timeline__grid[data-ui-dragging] { cursor: grabbing; user-select: none; }
@@ -18,7 +18,7 @@
   .ui-timeline__tick { padding: var(--ui-space-1); color: var(--ui-text-muted); font-size: var(--ui-font-size-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-inline-start: var(--ui-border-width) solid var(--ui-border-subtle); }
   .ui-timeline__name {
     display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: var(--ui-space-1) var(--ui-space-2); font-weight: bold;
-    border-block-end: var(--ui-border-width) solid var(--ui-border-subtle); overflow-wrap: break-word; hyphens: auto;
+    border-block-end: var(--ui-border-width) solid var(--ui-border-subtle); overflow-wrap: break-word;
   }
   .ui-timeline__track {
     position: relative; min-block-size: calc(var(--_lanes, 1) * (var(--_lane-size) + var(--ui-space-1)) + var(--ui-space-1));

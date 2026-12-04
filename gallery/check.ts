@@ -33,7 +33,10 @@ function visible(el: Element): boolean {
 function describe(el: Element): string {
   const id = el.id ? `#${el.id}` : "";
   const role = el.getAttribute("role");
-  return `<${el.localName}${id}${role ? ` role=${role}` : ""}>`;
+  const cls = [...el.classList].find((c) => c.startsWith("ui-"));
+  // A few words of its text, so a line in the report points at one element.
+  const text = (el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 24);
+  return `<${el.localName}${id}${cls ? `.${cls}` : ""}${role ? ` role=${role}` : ""}>${text ? ` "${text}"` : ""}`;
 }
 
 /** Approximate accessible name (accname 1.2 order, the parts that matter for controls). */
@@ -87,7 +90,15 @@ export function check(frame: HTMLElement): UiCheckProblem[] {
   for (const [id, n] of ids) if (n > 1) out.push({ rule: "duplicate-id", message: `id "${id}" is used ${n} times` });
 
   if (frame.scrollWidth > frame.clientWidth + 1) {
-    out.push({ rule: "overflow", message: `content is ${frame.scrollWidth}px wide in a ${frame.clientWidth}px frame` });
+    // Name the outermost element that reaches past the frame, to know where to look.
+    const edge = frame.getBoundingClientRect().right;
+    let culprit: HTMLElement | undefined;
+    for (const el of frame.querySelectorAll<HTMLElement>("*")) {
+      if (!visible(el) || el.getBoundingClientRect().right <= edge + 1) continue;
+      culprit = el;
+      break;
+    }
+    out.push({ rule: "overflow", message: `content is ${frame.scrollWidth}px wide in a ${frame.clientWidth}px frame${culprit ? `, first past it: ${describe(culprit)}` : ""}` });
   }
 
   for (const el of frame.querySelectorAll<HTMLElement>("*")) {
@@ -104,19 +115,30 @@ export function check(frame: HTMLElement): UiCheckProblem[] {
     }
     // Text that does not fit the content box (scrollWidth misses this on buttons and inputs).
     // Inline boxes have no clientWidth; their line box is checked through the block around them.
+    if (hiddenForSight(el)) continue;
     if (style.display === "inline" || style.overflowX !== "visible" || ![...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())) continue;
     // The children in the flow (an absolutely placed handle, like a column's resize grip, sits in
     // the padding on purpose).
     const range = document.createRange();
     let left = Infinity;
     let right = -Infinity;
+    const placed = (n: Element | null): boolean => !!n && n !== el && (/absolute|fixed/.test(getComputedStyle(n).position) || placed(n.parentElement));
     for (const n of el.childNodes) {
       if (n instanceof HTMLElement && /absolute|fixed/.test(getComputedStyle(n).position)) continue;
-      range.selectNode(n);
-      const r = range.getBoundingClientRect();
-      if (!r.width) continue;
-      left = Math.min(left, r.left);
-      right = Math.max(right, r.right);
+      // An inline child is measured by its own text, leaving out what sits outside the flow in it
+      // (a hidden "removed:" for screen readers inside a <del>).
+      const parts: Node[] = [];
+      if (n instanceof HTMLElement && getComputedStyle(n).display === "inline") {
+        const walk = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
+        for (let t = walk.nextNode(); t; t = walk.nextNode()) if (!placed(t.parentElement)) parts.push(t);
+      } else parts.push(n);
+      for (const part of parts) {
+        range.selectNode(part);
+        const r = range.getBoundingClientRect();
+        if (!r.width) continue;
+        left = Math.min(left, r.left);
+        right = Math.max(right, r.right);
+      }
     }
     const text = Math.max(0, right - left);
     const box = el.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd);
@@ -129,9 +151,17 @@ export function check(frame: HTMLElement): UiCheckProblem[] {
   return out;
 }
 
+/** Inside something clipped to nothing on purpose (text for screen readers only). */
+function hiddenForSight(el: Element | null): boolean {
+  for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).clipPath === "inset(50%)") return true;
+  return false;
+}
+
 export function writeReport(status: HTMLElement, problems: UiCheckProblem[]): void {
   status.hidden = false;
   const lines = problems.map((p) => `ui-check: fail ${p.rule}: ${p.message}`);
   lines.push(`ui-check: done (${problems.length} problem(s))`);
   status.replaceChildren(...lines.map((text) => Object.assign(document.createElement("p"), { textContent: text })));
+  // Also in the console, so a tool reading it need not scroll to the end of a long page.
+  console.info(lines.join("\n"));
 }

@@ -1,0 +1,45 @@
+/* ui-kanban: columns side by side that scroll across (snapping to a column on narrow screens), each
+   a header with its count, a list of cards that scrolls down, and "Show more". A column over its WIP
+   limit gets a warning edge and says so in words. */
+@layer ui.components {
+  ui-kanban { display: grid; gap: var(--ui-space-2); container-type: inline-size; --_col: var(--ui-kanban-column, 18rem); }
+  .ui-kanban__status { margin: 0; color: var(--ui-text-muted); }
+  .ui-kanban__status[hidden] { display: none; }
+  .ui-kanban__board {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min(var(--_col), 85cqi), 1fr); gap: var(--ui-space-3);
+    overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline mandatory; padding-block-end: var(--ui-space-2);
+  }
+  .ui-kanban__board[data-ui-dragging] { scroll-snap-type: none; user-select: none; cursor: grabbing; }
+  .ui-kanban__column {
+    display: flex; flex-direction: column; gap: var(--ui-space-2); min-inline-size: 0; padding: var(--ui-space-2);
+    border: var(--ui-border-width) solid var(--ui-border-subtle); border-radius: var(--ui-radius-control);
+    background: var(--ui-surface-sunken); scroll-snap-align: start;
+  }
+  .ui-kanban__column[data-ui-limit="over"] { border-color: var(--ui-color-warning); border-block-start-width: var(--ui-border-width-strong); }
+  .ui-kanban__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ui-space-1) var(--ui-space-2); margin: 0; font-size: var(--ui-font-size-2); }
+  .ui-kanban__name { overflow-wrap: break-word; min-inline-size: 0; }
+  .ui-kanban__count { color: var(--ui-text-muted); font-weight: normal; font-variant-numeric: tabular-nums; }
+  .ui-kanban__over { flex-basis: 100%; padding: 0 var(--ui-space-1); border-radius: var(--ui-radius-control); background: var(--ui-color-warning-container); color: var(--ui-color-on-warning-container); font-size: var(--ui-font-size-1); font-weight: normal; }
+  .ui-kanban__cards {
+    display: flex; flex-direction: column; gap: var(--ui-space-2); margin: 0; padding: 0; list-style: none;
+    max-block-size: var(--ui-kanban-height, 32rem); overflow-y: auto; overscroll-behavior: contain; min-block-size: var(--ui-touch-target);
+  }
+  .ui-kanban__item { display: grid; }
+  .ui-kanban__item[data-ui-dragging] { opacity: 0.4; }
+  .ui-kanban__card {
+    display: grid; gap: var(--ui-space-1); justify-items: start; min-block-size: var(--ui-touch-target); padding: var(--ui-space-2);
+    border: var(--ui-border-width) solid var(--ui-border-subtle); border-radius: var(--ui-radius-control);
+    background: var(--ui-surface); color: var(--ui-text); font: inherit; text-align: start; cursor: pointer;
+  }
+  .ui-kanban__board[data-ui-movable] .ui-kanban__card { cursor: grab; }
+  .ui-kanban__card:hover { border-color: var(--ui-border); }
+  .ui-kanban__card:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset, 0); }
+  .ui-kanban__title { font-weight: bold; overflow-wrap: anywhere; }
+  .ui-kanban__field { color: var(--ui-text-muted); font-size: var(--ui-font-size-1); overflow-wrap: anywhere; }
+  .ui-kanban__ghost { z-index: 1000; box-shadow: var(--ui-shadow-2); rotate: 2deg; list-style: none; }
+  .ui-kanban__marker { border: calc(var(--ui-border-width) * 2) dashed var(--ui-color-primary); border-radius: var(--ui-radius-control); list-style: none; }
+  .ui-kanban__empty { padding: var(--ui-space-2); color: var(--ui-text-muted); font-size: var(--ui-font-size-1); text-align: center; }
+  .ui-kanban__more { align-self: start; }
+  @media (prefers-reduced-motion: reduce) { .ui-kanban__ghost { rotate: none; } }
+  @media (forced-colors: active) { .ui-kanban__column[data-ui-limit="over"] { border-color: Highlight; } }
+}

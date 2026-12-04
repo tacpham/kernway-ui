@@ -6,6 +6,7 @@
  * to `slot` minutes and Escape cancels.
  */
 import { el } from "../../dom/field-element.ts";
+import { swallowClick } from "../../dom/transfer.ts";
 import { addDays, dayIn, instant, placeDay, placeRow, snap, type UiOccurrence } from "./schedule-model.ts";
 
 /** What the views need from the scheduler. */
@@ -176,7 +177,7 @@ function drag(host: UiSchedulerHost, grid: HTMLElement, columns: HTMLElement[]):
     stop();
     if (!moved || !range) return;
     // The click that follows a drag is not a click on the event.
-    grid.addEventListener("click", (e) => e.stopPropagation(), { capture: true, once: true });
+    swallowClick();
     if (mode === "create") host.create(range[0], range[1], false);
     else if (o && (range[0] !== o.start || range[1] !== o.end)) host.change(o, range[0], range[1]);
   });
