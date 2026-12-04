@@ -460,6 +460,24 @@ one tab stop: arrows move a day (Left/Right swap in RTL) or a week, Home/End the
 PageUp/PageDown a month (Shift: a year), Enter or Space chooses; the months shown follow the keyboard
 day, and the Previous/Next buttons move them (the month names are announced).
 
+### 4.4 Periods (`ui-month`, `ui-quarter`, `ui-year`, `ui-week`, wave W2)
+`widget: "month" | "quarter" | "year" | "week"` on a string field chooses one period, stored as its
+ISO code: `"2026-12"`, `"2026-Q4"`, `"2026"`, `"2026-W49"` (an ISO week runs Monday to Sunday and
+belongs to the year of its Thursday). A schema can say so with a `pattern` the server checks too:
+`^\d{4}-(0[1-9]|1[0-2])$`, `^\d{4}-Q[1-4]$`, `^\d{4}$`, `^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$`.
+
+On an object field with `x-ui-range` it chooses a range of periods, stored like a date range (4.2):
+half-open dates, so the server filters a range of months the way it filters a range of days.
+January to March 2026 is `{ "from": "2026-01-01", "to": "2026-04-01" }`.
+
+The field is a combobox opening a popover (a bottom sheet on narrow or touch screens) with one page
+of periods: the months (4×3) or quarters of a year, 12 years, or the weeks of a month (each week on
+the page of its Thursday's month, shown with its days). The page is a WAI-ARIA grid with one tab
+stop: arrows move and turn the page at its edges, PageUp/PageDown turn it, Home/End go to the row's
+ends, Enter or Space chooses (a range: two choices in either order, the periods between shown as the
+pointer or the keyboard moves). `min` / `max` (`x-ui-options`, or a range's `x-ui-range`) are period
+codes or dates; periods outside are disabled. The current period is `aria-current="date"`.
+
 ## 5. Importing data from files (`ui-import`, wave W2)
 Symmetric with `ui-export`:
 1. The user picks a CSV/TSV/XLSX/JSON file.

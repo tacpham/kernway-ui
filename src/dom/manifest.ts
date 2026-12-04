@@ -35,6 +35,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-loading-overlay": "../components/loading/ui-loading.js",
   "ui-menu": "../components/menu/ui-menu.js",
   "ui-money": "../components/money/ui-money.js",
+  "ui-month": "../components/period/ui-period.js",
   "ui-nav-menu": "../components/shell/ui-nav-menu.js",
   "ui-number": "../components/number/ui-number.js",
   "ui-page": "../components/page/ui-page.js",
@@ -43,6 +44,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-percent": "../components/percent/ui-percent.js",
   "ui-popover": "../components/popover/ui-popover.js",
   "ui-progress": "../components/progress/ui-progress.js",
+  "ui-quarter": "../components/period/ui-period.js",
   "ui-query": "../components/query/ui-query.js",
   "ui-radio-group": "../components/radio-group/ui-radio-group.js",
   "ui-repeater": "../components/repeater/ui-repeater.js",
@@ -72,4 +74,6 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-truncate": "../components/truncate/ui-truncate.js",
   "ui-url": "../components/text/ui-email.js",
   "ui-virtual-list": "../components/list/ui-virtual-list.js",
+  "ui-week": "../components/period/ui-period.js",
+  "ui-year": "../components/period/ui-period.js",
 };

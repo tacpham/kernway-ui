@@ -1253,6 +1253,118 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/period/ui-period.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiMonth",
+          "tagName": "ui-month",
+          "customElement": true,
+          "description": "<ui-month>, <ui-quarter>, <ui-year>, <ui-week> (components.md 4.4): a field that chooses a period, or on an object field with `x-ui-range` a range of them (period-model.ts: one period is its ISO code, a range is stored half-open as dates).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiQuarter",
+          "tagName": "ui-quarter",
+          "customElement": true,
+          "description": "<ui-month>, <ui-quarter>, <ui-year>, <ui-week> (components.md 4.4): a field that chooses a period, or on an object field with `x-ui-range` a range of them (period-model.ts: one period is its ISO code, a range is stored half-open as dates).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiWeek",
+          "tagName": "ui-week",
+          "customElement": true,
+          "description": "<ui-month>, <ui-quarter>, <ui-year>, <ui-week> (components.md 4.4): a field that chooses a period, or on an object field with `x-ui-range` a range of them (period-model.ts: one period is its ISO code, a range is stored half-open as dates).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiYear",
+          "tagName": "ui-year",
+          "customElement": true,
+          "description": "<ui-month>, <ui-quarter>, <ui-year>, <ui-week> (components.md 4.4): a field that chooses a period, or on an object field with `x-ui-range` a range of them (period-model.ts: one period is its ISO code, a range is stored half-open as dates).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-month",
+          "declaration": {
+            "name": "UiMonth",
+            "module": "dist/components/period/ui-period.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-quarter",
+          "declaration": {
+            "name": "UiQuarter",
+            "module": "dist/components/period/ui-period.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-week",
+          "declaration": {
+            "name": "UiWeek",
+            "module": "dist/components/period/ui-period.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-year",
+          "declaration": {
+            "name": "UiYear",
+            "module": "dist/components/period/ui-period.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/shell/ui-nav-menu.js",
       "declarations": [
         {

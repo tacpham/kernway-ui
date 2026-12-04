@@ -1,0 +1,32 @@
+/* ui-month, ui-quarter, ui-year, ui-week: the trigger is the select's; the popover holds a page of
+   periods as a grid of targets. State comes from ARIA (selected, disabled, current) and a range from
+   data-ui-range. The popover's sheet mode (narrow or touch) is the select's. */
+@layer ui.components {
+  .ui-period__popup { overflow: visible; max-block-size: none; min-inline-size: min(18rem, 90vw); padding: var(--ui-space-2); }
+  .ui-period__head { display: flex; align-items: center; gap: var(--ui-space-2); margin-block-end: var(--ui-space-2); }
+  .ui-period__title { flex: 1; text-align: center; font-weight: var(--ui-weight-strong); }
+  .ui-period__nav { inline-size: var(--ui-control-height); padding: 0; }
+  .ui-period__nav[data-ui-dir="prev"]::before { content: "‹" / ""; }
+  .ui-period__nav[data-ui-dir="next"]::before { content: "›" / ""; }
+  .ui-period__nav:dir(rtl)::before { scale: -1 1; display: inline-block; }
+  .ui-period__grid { inline-size: 100%; border-collapse: separate; border-spacing: var(--ui-space-1); }
+  .ui-period__cell {
+    block-size: var(--ui-control-height);
+    padding-inline: var(--ui-space-2);
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    border-radius: var(--ui-radius-control);
+    cursor: pointer;
+  }
+  [data-ui-kind="week"] .ui-period__cell { text-align: start; }
+  .ui-period__cell:hover { background: color-mix(in oklab, transparent, currentColor var(--ui-state-hover)); }
+  .ui-period__cell:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: calc(var(--ui-focus-width) * -1); }
+  .ui-period__cell[aria-current="date"] { font-weight: var(--ui-weight-strong); box-shadow: inset 0 0 0 var(--ui-border-width) var(--ui-color-primary); }
+  .ui-period__cell[aria-disabled="true"] { color: var(--ui-text-muted); text-decoration: line-through; cursor: not-allowed; }
+  .ui-period__cell[data-ui-range] { background: var(--ui-color-primary-container); color: var(--ui-color-on-primary-container); }
+  .ui-period__cell[aria-selected="true"]:not([data-ui-range="inside"]) { background: var(--ui-color-primary); color: var(--ui-color-on-primary); }
+  @media (forced-colors: active) {
+    .ui-period__cell[aria-selected="true"] { outline: var(--ui-border-width-strong) solid Highlight; }
+  }
+}

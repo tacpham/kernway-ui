@@ -234,6 +234,8 @@ const messages: Record<string, Dict> = {
     "ui.calendar.next": "Next month",
     "ui.calendar.week": "Week",
     "ui.calendar.wk": "Wk",
+    "ui.period.prev": "Previous",
+    "ui.period.next": "Next",
     "ui.transfer.available": "Available",
     "ui.transfer.chosen": "Chosen",
     "ui.transfer.add": "Add",

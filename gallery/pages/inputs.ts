@@ -3,6 +3,7 @@
 import type { UiSchema } from "../../src/schema/types.ts";
 import { effect } from "../../src/core/signal.ts";
 import "../../src/components/calendar/ui-calendar.ts";
+import "../../src/components/period/ui-period.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 
 export const inputs: UiSchema = {
@@ -102,13 +103,18 @@ export function render(frame: HTMLElement): void {
     type: "object",
     properties: {
       visit: { title: "Visit day", type: "string", format: "date", widget: "calendar", "x-ui-disabledDates": "holidays", "x-ui-options": { weekNumbers: true, min: "2027-03-03" }, description: "Holidays are greyed out; week numbers are ISO." },
+      month: { title: "Billing month", type: "string", widget: "month", "x-ui-options": { min: "2025-01", max: "2027-12" }, description: "Stored as 2027-03." },
+      quarter: { title: "Quarter", type: "string", widget: "quarter" },
+      year: { title: "Fiscal year", type: "string", widget: "year" },
+      week: { title: "Week", type: "string", widget: "week", description: "ISO weeks, Monday to Sunday." },
+      months: { title: "Months", type: "object", widget: "month", "x-ui-range": {}, description: "A range of months, stored half-open as dates." },
       stay: { title: "Stay", type: "object", widget: "calendar", "x-ui-range": { maxSpanDays: 14 }, "x-ui-disabledDates": "holidays", "x-ui-options": { months: 2 }, description: "Two months; the first day starts the range, the second ends it (at most 14 days)." },
     },
   } as UiSchema;
-  cal.value = { visit: "2027-03-10", stay: { from: "2027-03-29", to: "2027-04-02" } };
+  cal.value = { month: "2027-03", quarter: "2027-Q1", year: "2027", week: "2027-W10", months: { from: "2027-01-01", to: "2027-04-01" }, visit: "2027-03-10", stay: { from: "2027-03-29", to: "2027-04-02" } };
   const h = document.createElement("h2");
   h.className = "gallery-subtitle";
-  h.textContent = "Calendars (ui-calendar)";
+  h.textContent = "Periods and calendars (ui-month, ui-quarter, ui-year, ui-week, ui-calendar)";
   const out2 = document.createElement("output");
   out2.className = "gallery-log";
   cal.addEventListener("ui-change", () => (out2.textContent = JSON.stringify(cal.value)));

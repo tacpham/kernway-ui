@@ -1,6 +1,7 @@
 // ui-calendar: a date and a range on the page, the keyboard of the WAI-ARIA date grid, blocked days,
 // min, maxSpanDays, week numbers, the value stored as ui-date / ui-date-range store it.
 import "../../src/components/calendar/ui-calendar.ts";
+import "../../src/components/period/ui-period.ts";
 import "../../src/components/form/ui-form.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 import type { UiSchema } from "../../src/schema/types.ts";
@@ -65,6 +66,75 @@ export const calendarTests: [string, () => Promise<void>][] = [
         if (JSON.stringify(value("stay")) !== '{"from":"2027-03-29","to":"2027-04-02"}') throw new Error("not committed yet");
         cell(stay!, "2027-04-07").click();
         await until(() => JSON.stringify(value("stay")) === '{"from":"2027-04-07","to":"2027-04-11"}', `either order, stored half-open: ${JSON.stringify(value("stay"))}`);
+      } finally {
+        form.remove();
+      }
+    },
+  ],
+  [
+    "ui-month/quarter/year/week: a popover grid by keyboard, pages turn at the edges, min/max, a range of months stored half-open",
+    async () => {
+      const form = new UiFormElement();
+      form.lang = "en-GB";
+      form.schema = {
+        type: "object",
+        properties: {
+          month: { title: "Month", type: "string", widget: "month", "x-ui-options": { max: "2027-04" } },
+          year: { title: "Year", type: "string", widget: "year" },
+          week: { title: "Week", type: "string", widget: "week" },
+          span: { title: "Span", type: "object", widget: "quarter", "x-ui-range": {} },
+        },
+      } as UiSchema;
+      form.value = { month: "2027-03", year: "2027", week: "2026-W53" };
+      document.getElementById("stage")!.append(form);
+      const value = (k: string): unknown => (form.value as Record<string, unknown>)[k];
+      const trig = (tag: string): HTMLElement => form.querySelector<HTMLElement>(`${tag} [role=combobox]`)!;
+      const pop = (tag: string): HTMLElement => form.querySelector<HTMLElement>(`${tag} [popover]`)!;
+      const act = (): string | undefined => (document.activeElement as HTMLElement | null)?.dataset["uiPeriod"];
+      try {
+        await until(() => !!trig("ui-month") && trig("ui-month").textContent === "March 2027", `the month: ${trig("ui-month")?.textContent}`);
+        if (trig("ui-week").textContent !== "W53 2026") throw new Error(`the week: ${trig("ui-week").textContent}`);
+        // Months: a year of 4×3, the value chosen, May and later past max.
+        key(trig("ui-month"), "ArrowDown");
+        await until(() => pop("ui-month").matches(":popover-open") && act() === "2027-03", "open on the value");
+        await until(() => trig("ui-month").getAttribute("aria-expanded") === "true", "expanded");
+        const cell = (tag: string, c: string): HTMLElement => pop(tag).querySelector<HTMLElement>(`[data-ui-period="${c}"]`)!;
+        if (cell("ui-month", "2027-03").getAttribute("aria-selected") !== "true" || cell("ui-month", "2027-05").getAttribute("aria-disabled") !== "true") throw new Error("chosen and disabled");
+        key(document.activeElement!, "ArrowUp");
+        if (act() !== "2026-12") throw new Error(`up from the first row turns the page: ${act()}`);
+        key(document.activeElement!, "PageDown");
+        if (act() !== "2027-12") throw new Error(`PageDown keeps the place: ${act()}`);
+        key(document.activeElement!, "Home");
+        key(document.activeElement!, "ArrowLeft");
+        key(document.activeElement!, "Enter");
+        if (value("month") !== "2027-03") throw new Error("a month past max is not chosen");
+        key(document.activeElement!, "ArrowUp");
+        key(document.activeElement!, " ");
+        if (act() !== "2027-06" || value("month") !== "2027-03") throw new Error(`June is past max too: ${act()} ${value("month")}`);
+        cell("ui-month", "2027-02").click();
+        await until(() => value("month") === "2027-02" && !pop("ui-month").matches(":popover-open"), "a click chooses and closes");
+        // Years: 12 a page.
+        trig("ui-year").click();
+        await until(() => pop("ui-year").querySelectorAll("[data-ui-period]").length === 12, "12 years");
+        key(document.activeElement!, "ArrowRight");
+        key(document.activeElement!, "Enter");
+        await until(() => value("year") === "2028", "the next year");
+        // Weeks: the weeks of the Thursday's month; Down past the last turns to the next month.
+        trig("ui-week").click();
+        await until(() => act() === "2026-W53", "W53");
+        key(document.activeElement!, "ArrowDown");
+        key(document.activeElement!, "Enter");
+        await until(() => value("week") === "2027-W01", `the next week: ${value("week")}`);
+        // A range of quarters: two choices in either order.
+        trig("ui-quarter").click();
+        await until(() => pop("ui-quarter").matches(":popover-open"), "quarters");
+        const q = (c: string): HTMLElement => pop("ui-quarter").querySelector<HTMLElement>(`[data-ui-period="${c}"]`)!;
+        const y = q("2026-Q1") ? "2026" : "2027";
+        q(`${y}-Q3`).click();
+        if (value("span") !== undefined || !pop("ui-quarter").matches(":popover-open")) throw new Error("the first choice starts the range");
+        q(`${y}-Q2`).click();
+        await until(() => JSON.stringify(value("span")) === JSON.stringify({ from: `${y}-04-01`, to: `${y}-10-01` }), `half-open: ${JSON.stringify(value("span"))}`);
+        if (trig("ui-quarter").textContent !== `Q2 ${y} – Q3 ${y}`) throw new Error(`the range shown: ${trig("ui-quarter").textContent}`);
       } finally {
         form.remove();
       }
