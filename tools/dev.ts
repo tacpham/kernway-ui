@@ -10,7 +10,7 @@
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, extname, normalize } from "node:path";
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import { root } from "./files.ts";
 
 const arg = (name: string, fallback: string): string => {
@@ -20,7 +20,9 @@ const arg = (name: string, fallback: string): string => {
 const port = Number(arg("--port", "4200"));
 const host = "127.0.0.1";
 
-const tsc = spawn(join(root, "node_modules/.bin/tsc"), ["-p", join(root, "tsconfig.gallery.json"), "--watch", "--preserveWatchOutput"], { stdio: "inherit" });
+// tsc starts once the port is ours: a second `npm run dev` (a flow's setup while one already serves)
+// must not rewrite build/ under the pages the first one is serving.
+let tsc: ChildProcess | null = null;
 
 const types: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -74,10 +76,18 @@ const server = createServer((req, res) => {
   res.end(`not found: ${path}`);
 });
 
-server.listen(port, host, () => process.stdout.write(`dev: gallery on http://${host}:${port}/\n`));
+server.on("error", (e) => {
+  if (e.code !== "EADDRINUSE") throw e;
+  process.stdout.write(`dev: http://${host}:${port}/ is already served (another dev server); nothing to do\n`);
+  process.exit(0);
+});
+server.listen(port, host, () => {
+  tsc = spawn(join(root, "node_modules/.bin/tsc"), ["-p", join(root, "tsconfig.gallery.json"), "--watch", "--preserveWatchOutput"], { stdio: "inherit" });
+  process.stdout.write(`dev: gallery on http://${host}:${port}/\n`);
+});
 
 const stop = (): void => {
-  tsc.kill();
+  tsc?.kill();
   server.close();
   process.exit(0);
 };
