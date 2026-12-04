@@ -117,7 +117,7 @@ and can export PNG/SVG.
 | `ui-accordion`, `ui-divider`, `ui-anchor` | | W1 |
 | `ui-split` | Split panes, drag to resize | W2 |
 | `ui-grid`, `ui-stack` | Responsive grid/stack layout | W1 |
-| `ui-command-palette` | Ctrl/Cmd + K: find screens, find records, run commands | W3 |
+| `ui-command-palette` | Ctrl/Cmd + K: find screens, find records, run commands (section 10.4) | W3 |
 | `ui-dashboard` | Widget grid with drag/resize, layout saved per user | W4 |
 
 ### 1.9 Feedback and overlays
@@ -889,6 +889,27 @@ the key it names in the text (or its nearest parent). The report is a live regio
 schema. Properties: `schema` (an object or JSON text), `registry`, `samples` (`{ name, schema }[]`,
 a "Start from a sample" select), `problems` (read only); `ui-change { schema, problems }` after each
 read.
+
+### 10.4 Command palette (`ui-command-palette`, wave W3)
+```js
+palette.commands = [{ label: "New order", keywords: ["sale"], shortcut: "Alt+N", run: () => newOrder() }];
+palette.nav = navItems;            // the shell's menu: its links are the screens, their groups the path
+palette.roles = ["clerk"];         // screens for other roles left out, as in ui-nav-menu
+palette.sources = [{ resource: "customers", labelField: "name", group: "Customers",
+                     href: (o) => `/customers/${o.id}` }];
+```
+- Ctrl+K (⌘K) opens it anywhere on the page (`hotkey` sets the letter, `none` turns it off); a
+  button with `commandfor` and `command="--open"` opens it on a phone. A modal dialog, the whole
+  screen on a narrow one.
+- Every word typed must be found in the label, the path or the keywords, accents ignored. Results
+  come in groups (Commands, Screens, each record source), the group of the best result first; within
+  a group: starts with the text, then a word does, then contains it, then only the keywords match.
+- Records come through the data client like a select's options (backend-contract.md 2), from two
+  letters on, after a pause, the earlier request cancelled; at most 5 per source.
+- The search is a WAI-ARIA combobox: the focus stays in it, the first result is marked, arrows move,
+  Enter picks, Escape closes and gives the focus back; the number of results is said.
+- Picking fires `ui-command` { item } (cancelable, for the app's router); unless cancelled the
+  command runs, or the page goes to its `href`.
 
 ## 11. Charts (wave W3)
 

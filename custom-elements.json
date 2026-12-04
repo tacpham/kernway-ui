@@ -1108,6 +1108,38 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/command-palette/ui-command-palette.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiCommandPalette",
+          "tagName": "ui-command-palette",
+          "customElement": true,
+          "description": "<ui-command-palette> (components.md 10.4): Ctrl+K (⌘K on a Mac) opens a box to find a screen, find a record or run a command by typing a few letters. palette.commands = [{ label: \"New order\", keywords: [\"sale\"], shortcut: \"Alt+N\", run: () => … }]; palette.nav = shell's navigation items; // listed as screens, by their path palette.roles = [\"clerk\"]; // screens for other roles left out palette.sources = [{ resource: \"customers\", labelField: \"name\", group: \"Customers\", href: (o) => `/customers/${o.id}` }]; // records, through the data client - Every word typed must be found (label, path or keywords); results come in groups, best first; records are asked for from 2 letters on, after a pause, the earlier request cancelled. - WAI-ARIA combobox in a modal dialog: focus stays in the box, arrows (Home / End) move through the results, Enter picks, Escape closes and gives the focus back. The number of results is said. - Picking fires `ui-command` { item } (cancelable); unless cancelled the item runs, or the page goes to its `href`. - `hotkey`: the letter with Ctrl / ⌘ (default \"k\"), \"none\" for no key; the commands `--open` and `--close` (a toolbar button on a phone) and `open(q)` / `close()` from code.",
+          "attributes": [],
+          "commands": [
+            {
+              "name": "close"
+            },
+            {
+              "name": "open"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-command-palette",
+          "declaration": {
+            "name": "UiCommandPalette",
+            "module": "dist/components/command-palette/ui-command-palette.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/confirm/ui-confirm.js",
       "declarations": [
         {

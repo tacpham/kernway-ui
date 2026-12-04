@@ -27,6 +27,11 @@ function fold(s: string): { text: string; at: number[] } {
   return { text, at };
 }
 
+/** `s` folded for comparing: lower case, accents removed ("Łódź" → "lodz"). */
+export function foldText(s: string): string {
+  return fold(s).text;
+}
+
 /** Where `q` is found in `label`, in the label's own indexes: [start, end), or null. */
 export function findMatch(label: string, q: string): [number, number] | null {
   const needle = fold(q.trim()).text;

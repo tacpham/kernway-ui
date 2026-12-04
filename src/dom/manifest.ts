@@ -26,6 +26,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-chips": "../components/chips/ui-chips.js",
   "ui-code": "../components/code/ui-code.js",
   "ui-color": "../components/color/ui-color.js",
+  "ui-command-palette": "../components/command-palette/ui-command-palette.js",
   "ui-confirm": "../components/confirm/ui-confirm.js",
   "ui-date": "../components/date/ui-date.js",
   "ui-date-range": "../components/date-range/ui-date-range.js",
