@@ -35,3 +35,16 @@ test("mapAdapter: no map is the same adapter's data", async () => {
   const inner = new UiMemoryAdapter({ visits: [{ id: 1, at: 5 }] });
   assert.deepEqual((await mapAdapter(inner, {}).list("visits", {})).items, (await inner.list("visits", {})).items);
 });
+
+test("memory adapter: aggregates over every matching row, not the page", async () => {
+  const db = new UiMemoryAdapter({ o: [{ id: 1, t: 10, s: "a" }, { id: 2, t: 20, s: "a" }, { id: 3, t: 5, s: "b" }, { id: 4, t: null, s: "a" }] });
+  const page = await db.list("o", {
+    page: 1,
+    size: 1,
+    filter: { s: "a" },
+    aggregate: [{ field: "t", op: "sum" }, { field: "t", op: "avg" }, { field: "t", op: "count" }, { field: "t", op: "max" }],
+  });
+  assert.equal(page.items.length, 1);
+  assert.deepEqual(page.aggregates, { t: { sum: 30, avg: 15, count: 2, max: 20 } });
+  assert.equal((await db.list("o", {})).aggregates, undefined);
+});

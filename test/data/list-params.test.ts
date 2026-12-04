@@ -19,3 +19,10 @@ test("list params: cursor, aggregate, bad numbers", () => {
   assert.throws(() => readListParams(new URLSearchParams("limit=x")), UiListParamError);
   assert.throws(() => readListParams(new URLSearchParams("aggregate=qty")), UiListParamError);
 });
+
+test("list params: aggregate round trip, unknown ops refused", () => {
+  const p = listParams({ page: 1, aggregate: [{ field: "total", op: "sum" }, { field: "qty", op: "avg" }] });
+  assert.equal(p.get("aggregate"), "total:sum,qty:avg");
+  assert.deepEqual(readListParams(p).aggregate, [{ field: "total", op: "sum" }, { field: "qty", op: "avg" }]);
+  assert.throws(() => readListParams(new URLSearchParams("aggregate=qty:median")), UiListParamError);
+});

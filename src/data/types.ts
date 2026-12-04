@@ -19,6 +19,15 @@ export interface UiListQuery {
   filter?: UiFilter;
   /** Only these fields ("id,label" for options). */
   fields?: string[];
+  /** Totals over every row matching the filter (`aggregate=total:sum`), in the page's `aggregates`. */
+  aggregate?: UiAggregate[];
+}
+
+export type UiAggregateOp = "sum" | "avg" | "min" | "max" | "count";
+
+export interface UiAggregate {
+  field: string;
+  op: UiAggregateOp;
 }
 
 export interface UiPage<T = UiRecord> {
@@ -28,6 +37,8 @@ export interface UiPage<T = UiRecord> {
   page?: number;
   size?: number;
   nextCursor?: string | null;
+  /** The totals asked for with `aggregate`: `{ total: { sum: 12345 } }`. */
+  aggregates?: Record<string, Partial<Record<UiAggregateOp, number>>>;
 }
 
 export interface UiCallOptions {

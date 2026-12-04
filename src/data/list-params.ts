@@ -8,13 +8,13 @@
  * Values stay strings (the server knows each field's type); `in` lists stay comma-joined, as the
  * contract writes them. Numbers that are not numbers throw a `UiListParamError`.
  */
-import type { UiFilter, UiListQuery } from "./types.ts";
+import type { UiAggregateOp, UiFilter, UiListQuery } from "./types.ts";
+
+const OPS: readonly string[] = ["sum", "avg", "min", "max", "count"];
 
 export interface UiServerListQuery extends UiListQuery {
   /** Present (maybe empty) when the client pages by cursor. */
   cursor?: string;
-  /** `aggregate=qty:sum,total:avg` → [{ field: "qty", op: "sum" }, …] */
-  aggregate?: { field: string; op: string }[];
 }
 
 export class UiListParamError extends Error {}
@@ -47,8 +47,8 @@ export function readListParams(p: URLSearchParams): UiServerListQuery {
   if (aggregate) {
     q.aggregate = aggregate.split(",").map((a) => {
       const [field, op] = a.split(":");
-      if (!field || !op) throw new UiListParamError(`"aggregate" takes field:op pairs, got "${a}"`);
-      return { field, op };
+      if (!field || !op || !OPS.includes(op)) throw new UiListParamError(`"aggregate" takes field:op pairs (op: ${OPS.join(", ")}), got "${a}"`);
+      return { field, op: op as UiAggregateOp };
     });
   }
   const filter: Record<string, unknown> = {};

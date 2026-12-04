@@ -6,13 +6,15 @@
  *   columns, which stick to their side while the rest scrolls under them;
  * - dragging a grip resizes its column (all widths are frozen at the first drag, so the others stay
  *   put); a double click fits the column to its content;
+ * - the totals row (a footer: each `aggregate` column's value over every row matching the filter);
  * - the selection bar's buttons;
  * - dragging a title (past a few px, so a click still sorts) moves the column among those on its
  *   pinned side; the column menu and its keys do the same without a pointer.
  */
 import { t } from "../../dom/i18n.ts";
 import type { UiRowContext } from "./table-cell.ts";
-import type { UiRowAction } from "./table-model.ts";
+import type { UiPage } from "../../data/types.ts";
+import { cellText, type UiRowAction } from "./table-model.ts";
 import { dropIndex } from "../../dom/drop-index.ts";
 import { moveColumnTo, pinOffsets, resizeColumn, type UiColumnLayout } from "./table-columns.ts";
 
@@ -279,4 +281,38 @@ export function bulkButtons(locale: string, actions: UiRowAction[], exportMenu: 
       } else b.addEventListener("click", () => run(a, label));
       return b;
     });
+}
+
+/**
+ * The totals row in `grid`'s footer: each aggregated column's total (`sums`, the server's, over
+ * every row matching the filter), formatted like its cells; "Totals" in the first cell when that
+ * column has none. No aggregated column: no footer.
+ */
+export function footRow(grid: HTMLTableElement, ctx: UiRowContext, sums: UiPage["aggregates"]): void {
+  if (!ctx.columns.some((c) => c.aggregate)) return void grid.tFoot?.remove();
+  const { locale } = ctx;
+  const tr = node("tr", "ui-table__totals");
+  tr.setAttribute("role", "row");
+  const cell = (className = ""): HTMLTableCellElement => {
+    const td = node("td", className);
+    td.setAttribute("role", "gridcell");
+    tr.append(td);
+    return td;
+  };
+  if (ctx.multi) cell();
+  ctx.columns.forEach((c, i) => {
+    const op = c.aggregate;
+    const td = cell(c.schema.type === "number" || c.schema.type === "integer" || op === "count" ? "ui-table__num" : "");
+    if (!op) {
+      if (i === 0) td.textContent = t(locale, "ui.table.totals");
+      return;
+    }
+    const v = sums?.[c.field]?.[op];
+    const label = `${c.title} · ${t(locale, `ui.table.${op}`)}`;
+    td.dataset["label"] = label;
+    td.title = label;
+    td.textContent = v === undefined ? "—" : op === "count" ? new Intl.NumberFormat(locale).format(v) : cellText(v, c, locale, ["", ""]);
+  });
+  if (ctx.actions) cell();
+  (grid.tFoot ?? grid.createTFoot()).replaceChildren(tr);
 }

@@ -47,11 +47,11 @@ import type { UiTableVirtual } from "./table-virtual.ts";
 import type { UiRowExpander } from "./table-expand.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import {
-  allowedActions, bulkActionList, cellText, columnsFrom, filterParam, gridMove, nextSort, routeFor, sortParam, tableSpec, UiSelection,
+  aggregateQuery, allowedActions, bulkActionList, cellText, columnsFrom, filterParam, gridMove, nextSort, routeFor, sortParam, tableSpec, UiSelection,
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
 import { countPart, moreParts, pagerParts, sizeButtons } from "../pagination/pager.ts";
-import { applyLayout, bulkButtons, fitWidth, headRows, resizeGrips } from "./table-head.ts";
+import { applyLayout, bulkButtons, fitWidth, footRow, headRows, resizeGrips } from "./table-head.ts";
 import { layoutToSave, readLayout, resizeColumn, shownColumns, type UiColumnLayout } from "./table-columns.ts";
 import { syncTableUrl, tableUrlQuery } from "./table-url.ts";
 
@@ -76,6 +76,8 @@ export class UiTable extends HTMLElement {
   readonly #mode = signal<Mode>("pages");
   #virtual: UiTableVirtual | null = null;
   #expander: UiRowExpander | null = null;
+  /** Virtual mode's totals, from the first block. */
+  #sums: UiPage["aggregates"];
   #scroll!: HTMLElement;
   readonly #more = signal<"idle" | "loading" | "failed">("idle");
   #moreController: AbortController | null = null;
@@ -381,7 +383,9 @@ export class UiTable extends HTMLElement {
         const keep = key === this.#shownFor;
         this.#shownFor = key;
         if (!keep) this.#result.value = { state: "loading", page: null };
-        this.#read = (offset, limit, signal) => client.list(resource, { ...base, offset, limit }, { signal });
+        // The totals come with the first block (they do not change with the offset).
+        this.#read = (offset, limit, signal) =>
+          client.list(resource, { ...base, ...(offset ? {} : aggregateQuery(this.#allColumns)), offset, limit }, { signal }).then((p) => ((this.#sums = offset ? this.#sums : p.aggregates), p));
         void import("./table-virtual.ts").then(({ UiTableVirtual }) => {
           if (controller.signal.aborted || this.#mode.peek() !== "virtual") return;
           this.#virtual ??= new UiTableVirtual({
@@ -404,7 +408,7 @@ export class UiTable extends HTMLElement {
       // Infinite: the same query read again (a save, a retry) keeps the rows already shown.
       const limit = mode === "infinite" && key === this.#shownFor ? Math.min(500, Math.max(q.size, shown)) : q.size;
       this.#result.value = { state: "loading", page: this.#result.peek().page };
-      const query = mode === "infinite" ? { ...base, offset: 0, limit } : { ...base, page: q.page, size: q.size };
+      const query = { ...base, ...aggregateQuery(this.#allColumns), ...(mode === "infinite" ? { offset: 0, limit } : { page: q.page, size: q.size }) };
       client.list(resource, query, { signal: controller.signal }).then(
         (page) => {
           if (controller.signal.aborted) return;
@@ -446,7 +450,7 @@ export class UiTable extends HTMLElement {
         const seen = new Set(page.items.map((r) => String(this.#key_(r))));
         const items = [...page.items, ...next.items.filter((r) => !seen.has(String(this.#key_(r))))];
         const total = next.items.length < q.size ? items.length : (next.total ?? page.total);
-        this.#result.value = { state: "ready", page: { ...next, items, ...(total !== undefined ? { total } : {}) } };
+        this.#result.value = { state: "ready", page: { ...page, ...next, items, ...(total !== undefined ? { total } : {}) } };
         this.#more.value = "idle";
         this.#afterAppend();
       },
@@ -700,6 +704,7 @@ export class UiTable extends HTMLElement {
       this.#bulk.append(none);
     }
     if (!virtual) this.#expander?.place(this.#body);
+    footRow(this.#grid, this.#rowContext(), virtual ? this.#sums : page?.aggregates);
     applyLayout(this.#grid, this.#rowContext(), this.#layout);
     this.#renderPager(total);
   }

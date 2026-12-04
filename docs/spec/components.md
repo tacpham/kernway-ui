@@ -207,8 +207,11 @@ Common rules for all three modes:
   server-side storage).
 - Long text: `truncate: true` truncates with "…" via `ui-truncate` and shows the full text on hover or focus;
   `wrap: true` wraps.
-- Footer total row (`aggregate`: sum, avg, min, max, count) computed **over all data matching
-  the filter**, returned by the server, not computed over the visible page.
+- Footer total row (column `aggregate`: sum, avg, min, max, count) computed **over all data matching
+  the filter**, returned by the server, not computed over the visible page. The totals ride on the
+  list read (`aggregate=total:sum`, contract section 2): one request for rows and totals; in virtual
+  mode only the first block asks for them. The row sticks to the bottom of the scroll box; in the
+  card layout each total is labelled "column · operation".
 
 ### 2.5 Row selection
 | Setting | Behavior |

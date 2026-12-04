@@ -2,7 +2,7 @@
  * The parts of ui-table that need no DOM: columns from the schema, sort cycling, the selection
  * (including "all rows matching the filter" without their ids, components.md 2.5), cell text.
  */
-import type { UiFilter, UiId, UiRecord } from "../../data/types.ts";
+import type { UiAggregate, UiAggregateOp, UiFilter, UiId, UiRecord } from "../../data/types.ts";
 import { deref } from "../../schema/at.ts";
 import { formatMoney, moneyDigits } from "../money/money-format.ts";
 import type { UiSchema } from "../../schema/types.ts";
@@ -14,6 +14,8 @@ export interface UiTableColumn {
   width?: number;
   hidden?: boolean;
   truncate?: boolean;
+  /** The column's total in the footer, over every row matching the filter (the server's). */
+  aggregate?: UiAggregateOp;
   "x-ui-sortable"?: boolean;
   /** "text" for now; enum / range / date-range / boolean come with their widgets. */
   "x-ui-filterable"?: "text" | "enum" | "range" | "date-range" | "boolean" | boolean;
@@ -231,6 +233,12 @@ export function pageWindow(page: number, pages: number, around = 1): (number | n
 }
 
 /** `detailRoute` with `{field}` filled from the row: "/orders/{id}" → "/orders/7". */
+/** The `aggregate` part of a list read: the columns' totals (none: nothing). */
+export function aggregateQuery(columns: readonly UiTableColumn[]): { aggregate?: UiAggregate[] } {
+  const aggregate = columns.filter((c) => c.aggregate).map((c) => ({ field: c.field, op: c.aggregate! }));
+  return aggregate.length ? { aggregate } : {};
+}
+
 export const routeFor = (route: string, row: UiRecord): string =>
   route.replace(/\{(\w+)\}/g, (_, f: string) => encodeURIComponent(String(row[f] ?? "")));
 

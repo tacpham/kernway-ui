@@ -5,7 +5,7 @@
  */
 import { UiProblem } from "../core/problem.ts";
 import { jsonEqual } from "../schema/condition.ts";
-import type { UiAdapter, UiCallOptions, UiFilter, UiId, UiListQuery, UiPage, UiRecord } from "./types.ts";
+import type { UiAdapter, UiAggregate, UiCallOptions, UiFilter, UiId, UiListQuery, UiPage, UiRecord } from "./types.ts";
 
 export interface UiMemoryOptions {
   /** Milliseconds every call waits, to see loading states and cancellation. */
@@ -120,6 +120,7 @@ export class UiMemoryAdapter implements UiAdapter {
       const limit = Math.min(query.limit ?? 50, 500);
       page = { items: rows.slice(offset, offset + limit), total };
     }
+    if (query.aggregate?.length) page.aggregates = aggregates(rows, query.aggregate);
     const fields = query.fields;
     page.items = page.items.map((r) => (fields ? Object.fromEntries(fields.filter((f) => f in r).map((f) => [f, copy(r[f])])) : copy(r)));
     return page;
@@ -161,4 +162,23 @@ export class UiMemoryAdapter implements UiAdapter {
     const table = this.#table(resource);
     table.splice(table.indexOf(current), 1);
   }
+}
+
+/** The totals of `rows` (all those matching the filter): numbers only; `count` counts filled values. */
+export function aggregates(rows: readonly UiRecord[], asked: readonly UiAggregate[]): NonNullable<UiPage["aggregates"]> {
+  const out: NonNullable<UiPage["aggregates"]> = {};
+  for (const { field, op } of asked) {
+    const values = rows.map((r) => r[field]).filter((v): v is number => typeof v === "number");
+    const filled = rows.filter((r) => r[field] !== undefined && r[field] !== null && r[field] !== "").length;
+    const sum = values.reduce((a, b) => a + b, 0);
+    const v =
+      op === "count" ? filled
+      : op === "sum" ? sum
+      : !values.length ? undefined
+      : op === "avg" ? sum / values.length
+      : op === "min" ? Math.min(...values)
+      : Math.max(...values);
+    if (v !== undefined) (out[field] ??= {})[op] = v;
+  }
+  return out;
 }

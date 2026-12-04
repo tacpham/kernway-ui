@@ -88,6 +88,16 @@
   .ui-table__actions { text-align: end; }
   .ui-table__more { --_fg: var(--ui-text-muted); padding: 0; font-size: var(--ui-font-size-4); line-height: 1; }
   .ui-table__more[aria-expanded="true"] { --_fg: var(--ui-color-primary); }
+  /* Totals row (components.md 2.4): stays at the bottom of the scroll box, like the header at the top. */
+  .ui-table__grid tfoot td {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    background: color-mix(in oklab, var(--ui-surface-header) var(--ui-header-fill), var(--ui-surface));
+    border-block-start: var(--ui-border-width) solid var(--ui-border);
+    border-block-end: 0;
+  }
+  .ui-table__grid tfoot td[data-ui-pin] { z-index: 2; }
   /* Row expansion (components.md 2.6): ▸ before the first cell, the details in a row under it. */
   .ui-table__expander { --_fg: var(--ui-text-muted); padding: 0; margin-inline-end: var(--ui-space-1); font-size: var(--ui-font-size-4); line-height: 1; vertical-align: middle; }
   .ui-table__expander::before { content: "▸" / ""; display: inline-block; transition: rotate var(--ui-duration-1) var(--ui-ease); }
@@ -187,6 +197,10 @@
     .ui-table__grid tbody td.ui-table__select { position: absolute; inset-block-start: var(--ui-space-2); inset-inline-end: var(--ui-space-3); padding: 0; inline-size: auto; }
     .ui-table__grid tbody tr:has(.ui-table__select) td:nth-child(2) { padding-inline-end: calc(var(--ui-check-size) + var(--ui-space-3)); }
     .ui-table__grid tbody td.ui-table__actions { justify-content: flex-end; inline-size: auto; padding-block-end: 0; }
+    .ui-table__grid tfoot, .ui-table__grid tfoot tr { display: block; }
+    .ui-table__grid tfoot td { position: static; display: flex; justify-content: space-between; gap: var(--ui-space-3); padding: var(--ui-space-1) var(--ui-space-3); border: 0; text-align: end; }
+    .ui-table__grid tfoot td:empty { display: none; }
+    .ui-table__grid tfoot td[data-label]::before { content: attr(data-label); color: var(--ui-text-muted); text-align: start; }
     .ui-table__grid tbody .ui-table__detail > td { display: block; padding: var(--ui-space-2) 0; background: none; }
     .ui-table__grid tbody .ui-table__expander { order: -1; margin: 0; }
     .ui-table__grid tbody td:has(> .ui-table__expander)::before { margin-inline-end: auto; }

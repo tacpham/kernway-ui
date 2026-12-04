@@ -1,5 +1,6 @@
 // ui-table over an in-memory backend with latency (components.md 2, mode `pages`): server-side
-// sort / search / column filters, multi-select with "select all matching", rows as links.
+// sort / search / column filters, multi-select with "select all matching", rows as links, a totals
+// row computed by the server over every matching row.
 import { UiDataClient } from "../../src/data/client.ts";
 import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
 import { UiQuery } from "../../src/components/query/ui-query.ts";
@@ -45,7 +46,7 @@ export const ordersSchema: UiSchema = {
       { field: "code", "x-ui-sortable": true, "x-ui-filterable": "text" },
       { field: "customer", "x-ui-sortable": true, "x-ui-filterable": "text" },
       { field: "orderedOn", "x-ui-sortable": true },
-      { field: "total", "x-ui-sortable": true },
+      { field: "total", "x-ui-sortable": true, aggregate: "sum" },
       { field: "status" },
       { field: "paid" },
       { field: "note", truncate: true },
