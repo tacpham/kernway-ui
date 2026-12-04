@@ -1,9 +1,15 @@
 /**
- * ui-table's header rows (components.md 2.3, 2.4): column titles (a sort button on sortable ones),
- * the "select all on this page" box, and a filter row when a column is filterable.
+ * ui-table's header rows and column layout on screen (components.md 2.3, 2.4):
+ * - column titles (a sort button on sortable ones), the "select all on this page" box, a filter row
+ *   when a column is filterable, and a resize grip at the end of each column title;
+ * - the person's widths (the grid switches to fixed layout once a column is sized) and pinned
+ *   columns, which stick to their side while the rest scrolls under them;
+ * - dragging a grip resizes its column (all widths are frozen at the first drag, so the others stay
+ *   put); a double click fits the column to its content.
  */
 import { t } from "../../dom/i18n.ts";
 import type { UiRowContext } from "./table-cell.ts";
+import { pinOffsets, resizeColumn, type UiColumnLayout } from "./table-columns.ts";
 
 const node = <K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] => {
   const n = document.createElement(tag);
@@ -43,6 +49,10 @@ export function headRows(ctx: UiRowContext, filters: Record<string, string>, fil
       b.append(mark);
       cell.append(b);
     } else cell.textContent = c.title;
+    cell.dataset["field"] = c.field;
+    const grip = node("span", "ui-table__grip");
+    grip.setAttribute("aria-hidden", "true");
+    cell.append(grip);
   }
   if (ctx.actions) th("ui-table__actions").append(node("span", "ui-visually-hidden", t(locale, "ui.table.actions")));
   const rows = [headRow];
@@ -68,4 +78,114 @@ export function headRows(ctx: UiRowContext, filters: Record<string, string>, fil
     rows.push(fr);
   }
   return rows;
+}
+
+/** Index of the first column cell (after the selection box). */
+const firstColumn = (ctx: UiRowContext): number => (ctx.multi ? 1 : 0);
+
+/** Widths and pins on the drawn grid; call after the rows are drawn. */
+export function applyLayout(grid: HTMLTableElement, ctx: UiRowContext, layout: UiColumnLayout): void {
+  const head = grid.tHead?.rows[0];
+  if (!head) return;
+  const first = firstColumn(ctx);
+  const sized = Object.keys(layout.widths).length > 0;
+  grid.toggleAttribute("data-ui-sized", sized);
+  ctx.columns.forEach((c, i) => {
+    const w = layout.widths[c.field];
+    (head.cells[first + i] as HTMLElement | undefined)?.style.setProperty("inline-size", w ? `${w}px` : "");
+  });
+  const cells = [...head.cells];
+  const pins = pinOffsets(ctx.columns, layout, ctx.columns.map((_, i) => cells[first + i]?.getBoundingClientRect().width ?? 0));
+  const anyStart = pins.some((p, i) => p !== null && layout.pinned[ctx.columns[i]!.field] === "start");
+  const anyEnd = pins.some((p, i) => p !== null && layout.pinned[ctx.columns[i]!.field] === "end");
+  const lead = first ? (cells[0]?.getBoundingClientRect().width ?? 0) : 0;
+  const tail = ctx.actions ? (cells.at(-1)?.getBoundingClientRect().width ?? 0) : 0;
+  // [cell index, side, offset] for every cell that sticks: the selection box and the ⋯ column
+  // stick too when columns are pinned beside them.
+  const stick: [number, "start" | "end", number][] = [];
+  if (first && anyStart) stick.push([0, "start", 0]);
+  pins.forEach((p, i) => {
+    if (p === null) return;
+    const side = layout.pinned[ctx.columns[i]!.field]!;
+    stick.push([first + i, side, p + (side === "start" ? lead : tail)]);
+  });
+  if (ctx.actions && anyEnd) stick.push([cells.length - 1, "end", 0]);
+  for (const row of grid.rows) {
+    for (const cell of row.querySelectorAll<HTMLElement>("[data-ui-pin]")) {
+      cell.removeAttribute("data-ui-pin");
+      cell.style.insetInlineStart = cell.style.insetInlineEnd = "";
+    }
+    if (row.classList.contains("ui-table__spacer") || row.classList.contains("ui-table__skeleton")) continue;
+    for (const [i, side, px] of stick) {
+      const cell = row.cells[i] as HTMLElement | undefined;
+      if (!cell) continue;
+      cell.dataset["uiPin"] = side;
+      cell.style.setProperty(side === "start" ? "inset-inline-start" : "inset-inline-end", `${px}px`);
+    }
+  }
+}
+
+/** The content width of column `i` (of the shown ones): what "fit" makes it. */
+export function fitWidth(grid: HTMLTableElement, ctx: UiRowContext, i: number): number {
+  const at = firstColumn(ctx) + i;
+  let w = 0;
+  for (const row of grid.rows) {
+    const cell = row.cells[at];
+    if (!cell || row.classList.contains("ui-table__filters")) continue;
+    const pad = parseFloat(getComputedStyle(cell).paddingInlineStart) + parseFloat(getComputedStyle(cell).paddingInlineEnd);
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    w = Math.max(w, range.getBoundingClientRect().width + pad);
+  }
+  return Math.ceil(w);
+}
+
+/**
+ * Drags on the grips of `grid`'s header: the column follows the pointer, and `commit` gets the new
+ * layout when the drag ends; a double click on a grip fits its column.
+ */
+export function resizeGrips(grid: HTMLTableElement, ctx: () => UiRowContext, layout: () => UiColumnLayout, commit: (next: UiColumnLayout) => void): void {
+  const th = (e: Event): HTMLTableCellElement | null => ((e.target as HTMLElement).closest(".ui-table__grip") ? (e.target as HTMLElement).closest("th") : null);
+  grid.addEventListener("pointerdown", (e) => {
+    const cell = th(e);
+    const field = cell?.dataset["field"];
+    if (!cell || !field || e.button !== 0) return;
+    e.preventDefault();
+    const c = ctx();
+    const head = [...cell.parentElement!.children] as HTMLElement[];
+    // Freeze every column at its drawn width, so only this one moves.
+    let next = layout();
+    c.columns.forEach((col, i) => {
+      if (!next.widths[col.field]) next = resizeColumn(next, col.field, head[firstColumn(c) + i]?.getBoundingClientRect().width ?? 0);
+    });
+    const from = cell.getBoundingClientRect().width;
+    const x = e.clientX;
+    const rtl = getComputedStyle(grid).direction === "rtl";
+    grid.setAttribute("data-ui-sized", "");
+    c.columns.forEach((col, i) => head[firstColumn(c) + i]?.style.setProperty("inline-size", `${next.widths[col.field]}px`));
+    // Moves outside the column still count (no capture for a pointer the browser does not know).
+    try {
+      cell.setPointerCapture(e.pointerId);
+    } catch {
+      // keep listening on the cell
+    }
+    const move = (m: PointerEvent): void => {
+      next = resizeColumn(next, field, from + (rtl ? x - m.clientX : m.clientX - x));
+      cell.style.inlineSize = `${next.widths[field]}px`;
+    };
+    const up = (): void => {
+      cell.removeEventListener("pointermove", move);
+      commit(next);
+    };
+    cell.addEventListener("pointermove", move);
+    cell.addEventListener("pointerup", up, { once: true });
+    cell.addEventListener("pointercancel", up, { once: true });
+  });
+  grid.addEventListener("dblclick", (e) => {
+    const cell = th(e);
+    const field = cell?.dataset["field"];
+    if (!cell || !field) return;
+    const c = ctx();
+    commit(resizeColumn(layout(), field, fitWidth(grid, c, c.columns.findIndex((col) => col.field === field))));
+  });
 }

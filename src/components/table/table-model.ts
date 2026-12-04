@@ -228,18 +228,6 @@ export function allowedActions(actions: readonly UiRowAction[], roles: readonly 
 }
 
 /**
- * The columns hidden: the person's own choice (`saved`, fields that still exist) or else the schema's
- * `hidden: true`. At least one column always stays shown.
- */
-export function hiddenColumns(columns: readonly UiTableColumn[], saved: unknown): Set<string> {
-  const fields = new Set(columns.map((c) => c.field));
-  const chosen = Array.isArray(saved) ? saved.filter((f): f is string => typeof f === "string" && fields.has(f)) : null;
-  const hidden = new Set(chosen ?? columns.filter((c) => c.hidden).map((c) => c.field));
-  if (hidden.size >= columns.length && columns[0]) hidden.delete(columns[0].field);
-  return hidden;
-}
-
-/**
  * Where a navigation key moves the focus in the grid (row `r`, column `c`; rows include the header
  * rows, `last` is the last row): null when the key does not move it. In a search box only the keys
  * that leave the text alone move it (up, down, page).

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { allowedActions, cellText, columnsFrom, filterParam, hiddenColumns, nextSort, pageWindow, routeFor, sortParam, tableSpec, UiSelection } from "../../src/components/table/table-model.ts";
+import { allowedActions, cellText, columnsFrom, filterParam, nextSort, pageWindow, routeFor, sortParam, tableSpec, UiSelection } from "../../src/components/table/table-model.ts";
 import type { UiSchema } from "../../src/schema/types.ts";
 
 const orders: UiSchema = {
@@ -107,14 +107,6 @@ test("allowedActions filters by role and tidies separators", () => {
   // without the role the delete goes, and the separator left at the end with it
   assert.deepEqual(allowedActions(actions, ["clerk"]).map((a) => a.name ?? a.type), ["edit"]);
   assert.deepEqual(allowedActions([{ type: "separator" }, { type: "separator" }, { name: "a" }], null).map((a) => a.name ?? a.type), ["a"]);
-});
-
-test("hiddenColumns: the person's choice, else the schema's, never all", () => {
-  const cols = [{ field: "code" }, { field: "name" }, { field: "phone", hidden: true }];
-  assert.deepEqual([...hiddenColumns(cols, undefined)], ["phone"]);
-  assert.deepEqual([...hiddenColumns(cols, ["name", "gone", 3])], ["name"]);
-  assert.deepEqual([...hiddenColumns(cols, [])], []);
-  assert.deepEqual([...hiddenColumns(cols, ["code", "name", "phone"])].sort(), ["name", "phone"]);
 });
 
 test("grid move: arrows, Home/End, pages, kept inside the grid; search boxes keep across keys", async () => {

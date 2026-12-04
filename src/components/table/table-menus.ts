@@ -1,6 +1,7 @@
 /**
  * The menus of ui-table's toolbar, loaded on first use (they are not needed to show rows):
  * - Columns (components.md 2.4): a toggle per column, "Show all", "Reset to default".
+ * - A column's own menu (right click or Shift+F10 on its title): pin, move, fit, reset width, hide.
  * - Export (components.md 2.7).
  * The export The menu: which rows (selected / shown / all matching), then the format.
  * Files are saved through a download link; "copy" puts TSV on the clipboard (pastes into a sheet).
@@ -12,16 +13,17 @@ import { el } from "../../dom/field-element.ts";
 import { t } from "../../dom/i18n.ts";
 import { openMenu, type UiMenu, type UiMenuItem } from "../menu/ui-menu.ts";
 import { gatherRows, toDelimited, toJson, UI_EXPORT_LIMIT, UiExportTooLarge, type UiExportFormat } from "./table-export.ts";
-import { hiddenColumns, type UiResolvedColumn, type UiSelectionRequest } from "./table-model.ts";
+import type { UiResolvedColumn, UiSelectionRequest } from "./table-model.ts";
+import { moveColumn, pinColumn, readLayout, resizeColumn, shownColumns, toggleColumn, type UiColumnLayout } from "./table-columns.ts";
 
 /**
- * The Columns menu. `hidden` is the current choice; `apply(next, save)` makes it the table's, and
- * keeps it (`save` false: "Reset", the saved choice is dropped). One column always stays shown.
+ * The Columns menu: a toggle per column, "Show all", and "Reset to default" (the schema's layout:
+ * shown columns, order, widths, pins). `apply` makes a layout the table's. One column stays shown.
  */
-export function openColumnsMenu(anchor: HTMLElement, locale: string, columns: readonly UiResolvedColumn[], hidden: Set<string>, apply: (next: Set<string>, save: boolean) => void): void {
-  let current = hidden;
+export function openColumnsMenu(anchor: HTMLElement, locale: string, columns: readonly UiResolvedColumn[], layout: UiColumnLayout, apply: (next: UiColumnLayout) => void): void {
+  let current = layout;
   const items = (): UiMenuItem[] => [
-    ...columns.map((c) => ({ name: c.field, label: c.title, checked: !current.has(c.field) })),
+    ...columns.map((c) => ({ name: c.field, label: c.title, checked: !current.hidden.includes(c.field) })),
     { type: "separator" as const },
     { name: "ui:show-all", label: t(locale, "ui.table.showAll") },
     { name: "ui:reset", label: t(locale, "ui.table.resetColumns") },
@@ -32,15 +34,51 @@ export function openColumnsMenu(anchor: HTMLElement, locale: string, columns: re
     label: t(locale, "ui.table.columns"),
     items: items(),
     onPick: (item) => {
-      if (item.name === "ui:reset") return apply(hiddenColumns(columns, undefined), false);
-      if (item.name === "ui:show-all") return apply(new Set(), true);
-      const next = new Set(current);
-      if (next.has(item.name ?? "")) next.delete(item.name ?? "");
-      else if (next.size < columns.length - 1) next.add(item.name ?? "");
-      current = next;
-      apply(next, true);
+      if (item.name === "ui:reset") return apply(readLayout(columns, undefined));
+      if (item.name === "ui:show-all") return apply({ ...current, hidden: [] });
+      current = toggleColumn(current, item.name ?? "");
+      apply(current);
       menu?.update(items());
       return "keep";
+    },
+  });
+}
+
+/**
+ * The menu of one column, at its title (`at`: the pointer, for a right click). `fit` measures the
+ * column's content width.
+ */
+export function openColumnMenu(anchor: HTMLElement, at: { x: number; y: number } | undefined, locale: string, columns: readonly UiResolvedColumn[], layout: UiColumnLayout, field: string, fit: () => number, apply: (next: UiColumnLayout) => void): void {
+  const shown = shownColumns(columns, layout).map((c) => c.field);
+  const i = shown.indexOf(field);
+  const pin = layout.pinned[field];
+  const side = (f: string | undefined): string | undefined => (f === undefined ? "none" : layout.pinned[f]);
+  const can = (by: -1 | 1): boolean => shown[i + by] !== undefined && side(shown[i + by]) === side(field);
+  const title = columns.find((c) => c.field === field)?.title ?? field;
+  const item = (name: string, key: string, extra: Partial<UiMenuItem> = {}): UiMenuItem => ({ name, label: t(locale, key), ...extra });
+  openMenu({
+    anchor,
+    ...(at ? { at } : {}),
+    label: t(locale, "ui.table.column", { column: title }),
+    items: [
+      item("start", "ui.table.pinStart", { checked: pin === "start", radio: true }),
+      item("end", "ui.table.pinEnd", { checked: pin === "end", radio: true }),
+      item("none", "ui.table.unpin", { checked: pin === undefined, radio: true }),
+      { type: "separator" },
+      item("earlier", "ui.table.moveEarlier", { disabled: !can(-1) }),
+      item("later", "ui.table.moveLater", { disabled: !can(1) }),
+      { type: "separator" },
+      item("fit", "ui.table.fitWidth"),
+      item("width", "ui.table.resetWidth", { disabled: layout.widths[field] === undefined }),
+      item("hide", "ui.table.hideColumn", { disabled: shown.length < 2 }),
+    ],
+    onPick: (picked) => {
+      const name = picked.name;
+      if (name === "start" || name === "end" || name === "none") apply(pinColumn(layout, field, name === "none" ? null : name));
+      else if (name === "earlier" || name === "later") apply(moveColumn(columns, layout, field, name === "earlier" ? -1 : 1));
+      else if (name === "fit") apply(resizeColumn(layout, field, fit()));
+      else if (name === "width") apply(resizeColumn(layout, field, null));
+      else if (name === "hide") apply(toggleColumn(layout, field));
     },
   });
 }

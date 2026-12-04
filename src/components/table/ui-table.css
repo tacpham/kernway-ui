@@ -64,6 +64,23 @@
   .ui-table__grid :is(td, th):focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: calc(var(--ui-focus-width) * -1); }
 
   .ui-table__num { text-align: end; font-variant-numeric: tabular-nums; }
+  /* Column layout (components.md 2.4): a grip to resize each title, fixed layout once sized, pinned
+     cells sticking to their side over the cells that scroll under them. */
+  .ui-table__grip {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: var(--ui-space-2);
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .ui-table__grip:hover { background: color-mix(in oklab, var(--ui-color-primary) 40%, transparent); }
+  .ui-table__grid[data-ui-sized] { table-layout: fixed; inline-size: max-content; min-inline-size: 100%; }
+  .ui-table__grid[data-ui-sized] :is(th, td) { box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
+  .ui-table__grid [data-ui-pin] { position: sticky; z-index: 1; background: var(--ui-surface); }
+  .ui-table__grid thead [data-ui-pin] { z-index: 2; background: color-mix(in oklab, var(--ui-surface-header) var(--ui-header-fill), var(--ui-surface)); }
+  .ui-table__grid [data-ui-pin="start"] { box-shadow: inset calc(var(--ui-border-width) * -1) 0 0 var(--ui-border-subtle); }
+  .ui-table__grid [data-ui-pin="end"] { box-shadow: inset var(--ui-border-width) 0 0 var(--ui-border-subtle); }
   th.ui-table__num .ui-table__sort { flex-direction: row-reverse; }
   .ui-table__select, .ui-table__actions { inline-size: 1%; }
   .ui-table__actions { text-align: end; }
@@ -140,6 +157,8 @@
     .ui-table__grid thead [aria-sort="descending"] .ui-table__sort { border-color: var(--ui-color-primary); }
     .ui-table__grid thead th:not(:has(button, input)) { display: none; }
     .ui-table__grid .ui-table__filters { display: none; }
+    .ui-table__grip { display: none; }
+    .ui-table__grid [data-ui-pin] { position: static; box-shadow: none; }
     .ui-table__grid tbody tr {
       position: relative;
       margin-block-end: var(--ui-space-2);

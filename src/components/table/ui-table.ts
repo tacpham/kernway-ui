@@ -47,11 +47,12 @@ import type { UiTableVirtual } from "./table-virtual.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import { openMenu } from "../menu/ui-menu.ts";
 import {
-  allowedActions, bulkActionList, cellText, columnsFrom, filterParam, gridMove, hiddenColumns, nextSort, routeFor, sortParam, tableSpec, UiSelection,
+  allowedActions, bulkActionList, cellText, columnsFrom, filterParam, gridMove, nextSort, routeFor, sortParam, tableSpec, UiSelection,
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
 import { countPart, moreParts, pagerParts, sizeButtons } from "../pagination/pager.ts";
-import { headRows } from "./table-head.ts";
+import { applyLayout, fitWidth, headRows, resizeGrips } from "./table-head.ts";
+import { layoutToSave, readLayout, resizeColumn, shownColumns, type UiColumnLayout } from "./table-columns.ts";
 import { syncTableUrl, tableUrlQuery } from "./table-url.ts";
 
 type Query = UiQueryState;
@@ -92,7 +93,7 @@ export class UiTable extends HTMLElement {
   /** Every column of the schema, and those shown (not hidden by the person). */
   #allColumns: UiResolvedColumn[] = [];
   #columns: UiResolvedColumn[] = [];
-  #hidden = new Set<string>();
+  #layout: UiColumnLayout = readLayout([], undefined);
   readonly #columnsVersion = signal(0);
   #stateStore: UiStateStore = localStateStore;
   #roles: string[] | null = null;
@@ -116,7 +117,7 @@ export class UiTable extends HTMLElement {
   }
   set schema(s: UiSchema | null) {
     this.#allColumns = s ? columnsFrom(s) : [];
-    this.#hidden = hiddenColumns(this.#allColumns, s ? this.#stateStore.get(this.#columnsKey(s)) : undefined);
+    this.#layout = readLayout(this.#allColumns, s ? this.#stateStore.get(this.#columnsKey(s)) : undefined);
     this.#applyColumns();
     if (s) this.#mode.value = tableSpec(s).mode;
     if (s && !this.#store && !this.hasAttribute("query")) {
@@ -142,7 +143,7 @@ export class UiTable extends HTMLElement {
     this.#stateStore = store;
     const s = this.#schema.peek();
     if (s) {
-      this.#hidden = hiddenColumns(this.#allColumns, store.get(this.#columnsKey(s)));
+      this.#layout = readLayout(this.#allColumns, store.get(this.#columnsKey(s)));
       this.#applyColumns();
     }
   }
@@ -318,12 +319,17 @@ export class UiTable extends HTMLElement {
     this.#grid.addEventListener("auxclick", (e) => this.#click(e));
     this.#grid.addEventListener("focusin", (e) => this.#roving(e.target as HTMLElement));
     this.#grid.addEventListener("contextmenu", (e) => {
-      const tr = (e.target as HTMLElement).closest<HTMLElement>("tbody tr[data-index]");
+      const target = e.target as HTMLElement;
+      const tr = target.closest<HTMLElement>("tbody tr[data-index]");
+      const th = target.closest<HTMLElement>("th[data-field]");
       // Shift + right click keeps the browser's own menu (copy, inspect).
-      if (!tr || e.shiftKey || !this.#actions().length) return;
+      if (e.shiftKey || (!th && (!tr || !this.#actions().length))) return;
       e.preventDefault();
-      this.#rowMenu(Number(tr.dataset["index"]), { x: e.clientX, y: e.clientY });
+      const at = { x: e.clientX, y: e.clientY };
+      if (th) this.#columnMenu(th, at);
+      else this.#rowMenu(Number(tr?.dataset["index"]), at);
     });
+    resizeGrips(this.#grid, () => this.#rowContext(), () => this.#layout, (next) => this.#setLayout(next));
     const scroll = (this.#scroll = el("div", { class: "ui-table__scroll" }, this.#grid));
     this.#status = el("div", { class: "ui-table__status" });
     this.#status.setAttribute("role", "status");
@@ -380,7 +386,10 @@ export class UiTable extends HTMLElement {
             head: this.#head,
             body: this.#body,
             fetch: (o, l, sig) => this.#read(o, l, sig),
-            draw: (rows, start, before, after) => (this.#rows = windowRows(this.#body, this.#rowContext(), rows, start, before, after, this.#head.rows.length, (r) => this.#rowState(r))),
+            draw: (rows, start, before, after) => {
+              this.#rows = windowRows(this.#body, this.#rowContext(), rows, start, before, after, this.#head.rows.length, (r) => this.#rowState(r));
+              applyLayout(this.#grid, this.#rowContext(), this.#layout);
+            },
             total: (total, failed) => (this.#result.value = { state: failed ? "failed" : "ready", page: { items: [], total } }),
           });
           this.#virtual.reset(keep);
@@ -458,16 +467,17 @@ export class UiTable extends HTMLElement {
   // --- columns and row actions ----------------------------------------------------------------
 
   #columnsKey(s: UiSchema): string {
-    return `ui-table:${String((s as Record<string, unknown>)["resource"] ?? s.title ?? "")}:hidden`;
+    return `ui-table:${String((s as Record<string, unknown>)["resource"] ?? s.title ?? "")}:columns`;
   }
 
-  /** The shown columns from `#hidden`; the header is rebuilt, a hidden column's filter dropped. */
+  /** The shown columns from the layout; the header is rebuilt, a hidden column's filter dropped. */
   #applyColumns(): void {
-    this.#columns = this.#allColumns.filter((c) => !this.#hidden.has(c.field));
+    this.#columns = shownColumns(this.#allColumns, this.#layout);
     this.#headFor = null;
+    const hidden = this.#layout.hidden;
     const filters = this.#query.peek().filters;
-    if (Object.keys(filters).some((f) => this.#hidden.has(f))) {
-      this.#change({ filters: Object.fromEntries(Object.entries(filters).filter(([f]) => !this.#hidden.has(f))) }, false);
+    if (Object.keys(filters).some((f) => hidden.includes(f))) {
+      this.#change({ filters: Object.fromEntries(Object.entries(filters).filter(([f]) => !hidden.includes(f))) }, false);
     }
     this.#columnsVersion.value++;
   }
@@ -476,12 +486,25 @@ export class UiTable extends HTMLElement {
     const s = this.#schema.peek();
     if (!s) return;
     void import("./table-menus.ts").then(({ openColumnsMenu }) =>
-      openColumnsMenu(this.#columnsButton, this.#locale, this.#allColumns, this.#hidden, (next, save) => {
-        this.#hidden = next;
-        this.#stateStore.set(this.#columnsKey(s), save ? [...next] : undefined);
-        this.#applyColumns();
-      }),
+      openColumnsMenu(this.#columnsButton, this.#locale, this.#allColumns, this.#layout, (next) => this.#setLayout(next)),
     );
+  }
+
+  /** The menu of the column whose title is `th`. */
+  #columnMenu(th: HTMLElement, at?: { x: number; y: number }): void {
+    const field = th.dataset["field"] ?? "";
+    const ctx = this.#rowContext();
+    void import("./table-menus.ts").then(({ openColumnMenu }) =>
+      openColumnMenu(th, at, this.#locale, this.#allColumns, this.#layout, field, () => fitWidth(this.#grid, ctx, ctx.columns.findIndex((c) => c.field === field)), (next) => this.#setLayout(next)),
+    );
+  }
+
+  /** A new column layout, kept in the state store (dropped when it is the schema's own). */
+  #setLayout(next: UiColumnLayout): void {
+    const s = this.#schema.peek();
+    this.#layout = next;
+    if (s) this.#stateStore.set(this.#columnsKey(s), layoutToSave(this.#allColumns, next));
+    this.#applyColumns();
   }
 
   /** The row actions this person may use. */
@@ -701,6 +724,7 @@ export class UiTable extends HTMLElement {
       none.addEventListener("click", () => this.#select(() => this.#selection.clear()));
       this.#bulk.append(none);
     }
+    applyLayout(this.#grid, this.#rowContext(), this.#layout);
     this.#renderPager(total);
   }
 
@@ -828,7 +852,7 @@ export class UiTable extends HTMLElement {
     if (!pos) return;
     const typing = node instanceof HTMLInputElement && node.type === "search";
     const [r, c] = pos;
-    const to = gridMove(e.key, r, c, { last: this.#grid.rows.length - 1, page: Math.max(1, this.#body.rows.length >> 1), ctrl: e.ctrlKey, typing });
+    const to = e.altKey ? null : gridMove(e.key, r, c, { last: this.#grid.rows.length - 1, page: Math.max(1, this.#body.rows.length >> 1), ctrl: e.ctrlKey, typing });
     if (to) {
       e.preventDefault();
       const next = this.#at(to[0], to[1]);
@@ -849,10 +873,24 @@ export class UiTable extends HTMLElement {
         }
         return;
       }
+      case "ArrowLeft":
+      case "ArrowRight":
       case "ContextMenu":
       case "F10": {
-        if (e.key === "F10" && !e.shiftKey) return;
-        if (index >= 0 && this.#actions().length) {
+        const th = node.closest<HTMLElement>("th[data-field]");
+        // On a column title: Alt + arrow resizes it, its menu opens with Shift+F10 or the menu key.
+        if (th && e.altKey && e.key.startsWith("Arrow")) {
+          e.preventDefault();
+          const field = th.dataset["field"] ?? "";
+          const rtl = getComputedStyle(this).direction === "rtl";
+          this.#setLayout(resizeColumn(this.#layout, field, th.getBoundingClientRect().width + ((e.key === "ArrowRight") !== rtl ? 16 : -16)));
+          return;
+        }
+        if (e.key.startsWith("Arrow") || (e.key === "F10" && !e.shiftKey)) return;
+        if (th) {
+          e.preventDefault();
+          this.#columnMenu(th);
+        } else if (index >= 0 && this.#actions().length) {
           e.preventDefault();
           this.#rowMenu(index);
         }

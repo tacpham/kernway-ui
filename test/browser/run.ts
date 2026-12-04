@@ -4,12 +4,13 @@
 import { customWidgetTests } from "./custom-widget.ts";
 import { navMenuTests } from "./nav-menu.ts";
 import { screenTests } from "./screen.ts";
+import { tableColumnTests } from "./table-columns.ts";
 import { tableSizeTests } from "./table-size.ts";
 import { tableVirtualTests } from "./table-virtual.ts";
 import { touchTests } from "./touch.ts";
 
 type Case = [name: string, fn: () => Promise<void>];
-const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests];
+const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests, ...tableColumnTests];
 
 const results = document.getElementById("results") as HTMLElement;
 const summary = document.getElementById("summary") as HTMLElement;

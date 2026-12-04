@@ -198,7 +198,11 @@ Common rules for all three modes:
 
 ### 2.4 Columns
 - Column menu ("Visible columns"): toggle each column, search columns by name, "Show all", "Reset to default".
-- Drag to reorder columns, drag to resize, pin left/right, double-click a column edge to fit content.
+- Drag to reorder columns, drag to resize, pin to the start or the end, double-click a column edge to fit content.
+- Each column title has its own menu (right click, long press, Shift+F10 or the menu key): pin to the
+  start / end, unpin, move earlier / later, fit to content, reset width, hide. On a focused title,
+  Alt + Left / Right makes the column narrower / wider. Pinned columns stick to their side while the
+  rest scroll under them; the selection box and the `⋯` column stick with them.
 - Column configuration is saved per user via `UiStateStore` (default `localStorage`; the app can replace it with
   server-side storage).
 - Long text: `truncate: true` truncates with "…" via `ui-truncate` and shows the full text on hover or focus;
