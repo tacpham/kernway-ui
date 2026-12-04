@@ -6,6 +6,7 @@ import type { UiAggregate, UiAggregateOp, UiFilter, UiId, UiRecord, UiSelectionR
 import { deref } from "../../schema/at.ts";
 import { formatMoney, moneyDigits } from "../money/money-format.ts";
 import type { UiSchema } from "../../schema/types.ts";
+import { queryFilter } from "../../data/query-store.ts";
 
 export interface UiTableColumn {
   field: string;
@@ -17,7 +18,7 @@ export interface UiTableColumn {
   /** The column's total in the footer, over every row matching the filter (the server's). */
   aggregate?: UiAggregateOp;
   "x-ui-sortable"?: boolean;
-  /** "text" for now; enum / range / date-range / boolean come with their widgets. */
+  /** "text" (or true): a box in the header row; any kind: a field of the condition builder. */
   "x-ui-filterable"?: "text" | "enum" | "range" | "date-range" | "boolean" | boolean;
 }
 
@@ -120,9 +121,7 @@ export const sortParam = (sort: readonly UiSortKey[]): string => sort.map((k) =>
 
 /** Text filters → the contract's `filter[field][contains]`. Empty texts are dropped. */
 export function filterParam(texts: Record<string, string>): UiFilter {
-  const out: UiFilter = {};
-  for (const [field, text] of Object.entries(texts)) if (text.trim()) out[field] = { contains: text.trim() };
-  return out;
+  return queryFilter({ filters: texts });
 }
 
 /** What the server receives for "these rows" (components.md 2.5, backend-contract.md 2.2). */

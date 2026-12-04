@@ -27,3 +27,13 @@ test("table url: a hand-edited link asks no more than the schema allows", () => 
   assert.deepEqual(s, { page: 1, size: 10, sort: [{ field: "total", desc: true }], q: "", filters: {} });
   assert.equal(readTableUrl("?page=1.5&size=abc", "", rules).page, 1);
 });
+
+test("table url: built conditions go in as JSON and come back only on filterable fields", () => {
+  const where = { match: "any" as const, items: [{ field: "status", op: "eq" as const, value: "paid" }, { field: "total", op: "gte" as const, value: 100 }] };
+  const search = writeTableUrl("", "", { page: 1, size: 20, sort: [], q: "", filters: {}, where }, 20);
+  const rules = { size: 20, sortable: new Set<string>(), filterable: new Set(["status", "total"]) };
+  assert.deepEqual(readTableUrl(search, "", rules).where, where);
+  assert.equal(readTableUrl(search, "", { ...rules, filterable: new Set(["status"]) }).where, undefined);
+  assert.equal(readTableUrl("?where=%7Bbroken", "", rules).where, undefined);
+  assert.equal(writeTableUrl("", "", { page: 1, size: 20, sort: [], q: "", filters: {}, where: { match: "all", items: [] } }, 20), "");
+});

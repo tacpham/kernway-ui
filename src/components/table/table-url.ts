@@ -2,13 +2,14 @@
  * A table's query in the address (acceptance T2: F5 and a shared link restore it), DOM-free.
  * `x-ui-table.url: true` uses plain names, a string prefixes them so two tables on one page do
  * not clash ("orders" → `orders.page`):
- *   ?page=3&size=50&sort=-total,code&q=lee&f.status=paid
+ *   ?page=3&size=50&sort=-total,code&q=lee&f.status=paid&where={"match":"any","items":[…]}
  * Defaults are left out, and what the schema does not allow (a column that is not sortable or
  * filterable, a size out of range) is ignored when read, so a hand-edited link cannot ask more of the server.
  */
 import { effect, type UiCleanup, type UiReadonlySignal, type UiSignal } from "../../core/signal.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { tableSpec, type UiSortKey, type UiTableColumn } from "./table-model.ts";
+import { readConditions, type UiConditionGroup } from "../../data/conditions.ts";
 
 export interface UiTableUrlState {
   page: number;
@@ -16,6 +17,8 @@ export interface UiTableUrlState {
   sort: UiSortKey[];
   q: string;
   filters: Record<string, string>;
+  /** Built conditions (JSON in the address), kept only on filterable fields and within limits. */
+  where?: UiConditionGroup;
 }
 
 export interface UiTableUrlRules {
@@ -45,7 +48,14 @@ export function readTableUrl(search: string, prefix: string, rules: UiTableUrlRu
     const field = key.slice(head.length);
     if (key.startsWith(head) && rules.filterable.has(field) && value.trim()) filters[field] = value;
   }
-  return { page: int("page", 1, Number.MAX_SAFE_INTEGER), size: int("size", rules.size, MAX_SIZE), sort, q: p.get(name(prefix, "q")) ?? "", filters };
+  let where: UiConditionGroup | null = null;
+  try {
+    const text = p.get(name(prefix, "where"));
+    if (text) where = readConditions(JSON.parse(text), rules.filterable);
+  } catch {
+    where = null;
+  }
+  return { page: int("page", 1, Number.MAX_SAFE_INTEGER), size: int("size", rules.size, MAX_SIZE), sort, q: p.get(name(prefix, "q")) ?? "", filters, ...(where?.items.length ? { where } : {}) };
 }
 
 /** `search` with this table's keys replaced by `state` (other parameters are kept, in order). */
@@ -61,6 +71,7 @@ export function writeTableUrl(search: string, prefix: string, state: UiTableUrlS
   put("size", String(state.size), state.size === defaultSize);
   put("sort", state.sort.map((k) => (k.desc ? `-${k.field}` : k.field)).join(","), state.sort.length === 0);
   put("q", state.q.trim(), !state.q.trim());
+  put("where", JSON.stringify(state.where ?? null), !state.where?.items.length);
   for (const [field, text] of Object.entries(state.filters)) if (text.trim()) p.set(`${head}${field}`, text.trim());
   const out = p.toString();
   return out ? `?${out}` : "";

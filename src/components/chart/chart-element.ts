@@ -10,7 +10,7 @@
  */
 import { effect, signal, type UiCleanup } from "../../core/signal.ts";
 import type { UiDataClient } from "../../data/client.ts";
-import { watchQuery, type UiQueryState } from "../../data/query-store.ts";
+import { queryFilter, watchQuery, type UiQueryState } from "../../data/query-store.ts";
 import type { UiFilter, UiListQuery, UiPage } from "../../data/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el } from "../../dom/field-element.ts";
@@ -178,8 +178,7 @@ export abstract class UiChartElement extends HTMLElement {
     const read = (resource: string, state: UiQueryState | null): void => {
       const client = this.#client.peek();
       if (!client) return;
-      const filter: UiFilter = {};
-      for (const [f, text] of Object.entries(state?.filters ?? {})) if (text.trim()) filter[f] = { contains: text.trim() };
+      const filter: UiFilter = queryFilter(state);
       const { query: asked, read: toData } = this.ask(x, y);
       const query: UiListQuery = {
         ...asked,

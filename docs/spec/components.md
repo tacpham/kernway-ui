@@ -303,7 +303,26 @@ Common rules for all three modes:
 - Pivot.
 - Tree data in a table (`ui-tree-table`).
 - Advanced AND/OR condition filters built by the **user** (this is query data sent to the server,
-  not logic in the schema).
+  not logic in the schema). Done: **Filter** in the toolbar (shown when some column is filterable)
+  opens the condition builder under it:
+  - "Rows match [all / any] of these", then conditions: field (any `x-ui-filterable` column, of any
+    kind; `text` or `true` also keeps its box in the header row), condition, value. The conditions
+    follow the field's kind: text (contains, is, is not, is one of, is empty, is not empty), number,
+    date and date-time (is, is not, greater than, at least, less than, at most, empty), a list of
+    choices (is, is not, is one of, empty; shown by their `x-ui-options.labels`), Yes/No. The value
+    input is a native one of that kind (a date-time is typed as local time and sent as an instant);
+    "is one of" takes values separated by commas.
+  - "Add group" adds a group one level inside, matching the other way by default ("all of these"
+    with "(any of these)" inside). The contract allows 3 levels and 50 conditions; the builder
+    stops adding at 50 and says so.
+  - It edits a draft: **Apply** (or Enter in a value) applies it, back to page 1; "Clear conditions"
+    drops them. Unfinished conditions (no value yet) are left out. The button counts the applied
+    conditions ("Filter (3)"), and "Clear filters" clears them with the rest.
+  - Sent as `$and` / `$or` beside the header texts (`queryFilter`, data/query-store.ts, which
+    every reader of a shared query uses, charts included); kept in the address as JSON
+    (`where=…`), read back only on filterable fields, known operators, within the limits.
+  - Each row's controls are named by their place ("Field 2", "Condition 2", "Remove condition 2");
+    an inner group is a fieldset named "Group 2". Narrow, a row's controls wrap.
 - Save "views" (filters + columns + sort) as named, shareable views.
 
 ## 3. Form behavior

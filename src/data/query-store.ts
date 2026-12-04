@@ -8,7 +8,8 @@
  * `watchQuery(name, use)`, which also waits for a store that is not there yet.
  */
 import { signal, type UiSignal } from "../core/signal.ts";
-import type { UiId } from "./types.ts";
+import type { UiFilter, UiId } from "./types.ts";
+import { conditionsToFilter, type UiConditionGroup } from "./conditions.ts";
 
 export interface UiSortKey {
   field: string;
@@ -22,6 +23,22 @@ export interface UiQueryState {
   q: string;
   /** Text typed per field, turned into the contract's filter by its reader. */
   filters: Record<string, string>;
+  /** Conditions the user built (all / any groups), on top of the per-field texts. */
+  where?: UiConditionGroup;
+}
+
+/**
+ * The contract's filter for a query: each field's text as `contains`, and the built conditions
+ * beside them (all of it must hold). Every reader of a shared query sends the same filter.
+ */
+export function queryFilter(state: Pick<UiQueryState, "filters" | "where"> | null | undefined): UiFilter {
+  const out: UiFilter = {};
+  for (const [field, text] of Object.entries(state?.filters ?? {})) if (text.trim()) out[field] = { contains: text.trim() };
+  const built = state?.where ? conditionsToFilter(state.where) : null;
+  if (!built) return out;
+  // A built filter on plain fields could clash with a text one on the same field: keep both by
+  // putting the built one in a group of its own.
+  return Object.keys(built).some((k) => k in out) ? { ...out, $and: [built] } : { ...out, ...built };
 }
 
 /** "-createdAt,name" → sort keys. */

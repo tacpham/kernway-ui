@@ -13,6 +13,26 @@
   }
 
   .ui-table__toolbar { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
+  /* The condition builder: rows of field / condition / value / remove that wrap when narrow; an
+     inner group framed and indented. */
+  .ui-where {
+    display: grid; gap: var(--ui-space-3); padding: var(--ui-space-3);
+    border: var(--ui-border-width) solid var(--ui-border-subtle); border-radius: var(--ui-radius-surface); background: var(--ui-surface-sunken);
+  }
+  .ui-where[hidden] { display: none; }
+  .ui-where__root, .ui-where__group, .ui-where__items { display: grid; gap: var(--ui-space-2); min-inline-size: 0; }
+  .ui-where__group { margin: 0; padding: var(--ui-space-2) var(--ui-space-3); border: var(--ui-border-width) solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface); }
+  .ui-where__head, .ui-where__adds, .ui-where__actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
+  .ui-where__head .ui-where__remove { margin-inline-start: auto; }
+  .ui-where__head .ui-control { inline-size: auto; }
+  .ui-where .ui-control { box-sizing: border-box; }
+  .ui-where__row { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
+  .ui-where__row > .ui-control { flex: 1 1 10rem; min-inline-size: 0; inline-size: auto; }
+  .ui-where__row > .ui-where__op { flex-basis: 8rem; }
+  .ui-where__remove { min-inline-size: var(--ui-touch-target); }
+  .ui-where__none { margin: 0; color: var(--ui-text-muted); }
+  .ui-where__note { margin: 0; color: var(--ui-text-muted); font-size: var(--ui-font-size-1); }
+  .ui-where__note:empty { display: none; }
   .ui-table__search { flex: 1 1 14rem; inline-size: auto; max-inline-size: var(--ui-measure-field); }
   /* Search, its Clear and the export note at the start; Columns and Export flush with the end. */
   .ui-table__columns { margin-inline-start: auto; }

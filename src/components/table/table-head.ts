@@ -63,13 +63,15 @@ export function headRows(ctx: UiRowContext, filters: Record<string, string>, fil
   }
   if (ctx.actions) th("ui-table__actions").append(node("span", "ui-visually-hidden", t(locale, "ui.table.actions")));
   const rows = [headRow];
-  if (columns.some((c) => c["x-ui-filterable"])) {
+  // A box to type in for text filters; other kinds (enum, range, …) are built as conditions.
+  const typed = (c: (typeof columns)[number]): boolean => c["x-ui-filterable"] === true || c["x-ui-filterable"] === "text";
+  if (columns.some(typed)) {
     const fr = node("tr", "ui-table__filters");
     fr.setAttribute("aria-rowindex", "2");
     if (ctx.multi) fr.append(node("td"));
     for (const c of columns) {
       const td = node("td");
-      if (c["x-ui-filterable"]) {
+      if (typed(c)) {
         td.setAttribute("role", "gridcell");
         const input = node("input", "ui-control ui-table__filter");
         input.type = "search";
@@ -385,4 +387,46 @@ export function footRow(grid: HTMLTableElement, ctx: UiRowContext, sums: UiPage[
   });
   if (ctx.actions) cell();
   (grid.tFoot ?? grid.createTFoot()).replaceChildren(tr);
+}
+
+/**
+ * The status line's parts: why there are no rows (failed with Try again; none, or none matching
+ * with Clear filters) or that the first rows are loading; nothing when rows are shown.
+ */
+export function statusParts(locale: string, state: string, empty: boolean, first: boolean, filters: number, retry: () => void, clear: () => void): HTMLElement[] {
+  const button = (text: string, act: () => void): HTMLButtonElement => {
+    const b = node("button", "ui-button ui-table__button", text);
+    b.type = "button";
+    b.addEventListener("click", act);
+    return b;
+  };
+  if (state === "failed") return [node("span", "", t(locale, "ui.table.failed")), button(t(locale, "ui.table.retry"), retry)];
+  if (state === "ready" && empty) {
+    const parts = [node("span", "", t(locale, filters ? "ui.table.emptyFiltered" : "ui.table.empty"))];
+    if (filters) parts.push(button(t(locale, "ui.table.clearFilters", { count: filters }), clear));
+    return parts;
+  }
+  return state === "loading" && first ? [node("span", "", t(locale, "ui.table.loading"))] : [];
+}
+
+/** A toolbar button that opens a menu (Columns, Export). */
+export function menuButton(text: string, className: string, open: (b: HTMLButtonElement) => void): HTMLButtonElement {
+  const b = node("button", `ui-button ui-table__button ${className}`, text);
+  b.type = "button";
+  b.setAttribute("aria-haspopup", "menu");
+  b.setAttribute("aria-expanded", "false");
+  b.addEventListener("click", () => open(b));
+  return b;
+}
+
+/** The toolbar's search box, controlling the grid. */
+export function searchBox(locale: string, grid: string, value: string, typed: (text: string) => void): HTMLInputElement {
+  const box = node("input", "ui-control ui-table__search");
+  box.type = "search";
+  box.setAttribute("aria-label", t(locale, "ui.table.search"));
+  box.placeholder = `${t(locale, "ui.table.search")}…`;
+  box.setAttribute("aria-controls", grid);
+  box.value = value;
+  box.addEventListener("input", () => typed(box.value));
+  return box;
 }
