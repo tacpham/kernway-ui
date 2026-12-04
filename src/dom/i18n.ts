@@ -68,6 +68,7 @@ const messages: Record<string, Dict> = {
     "ui.export.xlsx": "Excel (XLSX)",
     "ui.export.json": "JSON",
     "ui.export.clipboard": "Copy (paste into a spreadsheet)",
+    "ui.export.print": "Print",
     "ui.export.working": "Exporting…",
     "ui.export.done": "Exported {count} rows.",
     "ui.export.copied": "Copied {count} rows.",

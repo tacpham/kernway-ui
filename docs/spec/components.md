@@ -273,7 +273,11 @@ Common rules for all three modes:
   one to its end); an adapter without them keeps the client limit and says so.
 - **Security:** formula injection is blocked: cells starting with `=`, `+`, `-`, `@`, tab or CR get a `'` prefix
   in CSV/TSV/XLSX.
-- Additional formats (e.g. XML) are registered by name via `registerExporter`.
+- Additional formats (e.g. XML) are registered by name via `registerExporter` (`kernway-ui/dom`):
+  `{ label, extension, type, write(rows, columns, { locale }) }` returning text, bytes or a Blob;
+  the menu lists them after the built-in ones.
+- Print builds a document of its own in a hidden frame (the chosen rows, not only those drawn;
+  cells as the table shows them; the header row on every page; black on white whatever the theme).
 
 ### 2.8 Keyboard and accessibility
 - Follows the WAI-ARIA `grid` pattern:

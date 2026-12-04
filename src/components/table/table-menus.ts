@@ -15,6 +15,7 @@ import type { UiId, UiListQuery, UiRecord } from "../../data/types.ts";
 import { el } from "../../dom/field-element.ts";
 import { t } from "../../dom/i18n.ts";
 import { openMenu, type UiMenu, type UiMenuItem } from "../menu/ui-menu.ts";
+import { registeredExporters } from "./table-exporters.ts";
 import { gatherRows, toDelimited, toJson, UI_EXPORT_LIMIT, UiExportTooLarge, type UiExportFormat } from "./table-export.ts";
 import type { UiResolvedColumn, UiRowAction, UiSelectionRequest } from "./table-model.ts";
 import { moveColumn, pinColumn, readLayout, resizeColumn, shownColumns, toggleColumn, type UiColumnLayout } from "./table-columns.ts";
@@ -117,6 +118,8 @@ export interface UiExportHost {
   base: Pick<UiListQuery, "sort" | "q" | "filter">;
   key: (row: UiRecord) => UiId;
   formats?: string[];
+  /** The table's title, on a printout (else the resource). */
+  title?: string;
   note: HTMLElement;
 }
 
@@ -134,11 +137,12 @@ export function openExportMenu(host: UiExportHost, anchor: HTMLElement): void {
         ["page", t(locale, "ui.export.scopePage", { count: fmt(host.rows.length) })],
         ["all", t(locale, "ui.export.scopeAll", { count: fmt(host.total ?? host.rows.length) })],
       ];
-  const formats = (["csv", "tsv", "xlsx", "json", "clipboard"] as UiExportFormat[]).filter((f) => !host.formats || host.formats.includes(f));
+  const own = new Map(registeredExporters());
+  const formats = ["csv", "tsv", "xlsx", "json", ...own.keys(), "print", "clipboard"].filter((f) => !host.formats || host.formats.includes(f));
   const items = (): UiMenuItem[] => [
     ...scopes.map(([name, label]) => ({ name: `scope:${name}`, label, checked: scope === name, radio: true })),
     ...(scopes.length ? [{ type: "separator" as const }] : []),
-    ...formats.map((f) => ({ name: f, label: t(locale, `ui.export.${f}`) })),
+    ...formats.map((f) => ({ name: f, label: t(locale, own.get(f)?.label ?? `ui.export.${f}`) })),
   ];
   let menu: UiMenu | null = null;
   menu = openMenu({
@@ -173,8 +177,20 @@ export async function runExport(host: UiExportHost, format: UiExportFormat, scop
       note.textContent = t(locale, "ui.export.copied", { count: fmt(rows.length) });
       return;
     }
+    if (format === "print") {
+      const { printRows } = await import("./table-print.ts");
+      printRows(rows, host.columns, locale, host.title ?? host.resource, yesNo);
+      note.textContent = "";
+      return;
+    }
+    const own = new Map(registeredExporters()).get(format);
     let file: Blob;
-    if (format === "xlsx") {
+    let extension = format;
+    if (own) {
+      const out = await own.write(rows, host.columns, { locale });
+      file = out instanceof Blob ? out : new Blob([out as BlobPart], { type: own.type });
+      extension = own.extension;
+    } else if (format === "xlsx") {
       const { toXlsx, XLSX_TYPE } = await import("./table-xlsx.ts");
       file = new Blob([(await toXlsx(rows, host.columns, yesNo, host.resource)) as BlobPart], { type: XLSX_TYPE });
     } else {
@@ -184,7 +200,7 @@ export async function runExport(host: UiExportHost, format: UiExportFormat, scop
     }
     const url = URL.createObjectURL(file);
     const a = el("a", { href: url });
-    a.download = `${host.resource}-${new Date().toISOString().slice(0, 10)}.${format}`;
+    a.download = `${host.resource}-${new Date().toISOString().slice(0, 10)}.${extension}`;
     a.hidden = true;
     host.element.append(a);
     a.click();
@@ -192,7 +208,7 @@ export async function runExport(host: UiExportHost, format: UiExportFormat, scop
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     note.textContent = t(locale, "ui.export.done", { count: fmt(rows.length) });
   } catch (err) {
-    if (err instanceof UiExportTooLarge && format !== "clipboard" && host.client.adapter.startExport && host.client.adapter.job) {
+    if (err instanceof UiExportTooLarge && format !== "clipboard" && format !== "print" && host.client.adapter.startExport && host.client.adapter.job) {
       return serverExport(host, format, scope === "selected" ? "selected" : "all", err.count);
     }
     note.dataset["uiTone"] = "danger";

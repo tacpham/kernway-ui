@@ -11,7 +11,8 @@
 import type { UiId, UiListQuery, UiPage, UiRecord } from "../../data/types.ts";
 import { cellText, type UiResolvedColumn, type UiSelectionRequest } from "./table-model.ts";
 
-export type UiExportFormat = "csv" | "tsv" | "xlsx" | "json" | "clipboard";
+/** A built-in format, or the name of a registered exporter (table-exporters.ts). */
+export type UiExportFormat = "csv" | "tsv" | "xlsx" | "json" | "print" | "clipboard" | (string & {});
 
 export const UI_EXPORT_LIMIT = 10_000;
 
