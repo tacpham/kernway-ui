@@ -79,6 +79,18 @@ export function moveColumn(columns: readonly UiTableColumn[], layout: UiColumnLa
   return { ...layout, order };
 }
 
+/** `field` moved to place `to` among the shown columns, as far as its pinned side allows. */
+export function moveColumnTo(columns: readonly UiTableColumn[], layout: UiColumnLayout, field: string, to: number): UiColumnLayout {
+  let next = layout;
+  for (;;) {
+    const at = shownColumns(columns, next).findIndex((c) => c.field === field);
+    if (at === to || at < 0) return next;
+    const moved = moveColumn(columns, next, field, at < to ? 1 : -1);
+    if (moved === next) return next;
+    next = moved;
+  }
+}
+
 /** `field` `px` wide (at least UI_MIN_COLUMN); `px` null goes back to the natural width. */
 export function resizeColumn(layout: UiColumnLayout, field: string, px: number | null): UiColumnLayout {
   const widths = { ...layout.widths };

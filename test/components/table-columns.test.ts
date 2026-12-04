@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { layoutToSave, moveColumn, pinColumn, pinOffsets, readLayout, resizeColumn, shownColumns, toggleColumn } from "../../src/components/table/table-columns.ts";
+import { layoutToSave, moveColumn, moveColumnTo, pinColumn, pinOffsets, readLayout, resizeColumn, shownColumns, toggleColumn } from "../../src/components/table/table-columns.ts";
 
 const cols = [{ field: "code" }, { field: "name" }, { field: "city", hidden: true }, { field: "total" }];
 const fields = (layout = readLayout(cols, undefined)) => shownColumns(cols, layout).map((c) => c.field);
@@ -62,4 +62,13 @@ test("pinOffsets: each pinned column after those pinned before it", () => {
   l = pinColumn(pinColumn(pinColumn(l, "code", "start"), "name", "start"), "total", "end");
   const shown = shownColumns(cols, l);
   assert.deepEqual(pinOffsets(shown, l, [100, 150, 80]), [0, 100, 0]);
+});
+
+test("moveColumnTo: to a place, stopping at a pinned side", () => {
+  let l = readLayout(cols, undefined);
+  l = moveColumnTo(cols, l, "total", 0);
+  assert.deepEqual(fields(l), ["total", "code", "name"]);
+  l = pinColumn(l, "name", "end");
+  l = moveColumnTo(cols, l, "total", 2);
+  assert.deepEqual(fields(l), ["code", "total", "name"], "stops before the pinned column");
 });

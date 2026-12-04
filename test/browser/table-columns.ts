@@ -69,6 +69,21 @@ export const tableColumnTests: [string, () => Promise<void>][] = [
         const last = [...table.querySelectorAll<HTMLElement>("thead tr:first-child th[data-field]")].at(-1);
         if (last?.dataset["field"] !== "code") throw new Error("code is the last column");
         if ((saved.get("ui-table:people:columns") as { pinned: Record<string, string> }).pinned["code"] !== "end") throw new Error("the pin is kept");
+
+        // Drag the "city" title before "name" (code is pinned to the end now: name, city, total | code).
+        const order = () => [...table.querySelectorAll<HTMLElement>("thead tr:first-child th[data-field]")].map((h) => h.dataset["field"]).join();
+        const sorted = table.querySelector("[aria-sort]:not([aria-sort=none])");
+        const city = th("city").getBoundingClientRect();
+        const name = th("name").getBoundingClientRect();
+        const y = city.top + city.height / 2;
+        const p = (x: number) => ({ bubbles: true, pointerId: 2, button: 0, clientX: x, clientY: y });
+        th("city").dispatchEvent(new PointerEvent("pointerdown", p(city.left + 10)));
+        th("city").dispatchEvent(new PointerEvent("pointermove", p(city.left + 4)));
+        th("city").dispatchEvent(new PointerEvent("pointermove", p(name.left + 4)));
+        th("city").dispatchEvent(new PointerEvent("pointerup", p(name.left + 4)));
+        th("city").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+        await until(() => order() === "city,name,total,code", `city before name, got ${order()}`);
+        if (table.querySelector("[aria-sort]:not([aria-sort=none])") !== sorted) throw new Error("the drag's click sorted");
       } finally {
         table.remove();
       }

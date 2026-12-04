@@ -198,7 +198,7 @@ Common rules for all three modes:
 
 ### 2.4 Columns
 - Column menu ("Visible columns"): toggle each column, search columns by name, "Show all", "Reset to default".
-- Drag to reorder columns, drag to resize, pin to the start or the end, double-click a column edge to fit content.
+- Drag a title to reorder columns (within its pinned side; a short move still counts as a click), drag to resize, pin to the start or the end, double-click a column edge to fit content.
 - Each column title has its own menu (right click, long press, Shift+F10 or the menu key): pin to the
   start / end, unpin, move earlier / later, fit to content, reset width, hide. On a focused title,
   Alt + Left / Right makes the column narrower / wider. Pinned columns stick to their side while the

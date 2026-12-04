@@ -5,11 +5,14 @@
  * - the person's widths (the grid switches to fixed layout once a column is sized) and pinned
  *   columns, which stick to their side while the rest scrolls under them;
  * - dragging a grip resizes its column (all widths are frozen at the first drag, so the others stay
- *   put); a double click fits the column to its content.
+ *   put); a double click fits the column to its content;
+ * - dragging a title (past a few px, so a click still sorts) moves the column among those on its
+ *   pinned side; the column menu and its keys do the same without a pointer.
  */
 import { t } from "../../dom/i18n.ts";
 import type { UiRowContext } from "./table-cell.ts";
-import { pinOffsets, resizeColumn, type UiColumnLayout } from "./table-columns.ts";
+import { dropIndex } from "../../dom/drop-index.ts";
+import { moveColumnTo, pinOffsets, resizeColumn, type UiColumnLayout } from "./table-columns.ts";
 
 const node = <K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] => {
   const n = document.createElement(tag);
@@ -181,6 +184,7 @@ export function resizeGrips(grid: HTMLTableElement, ctx: () => UiRowContext, lay
     cell.addEventListener("pointerup", up, { once: true });
     cell.addEventListener("pointercancel", up, { once: true });
   });
+  dragTitles(grid, ctx, layout, commit);
   grid.addEventListener("dblclick", (e) => {
     const cell = th(e);
     const field = cell?.dataset["field"];
@@ -188,4 +192,67 @@ export function resizeGrips(grid: HTMLTableElement, ctx: () => UiRowContext, lay
     const c = ctx();
     commit(resizeColumn(layout(), field, fitWidth(grid, c, c.columns.findIndex((col) => col.field === field))));
   });
+}
+
+/** Drags on the column titles: the title follows the pointer, the drop moves the column. */
+function dragTitles(grid: HTMLTableElement, ctx: () => UiRowContext, layout: () => UiColumnLayout, commit: (next: UiColumnLayout) => void): void {
+  let moved = false;
+  grid.addEventListener("pointerdown", (e) => {
+    const target = e.target as HTMLElement;
+    const cell = target.closest<HTMLElement>("thead tr:first-child th[data-field]");
+    const field = cell?.dataset["field"];
+    if (!cell || !field || e.button !== 0 || target.closest(".ui-table__grip, input")) return;
+    const c = ctx();
+    const all = [...cell.parentElement!.children].slice(firstColumn(c), firstColumn(c) + c.columns.length) as HTMLElement[];
+    const from = all.indexOf(cell);
+    const rects = all.map((h) => h.getBoundingClientRect());
+    const x = e.clientX;
+    const rtl = getComputedStyle(grid).direction === "rtl";
+    let to = from;
+    moved = false;
+    const move = (m: PointerEvent): void => {
+      const dx = m.clientX - x;
+      if (!moved && Math.abs(dx) < 6) return;
+      if (!moved) {
+        moved = true;
+        cell.dataset["uiDragging"] = "";
+        try {
+          cell.setPointerCapture(m.pointerId);
+        } catch {
+          // keep listening on the grid
+        }
+      }
+      cell.style.translate = `${dx}px 0`;
+      const self = rects[from]!;
+      const centres = rects.filter((_, i) => i !== from).map((r) => (r.left + r.right) / 2);
+      const at = (self.left + self.right) / 2 + dx;
+      // Centres in reading order: right to left in an rtl table.
+      to = rtl ? centres.length - dropIndex(centres, at) : dropIndex(centres, at);
+      all.forEach((h, i) => {
+        if (h === cell) return;
+        const k = i > from ? i - 1 : i;
+        h.toggleAttribute("data-ui-drop", (i > from && k < to) || (i < from && k >= to));
+      });
+    };
+    const done = new AbortController();
+    const up = (): void => {
+      done.abort();
+      all.forEach((h) => {
+        h.style.translate = "";
+        h.removeAttribute("data-ui-drop");
+        delete h.dataset["uiDragging"];
+      });
+      if (moved && to !== from) commit(moveColumnTo(c.columns, layout(), field, to));
+    };
+    grid.addEventListener("pointermove", move, { signal: done.signal });
+    grid.addEventListener("pointerup", up, { signal: done.signal });
+    grid.addEventListener("pointercancel", up, { signal: done.signal });
+  });
+  // The click that ends a drag does not sort.
+  grid.addEventListener("click", (e) => {
+    if (!moved) return;
+    moved = false;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
 }
