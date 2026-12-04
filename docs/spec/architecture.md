@@ -265,6 +265,60 @@ s.unmount();
 `expect*` throw a plain `Error` naming the path and the errors found, so any test runner works.
 Importing `kernway-ui/testing` in Node is safe: `mountScreen` loads the components when it is called.
 
+### 6.7 Customization points: the app decides, the framework leaves room
+kernway-ui ships generic behavior. Needs that belong to one kind of app (a till with large touch
+keys, a backend that stores times as epoch seconds) are met by the app through these points, not
+by special cases in the framework.
+
+| Need | Point | Example |
+|---|---|---|
+| A field of its own (numeric keypad, phone input, barcode scan) | `kernway-ui/dom`: `UiFieldElement` + `registerWidget` | below |
+| Larger touch targets | `--ui-touch-target` token (44px default) | `:root { --ui-touch-target: 3rem; }` |
+| Touch sizing on a panel that reports a fine pointer | `data-ui-input="touch"` on any element | `<html data-ui-input="touch">` |
+| Rows per page that fit the screen | `ui-table` property `pageSize` (over `x-ui-table.pageSize`) | `table.pageSize = Math.floor(free / rowHeight)` |
+| Backend data in another shape | `mapAdapter(adapter, { read, write, filter })` | epoch seconds ↔ ISO strings |
+| A screen the schema does not fit | a hand-written screen (escape hatch) using the same parts | below |
+| Look | tokens, then the tiers of 7.8 | |
+| Messages, other languages | `addMessages(locale, dict)` | |
+
+A field of its own binds to the form like a built-in one (value, validation, readonly, errors):
+```ts
+import { registerWidget, UiFieldElement, el } from "kernway-ui/dom";
+
+class Keypad extends UiFieldElement {
+  #pad!: HTMLElement;
+  protected get control() { return this.#pad; }
+  protected build() {
+    this.#pad = el("div", { class: "app-keypad" });
+    for (const k of "1234567890") {
+      const b = el("button", { type: "button" }, k);
+      b.onclick = () => this.commit(Number(`${this.field?.value.peek() ?? ""}${k}`));
+      this.#pad.append(b);
+    }
+    this.frame(this.#pad);
+  }
+  protected show(value: unknown) { /* show the value */ }
+  protected lock(locked: boolean) { this.#pad.querySelectorAll("button").forEach((b) => (b.disabled = locked)); }
+}
+customElements.define("app-keypad", Keypad);
+registerWidget("keypad", "app-keypad");   // schema: { "type": "integer", "widget": "keypad" }
+```
+
+A hand-written screen uses the same data client, form and components, so caching, validation and
+look stay shared; only the layout and the flow are the app's:
+```ts
+import { UiDataClient, createForm } from "kernway-ui";
+
+export function checkoutScreen(root: HTMLElement, data: UiDataClient) {
+  const form = createForm(cartSchema, { value: { lines: [] } });
+  const products = document.createElement("ui-table");
+  products.schema = productSchema;
+  products.data = data;
+  products.addEventListener("ui-row-open", (e) => { e.preventDefault(); addLine(form, e.detail.row); });
+  root.append(products /* , the app's own cart and pay buttons */);
+}
+```
+
 ### 6.6 When something goes wrong
 - Schema errors: reported at lint/startup, pointing to the file + JSON path + a fix suggestion ("`widgt` does not
   exist, did you mean `widget`?").

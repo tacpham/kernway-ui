@@ -230,6 +230,7 @@ Measured on reference app R7 with a 1,000,000-row mock server, Chrome via Reins,
 | A8 | No memory leaks | Opening/closing a dialog 100 times, switching screens 50 times: heap grows ≤ 1 MB, 0 detached DOM nodes left, 0 stray listeners | P1 |
 | A9 | Three usage levels | Level 1 runs with exactly one script tag; level 2 needs no router; level 3 builds apps R1–R14 | P0 |
 | A10 | Form draft copy | Cancelling a form leaves the cache unchanged; if the record changes elsewhere during editing, the draft is kept and a comparison is shown | P0 |
+| A11 | App customization points (`architecture.md` 6.7) | Without changing the framework, an app adds its own field (a numeric keypad) that validates and saves like a built-in one, raises touch targets to 48px, sets rows per page to fit its screen, maps a backend's epoch-second times to the schema's ISO strings, and writes one screen by hand with the same data client and components | P0 |
 
 ### 5.9 Style
 | # | Capability | Pass/fail test | Level |
