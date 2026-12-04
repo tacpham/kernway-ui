@@ -4,6 +4,8 @@ import type { UiSchema } from "../../src/schema/types.ts";
 import { effect } from "../../src/core/signal.ts";
 import "../../src/components/calendar/ui-calendar.ts";
 import "../../src/components/period/ui-period.ts";
+import "../../src/components/duration/ui-duration.ts";
+import "../../src/components/timezone/ui-timezone.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 
 export const inputs: UiSchema = {
@@ -107,14 +109,17 @@ export function render(frame: HTMLElement): void {
       quarter: { title: "Quarter", type: "string", widget: "quarter" },
       year: { title: "Fiscal year", type: "string", widget: "year" },
       week: { title: "Week", type: "string", widget: "week", description: "ISO weeks, Monday to Sunday." },
+      estimate: { title: "Estimate", type: "string", format: "duration", description: "Stored as ISO 8601 (PT2H30M); 90 minutes becomes 1 h 30 min when you leave the field." },
+      leave: { title: "Leave", type: "integer", widget: "duration", "x-ui-options": { parts: ["day", "hour"], unit: "hour" }, description: "Days and hours, stored as hours." },
+      zone: { title: "Time zone", type: "string", widget: "timezone", description: "IANA names with their offset now; search by city or UTC+07." },
       months: { title: "Months", type: "object", widget: "month", "x-ui-range": {}, description: "A range of months, stored half-open as dates." },
       stay: { title: "Stay", type: "object", widget: "calendar", "x-ui-range": { maxSpanDays: 14 }, "x-ui-disabledDates": "holidays", "x-ui-options": { months: 2 }, description: "Two months; the first day starts the range, the second ends it (at most 14 days)." },
     },
   } as UiSchema;
-  cal.value = { month: "2027-03", quarter: "2027-Q1", year: "2027", week: "2027-W10", months: { from: "2027-01-01", to: "2027-04-01" }, visit: "2027-03-10", stay: { from: "2027-03-29", to: "2027-04-02" } };
+  cal.value = { estimate: "PT2H30M", leave: 30, zone: "Asia/Ho_Chi_Minh", month: "2027-03", quarter: "2027-Q1", year: "2027", week: "2027-W10", months: { from: "2027-01-01", to: "2027-04-01" }, visit: "2027-03-10", stay: { from: "2027-03-29", to: "2027-04-02" } };
   const h = document.createElement("h2");
   h.className = "gallery-subtitle";
-  h.textContent = "Periods and calendars (ui-month, ui-quarter, ui-year, ui-week, ui-calendar)";
+  h.textContent = "Dates and times W2 (ui-calendar, ui-month, ui-quarter, ui-year, ui-week, ui-duration, ui-timezone)";
   const out2 = document.createElement("output");
   out2.className = "gallery-log";
   cal.addEventListener("ui-change", () => (out2.textContent = JSON.stringify(cal.value)));

@@ -204,7 +204,8 @@ export class UiSelect extends UiFieldElement {
   }
 
   /** Static options (enum) at once; remote ones from the client. */
-  #staticOptions(): UiOption[] | null {
+  /** Options known without the server (`enum`), or null to read them from `x-ui-options.resource`. */
+  protected staticOptions(): UiOption[] | null {
     const s = this.field?.schema;
     if (!s?.enum) return null;
     const labels = this.#spec.labels ?? {};
@@ -212,7 +213,7 @@ export class UiSelect extends UiFieldElement {
   }
 
   async #ensureOptions(): Promise<UiOption[]> {
-    const known = this.#staticOptions() ?? this.#options.peek();
+    const known = this.staticOptions() ?? this.#options.peek();
     if (known) return known;
     const spec = this.#spec;
     const data = this.#data?.peek();
@@ -249,7 +250,7 @@ export class UiSelect extends UiFieldElement {
       this.#text.textContent = this.#blockedBy ? t(locale, "ui.select.parentFirst", { parent: this.#blockedBy }) : t(locale, "ui.select.placeholder");
       return;
     }
-    const known = (this.#staticOptions() ?? this.#options.peek() ?? []).find((o) => jsonEqual(o.id, value));
+    const known = (this.staticOptions() ?? this.#options.peek() ?? []).find((o) => jsonEqual(o.id, value));
     if (known) {
       this.#text.textContent = known.label;
       return;
@@ -265,7 +266,7 @@ export class UiSelect extends UiFieldElement {
   }
 
   #visible(): { option: UiOption | null; index: number }[] {
-    const opts = this.#staticOptions() ?? this.#options.peek() ?? [];
+    const opts = this.staticOptions() ?? this.#options.peek() ?? [];
     const q = this.#search.value.trim().toLowerCase();
     const rows = opts.map((option, index) => ({ option: option as UiOption | null, index })).filter((r) => !q || (r.option?.label.toLowerCase().includes(q) ?? false));
     if (!q && !this.field?.required.peek()) rows.unshift({ option: null, index: -1 });
@@ -296,7 +297,7 @@ export class UiSelect extends UiFieldElement {
       li.dataset["index"] = String(i);
       this.#list.append(li);
     });
-    this.#search.hidden = (this.#staticOptions()?.length ?? 99) <= 7;
+    this.#search.hidden = (this.staticOptions()?.length ?? 99) <= 7;
     this.#search.setAttribute("aria-label", t(locale, "ui.select.search"));
     this.#activate(Math.min(Math.max(this.#active, 0), rows.length - 1));
   }

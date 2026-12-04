@@ -24,6 +24,8 @@ const FORMATS: Record<string, (s: string) => boolean> = {
   date: (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && validDate(s),
   time: (s) => /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(s),
   "date-time": (s) => /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d{1,9})?Z$/.test(s) && validDate(s.slice(0, 10)),
+  // ISO 8601 durations of days, hours, minutes, seconds (no years, months, weeks: their length varies).
+  duration: (s) => /^P(?:\d+(?:\.\d+)?D)?(?:T(?:\d+(?:\.\d+)?H)?(?:\d+(?:\.\d+)?M)?(?:\d+(?:\.\d+)?S)?)?$/.test(s) && s !== "P" && !s.endsWith("T"),
   uri: (s) => /^[A-Za-z][A-Za-z0-9+.-]*:\S+$/.test(s),
   uuid: (s) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s),
 };

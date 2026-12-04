@@ -491,5 +491,130 @@
         "errors": []
       }
     ]
+  },
+  {
+    "description": "format duration (ISO 8601: days, hours, minutes, seconds)",
+    "schema": {
+      "type": "string",
+      "format": "duration"
+    },
+    "tests": [
+      {
+        "description": "'PT2H30M' is valid",
+        "data": "PT2H30M",
+        "errors": []
+      },
+      {
+        "description": "'P1DT4H' is valid",
+        "data": "P1DT4H",
+        "errors": []
+      },
+      {
+        "description": "'PT0S' is valid",
+        "data": "PT0S",
+        "errors": []
+      },
+      {
+        "description": "'PT0.5H' is valid",
+        "data": "PT0.5H",
+        "errors": []
+      },
+      {
+        "description": "'P2D' is valid",
+        "data": "P2D",
+        "errors": []
+      },
+      {
+        "description": "'P1M' is not (months vary in length)",
+        "data": "P1M",
+        "errors": [
+          {
+            "path": "",
+            "code": "format",
+            "params": {
+              "format": "duration"
+            }
+          }
+        ]
+      },
+      {
+        "description": "'P1Y' is not (years vary in length)",
+        "data": "P1Y",
+        "errors": [
+          {
+            "path": "",
+            "code": "format",
+            "params": {
+              "format": "duration"
+            }
+          }
+        ]
+      },
+      {
+        "description": "'P1W' is not (weeks are written as days)",
+        "data": "P1W",
+        "errors": [
+          {
+            "path": "",
+            "code": "format",
+            "params": {
+              "format": "duration"
+            }
+          }
+        ]
+      },
+      {
+        "description": "'P' is not (no part)",
+        "data": "P",
+        "errors": [
+          {
+            "path": "",
+            "code": "format",
+            "params": {
+              "format": "duration"
+            }
+          }
+        ]
+      },
+      {
+        "description": "'PT' is not (no part after T)",
+        "data": "PT",
+        "errors": [
+          {
+            "path": "",
+            "code": "format",
+            "params": {
+              "format": "duration"
+            }
+          }
+        ]
+      },
+      {
+        "description": "'2h30m' is not (not ISO 8601)",
+        "data": "2h30m",
+        "errors": [
+          {
+            "path": "",
+            "code": "format",
+            "params": {
+              "format": "duration"
+            }
+          }
+        ]
+      },
+      {
+        "description": "'PT-1H' is not (negative)",
+        "data": "PT-1H",
+        "errors": [
+          {
+            "path": "",
+            "code": "format",
+            "params": {
+              "format": "duration"
+            }
+          }
+        ]
+      }
+    ]
   }
 ]

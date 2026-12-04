@@ -1,0 +1,8 @@
+/* ui-duration: one short numeric box per part, each followed by its unit; the parts wrap on a
+   narrow container. */
+@layer ui.components {
+  .ui-duration__parts { display: flex; flex-wrap: wrap; gap: var(--ui-space-2) var(--ui-space-3); align-items: center; }
+  .ui-duration__part { display: inline-flex; align-items: center; gap: var(--ui-space-1); }
+  .ui-duration__input { inline-size: 5ch; min-inline-size: var(--ui-control-height); box-sizing: content-box; text-align: end; font-variant-numeric: tabular-nums; }
+  .ui-duration__unit { color: var(--ui-text-muted); }
+}

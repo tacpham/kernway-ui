@@ -2,6 +2,8 @@
 // min, maxSpanDays, week numbers, the value stored as ui-date / ui-date-range store it.
 import "../../src/components/calendar/ui-calendar.ts";
 import "../../src/components/period/ui-period.ts";
+import "../../src/components/duration/ui-duration.ts";
+import "../../src/components/timezone/ui-timezone.ts";
 import "../../src/components/form/ui-form.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 import type { UiSchema } from "../../src/schema/types.ts";
@@ -135,6 +137,63 @@ export const calendarTests: [string, () => Promise<void>][] = [
         q(`${y}-Q2`).click();
         await until(() => JSON.stringify(value("span")) === JSON.stringify({ from: `${y}-04-01`, to: `${y}-10-01` }), `half-open: ${JSON.stringify(value("span"))}`);
         if (trig("ui-quarter").textContent !== `Q2 ${y} – Q3 ${y}`) throw new Error(`the range shown: ${trig("ui-quarter").textContent}`);
+      } finally {
+        form.remove();
+      }
+    },
+  ],
+  [
+    "ui-duration and ui-timezone: parts typed and carried over, ISO or a count of the unit; zones with their offset, the value's own spelling",
+    async () => {
+      const form = new UiFormElement();
+      form.lang = "en-US";
+      form.schema = {
+        type: "object",
+        properties: {
+          estimate: { title: "Estimate", type: "string", format: "duration" },
+          leave: { title: "Leave", type: "integer", widget: "duration", "x-ui-options": { parts: ["day", "hour"], unit: "hour" } },
+          zone: { title: "Zone", type: "string", widget: "timezone" },
+          office: { title: "Office", type: "string", widget: "timezone", "x-ui-options": { zones: ["Europe/Berlin", "Asia/Tokyo", "UTC"] } },
+        },
+      } as UiSchema;
+      form.value = { estimate: "PT2H30M", leave: 30, zone: "Asia/Ho_Chi_Minh" };
+      document.getElementById("stage")!.append(form);
+      const value = (k: string): unknown => (form.value as Record<string, unknown>)[k];
+      const type = (input: HTMLInputElement, text: string): void => {
+        input.focus();
+        input.value = text;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      try {
+        await until(() => form.querySelectorAll("ui-duration input").length === 4, "the parts");
+        const [h, m, d, dh] = [...form.querySelectorAll<HTMLInputElement>("ui-duration input")];
+        if (h!.value !== "2" || m!.value !== "30" || d!.value !== "1" || dh!.value !== "6") throw new Error(`shown: ${h!.value} ${m!.value} ${d!.value} ${dh!.value}`);
+        if (h!.getAttribute("aria-label") !== "hours" || h!.getAttribute("role") !== "spinbutton") throw new Error(`named by unit: ${h!.getAttribute("aria-label")}`);
+        type(m!, "90");
+        if (value("estimate") !== "PT3H30M") throw new Error(`stored while typing: ${value("estimate")}`);
+        if ((m!.value as string) !== "90") throw new Error("the typed part stays while typing");
+        type(h!, "0");
+        await until(() => value("estimate") === "PT1H30M", "PT1H30M");
+        h!.blur();
+        // A background tab gets no focus events: say focus left the group.
+        h!.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: null }));
+        await until(() => h!.value === "1" && m!.value === "30", `carried over on leaving: ${h!.value} ${m!.value}`);
+        dh!.focus();
+        key(dh!, "ArrowUp");
+        if (value("leave") !== 31) throw new Error(`a step up, in hours: ${value("leave")}`);
+        type(d!, "");
+        type(dh!, "");
+        if (value("leave") !== undefined) throw new Error("all empty is no value");
+        // Zones: the value's own spelling with its offset; a short list in order of offset.
+        const zone = form.querySelectorAll<HTMLElement>("ui-timezone [role=combobox]");
+        await until(() => zone[0]!.textContent === "(UTC+07:00) Asia/Ho Chi Minh", `the zone: ${zone[0]!.textContent}`);
+        zone[1]!.click();
+        const list = form.querySelectorAll("ui-timezone")[1]!;
+        await until(() => list.querySelectorAll("[role=option]").length >= 3, "the office zones");
+        const labels = [...list.querySelectorAll("[role=option]")].map((o) => o.textContent).filter((t) => t!.startsWith("(UTC"));
+        if (labels.length !== 3 || !labels[0]!.startsWith("(UTC+00:00) UTC") || !labels[2]!.startsWith("(UTC+09:00) Asia/Tokyo")) throw new Error(`in order of offset: ${labels}`);
+        ([...list.querySelectorAll<HTMLElement>("[role=option]")].find((o) => o.textContent!.includes("Tokyo")))!.click();
+        await until(() => value("office") === "Asia/Tokyo", "a zone chosen");
       } finally {
         form.remove();
       }

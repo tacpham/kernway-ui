@@ -16,7 +16,9 @@ language must pass the same files (backend-contract.md section 4).
 - `minLength` / `maxLength` count Unicode code points (one emoji is one character).
 - `pattern` is an ECMAScript regular expression with the `u` flag, unanchored unless it says `^…$`.
 - `format`: `email`, `date` (`YYYY-MM-DD`, a real calendar day), `time` (`HH:MM` or `HH:MM:SS`),
-  `date-time` (UTC with `Z`, optional fraction), `uri` (has a scheme), `uuid`. Only strings are checked.
+  `date-time` (UTC with `Z`, optional fraction), `duration` (ISO 8601 with days, hours, minutes,
+  seconds only: `PT2H30M`, `P1DT4H`; no years, months or weeks), `uri` (has a scheme), `uuid`. Only
+  strings are checked.
 - `multipleOf` allows the rounding of binary fractions (`0.3` is a multiple of `0.1`).
 - `uniqueItems` reports each repeat at its own index; `1` and `1.0` are equal, objects compare by content.
 - Only local `$ref` (`#/$defs/…`); siblings of `$ref` apply too.

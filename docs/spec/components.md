@@ -478,6 +478,28 @@ ends, Enter or Space chooses (a range: two choices in either order, the periods 
 pointer or the keyboard moves). `min` / `max` (`x-ui-options`, or a range's `x-ui-range`) are period
 codes or dates; periods outside are disabled. The current period is `aria-current="date"`.
 
+### 4.5 Durations and time zones (`ui-duration`, `ui-timezone`, wave W2)
+**`ui-duration`** (`format: "duration"` on a string field, or `widget: "duration"`) enters a length of
+time as one number per part: `x-ui-options.parts` (default `["hour", "minute"]`; also `"day"`,
+`"second"`). How it is stored follows the schema:
+- a `string` field holds ISO 8601 (`"PT2H30M"`, `"P1DT4H"`): days of 24 hours, hours, minutes,
+  seconds, with no years, months or weeks (their length varies). `format: "duration"` checks it, on
+  the server too (conformance/format.json);
+- an `integer` field counts `x-ui-options.unit` (`"minute"` by default; `"second"`, `"hour"`, `"day"`),
+  so `minimum` / `maximum` are in that unit.
+
+Each part is a numeric text box (`role="spinbutton"`, named by its unit in the locale; ArrowUp/Down
+step it). The value follows typing; the parts are carried over when focus leaves the group
+(90 minutes shows as 1 h 30 min), the largest part taking the rest (28 h with hours and minutes
+only). All parts empty is no value. `x-ui-options.min` / `max` (seconds) clamp any field.
+
+**`ui-timezone`** (`widget: "timezone"` on a string field) chooses an IANA zone, stored by name
+(`"Asia/Ho_Chi_Minh"`), the name `x-ui-timezone` (4.2) takes. It is a `ui-select` (3.1) over the
+zones the browser knows, or the field's `enum`, or `x-ui-options.zones`. Each is shown with its offset
+from UTC now (`(UTC+07:00) Asia/Ho Chi Minh`), in order of offset; the search matches the name or
+the offset. With the full list the browser's own zone comes first. A stored name the browser lists
+under another spelling (an alias) keeps its own spelling.
+
 ## 5. Importing data from files (`ui-import`, wave W2)
 Symmetric with `ui-export`:
 1. The user picks a CSV/TSV/XLSX/JSON file.

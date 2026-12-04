@@ -40,6 +40,7 @@ export function widgetTag(s: UiSchema): string {
   const type = Array.isArray(s.type) ? s.type.find((x) => x !== "null") : s.type;
   if (type === "boolean") return "ui-checkbox";
   if (type === "string" && s.format === "date") return "ui-date";
+  if (type === "string" && s.format === "duration") return "ui-duration";
   if (type === "string" && s.format === "time") return "ui-time";
   if (type === "string" && s.format === "date-time") return "ui-datetime";
   if (type === "string" && s.format === "email") return "ui-email";
@@ -54,4 +55,4 @@ export function widgetTag(s: UiSchema): string {
 }
 
 registerWidget("badge", "ui-badge-field");
-for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "date-range", "datetime-range", "time-range", "textarea", "checkbox", "checkbox-group", "segmented", "switch", "password", "email", "url", "autocomplete", "radio-group", "select", "listbox", "tree-select", "cascader", "transfer", "calendar", "month", "quarter", "year", "week", "repeater"]) registerWidget(name);
+for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "date-range", "datetime-range", "time-range", "textarea", "checkbox", "checkbox-group", "segmented", "switch", "password", "email", "url", "autocomplete", "radio-group", "select", "listbox", "tree-select", "cascader", "transfer", "calendar", "month", "quarter", "year", "week", "duration", "timezone", "repeater"]) registerWidget(name);

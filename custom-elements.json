@@ -878,6 +878,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/duration/ui-duration.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiDuration",
+          "tagName": "ui-duration",
+          "customElement": true,
+          "description": "<ui-duration path=\"/estimate\">: enter a duration (components.md 4.5) as a number per part (\"2 hours 30 minutes\"): `x-ui-options.parts` (default [\"hour\", \"minute\"]; \"day\", \"second\" too). Stored per duration-model.ts: an `integer` field counts `x-ui-options.unit` (default minutes), a `string` field holds ISO 8601 (\"PT2H30M\"). Each part is a numeric text box named by its unit in the locale (arrows step it); when focus leaves the group the parts are carried over (90 minutes shows as 1 hour 30 minutes). All parts empty is \"no value\". `minimum` / `maximum` of an integer field are in its unit; `x-ui-options.min` / `max` in seconds limit the steps of any field.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-duration",
+          "declaration": {
+            "name": "UiDuration",
+            "module": "dist/components/duration/ui-duration.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/text/ui-email.js",
       "declarations": [
         {
@@ -2088,6 +2122,40 @@
           "declaration": {
             "name": "UiTimeRange",
             "module": "dist/components/date-range/ui-time-range.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/timezone/ui-timezone.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiTimezone",
+          "tagName": "ui-timezone",
+          "customElement": true,
+          "description": "<ui-timezone path=\"/zone\">: choose a time zone (components.md 4.5), stored as its IANA name (\"Asia/Ho_Chi_Minh\"), the name `x-ui-timezone` and `Intl` take. A ui-select whose options are the zones the browser knows (`Intl.supportedValuesOf(\"timeZone\")`), or the field's `enum`, or `x-ui-options.zones`; each shown with its offset from UTC now (\"(UTC+07:00) Asia/Ho Chi Minh\"), in order of offset, searched by name or offset. An empty field offers the browser's own zone first.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-timezone",
+          "declaration": {
+            "name": "UiTimezone",
+            "module": "dist/components/timezone/ui-timezone.js"
           }
         }
       ]

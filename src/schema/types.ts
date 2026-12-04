@@ -86,7 +86,7 @@ export interface UiRange {
   presets?: string[];
 }
 
-export const UI_FORMATS = ["email", "date", "time", "date-time", "uri", "uuid"] as const;
+export const UI_FORMATS = ["email", "date", "time", "date-time", "duration", "uri", "uuid"] as const;
 export type UiFormat = (typeof UI_FORMATS)[number];
 
 /**
