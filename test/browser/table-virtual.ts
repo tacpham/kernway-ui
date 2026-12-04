@@ -30,6 +30,8 @@ export const tableVirtualTests: [string, () => Promise<void>][] = [
       const table = document.createElement("ui-table") as UiTable;
       table.schema = { resource: "rows", type: "object", properties: { code: { type: "string", title: "Code" } }, "x-ui-table": { mode: "virtual" } } as never;
       table.data = new UiDataClient(adapter);
+      // Wide enough for the grid layout (the card layout hides plain titles; checked at the end).
+      table.style.inlineSize = "48rem";
       document.getElementById("stage")?.append(table);
       const scroll = table.querySelector<HTMLElement>(".ui-table__scroll")!;
       const grid = table.querySelector("table")!;
@@ -69,6 +71,16 @@ export const tableVirtualTests: [string, () => Promise<void>][] = [
         await until(() => focused() > total - 30 && focused() < total, `PageUp, at ${focused()}`, state);
         press("Home", true);
         await until(() => !!document.activeElement?.closest("thead") && ids()[0] === 1, "Ctrl+Home to the header", state);
+
+        // The card layout hides a plain title: the tab stop moves to a cell that is shown.
+        (document.activeElement as HTMLElement).blur();
+        table.style.inlineSize = "20rem";
+        scroll.scrollTop = 200;
+        const shownStop = (): boolean => {
+          const all = table.querySelectorAll<HTMLElement>("table [tabindex='0']");
+          return all.length === 1 && all[0]!.checkVisibility();
+        };
+        await until(shownStop, "one tab stop, shown, in the card layout", state);
       } finally {
         table.remove();
       }

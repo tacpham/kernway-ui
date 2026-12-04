@@ -5,6 +5,7 @@
  * - Rows not here yet are drawn as skeletons. A fast scrollbar drag reads only where it stops
  *   (reads wait for 80 ms without scrolling), and blocks scrolled away while loading are cancelled.
  * - The table draws the rows (`draw`); this only says which, and where.
+ * - The grid keeps one tab stop across redraws, on a cell that is shown.
  * - Grid keys that leave the drawn rows (arrows, pages, Ctrl+End) scroll to the row they mean and
  *   focus it once it is drawn with its data.
  * Loaded on first use of the mode, so pages and infinite tables do not carry it.
@@ -72,11 +73,14 @@ export class UiTableVirtual {
     body.style.setProperty("--_row", `${this.#rowHeight}px`);
     this.#host.draw(rows, w.start, w.before, w.after);
     const heads = (head as HTMLTableSectionElement).rows.length;
-    // The grid's one tab stop, when the redraw took it: the first header cell (always drawn).
-    if (!head.parentElement?.querySelector("[tabindex='0']")) {
-      const first = (head as HTMLTableSectionElement).rows[0]?.cells[0];
+    // The grid's one tab stop, when the redraw took it or it is hidden: the first header cell shown
+    // (always drawn), else (the card layout hides plain titles) the first cell of a loaded row.
+    if (!head.parentElement?.querySelector<HTMLElement>("[tabindex='0']")?.checkVisibility()) {
+      const row = body.querySelector<HTMLTableRowElement>("tr[data-index]");
+      const first = [...((head as HTMLTableSectionElement).rows[0]?.cells ?? []), ...(row?.cells ?? [])].find((c) => c.checkVisibility());
+      head.parentElement?.querySelectorAll<HTMLElement>("[tabindex='0']").forEach((x) => (x.matches("td, th") ? x.removeAttribute("tabindex") : (x.tabIndex = -1)));
       head.querySelectorAll<HTMLElement>("a, button, input").forEach((x) => (x.tabIndex = -1));
-      ((first?.querySelector<HTMLElement>("a, button, input") ?? first) as HTMLElement | undefined)?.setAttribute("tabindex", "0");
+      (first?.querySelector<HTMLElement>("a, button, input") ?? first)?.setAttribute("tabindex", "0");
     }
     const want = this.#want && body.querySelector<HTMLTableRowElement>(`tr[aria-rowindex="${this.#want[0] + heads + 1}"]`);
     if (want) {

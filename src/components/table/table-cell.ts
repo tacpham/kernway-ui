@@ -183,7 +183,8 @@ export function gridStop(grid: HTMLTableElement, target: HTMLElement | null, hea
   if (target && nested(grid, target)) return;
   const t = target && gridPosition(grid, target) ? target : gridAt(grid, heads, 0) ?? gridAt(grid, 0, 0);
   for (const x of grid.querySelectorAll<HTMLElement>("[tabindex='0'], a, button, input, td, th")) {
-    if (nested(grid, x)) continue;
+    // Not the new stop itself: taking its tabindex away, even for a moment, makes the browser blur it.
+    if (x === t || nested(grid, x)) continue;
     if (x.matches("td, th")) x.removeAttribute("tabindex");
     else x.tabIndex = -1;
   }
