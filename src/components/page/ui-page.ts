@@ -13,6 +13,8 @@
  * Moving to another row while the open one has unsaved changes is refused, with a message.
  * Delete: the open record's Delete button, or a row action named "delete" (the table asks first when
  * the action has `confirm`); a row action "open" or "edit" opens the record.
+ * Someone else's change to the open record (real time, or a save refused with 409) is handled in
+ * page-live.ts: an untouched form takes it, unsaved changes are kept and compared with it.
  * Events: `ui-page-open` { id } (null for a new record), `ui-page-close`, `ui-page-delete` { id }.
  */
 import type { UiDataClient } from "../../data/client.ts";
@@ -26,6 +28,7 @@ import { UiFormElement } from "../form/ui-form.ts";
 import { UiTable } from "../table/ui-table.ts";
 import { cellText, columnsFrom } from "../table/table-model.ts";
 import { defaultsOf } from "../form/defaults.ts";
+import { followRecord, newer, type UiLiveRecord } from "./page-live.ts";
 
 type Template = "list" | "list-detail";
 
@@ -47,6 +50,7 @@ export class UiPage extends HTMLElement {
   #open: { id: UiId | null } | null = null;
   #request = 0;
   #built = false;
+  #stopLive: () => void = () => {};
 
   get schema(): UiSchema | null {
     return this.#schema;
@@ -110,7 +114,7 @@ export class UiPage extends HTMLElement {
     this.#detailTitle = el("h3", { class: "ui-page__detail-title", id: `${this.#id}-detail` });
     const back = el("button", { type: "button", class: "ui-button ui-page__back", "data-ui-quiet": "" }, t(locale, "ui.page.back"));
     back.addEventListener("click", () => this.close());
-    this.#notice = el("p", { class: "ui-page__notice", hidden: true });
+    this.#notice = el("div", { class: "ui-page__notice", hidden: true });
     this.#notice.setAttribute("role", "alert");
     this.#detailBody = el("div", { class: "ui-page__detail-body" });
     this.#remove = el("button", { type: "button", class: "ui-page__delete", hidden: true }, t(locale, "ui.action.delete"));
@@ -140,6 +144,7 @@ export class UiPage extends HTMLElement {
     const locale = localeOf(this);
     if (this.#open && this.#form?.form.dirty.peek() && !(this.#open.id !== null && id !== null && String(this.#open.id) === String(id))) {
       this.#notice.textContent = t(locale, "ui.page.unsaved");
+      delete this.#notice.dataset["uiLive"];
       this.#notice.hidden = false;
       this.#form.querySelector<HTMLElement>("[data-ui-primary]")?.focus();
       return false;
@@ -189,6 +194,7 @@ export class UiPage extends HTMLElement {
     const id = this.#open.id;
     this.#open = null;
     this.#request++;
+    this.#stopLive();
     this.#form = null;
     this.#record = null;
     this.#detail.hidden = true;
@@ -212,9 +218,32 @@ export class UiPage extends HTMLElement {
     form.schema = schema;
     form.value = record;
     let current = record;
+    const live: UiLiveRecord = {
+      client: data,
+      resource,
+      schema,
+      locale: () => localeOf(this),
+      current: () => current,
+      draft: () => form.form.value.peek() as UiRecord,
+      dirty: () => form.form.dirty.peek(),
+      take: (r) => {
+        current = this.#record = r;
+        form.value = r;
+        this.#detailTitle.textContent = this.#label(r);
+      },
+      keep: (version) => (current = { ...current, version }),
+      notice: this.#notice,
+      say: (text) => (this.#message.textContent = text),
+    };
+    this.#stopLive();
+    this.#stopLive = followRecord(live);
     form.save = async (draft) => {
-      const saved = await data.save(resource, { ...(draft as UiRecord), ...(current["id"] !== undefined ? { id: current["id"], version: current["version"] } : {}) });
-      return saved;
+      try {
+        return await data.save(resource, { ...(draft as UiRecord), ...(current["id"] !== undefined ? { id: current["id"], version: current["version"] } : {}) });
+      } catch (err) {
+        if (err instanceof UiProblem && err.status === 409 && current["id"] !== undefined) void newer(live);
+        throw err;
+      }
     };
     form.addEventListener("ui-submit", (e) => {
       const saved = (e as CustomEvent<{ result: UiRecord }>).detail.result;
@@ -228,7 +257,7 @@ export class UiPage extends HTMLElement {
       this.#detailTitle.textContent = this.#label(saved);
       this.#notice.hidden = true;
     });
-    form.addEventListener("input", () => (this.#notice.hidden = true));
+    form.addEventListener("input", () => (this.#notice.hidden ||= this.#notice.dataset["uiLive"] === undefined));
     this.#form = form;
     this.#record = record["id"] === undefined ? null : record;
     this.#remove.hidden = this.#record === null;

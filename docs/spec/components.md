@@ -127,6 +127,7 @@ and can export PNG/SVG.
 | `ui-menu` (`⋯` button, dropdown menu, context menu, submenus) | W1 |
 | `ui-toast` (with an Undo button), `ui-alert`, `ui-banner` | W1 |
 | `ui-spinner`, `ui-skeleton`, `ui-loading-overlay` | W1 |
+| `ui-offline` (the connection lost / back, changes waiting; section 7.2) | W3 |
 | `ui-tour` (step-by-step on-screen guide) | W4 |
 
 ### 1.10 Tools
@@ -660,10 +661,40 @@ or from a **tree resource** read level by level (backend-contract.md 2): each re
 | Language | English built in, other languages added by the app (`addMessages`); plurals; number/money/date formatting per locale; right-to-left (RTL) support |
 | Drag and drop | One shared mechanism for: reordering rows/columns, kanban, calendar, upload, dashboard; with a keyboard alternative |
 | Clipboard | Copy/paste cells and cell ranges in tables; paste images into `ui-image`/`ui-rich-text` |
-| Real time (optional) | Tables/forms subscribe to changes (contract section 12): show "3 new records", notify when the record being edited was changed by someone else |
-| Offline | Report connection loss; forms keep their data; save operations retry automatically when back online |
+| Real time (optional) | Tables/forms subscribe to changes (contract section 12): show "3 new records", notify when the record being edited was changed by someone else (section 7.1) |
+| Offline | Report connection loss; forms keep their data; save operations retry automatically when back online (section 7.2) |
 | Shortcuts | App-wide shortcut sheet, opened with `?` |
 | Accessibility | WCAG 2.2 AA for **every** component |
+
+### 7.1 Real time (done, wave W3)
+```js
+const live = uiEvents(client, { url: "/api/ui-events", resources: ["orders", "customers"] });
+```
+- `uiEvents` reads the contract's Server-Sent Events (backend-contract.md 12) into
+  `client.receive(change)`; `client.onChange(listener)` lets components hear them. Events carry no
+  data: what they touch is read again through the usual calls.
+- An update or a delete drops the resource's cached reads, so tables, selects and labels re-read in
+  place. A creation only tells the listeners: a table shows "3 new records" with Show (no rows move
+  under the person); any re-read clears it.
+- The echo of the client's own writes is ignored (same id, version not newer; its own deletes).
+- After a dropped connection (the browser reconnects by itself) every resource listened to is read
+  again, since changes may have been missed. `live.status` is connecting / open / lost.
+- `ui-page`: when someone else changes the open record, an untouched form takes the new version
+  ("Showing the latest version"); unsaved changes are kept and compared with theirs (`ui-diff`),
+  with Keep mine (the next save replaces theirs) and Use theirs. A save refused with 409 does the
+  same. A record deleted elsewhere is said so.
+
+### 7.2 Offline and retry (done, wave W3)
+```js
+const client = new UiDataClient(resilient(new UiRestAdapter({ base: "/api" })));
+```
+- `resilient(adapter)` tries reads again on network failures (no answer, 408, 502, 503, 504), twice,
+  500 ms then 1 s; offline, they wait for the connection. A cancelled read stops at once.
+- Writes made offline are held and sent when the connection is back; a form shows "Saving…" and
+  keeps its draft meanwhile. A write that was sent is never sent again by itself (a second create
+  would make a second record); upload chunks are, since sending one again replaces it.
+- `uiConnection()` is the page's state (`online`, `waiting`); `<ui-offline>` says it in a bar: lost,
+  with the changes waiting; back, while they are sent; then it hides.
 
 ## 8. Files and pictures
 

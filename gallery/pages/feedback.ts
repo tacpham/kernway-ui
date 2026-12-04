@@ -6,6 +6,13 @@ import "../../src/components/loading/ui-loading.ts";
 import "../../src/components/popover/ui-popover.ts";
 import type { UiDialog } from "../../src/components/dialog/ui-dialog.ts";
 import { uiToast } from "../../src/components/toast/ui-toast.ts";
+import "../../src/components/offline/ui-offline.ts";
+import "../../src/components/table/ui-table.ts";
+import type { UiTable } from "../../src/components/table/ui-table.ts";
+import { UiDataClient } from "../../src/data/client.ts";
+import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
+import { makeConnection, resilient } from "../../src/data/resilient.ts";
+import type { UiSchema } from "../../src/schema/types.ts";
 
 function section(frame: HTMLElement, title: string, html: string): HTMLElement {
   const h = document.createElement("h2");
@@ -95,4 +102,39 @@ export function render(frame: HTMLElement): void {
     setTimeout(() => o?.removeAttribute("active"), 1500);
   });
   frame.append(log);
+  live(frame);
+}
+
+/** Offline and real time, simulated: a connection of the page's own, and "someone else" writing. */
+function live(frame: HTMLElement): void {
+  const h = document.createElement("h2");
+  h.className = "gallery-subtitle";
+  h.textContent = "Offline and real time (ui-offline, resilient, client.receive)";
+  const conn = makeConnection(true);
+  const bar = document.createElement("ui-offline");
+  (bar as unknown as { connection: typeof conn }).connection = conn;
+  const memory = new UiMemoryAdapter({ notes: [{ id: 1, title: "Call the supplier", version: 1 }, { id: 2, title: "Count the stock", version: 1 }] });
+  const client = new UiDataClient(resilient(memory, { connection: conn }));
+  const table = document.createElement("ui-table") as UiTable;
+  table.schema = { type: "object", resource: "notes", title: "Notes", properties: { title: { type: "string", title: "Note" } } } as unknown as UiSchema;
+  table.data = client;
+  const button = (text: string, run: () => void): HTMLButtonElement => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ui-button";
+    b.textContent = text;
+    b.addEventListener("click", run);
+    return b;
+  };
+  let n = 3;
+  const tools = document.createElement("div");
+  tools.className = "gallery-demo";
+  tools.append(
+    button("Go offline / online", () => (conn.online.value = !conn.online.peek())),
+    button("Add a note (held while offline)", () => void client.save("notes", { title: `My note ${n++}` })),
+    button("Someone else adds a note", () =>
+      void memory.create("notes", { title: `Their note ${n++}` }).then((r) => client.receive({ resource: "notes", op: "create", id: r["id"] as number, version: 1 })),
+    ),
+  );
+  frame.append(h, bar, tools, table);
 }

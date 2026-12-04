@@ -9,6 +9,10 @@
  *   takes it back if the server says no.
  * - The caches are bounded: past `maxReads` reads (200) and `maxLabels` labels (10,000) the least
  *   recently used go, so scrolling through a million rows does not keep them all.
+ * - `receive(change)` takes a change made elsewhere (real time, backend-contract.md 12): an update
+ *   or a delete drops the resource's cached reads (tables re-read in place); a creation only tells
+ *   the listeners (`onChange`), so a table can offer "3 new records" instead of moving rows under
+ *   the person. The echo of this client's own writes (same id, version not newer) is ignored.
  */
 import { signal, type UiSignal, type UiReadonlySignal } from "../core/signal.ts";
 import type { UiAdapter, UiId, UiListQuery, UiPage, UiRecord } from "./types.ts";
@@ -38,6 +42,14 @@ export interface UiOptionsQuery {
 
 const labelOf = (r: UiRecord, field?: string): string => String(r[field ?? "label"] ?? r["label"] ?? r["name"] ?? r["id"]);
 
+/** A change made elsewhere (backend-contract.md 12). */
+export interface UiChange {
+  resource: string;
+  op: "create" | "update" | "delete";
+  id: UiId;
+  version?: number;
+}
+
 export interface UiDataClientOptions {
   /** Cached list reads kept (default 200); ones still loading are never dropped. */
   maxReads?: number;
@@ -53,6 +65,9 @@ export class UiDataClient {
   readonly #labels = new Map<string, string>();
   readonly #revisions = new Map<string, UiSignal<number>>();
   #batch = new Map<string, { ids: Set<string>; field: string | undefined; done: Promise<void> | null }>();
+  readonly #listeners = new Set<(c: UiChange) => void>();
+  /** This client's own writes, `resource:id` → the version written (Infinity: deleted). */
+  readonly #own = new Map<string, number>();
 
   constructor(adapter: UiAdapter, opts: UiDataClientOptions = {}) {
     this.adapter = adapter;
@@ -178,6 +193,7 @@ export class UiDataClient {
   async save(resource: string, data: UiRecord): Promise<UiRecord> {
     const id = data["id"] as UiId | undefined;
     const saved = id === undefined ? await this.adapter.create(resource, data) : await this.adapter.update(resource, id, data, Number(data["version"] ?? 0));
+    this.#wrote(resource, saved);
     this.#changed(resource);
     return saved;
   }
@@ -205,6 +221,7 @@ export class UiDataClient {
     }
     try {
       const saved = await this.adapter.update(resource, id, { ...record, ...change }, Number(record["version"] ?? 0));
+      this.#wrote(resource, saved);
       this.#changed(resource);
       return saved;
     } catch (err) {
@@ -216,6 +233,7 @@ export class UiDataClient {
 
   async remove(resource: string, id: UiId, version: number): Promise<void> {
     await this.adapter.remove(resource, id, version);
+    this.#own.set(`${resource}:${String(id)}`, Infinity);
     this.#changed(resource);
   }
 
@@ -225,6 +243,32 @@ export class UiDataClient {
    */
   invalidate(resource: string): void {
     this.#changed(resource);
+  }
+
+  /** Listens to changes made elsewhere (see `receive`); returns the way to stop. */
+  onChange(listener: (change: UiChange) => void): () => void {
+    this.#listeners.add(listener);
+    return () => this.#listeners.delete(listener);
+  }
+
+  /** A change made elsewhere: re-read what it touches, tell the listeners. */
+  receive(change: UiChange): void {
+    const key = `${change.resource}:${String(change.id)}`;
+    const mine = this.#own.get(key);
+    // Our own write coming back: a delete we made, or a version we wrote (or older).
+    if (mine !== undefined && (change.op === "delete" ? mine === Infinity : change.version !== undefined && change.version <= mine)) return;
+    if (change.op !== "create") this.#changed(change.resource);
+    for (const listener of [...this.#listeners]) listener(change);
+  }
+
+  #wrote(resource: string, saved: UiRecord): void {
+    if (saved["id"] === undefined) return;
+    this.#own.delete(`${resource}:${String(saved["id"])}`);
+    this.#own.set(`${resource}:${String(saved["id"])}`, Number(saved["version"] ?? Infinity));
+    for (const k of this.#own.keys()) {
+      if (this.#own.size <= 500) break;
+      this.#own.delete(k);
+    }
   }
 
   #changed(resource: string): void {

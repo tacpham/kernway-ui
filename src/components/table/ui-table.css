@@ -60,8 +60,9 @@
   .ui-table__group-toggle[aria-expanded="true"]::before { rotate: 90deg; }
   .ui-table__group-count { color: var(--ui-text-muted); }
   .ui-table__grid tr.ui-table__group-more > td { text-align: center; color: var(--ui-text-muted); }
-  /* In-cell editing: unsaved changes (batch), then the cell being edited, changed or refused. */
-  .ui-table__edits {
+  /* In-cell editing: unsaved changes (batch), then the cell being edited, changed or refused; the
+     news bar (records others created) shares the bar's shape. */
+  .ui-table__edits, .ui-table__news {
     display: flex;
     flex-wrap: wrap;
     gap: var(--ui-space-2) var(--ui-space-3);
@@ -71,7 +72,8 @@
     background: var(--ui-color-warning-container);
     border-radius: var(--ui-radius-control);
   }
-  .ui-table__edits[hidden] { display: none; }
+  .ui-table__news { color: var(--ui-color-on-primary-container); background: var(--ui-color-primary-container); }
+  .ui-table__edits[hidden], .ui-table__news[hidden] { display: none; }
   .ui-table__edits-count { margin-inline-end: auto; }
   .ui-table__grid td[data-ui-editing] { padding-block: var(--ui-space-1); }
   .ui-table__editor { min-inline-size: 8rem; }

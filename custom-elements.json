@@ -2513,6 +2513,30 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/offline/ui-offline.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiOffline",
+          "tagName": "ui-offline",
+          "customElement": true,
+          "description": "<ui-offline> (components.md 7): a bar that says when the connection is lost, how many changes wait for it (writes held by `resilient`), and when it is back. Put it once, near the top of the app. - Offline: \"You are offline. Your changes are kept and saved when the connection is back.\" with the number of changes waiting. - Back: \"Back online.\" (and \"Sending 2 changes…\" while they go), then it hides after a few seconds. - Read out politely (role=status); nothing is shown while all is well. - `connection`: a connection state of one's own (default: the page's, `uiConnection()`).",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-offline",
+          "declaration": {
+            "name": "UiOffline",
+            "module": "dist/components/offline/ui-offline.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/otp/ui-otp.js",
       "declarations": [
         {

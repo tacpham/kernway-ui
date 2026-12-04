@@ -36,6 +36,13 @@
     border-inline-start: var(--ui-border-width-strong) solid var(--ui-color-danger);
     border-radius: var(--ui-radius-1);
   }
+  /* Someone else's change: a warning, the comparison and the two ways out. */
+  .ui-page__notice[data-ui-live] {
+    display: grid; gap: var(--ui-space-2); color: var(--ui-color-on-warning-container);
+    background: var(--ui-color-warning-container); border-inline-start-color: var(--ui-color-warning);
+  }
+  .ui-page__notice > p { margin: 0; }
+  .ui-page__notice-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
   .ui-page__notice[hidden] { display: none; }
   .ui-page__loading { color: var(--ui-text-muted); }
 

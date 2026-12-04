@@ -63,6 +63,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-month": "../components/period/ui-period.js",
   "ui-nav-menu": "../components/shell/ui-nav-menu.js",
   "ui-number": "../components/number/ui-number.js",
+  "ui-offline": "../components/offline/ui-offline.js",
   "ui-otp": "../components/otp/ui-otp.js",
   "ui-page": "../components/page/ui-page.js",
   "ui-pagination": "../components/pagination/ui-pagination.js",

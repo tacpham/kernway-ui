@@ -250,6 +250,7 @@ export class UiTable extends HTMLElement {
     this.#observer.observe(this.#sentinel);
     if (!this.#client.peek()) this.#stopData = consume<UiDataClient>(this, "data", (d) => (this.#client.value = d.peek()));
     this.#cleanups.push(
+      this.#extras.listen(),
       effect(() => this.#load()),
       effect(() => {
         this.#result.value;

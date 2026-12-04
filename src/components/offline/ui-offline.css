@@ -1,0 +1,7 @@
+/* ui-offline: a slim bar, warning while the connection is lost, quiet once it is back. */
+@layer ui.components {
+  ui-offline { display: block; padding: var(--ui-space-2) var(--ui-space-3); border-radius: var(--ui-radius-control); }
+  ui-offline[hidden] { display: none; }
+  ui-offline[data-ui-state="lost"] { color: var(--ui-color-on-warning-container); background: var(--ui-color-warning-container); }
+  ui-offline[data-ui-state="back"] { color: var(--ui-color-on-success-container); background: var(--ui-color-success-container); }
+}

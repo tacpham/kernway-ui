@@ -2,9 +2,11 @@
  * The toolbar extras of ui-table: the condition builder's Filter button (table-where-control.ts),
  * the saved views' Views button (table-views-control.ts) and the Group button (a menu of the
  * columns marked `x-ui-groupable`, table-group.ts), wired to the table's query and columns.
+ * It also holds the news bar: records others created (real time, client `onChange`) are counted,
+ * "3 new records", with a button that reads them; any re-read of the resource clears it.
  * Kept out of ui-table.ts, which stays small: the table hands over its query signal and a few hooks.
  */
-import type { UiReadonlySignal, UiSignal } from "../../core/signal.ts";
+import { effect, untrack, type UiCleanup, type UiReadonlySignal, type UiSignal } from "../../core/signal.ts";
 import type { UiDataClient } from "../../data/client.ts";
 import type { UiConditionGroup } from "../../data/conditions.ts";
 import type { UiQueryState } from "../../data/query-store.ts";
@@ -43,6 +45,9 @@ export class UiToolbarExtras {
   readonly where: UiWhereControl;
   readonly views: UiViewsControl;
   readonly group: HTMLButtonElement;
+  readonly news: HTMLElement;
+  readonly #newsText: HTMLElement;
+  #fresh = 0;
   readonly #w: UiToolbarWire;
   #made: { from: unknown; store: UiViewStore } | null = null;
 
@@ -69,6 +74,14 @@ export class UiToolbarExtras {
       apply: (raw) => this.#apply(raw),
       say: (text) => (w.note.textContent = text),
     });
+    this.#newsText = el("span", { class: "ui-table__news-text" });
+    this.#newsText.setAttribute("aria-live", "polite");
+    const show = el("button", { type: "button", class: "ui-button", "data-ui-quiet": "" }, t(locale(), "ui.table.newShow"));
+    show.addEventListener("click", () => {
+      const r = this.#resource();
+      if (r) w.client.peek()?.invalidate(r);
+    });
+    this.news = el("div", { class: "ui-table__news", hidden: true }, this.#newsText, show);
     this.group = el("button", { type: "button", class: "ui-button ui-table__button ui-table__group-by" });
     this.group.setAttribute("aria-haspopup", "menu");
     this.group.setAttribute("aria-expanded", "false");
@@ -89,6 +102,30 @@ export class UiToolbarExtras {
     });
   }
 
+  #resource(): string | undefined {
+    return (this.#w.schema.peek() as Record<string, unknown> | null)?.["resource"] as string | undefined;
+  }
+
+  /** Counts records others create while the table is on the page; a re-read clears the count. */
+  listen(): UiCleanup {
+    return effect(() => {
+      const client = this.#w.client.value;
+      const resource = (this.#w.schema.value as Record<string, unknown> | null)?.["resource"] as string | undefined;
+      if (!client || !resource) return;
+      client.revision(resource).value;
+      untrack(() => this.#news(0));
+      return client.onChange((c) => {
+        if (c.resource === resource && c.op === "create") this.#news(this.#fresh + 1);
+      });
+    });
+  }
+
+  #news(n: number): void {
+    this.#fresh = n;
+    this.news.hidden = n === 0;
+    this.#newsText.textContent = n ? t(localeOf(this.news), "ui.table.newRecords", { count: n }) : "";
+  }
+
   /** The columns rows may be grouped by. */
   #groupable(): UiResolvedColumn[] {
     return this.#w.columns().filter((c) => c["x-ui-groupable"]);
@@ -101,7 +138,7 @@ export class UiToolbarExtras {
 
   /** Where the builder and the view-name form go, under the toolbar. */
   get slots(): HTMLElement[] {
-    return [this.where.slot, this.views.slot];
+    return [this.news, this.where.slot, this.views.slot];
   }
 
   /** Applies built conditions (none: `undefined`), with any other change to the query; page 1. */

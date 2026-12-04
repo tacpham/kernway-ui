@@ -1,5 +1,9 @@
 export { UiDataClient } from "./client.ts";
-export type { UiDataClientOptions, UiOption, UiOptionsQuery } from "./client.ts";
+export type { UiChange, UiDataClientOptions, UiOption, UiOptionsQuery } from "./client.ts";
+export { parseChange, uiEvents } from "./realtime.ts";
+export { isNetworkError, makeConnection, resilient, uiConnection } from "./resilient.ts";
+export type { UiConnection, UiResilientOptions } from "./resilient.ts";
+export type { UiEvents, UiEventsOptions, UiEventsStatus, UiEventSourceLike } from "./realtime.ts";
 export { mapAdapter } from "./map-adapter.ts";
 export type { UiAdapterMap } from "./map-adapter.ts";
 export { UiMemoryAdapter, matches } from "./memory-adapter.ts";
