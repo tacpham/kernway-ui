@@ -1,0 +1,25 @@
+/* ui-recurrence: the frequency and its interval on one line, then what the frequency needs (weekday
+   toggles, a day of the month), how it ends, and the rule in words. Lines wrap in a narrow container. */
+@layer ui.components {
+  .ui-recurrence__body { display: grid; gap: var(--ui-space-3); }
+  .ui-recurrence__body [hidden] { display: none; }
+  .ui-recurrence__head, .ui-recurrence__every, .ui-recurrence__line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
+  .ui-recurrence__head { gap: var(--ui-space-2) var(--ui-space-4); }
+  .ui-recurrence__interval, .ui-recurrence__count { inline-size: 5ch; min-inline-size: var(--ui-control-height); box-sizing: content-box; text-align: end; font-variant-numeric: tabular-nums; }
+  .ui-recurrence__unit { color: var(--ui-text-muted); }
+  .ui-recurrence__days { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
+  .ui-recurrence__day {
+    min-inline-size: var(--ui-touch-target); min-block-size: var(--ui-touch-target); padding: 0 var(--ui-space-2);
+    border: var(--ui-border-width) solid var(--ui-border); border-radius: var(--ui-radius-control);
+    background: var(--ui-surface); color: var(--ui-text); font: inherit; cursor: pointer;
+  }
+  .ui-recurrence__day[aria-pressed="true"] { background: var(--ui-color-primary); border-color: var(--ui-color-primary); color: var(--ui-color-on-primary); }
+  .ui-recurrence__day:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
+  .ui-recurrence__day:disabled { cursor: not-allowed; opacity: 0.6; }
+  .ui-recurrence__month { display: grid; gap: var(--ui-space-2); }
+  .ui-recurrence__ends { display: grid; gap: var(--ui-space-2); margin: 0; padding: 0; border: 0; }
+  .ui-recurrence__ends legend { padding: 0; margin-block-end: var(--ui-space-1); color: var(--ui-text-muted); }
+  .ui-recurrence__line { min-block-size: var(--ui-touch-target); }
+  .ui-recurrence__said { margin: 0; font-weight: bold; }
+  .ui-recurrence__note { margin: 0; color: var(--ui-text-muted); }
+}

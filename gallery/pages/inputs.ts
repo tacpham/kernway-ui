@@ -5,6 +5,7 @@ import { effect } from "../../src/core/signal.ts";
 import "../../src/components/calendar/ui-calendar.ts";
 import "../../src/components/period/ui-period.ts";
 import "../../src/components/duration/ui-duration.ts";
+import "../../src/components/recurrence/ui-recurrence.ts";
 import "../../src/components/timezone/ui-timezone.ts";
 import "../../src/components/mask/ui-mask.ts";
 import "../../src/components/phone/ui-phone.ts";
@@ -130,6 +131,26 @@ export function render(frame: HTMLElement): void {
   out2.className = "gallery-log";
   cal.addEventListener("ui-change", () => (out2.textContent = JSON.stringify(cal.value)));
   frame.append(h, cal, out2);
+
+  // Repeating: RRULE strings; the third was made elsewhere and is kept until changed.
+  const rep = new UiFormElement();
+  rep.schema = {
+    type: "object",
+    properties: {
+      standup: { title: "Stand-up", type: "string", widget: "recurrence", description: "Stored as an RRULE: FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR." },
+      rent: { title: "Rent", type: "string", widget: "recurrence" },
+      review: { title: "Review", type: "string", widget: "recurrence", description: "A rule richer than these controls: said in words, kept until changed." },
+      once: { title: "Reminder", type: "string", widget: "recurrence" },
+    },
+  } as UiSchema;
+  rep.value = { standup: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", rent: "FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=12", review: "FREQ=MONTHLY;BYDAY=MO,TU;BYMONTH=3,9" };
+  const hr = document.createElement("h2");
+  hr.className = "gallery-subtitle";
+  hr.textContent = "Repeating (ui-recurrence)";
+  const outR = document.createElement("output");
+  outR.className = "gallery-log";
+  rep.addEventListener("ui-change", () => (outR.textContent = JSON.stringify(rep.value)));
+  frame.append(hr, rep, outR);
 
   // Typed to a shape: a mask, a phone number stored as E.164, a one-time code.
   const h3 = document.createElement("h2");

@@ -67,6 +67,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-query": "../components/query/ui-query.js",
   "ui-radio-group": "../components/radio-group/ui-radio-group.js",
   "ui-rating": "../components/rating/ui-rating.js",
+  "ui-recurrence": "../components/recurrence/ui-recurrence.js",
   "ui-repeater": "../components/repeater/ui-repeater.js",
   "ui-result": "../components/result/ui-result.js",
   "ui-search": "../components/search/ui-search.js",

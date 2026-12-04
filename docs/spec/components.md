@@ -856,3 +856,28 @@ architecture.md 3.3 is for charts drawn from raw rows by the hundred thousand, w
   much of the first step reached it. `order` lists the steps (the others follow, largest first). The
   tooltip and the keyboard (which follows the steps' order) add the share of the step before; the data
   table has both shares.
+
+## 12. Calendars and scheduling (wave W3)
+
+### 12.1 Repeating (`ui-recurrence`, RRULE)
+```json
+{ "repeat": { "title": "Repeat", "type": "string", "widget": "recurrence" } }
+```
+- The value is an RFC 5545 RRULE string: `"FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=10"`; "Does not
+  repeat" is no value. The server stores it as text, beside the series' first start and its IANA time
+  zone (a series repeats on the wall clock of its zone: 09:00 in Berlin stays 09:00 across a clock
+  change).
+- Controls: Repeat (daily, weekly, monthly, yearly) every n; weekly on weekdays (toggle buttons,
+  Monday first, one always on); monthly and yearly on a day of the month (or its last day) or on the
+  first … fourth or last weekday, yearly in a month; ends never, after n occurrences, or on a date
+  (`UNTIL`, inclusive). The rule is said in words below, read out as it changes: "Every 2 weeks on
+  Monday and Wednesday, 10 times".
+- A stored rule richer than the controls (several days of the month, months in a monthly rule, …) is
+  kept as it is and said in a note ("Set elsewhere: …. Changing it here replaces it."), its details
+  hidden, until a control here is changed.
+- `rrule.ts` (DOM-free) reads and writes rules and lists a series' starts in a window, with
+  exceptions; it supports FREQ (DAILY to YEARLY), INTERVAL, BYDAY (ordinals in monthly and yearly
+  rules), BYMONTHDAY (negative from the end), BYMONTH, COUNT, UNTIL, WKST=MO, and refuses the rest
+  (BYSETPOS, BYWEEKNO, BYYEARDAY, HOURLY and finer) rather than misread them. As in RFC 5545 the
+  first start always counts; days a rule names that a month lacks (the 31st) are skipped; a series
+  ends by the year 9999.

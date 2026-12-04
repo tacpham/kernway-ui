@@ -55,4 +55,4 @@ export function widgetTag(s: UiSchema): string {
 }
 
 registerWidget("badge", "ui-badge-field");
-for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "date-range", "datetime-range", "time-range", "textarea", "checkbox", "checkbox-group", "segmented", "switch", "password", "email", "url", "autocomplete", "radio-group", "select", "listbox", "tree-select", "cascader", "transfer", "calendar", "month", "quarter", "year", "week", "duration", "timezone", "file", "image", "mask", "phone", "otp", "slider", "rating", "color", "repeater"]) registerWidget(name);
+for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "date-range", "datetime-range", "time-range", "textarea", "checkbox", "checkbox-group", "segmented", "switch", "password", "email", "url", "autocomplete", "radio-group", "select", "listbox", "tree-select", "cascader", "transfer", "calendar", "month", "quarter", "year", "week", "duration", "timezone", "recurrence", "file", "image", "mask", "phone", "otp", "slider", "rating", "color", "repeater"]) registerWidget(name);

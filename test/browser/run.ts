@@ -19,6 +19,7 @@ import { pickedTests } from "./picked.ts";
 import { layoutExtraTests } from "./layout-extra.ts";
 import { playgroundTests } from "./playground.ts";
 import { chartTests } from "./charts.ts";
+import { recurrenceTests } from "./recurrence.ts";
 import { tableSelectionTests } from "./table-selection.ts";
 import { tableTotalsTests } from "./table-totals.ts";
 import { tableSizeTests } from "./table-size.ts";
@@ -26,7 +27,7 @@ import { tableVirtualTests } from "./table-virtual.ts";
 import { touchTests } from "./touch.ts";
 
 type Case = [name: string, fn: () => Promise<void>];
-const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests, ...tableColumnTests, ...tableExpandTests, ...tableTotalsTests, ...tableSelectionTests, ...tableExportJobTests, ...tablePrintTests, ...importTests, ...treeTests, ...transferTests, ...calendarTests, ...fileTests, ...imageViewTests, ...shapedTests, ...pickedTests, ...layoutExtraTests, ...playgroundTests, ...chartTests];
+const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests, ...tableColumnTests, ...tableExpandTests, ...tableTotalsTests, ...tableSelectionTests, ...tableExportJobTests, ...tablePrintTests, ...importTests, ...treeTests, ...transferTests, ...calendarTests, ...fileTests, ...imageViewTests, ...shapedTests, ...pickedTests, ...layoutExtraTests, ...playgroundTests, ...chartTests, ...recurrenceTests];
 
 const results = document.getElementById("results") as HTMLElement;
 const summary = document.getElementById("summary") as HTMLElement;

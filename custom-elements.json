@@ -2571,6 +2571,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/recurrence/ui-recurrence.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiRecurrence",
+          "tagName": "ui-recurrence",
+          "customElement": true,
+          "description": "<ui-recurrence path=\"/repeat\">: how a thing repeats (components.md 12.1), stored as an RFC 5545 RRULE string (\"FREQ=WEEKLY;BYDAY=MO,WE;COUNT=10\"); \"Does not repeat\" is no value. Repeat (daily, weekly, monthly, yearly) every n; weekly on chosen weekdays (toggle buttons); monthly or yearly on a day of the month (or its last day) or on the first … last weekday; ends never, after n times or on a date. The rule is said in words below it (\"Every 2 weeks on Monday and Wednesday, 10 times\"), read out as it changes. A stored rule richer than these controls (made elsewhere) is kept, and said, until a control here is changed.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-recurrence",
+          "declaration": {
+            "name": "UiRecurrence",
+            "module": "dist/components/recurrence/ui-recurrence.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/repeater/ui-repeater.js",
       "declarations": [
         {
