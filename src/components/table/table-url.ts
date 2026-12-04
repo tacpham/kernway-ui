@@ -2,12 +2,13 @@
  * A table's query in the address (acceptance T2: F5 and a shared link restore it), DOM-free.
  * `x-ui-table.url: true` uses plain names, a string prefixes them so two tables on one page do
  * not clash ("orders" → `orders.page`):
- *   ?page=3&size=50&sort=-total,code&q=lee&f.status=paid&where={"match":"any","items":[…]}
+ *   ?page=3&size=50&sort=-total,code&q=lee&f.status=paid&where={"match":"any","items":[…]}&group=status
  * Defaults are left out, and what the schema does not allow (a column that is not sortable or
  * filterable, a size out of range) is ignored when read, so a hand-edited link cannot ask more of the server.
  */
 import { effect, type UiCleanup, type UiReadonlySignal, type UiSignal } from "../../core/signal.ts";
 import type { UiSchema } from "../../schema/types.ts";
+import type { UiGroup } from "../../data/types.ts";
 import { tableSpec, type UiSortKey, type UiTableColumn } from "./table-model.ts";
 import { readConditions, type UiConditionGroup } from "../../data/conditions.ts";
 
@@ -19,6 +20,8 @@ export interface UiTableUrlState {
   filters: Record<string, string>;
   /** Built conditions (JSON in the address), kept only on filterable fields and within limits. */
   where?: UiConditionGroup;
+  /** Rows grouped by a field (only a groupable column; its bucket comes from the column). */
+  group?: UiGroup;
 }
 
 export interface UiTableUrlRules {
@@ -26,6 +29,8 @@ export interface UiTableUrlRules {
   size: number;
   sortable: ReadonlySet<string>;
   filterable: ReadonlySet<string>;
+  /** The groupable columns, each with its grouping. */
+  groupable?: ReadonlyMap<string, UiGroup>;
 }
 
 const MAX_SIZE = 500;
@@ -55,7 +60,8 @@ export function readTableUrl(search: string, prefix: string, rules: UiTableUrlRu
   } catch {
     where = null;
   }
-  return { page: int("page", 1, Number.MAX_SAFE_INTEGER), size: int("size", rules.size, MAX_SIZE), sort, q: p.get(name(prefix, "q")) ?? "", filters, ...(where?.items.length ? { where } : {}) };
+  const group = rules.groupable?.get(p.get(name(prefix, "group")) ?? "");
+  return { page: int("page", 1, Number.MAX_SAFE_INTEGER), size: int("size", rules.size, MAX_SIZE), sort, q: p.get(name(prefix, "q")) ?? "", filters, ...(where?.items.length ? { where } : {}), ...(group ? { group } : {}) };
 }
 
 /** `search` with this table's keys replaced by `state` (other parameters are kept, in order). */
@@ -72,9 +78,15 @@ export function writeTableUrl(search: string, prefix: string, state: UiTableUrlS
   put("sort", state.sort.map((k) => (k.desc ? `-${k.field}` : k.field)).join(","), state.sort.length === 0);
   put("q", state.q.trim(), !state.q.trim());
   put("where", JSON.stringify(state.where ?? null), !state.where?.items.length);
+  put("group", state.group?.field ?? "", !state.group);
   for (const [field, text] of Object.entries(state.filters)) if (text.trim()) p.set(`${head}${field}`, text.trim());
   const out = p.toString();
   return out ? `?${out}` : "";
+}
+
+/** The columns rows may be grouped by, each with its grouping (a date column's bucket). */
+export function groupable(columns: readonly UiTableColumn[]): Map<string, UiGroup> {
+  return new Map(columns.filter((c) => c["x-ui-groupable"]).map((c) => [c.field, { field: c.field, ...(typeof c["x-ui-groupable"] === "string" ? { bucket: c["x-ui-groupable"] } : {}) }]));
 }
 
 /** The prefix of `x-ui-table.url` ("" for plain names), or null when the table keeps no state in the URL. */
@@ -88,7 +100,7 @@ export function tableUrlQuery(schema: UiSchema, columns: readonly UiTableColumn[
   const prefix = prefixOf(schema);
   if (prefix === null) return null;
   const has = (k: "x-ui-sortable" | "x-ui-filterable"): Set<string> => new Set(columns.filter((c) => c[k]).map((c) => c.field));
-  return readTableUrl(search, prefix, { size: tableSpec(schema).pageSize, sortable: has("x-ui-sortable"), filterable: has("x-ui-filterable") });
+  return readTableUrl(search, prefix, { size: tableSpec(schema).pageSize, sortable: has("x-ui-sortable"), filterable: has("x-ui-filterable"), groupable: groupable(columns) });
 }
 
 /** `search` with the table's query written in, or null when it keeps none in the URL. */

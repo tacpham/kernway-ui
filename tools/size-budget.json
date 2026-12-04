@@ -1,5 +1,5 @@
 {
-  "$comment": "gzip byte budgets (docs/spec/architecture.md 3.4, roadmap V9). A group sums every matching file; perFile checks each one. A component's styles (.css.js) have their own 3 KB. Core is what every page loads (architecture.md 3.4: reactive + form + data client + renderer): the adapters (an app loads the one it uses) and the server-side helpers (list-params, group) are budgeted on their own.",
+  "$comment": "gzip byte budgets (docs/spec/architecture.md 3.4, roadmap V9). A group sums every matching file; perFile checks each one. A component's styles (.css.js) have their own 3 KB. Core is what every page loads (architecture.md 3.4: reactive + form + data client + renderer): the adapters (an app loads the one it uses) and the server-side helpers (list-params, group) are budgeted on their own. ui-table.js states its own budget (architecture.md 3.4, a heavy component): 9 KB; its optional parts (editing, views, the condition builder, export, grouping) are modules of their own, under the usual 8 KB each.",
   "groups": [
     {
       "name": "loader",
@@ -54,12 +54,19 @@
       "prefix": "dist/components/",
       "suffix": ".js",
       "not": ".css.js",
-      "max": 8192
+      "max": 8192,
+      "exclude": [
+        "dist/components/table/ui-table.js"
+      ]
     },
     {
       "prefix": "dist/components/",
       "suffix": ".css.js",
       "max": 3072
+    },
+    {
+      "prefix": "dist/components/table/ui-table.js",
+      "max": 9216
     }
   ]
 }

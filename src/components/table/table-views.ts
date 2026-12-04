@@ -1,6 +1,6 @@
 /**
  * Saved views of a table (components.md 2.10): a name for what the person set up (search, column
- * filters, built conditions, sort, page size, and the columns: shown, order, widths, pins), to come
+ * filters, built conditions, sort, page size, grouping, and the columns: shown, order, widths, pins), to come
  * back to it in one pick. DOM-free.
  *
  * Where they live is a `UiViewStore`: on this device (`localViews`, in the table's state store),
@@ -10,7 +10,7 @@
  */
 import type { UiDataClient } from "../../data/client.ts";
 import { readConditions, type UiConditionGroup } from "../../data/conditions.ts";
-import type { UiId } from "../../data/types.ts";
+import type { UiGroup, UiId } from "../../data/types.ts";
 import type { UiStateStore } from "../../dom/state-store.ts";
 import type { UiColumnLayout } from "./table-columns.ts";
 import type { UiSortKey } from "./table-model.ts";
@@ -23,6 +23,7 @@ export interface UiViewState {
   where?: UiConditionGroup;
   size: number;
   layout?: UiColumnLayout;
+  group?: UiGroup;
 }
 
 export interface UiSavedView {
@@ -46,6 +47,8 @@ export interface UiViewRules {
   sortable: ReadonlySet<string>;
   filterable: ReadonlySet<string>;
   maxSize: number;
+  /** The groupable columns, each with its grouping. */
+  groupable?: ReadonlyMap<string, UiGroup>;
 }
 
 const text = (x: unknown): x is string => typeof x === "string";
@@ -64,6 +67,7 @@ export function readViewState(raw: unknown, rules: UiViewRules): UiViewState | n
   const where = o["where"] === undefined ? null : readConditions(o["where"], rules.filterable);
   const size = Number(o["size"]);
   const layout = o["layout"] && typeof o["layout"] === "object" ? (o["layout"] as UiColumnLayout) : undefined;
+  const group = rules.groupable?.get(String((o["group"] as UiGroup | undefined)?.field));
   return {
     sort,
     q: text(o["q"]) ? o["q"] : "",
@@ -71,6 +75,7 @@ export function readViewState(raw: unknown, rules: UiViewRules): UiViewState | n
     ...(where?.items.length ? { where } : {}),
     size: Number.isInteger(size) && size >= 1 && size <= rules.maxSize ? size : 0,
     ...(layout ? { layout } : {}),
+    ...(group ? { group } : {}),
   };
 }
 
@@ -123,6 +128,6 @@ export function resourceViews(client: UiDataClient, resource: string): UiViewSto
 
 /** Whether `state` is what `view` holds (the view is the one in use). */
 export function sameView(view: UiViewState, state: UiViewState): boolean {
-  const norm = (s: UiViewState): string => JSON.stringify([s.sort, s.q.trim(), Object.entries(s.filters).filter(([, v]) => v.trim()).sort(), s.where ?? null, s.size]);
+  const norm = (s: UiViewState): string => JSON.stringify([s.sort, s.q.trim(), Object.entries(s.filters).filter(([, v]) => v.trim()).sort(), s.where ?? null, s.size, s.group?.field ?? null]);
   return norm(view) === norm(state);
 }

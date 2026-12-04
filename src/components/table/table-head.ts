@@ -121,7 +121,7 @@ export function applyLayout(grid: HTMLTableElement, ctx: UiRowContext, layout: U
   });
   if (ctx.actions && anyEnd) stick.push([cells.length - 1, "end", 0]);
   for (const row of grid.rows) {
-    if (row.matches(".ui-table__detail")) continue;
+    if (row.matches(".ui-table__detail, .ui-table__group, .ui-table__group-more")) continue;
     for (const cell of row.querySelectorAll<HTMLElement>(":scope > [data-ui-pin]")) {
       cell.removeAttribute("data-ui-pin");
       cell.style.insetInlineStart = cell.style.insetInlineEnd = "";

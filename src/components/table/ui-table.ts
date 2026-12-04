@@ -36,6 +36,7 @@ import type { UiDataClient } from "../../data/client.ts";
 import { uiCommands } from "../../dom/command.ts";
 import { queryFilter, type UiQueryState, type UiQueryStore } from "../../data/query-store.ts";
 import { UiToolbarExtras } from "./table-toolbar.ts";
+import { groupQuery, UiTableGroups } from "./table-group.ts";
 import { followQuery } from "./table-query.ts";
 import type { UiId, UiPage, UiRecord } from "../../data/types.ts";
 import type { UiSchema } from "../../schema/types.ts";
@@ -108,6 +109,7 @@ export class UiTable extends HTMLElement {
   /** The condition builder's button and panel (the panel made on first use). */
   #extras!: UiToolbarExtras;
   #editing?: Promise<unknown>;
+  #groups!: UiTableGroups;
   #exportButton!: HTMLButtonElement;
   #note!: HTMLElement;
   #rows: UiRecord[] = [];
@@ -331,6 +333,15 @@ export class UiTable extends HTMLElement {
     this.#grid.setAttribute("role", "grid");
     this.#head = el("thead");
     this.#body = el("tbody");
+    this.#groups = new UiTableGroups({
+      body: this.#body,
+      schema: this.#schema,
+      client: this.#client,
+      resource: () => this.#resourceOf(this.#schema.peek()),
+      base: () => this.#base(this.#query.peek()),
+      size: () => this.#query.peek().size,
+      redraw: () => this.#render(),
+    });
     this.#grid.append(this.#head, this.#body);
     this.#grid.addEventListener("keydown", (e) => this.#key(e));
     this.#grid.addEventListener("click", (e) => this.#click(e));
@@ -429,7 +440,7 @@ export class UiTable extends HTMLElement {
       // Infinite: the same query read again (a save, a retry) keeps the rows already shown.
       const limit = mode === "infinite" && key === this.#shownFor ? Math.min(500, Math.max(q.size, shown)) : q.size;
       this.#result.value = { state: "loading", page: this.#result.peek().page };
-      const query = { ...base, ...aggregateQuery(this.#allColumns), ...(mode === "infinite" ? { offset: 0, limit } : { page: q.page, size: q.size }) };
+      const query = { ...base, ...aggregateQuery(this.#allColumns), ...(q.group ? groupQuery(q.group, schema) : mode === "infinite" ? { offset: 0, limit } : { page: q.page, size: q.size }) };
       client.list(resource, query, { signal: controller.signal }).then(
         (page) => {
           if (controller.signal.aborted) return;
@@ -671,7 +682,8 @@ export class UiTable extends HTMLElement {
     } else {
       const from = this.#mode.peek() === "infinite" ? 0 : (q.page - 1) * q.size;
       const ctx = this.#rowContext();
-      this.#body.replaceChildren(...this.#rows.map((row, i) => rowElement(ctx, row, i, from + i + 1 + headCount, ...this.#rowState(row))));
+      if (q.group) this.#rows = this.#groups.draw(page, ctx, headCount, (r) => this.#rowState(r), q.group);
+      else this.#body.replaceChildren(...this.#rows.map((row, i) => rowElement(ctx, row, i, from + i + 1 + headCount, ...this.#rowState(row))));
     }
     if (!virtual) this.#roving(focused ? this.#at(focused[0], focused[1]) : null);
 
@@ -680,7 +692,7 @@ export class UiTable extends HTMLElement {
     const filters = Object.values(q.filters).filter((v) => v.trim()).length + (q.q.trim() ? 1 : 0) + built;
     this.#clear.hidden = filters === 0;
     this.#clear.textContent = t(locale, "ui.table.clearFilters", { count: filters });
-    this.#status.replaceChildren(...statusParts(locale, state, this.#rows.length === 0, page === null, filters, () => this.reload(), () => this.#clear.click()));
+    this.#status.replaceChildren(...statusParts(locale, state, !this.#rows.length && !page?.groups?.length, page === null, filters, () => this.reload(), () => this.#clear.click()));
 
     const count = this.#selection.count(total);
     const asked = this.#asked;
@@ -712,6 +724,7 @@ export class UiTable extends HTMLElement {
     footRow(this.#grid, this.#rowContext(), virtual ? this.#sums : page?.aggregates);
     applyLayout(this.#grid, this.#rowContext(), this.#layout);
     this.#renderPager(total);
+    this.#pager.hidden ||= !!q.group;
   }
 
   #renderPager(total: number): void {

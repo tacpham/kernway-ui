@@ -46,10 +46,10 @@ export const ordersSchema: UiSchema = {
     columns: [
       { field: "code", "x-ui-sortable": true, "x-ui-filterable": "text" },
       { field: "customer", "x-ui-sortable": true, "x-ui-filterable": "text" },
-      { field: "orderedOn", "x-ui-sortable": true, "x-ui-filterable": "date-range" },
+      { field: "orderedOn", "x-ui-sortable": true, "x-ui-filterable": "date-range", "x-ui-groupable": "month" },
       { field: "total", "x-ui-sortable": true, aggregate: "sum", "x-ui-filterable": "range" },
-      { field: "status", "x-ui-filterable": "enum" },
-      { field: "paid", "x-ui-filterable": "boolean" },
+      { field: "status", "x-ui-filterable": "enum", "x-ui-groupable": true },
+      { field: "paid", "x-ui-filterable": "boolean", "x-ui-groupable": true },
       { field: "note", truncate: true },
     ],
   },

@@ -1,13 +1,16 @@
 /**
- * The toolbar extras of ui-table: the condition builder's Filter button (table-where-control.ts) and
- * the saved views' Views button (table-views-control.ts), wired to the table's query and columns.
+ * The toolbar extras of ui-table: the condition builder's Filter button (table-where-control.ts),
+ * the saved views' Views button (table-views-control.ts) and the Group button (a menu of the
+ * columns marked `x-ui-groupable`, table-group.ts), wired to the table's query and columns.
  * Kept out of ui-table.ts, which stays small: the table hands over its query signal and a few hooks.
  */
 import type { UiReadonlySignal, UiSignal } from "../../core/signal.ts";
 import type { UiDataClient } from "../../data/client.ts";
 import type { UiConditionGroup } from "../../data/conditions.ts";
 import type { UiQueryState } from "../../data/query-store.ts";
-import { localeOf } from "../../dom/i18n.ts";
+import { localeOf, t } from "../../dom/i18n.ts";
+import { el } from "../../dom/field-element.ts";
+import { openMenu } from "../menu/ui-menu.ts";
 import type { UiStateStore } from "../../dom/state-store.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { readLayout, type UiColumnLayout } from "./table-columns.ts";
@@ -15,6 +18,7 @@ import { tableSpec, type UiResolvedColumn } from "./table-model.ts";
 import { UiViewsControl } from "./table-views-control.ts";
 import { localViews, readViewState, resourceViews, type UiViewStore } from "./table-views.ts";
 import { UiWhereControl } from "./table-where-control.ts";
+import { groupable } from "./table-url.ts";
 
 export interface UiToolbarWire {
   id: string;
@@ -38,6 +42,7 @@ const MAX_SIZE = 500;
 export class UiToolbarExtras {
   readonly where: UiWhereControl;
   readonly views: UiViewsControl;
+  readonly group: HTMLButtonElement;
   readonly #w: UiToolbarWire;
   #made: { from: unknown; store: UiViewStore } | null = null;
 
@@ -58,17 +63,40 @@ export class UiToolbarExtras {
       },
       store: () => this.#store(),
       state: () => {
-        const { sort, q, filters, where, size } = w.query.peek();
-        return { sort, q, filters, ...(where ? { where } : {}), size, layout: w.layout() };
+        const { sort, q, filters, where, size, group } = w.query.peek();
+        return { sort, q, filters, ...(where ? { where } : {}), size, layout: w.layout(), ...(group ? { group } : {}) };
       },
       apply: (raw) => this.#apply(raw),
       say: (text) => (w.note.textContent = text),
     });
+    this.group = el("button", { type: "button", class: "ui-button ui-table__button ui-table__group-by" });
+    this.group.setAttribute("aria-haspopup", "menu");
+    this.group.setAttribute("aria-expanded", "false");
+    this.group.addEventListener("click", () => {
+      const now = w.query.peek().group;
+      const cols = this.#groupable();
+      openMenu({
+        anchor: this.group,
+        label: t(locale(), "ui.group.menu"),
+        items: [{ name: "", label: t(locale(), "ui.group.none"), radio: true, checked: !now }, ...cols.map((c) => ({ name: c.field, label: c.title, radio: true, checked: now?.field === c.field }))],
+        onPick: (item) => {
+          const group = groupable(cols).get(item.name ?? "");
+          const { group: _old, ...rest } = w.query.peek();
+          w.settle();
+          w.query.value = { ...rest, page: 1, ...(group ? { group } : {}) };
+        },
+      });
+    });
+  }
+
+  /** The columns rows may be grouped by. */
+  #groupable(): UiResolvedColumn[] {
+    return this.#w.columns().filter((c) => c["x-ui-groupable"]);
   }
 
   /** The toolbar's elements: Filter and Views. */
   get buttons(): HTMLElement[] {
-    return [this.where.button, this.views.button];
+    return [this.where.button, this.group, this.views.button];
   }
 
   /** Where the builder and the view-name form go, under the toolbar. */
@@ -91,7 +119,11 @@ export class UiToolbarExtras {
 
   /** After a draw: the Filter count (returned) and whether Views is offered. */
   update(q: UiQueryState): number {
-    this.views.button.hidden = !tableSpec(this.#w.schema.peek() ?? {}).views;
+    const spec = tableSpec(this.#w.schema.peek() ?? {});
+    this.views.button.hidden = !spec.views;
+    const by = q.group && this.#groupable().find((c) => c.field === q.group!.field);
+    this.group.hidden = !this.#groupable().length || spec.mode === "virtual";
+    this.group.textContent = t(localeOf(this.group), by ? "ui.group.by" : "ui.group.button", { field: by ? by.title : "" });
     return this.where.update(q.where);
   }
 
@@ -109,11 +141,11 @@ export class UiToolbarExtras {
     const w = this.#w;
     const cols = w.columns();
     const has = (k: "x-ui-sortable" | "x-ui-filterable"): Set<string> => new Set(cols.filter((c) => c[k]).map((c) => c.field));
-    const v = readViewState(raw, { sortable: has("x-ui-sortable"), filterable: has("x-ui-filterable"), maxSize: MAX_SIZE });
+    const v = readViewState(raw, { sortable: has("x-ui-sortable"), filterable: has("x-ui-filterable"), maxSize: MAX_SIZE, groupable: groupable(cols) });
     if (!v) return;
     w.settle();
     if (v.layout) w.setLayout(readLayout(cols, v.layout));
-    const q: UiQueryState = { page: 1, size: v.size || w.query.peek().size, sort: v.sort, q: v.q, filters: v.filters, ...(v.where ? { where: v.where } : {}) };
+    const q: UiQueryState = { page: 1, size: v.size || w.query.peek().size, sort: v.sort, q: v.q, filters: v.filters, ...(v.where ? { where: v.where } : {}), ...(v.group ? { group: v.group } : {}) };
     w.query.value = q;
     w.shown(q);
   }

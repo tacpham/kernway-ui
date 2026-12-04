@@ -27,6 +27,7 @@ data:
       - { name: list-aggregate }
       - { name: create }
       - { name: list-group }
+      - { name: list-group-count }
       - { name: list-group-not-allowed }
       - { name: create-invalid }
       - { name: create-duplicate }

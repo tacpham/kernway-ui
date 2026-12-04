@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bucketOf } from "../../src/data/group.ts";
+import { bucketOf, bucketRange, groupFilter } from "../../src/data/group.ts";
 import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
 import { readListParams, UiListParamError } from "../../src/data/list-params.ts";
 import { listParams } from "../../src/data/rest-adapter.ts";
@@ -51,4 +51,20 @@ test("group: the parameters, both ways", () => {
   assert.throws(() => readListParams(new URLSearchParams("group=a,b,c")), UiListParamError);
   assert.throws(() => readListParams(new URLSearchParams("group=createdAt:fortnight")), UiListParamError);
   assert.throws(() => readListParams(new URLSearchParams("tz=Mars/Base")), UiListParamError);
+});
+
+test("bucketRange: the days of a bucket key", () => {
+  assert.deepEqual(bucketRange("2026-03-10", "day"), ["2026-03-10", "2026-03-11"]);
+  assert.deepEqual(bucketRange("2026-12", "month"), ["2026-12-01", "2027-01-01"]);
+  assert.deepEqual(bucketRange("2026-Q4", "quarter"), ["2026-10-01", "2027-01-01"]);
+  assert.deepEqual(bucketRange("2026", "year"), ["2026-01-01", "2027-01-01"]);
+  assert.deepEqual(bucketRange("2026-W01", "week"), ["2025-12-29", "2026-01-05"]);
+  assert.equal(bucketOf("2025-12-29", "week"), "2026-W01");
+  assert.equal(bucketRange("March", "month"), null);
+});
+
+test("groupFilter: a group's rows, beside the filter or with $and on the same field", () => {
+  assert.deepEqual(groupFilter(undefined, { field: "status" }, "paid"), { status: "paid" });
+  assert.deepEqual(groupFilter({ code: { contains: "A" } }, { field: "status" }, null), { code: { contains: "A" }, status: { null: true } });
+  assert.deepEqual(groupFilter({ on: { gte: "2026-01-01" } }, { field: "on", bucket: "month" }, "2026-03"), { $and: [{ on: { gte: "2026-01-01" } }, { on: { gte: "2026-03-01", lt: "2026-04-01" } }] });
 });

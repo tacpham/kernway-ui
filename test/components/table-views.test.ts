@@ -48,3 +48,10 @@ test("views: the one in use is the one whose query matches (blank texts aside)",
   assert.ok(sameView(paid, { ...paid, filters: { code: "A", status: " " }, layout: { hidden: ["x"], order: [], widths: {}, pinned: {} } }));
   assert.ok(!sameView(paid, { ...paid, size: 20 }));
 });
+
+test("views: grouping is kept on a groupable column, with that column's bucket", () => {
+  const groupable = new Map([["on", { field: "on", bucket: "month" as const }]]);
+  assert.deepEqual(readViewState({ ...paid, group: { field: "on", bucket: "day" } }, { ...rules, groupable })?.group, { field: "on", bucket: "month" });
+  assert.equal(readViewState({ ...paid, group: { field: "secret" } }, { ...rules, groupable })?.group, undefined);
+  assert.ok(!sameView(paid, { ...paid, group: { field: "on" } }));
+});

@@ -314,7 +314,19 @@ Common rules for all three modes:
   - Saving uses the data client's optimistic `patch` (rows show the change at once and go back
     if refused); rows need their `version` (backend-contract.md 2). Outcomes are said in the
     table's status note.
-- Row grouping (group by) with subtotals, groups loaded lazily server-side.
+- Row grouping (group by) with subtotals, groups loaded lazily server-side. Done:
+  - Columns marked `x-ui-groupable` (`true`, or a date column's bucket: `"month"`, `"day"`,
+    `"week"`, `"quarter"`, `"year"`) are offered by **Group** in the toolbar ("No grouping" and
+    each such column; the button then reads "Group: Status"). Not offered in virtual mode.
+  - Grouped, the table asks only for the groups (`group=` with `limit=0`, backend-contract.md 2):
+    each is a row with a toggle (its value and row count, `aria-expanded`, named "Paid, 12 rows")
+    and the subtotals of the columns that have an `aggregate`; the footer keeps the totals of
+    all rows. No value is a group of its own, first; a month reads "March 2026".
+  - Opening a group reads its rows then, a page at a time ("Show more (10 of 59)"). They are the
+    table's usual rows: selection, menus, editing and details work on them. Open groups stay
+    open across redraws and are read again when the data changes; another query closes them.
+  - The pager is hidden while grouped. The grouping is part of the query: kept in the address
+    (`group=status`) and in saved views, only on a groupable column.
 - Pivot.
 - Tree data in a table (`ui-tree-table`).
 - Advanced AND/OR condition filters built by the **user** (this is query data sent to the server,

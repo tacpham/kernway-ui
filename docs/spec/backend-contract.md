@@ -80,6 +80,13 @@ List parameter conventions:
   - Grouping is allowed on fields the schema marks `x-ui-sortable` or `x-ui-filterable`; others are `400`.
   - The key holds the field's value (a reference field's `id`); an empty value is `null` and sorts first.
   - A chart sends `limit=0`: only `groups` (and `total`) come back, no rows.
+  - A table grouping its rows (components.md 2.10) sends the same, with `aggregate=id:count` (the
+    row key's count: each group's row count; a backend allows `count` on the row key wherever it
+    allows grouping) beside its columns' totals. Opening a group reads its
+    rows with the usual list request plus the group's key as a filter: its value
+    (`filter[status]=paid`), a bucket as a range of days (`filter[createdAt][gte]=2026-03-01&filter[createdAt][lt]=2026-04-01`,
+    in UTC), no value as `filter[status][null]=true`; when the field is already filtered, both go
+    in a `$and` group.
 - Ordering must be stable: when rows are equal by `sort`, the backend orders them further by `id`, so that data blocks
   do not duplicate or skip rows while scrolling.
 

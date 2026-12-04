@@ -8,7 +8,7 @@
  * `watchQuery(name, use)`, which also waits for a store that is not there yet.
  */
 import { signal, type UiSignal } from "../core/signal.ts";
-import type { UiFilter, UiId } from "./types.ts";
+import type { UiFilter, UiGroup, UiId } from "./types.ts";
 import { conditionsToFilter, type UiConditionGroup } from "./conditions.ts";
 
 export interface UiSortKey {
@@ -25,6 +25,8 @@ export interface UiQueryState {
   filters: Record<string, string>;
   /** Conditions the user built (all / any groups), on top of the per-field texts. */
   where?: UiConditionGroup;
+  /** Rows shown in groups by this field (a table's group by), each with its subtotals. */
+  group?: UiGroup;
 }
 
 /**

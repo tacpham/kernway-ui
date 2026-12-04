@@ -276,7 +276,8 @@ export class UiMock {
       if (f !== "id" && !props[f]?.["x-ui-filterable"]) return problem(400, `"${f}" cannot be filtered on`);
     }
     for (const a of q.aggregate ?? []) {
-      if (a.field !== "qty" || !["sum", "avg", "min", "max", "count"].includes(a.op)) return problem(400, `cannot aggregate ${a.field}:${a.op}`);
+      // Any op on qty; a count on the row key (a table's group sizes) too.
+      if (!(a.field === "qty" && ["sum", "avg", "min", "max", "count"].includes(a.op)) && !(a.field === "id" && a.op === "count")) return problem(400, `cannot aggregate ${a.field}:${a.op}`);
     }
     // Groups: on fields that can be sorted or filtered on; buckets only on dates and date-times.
     for (const g of q.group ?? []) {

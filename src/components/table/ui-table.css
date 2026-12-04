@@ -52,6 +52,14 @@
     border-radius: var(--ui-radius-control);
   }
   .ui-table__bulk[hidden] { display: none; }
+  /* Grouped rows: a group's row (its toggle and subtotals), then its rows, then "Show more". */
+  .ui-table__grid tr.ui-table__group > td { background: var(--ui-surface-sunken); font-weight: var(--ui-weight-strong); }
+  .ui-table__group-toggle { gap: var(--ui-space-2); }
+  .ui-table__group-toggle::before { content: "▸" / ""; display: inline-block; transition: rotate var(--ui-duration-1) var(--ui-ease); }
+  .ui-table__group-toggle:dir(rtl)::before { scale: -1 1; }
+  .ui-table__group-toggle[aria-expanded="true"]::before { rotate: 90deg; }
+  .ui-table__group-count { color: var(--ui-text-muted); }
+  .ui-table__grid tr.ui-table__group-more > td { text-align: center; color: var(--ui-text-muted); }
   /* In-cell editing: unsaved changes (batch), then the cell being edited, changed or refused. */
   .ui-table__edits {
     display: flex;
@@ -244,6 +252,8 @@
       overflow-wrap: anywhere; /* a long email or code wraps instead of widening the card */
     }
     /* The label keeps its words whole (a long value shrinks or wraps instead), up to half the card. */
+    /* A group as a card: its toggle, then its subtotals; no empty lines. */
+    .ui-table__grid tbody tr.ui-table__group > td:empty { display: none; }
     .ui-table__grid tbody td[data-label]::before { content: attr(data-label); flex: none; max-inline-size: 50%; overflow-wrap: normal; color: var(--ui-text-muted); text-align: start; }
     .ui-table__grid tbody td.ui-table__select { position: absolute; inset-block-start: var(--ui-space-2); inset-inline-end: var(--ui-space-3); padding: 0; inline-size: auto; }
     .ui-table__grid tbody tr:has(.ui-table__select) td:nth-child(2) { padding-inline-end: calc(var(--ui-check-size) + var(--ui-space-3)); }

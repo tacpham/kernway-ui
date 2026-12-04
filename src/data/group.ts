@@ -5,7 +5,7 @@
  * its key (one value per group field) and the totals asked for with `aggregate`. Groups come ordered
  * by key, empty values (null) first.
  */
-import type { UiAggregate, UiGroup, UiGroupBucket, UiPage, UiRecord } from "./types.ts";
+import type { UiAggregate, UiFilter, UiGroup, UiGroupBucket, UiPage, UiRecord } from "./types.ts";
 
 export const UI_GROUP_BUCKETS: readonly UiGroupBucket[] = ["day", "week", "month", "quarter", "year"];
 
@@ -67,4 +67,36 @@ export function groupRows(
   return [...groups.values()]
     .sort((a, b) => a.key.reduce<number>((c, k, i) => c || order(k, b.key[i] ?? null), 0))
     .map((g) => ({ key: g.key, aggregates: total(g.rows, asked) }));
+}
+
+/** The days a bucket key covers, as `[first, after]` ("2026-03" → ["2026-03-01", "2026-04-01"]); null when it is not one. */
+export function bucketRange(key: string, bucket: UiGroupBucket): [string, string] | null {
+  const day = (t: number): string => new Date(t).toISOString().slice(0, 10);
+  let m: RegExpExecArray | null;
+  if (bucket === "day" && (m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key))) {
+    const t = Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!);
+    return [day(t), day(t + 86_400_000)];
+  }
+  if (bucket === "month" && (m = /^(\d{4})-(\d{2})$/.exec(key))) return [day(Date.UTC(+m[1]!, +m[2]! - 1, 1)), day(Date.UTC(+m[1]!, +m[2]!, 1))];
+  if (bucket === "quarter" && (m = /^(\d{4})-Q([1-4])$/.exec(key))) return [day(Date.UTC(+m[1]!, (+m[2]! - 1) * 3, 1)), day(Date.UTC(+m[1]!, +m[2]! * 3, 1))];
+  if (bucket === "year" && /^\d{4}$/.test(key)) return [`${key}-01-01`, `${+key + 1}-01-01`];
+  if (bucket === "week" && (m = /^(\d{4})-W(\d{2})$/.exec(key))) {
+    // Week 1 holds 4 January; weeks start on Monday.
+    const jan4 = Date.UTC(+m[1]!, 0, 4);
+    const monday = jan4 - ((new Date(jan4).getUTCDay() + 6) % 7) * 86_400_000 + (+m[2]! - 1) * 7 * 86_400_000;
+    return [day(monday), day(monday + 7 * 86_400_000)];
+  }
+  return null;
+}
+
+/**
+ * The filter that reads one group's rows (a table opening a group): its key as a value, a bucket as
+ * a range of days, no value as `null=true`; added to `filter` (beside it, or with `$and` when the
+ * field is already filtered).
+ */
+export function groupFilter(filter: UiFilter | undefined, group: UiGroup, key: Key): UiFilter {
+  const range = key !== null && group.bucket ? bucketRange(String(key), group.bucket) : null;
+  const own: UiFilter = { [group.field]: key === null ? { null: true } : range ? { gte: range[0], lt: range[1] } : (key as string | number | boolean) };
+  if (!filter) return own;
+  return group.field in filter ? { $and: [filter, own] } : { ...filter, ...own };
 }

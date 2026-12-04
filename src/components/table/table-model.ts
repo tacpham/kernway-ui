@@ -2,7 +2,7 @@
  * The parts of ui-table that need no DOM: columns from the schema, sort cycling, the selection
  * (including "all rows matching the filter" without their ids, components.md 2.5), cell text.
  */
-import type { UiAggregate, UiAggregateOp, UiFilter, UiId, UiRecord, UiSelectionRequest } from "../../data/types.ts";
+import type { UiAggregate, UiAggregateOp, UiFilter, UiGroupBucket, UiId, UiRecord, UiSelectionRequest } from "../../data/types.ts";
 import { deref } from "../../schema/at.ts";
 import { formatMoney, moneyDigits } from "../money/money-format.ts";
 import type { UiSchema } from "../../schema/types.ts";
@@ -20,6 +20,8 @@ export interface UiTableColumn {
   "x-ui-sortable"?: boolean;
   /** "text" (or true): a box in the header row; any kind: a field of the condition builder. */
   "x-ui-filterable"?: "text" | "enum" | "range" | "date-range" | "boolean" | boolean;
+  /** Rows may be grouped by this column (components.md 2.10); a date column names its bucket ("month"). */
+  "x-ui-groupable"?: boolean | UiGroupBucket;
 }
 
 /** An entry of a row's `⋯` menu (components.md 2.6). */
@@ -107,6 +109,7 @@ export function columnsFrom(schema: UiSchema): UiResolvedColumn[] {
         field,
         ...(s["x-ui-sortable"] !== undefined ? { "x-ui-sortable": s["x-ui-sortable"] as boolean } : {}),
         ...(s["x-ui-filterable"] !== undefined ? { "x-ui-filterable": s["x-ui-filterable"] as NonNullable<UiTableColumn["x-ui-filterable"]> } : {}),
+        ...(s["x-ui-groupable"] !== undefined ? { "x-ui-groupable": s["x-ui-groupable"] as NonNullable<UiTableColumn["x-ui-groupable"]> } : {}),
       }));
   return list.map((c) => {
     const s = deref(schema, props[c.field]) ?? props[c.field] ?? {};

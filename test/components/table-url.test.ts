@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readTableUrl, writeTableUrl } from "../../src/components/table/table-url.ts";
+import { groupable, readTableUrl, writeTableUrl } from "../../src/components/table/table-url.ts";
 
 const rules = { size: 10, sortable: new Set(["code", "total"]), filterable: new Set(["code", "status"]) };
 const empty = { page: 1, size: 10, sort: [], q: "", filters: {} };
@@ -36,4 +36,14 @@ test("table url: built conditions go in as JSON and come back only on filterable
   assert.equal(readTableUrl(search, "", { ...rules, filterable: new Set(["status"]) }).where, undefined);
   assert.equal(readTableUrl("?where=%7Bbroken", "", rules).where, undefined);
   assert.equal(writeTableUrl("", "", { page: 1, size: 20, sort: [], q: "", filters: {}, where: { match: "all", items: [] } }, 20), "");
+});
+
+test("table url: grouping goes in by field, its bucket comes from the column", () => {
+  const cols = [{ field: "status", "x-ui-groupable": true as const }, { field: "on", "x-ui-groupable": "month" as const }, { field: "code" }];
+  const groups = groupable(cols);
+  const rules = { size: 20, sortable: new Set<string>(), filterable: new Set<string>(), groupable: groups };
+  const search = writeTableUrl("", "", { page: 1, size: 20, sort: [], q: "", filters: {}, group: { field: "on", bucket: "month" } }, 20);
+  assert.equal(search, "?group=on");
+  assert.deepEqual(readTableUrl(search, "", rules).group, { field: "on", bucket: "month" });
+  assert.equal(readTableUrl("?group=code", "", rules).group, undefined);
 });
