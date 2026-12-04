@@ -1,0 +1,53 @@
+/* ui-slider: native range inputs over a drawn track whose filled part runs from --ui-slider-from to
+   --ui-slider-to; two inputs share one track and only their thumbs take the pointer. Ticks below. */
+@layer ui.components {
+  .ui-slider__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--ui-space-2); }
+  .ui-slider__value { font-variant-numeric: tabular-nums; color: var(--ui-text-muted); }
+  .ui-slider__track {
+    --_thumb: calc(var(--ui-control-height) * 0.6);
+    position: relative; display: grid; block-size: var(--ui-touch-target); align-items: center;
+  }
+  .ui-slider__track::before {
+    content: ""; grid-area: 1 / 1; block-size: var(--ui-space-1); margin-inline: calc(var(--_thumb) / 2);
+    border-radius: var(--ui-radius-pill, var(--ui-space-1));
+    background: linear-gradient(to right, var(--ui-border) var(--ui-slider-from), var(--ui-color-primary) var(--ui-slider-from) var(--ui-slider-to), var(--ui-border) var(--ui-slider-to));
+  }
+  .ui-slider__input {
+    grid-area: 1 / 1; inline-size: 100%; margin: 0; background: none; appearance: none;
+    block-size: var(--ui-touch-target); cursor: pointer;
+  }
+  .ui-slider__input::-webkit-slider-runnable-track { background: none; }
+  .ui-slider__input::-moz-range-track { background: none; }
+  .ui-slider__input::-webkit-slider-thumb {
+    appearance: none; inline-size: var(--_thumb); block-size: var(--_thumb); border-radius: 50%;
+    background: var(--ui-surface); border: var(--ui-border-width) solid var(--ui-color-primary); box-shadow: var(--ui-shadow-2);
+  }
+  .ui-slider__input::-moz-range-thumb {
+    inline-size: var(--_thumb); block-size: var(--_thumb); border-radius: 50%;
+    background: var(--ui-surface); border: var(--ui-border-width) solid var(--ui-color-primary);
+  }
+  .ui-slider__input:focus-visible { outline: none; }
+  .ui-slider__input:focus-visible::-webkit-slider-thumb { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
+  .ui-slider__input:focus-visible::-moz-range-thumb { outline: var(--ui-focus-width) solid var(--ui-focus-ring); }
+  .ui-slider__input:disabled { cursor: default; opacity: 0.6; }
+  /* Two thumbs: the inputs let the pointer through except on their thumbs. */
+  .ui-slider__track[data-ui-range] .ui-slider__input { pointer-events: none; }
+  .ui-slider__track[data-ui-range] .ui-slider__input::-webkit-slider-thumb { pointer-events: auto; }
+  .ui-slider__track[data-ui-range] .ui-slider__input::-moz-range-thumb { pointer-events: auto; }
+  .ui-slider__ticks { position: relative; block-size: calc(var(--ui-space-4) + var(--ui-space-2)); margin-inline: calc(var(--ui-control-height) * 0.3); }
+  .ui-slider__ticks[hidden] { display: none; }
+  ui-slider { container-type: inline-size; }
+  .ui-slider__tick {
+    position: absolute; inset-inline-start: var(--ui-slider-at); translate: -50% 0;
+    display: grid; justify-items: center; gap: var(--ui-space-1);
+    font-size: var(--ui-font-size-1); color: var(--ui-text-muted); white-space: nowrap;
+  }
+  .ui-slider__tick::before { content: ""; inline-size: var(--ui-border-width); block-size: var(--ui-space-2); background: var(--ui-border); }
+  /* Narrow: only the ends keep their labels. */
+  @container (inline-size < 36rem) {
+    .ui-slider__tick:not(:first-child, :last-child) { color: transparent; }
+  }
+  /* Right to left: native range inputs run the other way, so do the fill and the ticks. */
+  .ui-slider__track:dir(rtl)::before { background: linear-gradient(to left, var(--ui-border) var(--ui-slider-from), var(--ui-color-primary) var(--ui-slider-from) var(--ui-slider-to), var(--ui-border) var(--ui-slider-to)); }
+  .ui-slider__tick:dir(rtl) { translate: 50% 0; }
+}

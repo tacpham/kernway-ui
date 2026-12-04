@@ -620,6 +620,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/color/ui-color.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiColor",
+          "tagName": "ui-color",
+          "customElement": true,
+          "description": "<ui-color path=\"/brand\">: choose a colour (components.md 9.6), stored as `#rrggbb`. Three ways at once: the platform's colour picker (a native `<input type=\"color\">`), the code typed (`#0f766e`, `rgb(…)`, `hsl(…)` or a CSS name, taken when it is one), and a palette of swatches (`x-ui-options.palette`: codes, or `{ value, label }`). Where the browser has the EyeDropper, a button picks a colour from the screen.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-color",
+          "declaration": {
+            "name": "UiColor",
+            "module": "dist/components/color/ui-color.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/confirm/ui-confirm.js",
       "declarations": [
         {
@@ -1965,6 +1999,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/rating/ui-rating.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiRating",
+          "tagName": "ui-rating",
+          "customElement": true,
+          "description": "<ui-rating path=\"/score\">: stars (components.md 9.5). The stars are one WAI-ARIA slider, so it is one tab stop read as \"3.5 of 5 stars\": the arrows step it (by half a star with `x-ui-options.half`), Home / End go to none / all, a digit sets it. A pointer shows what a click would give (the left half of a star is a half); clicking the value it has clears it unless the field is required. Out of `maximum` stars (default 5).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-rating",
+          "declaration": {
+            "name": "UiRating",
+            "module": "dist/components/rating/ui-rating.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/repeater/ui-repeater.js",
       "declarations": [
         {
@@ -2121,6 +2189,40 @@
           "declaration": {
             "name": "UiShell",
             "module": "dist/components/shell/ui-shell.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/slider/ui-slider.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiSlider",
+          "tagName": "ui-slider",
+          "customElement": true,
+          "description": "<ui-slider path=\"/volume\">: a number chosen on a scale (components.md 9.4), built on native range inputs (the keyboard, touch and screen readers as the platform gives them). The scale is the schema's `minimum`…`maximum` (default 0…100) by `multipleOf` (else `x-ui-options.step`, else 1). An object field (`{ from, to }`, both included) gets two thumbs that cannot cross. The value is shown beside the label in `x-ui-options.format` (Intl.NumberFormat options); `ticks: true` marks every step (up to 20), or a list of values, labelled when `labels` is set.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-slider",
+          "declaration": {
+            "name": "UiSlider",
+            "module": "dist/components/slider/ui-slider.js"
           }
         }
       ]

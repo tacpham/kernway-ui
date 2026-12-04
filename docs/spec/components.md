@@ -686,3 +686,25 @@ else groups of three). `countries` limits the list. The input is `type="tel"` wi
 readers work as with any field. Length: `x-ui-options.length`, else `maxLength` (default 6). Digits
 only unless `chars: "alphanumeric"` (made upper case); `secret: true` shows dots (a password input).
 When the code is full the element fires `ui-complete` `{ code }`, so a page may submit at once.
+
+### 9.4 Sliders (`ui-slider`)
+`widget: "slider"`: a number on a scale, built on native range inputs (keyboard, touch and screen
+readers as the platform gives them). The scale is `minimum`…`maximum` (default 0…100) by
+`multipleOf` (else `x-ui-options.step`, else 1); values snap to the grid (0.1 + 0.2 is 0.3). An
+object field `{ from, to }` gets two thumbs, named "from" and "to", that cannot cross. The value shows
+beside the label in `format` (`Intl.NumberFormat` options, also the thumbs' `aria-valuetext`);
+`ticks: true` marks every step (up to 20) or a list of values, `labels: true` writes them (only the
+ends in a narrow container). No value shows "—" until the thumb is moved.
+
+### 9.5 Ratings (`ui-rating`)
+`widget: "rating"` on a number: `maximum` stars (default 5), whole or, with `half: true`, halves.
+The stars are one WAI-ARIA slider (one tab stop, read "3.5 of 5 stars"): the arrows step it, Home /
+End go to none / all, a digit sets it; a mouse shows what a click would give, the start half of a
+star is a half. Clicking the value it has clears it (0 is no value) unless the field is required.
+
+### 9.6 Colours (`ui-color`)
+`widget: "color"`: stored as `#rrggbb` (lower case; check with `"pattern": "^#[0-9a-f]{6}$"`).
+The native colour input (the platform's picker), a code box that takes `#rgb`, `#rrggbb`, `rgb()`,
+`hsl()` and CSS names, and a palette of swatches (`palette`: codes or `{ value, label }`; a default
+set otherwise), the chosen one pressed and ticked in the ink that reads on it. Where the browser has
+the EyeDropper API a button picks a colour from the screen.

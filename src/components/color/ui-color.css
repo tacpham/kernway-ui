@@ -1,0 +1,23 @@
+/* ui-color: the native picker as a swatch, the code beside it, the palette below. A chosen swatch
+   carries a tick in the ink that reads on it. */
+@layer ui.components {
+  .ui-color__parts { display: grid; gap: var(--ui-space-2); }
+  .ui-color__row { display: flex; gap: var(--ui-space-2); align-items: center; }
+  .ui-color__picker {
+    flex: none; inline-size: var(--ui-control-height); block-size: var(--ui-control-height); padding: 0;
+    border: var(--ui-border-width) solid var(--ui-border); border-radius: var(--ui-radius-control);
+    background: none; cursor: pointer;
+  }
+  .ui-color__picker::-webkit-color-swatch-wrapper { padding: var(--ui-space-1); }
+  .ui-color__picker::-webkit-color-swatch { border: 0; border-radius: var(--ui-radius-control); }
+  .ui-color__code { flex: 1 1 8rem; min-inline-size: 0; font-variant-numeric: tabular-nums; }
+  .ui-color__swatches { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
+  .ui-color__swatch {
+    inline-size: var(--ui-touch-target); block-size: var(--ui-touch-target); padding: 0;
+    border: var(--ui-border-width) solid var(--ui-border); border-radius: var(--ui-radius-control);
+    background: var(--ui-swatch); color: var(--ui-swatch-ink); cursor: pointer;
+  }
+  .ui-color__swatch[aria-pressed="true"]::after { content: "✓"; font-weight: bold; }
+  .ui-color__swatch:disabled { cursor: default; opacity: 0.6; }
+  @media (forced-colors: active) { .ui-color__swatch { forced-color-adjust: none; } }
+}

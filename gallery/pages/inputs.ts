@@ -9,6 +9,9 @@ import "../../src/components/timezone/ui-timezone.ts";
 import "../../src/components/mask/ui-mask.ts";
 import "../../src/components/phone/ui-phone.ts";
 import "../../src/components/otp/ui-otp.ts";
+import "../../src/components/slider/ui-slider.ts";
+import "../../src/components/rating/ui-rating.ts";
+import "../../src/components/color/ui-color.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 
 export const inputs: UiSchema = {
@@ -153,4 +156,26 @@ export function render(frame: HTMLElement): void {
   shaped.addEventListener("ui-complete", (e) => (out3.textContent = `ui-complete: ${(e as CustomEvent<{ code: string }>).detail.code}`));
   log3();
   frame.append(h3, shaped, out3);
+
+  // Picked, not typed: a slider (one thumb or two), stars, a colour.
+  const h4 = document.createElement("h2");
+  h4.className = "gallery-subtitle";
+  h4.textContent = "Picked values (ui-slider, ui-rating, ui-color)";
+  const picked = new UiFormElement();
+  picked.schema = {
+    type: "object",
+    properties: {
+      volume: { title: "Volume", type: "integer", widget: "slider", minimum: 0, maximum: 100, multipleOf: 5, "x-ui-options": { format: { style: "unit", unit: "percent" } } },
+      price: { title: "Price range", type: "object", widget: "slider", minimum: 0, maximum: 500, multipleOf: 50, properties: { from: { type: "number" }, to: { type: "number" } }, "x-ui-options": { ticks: true, labels: true, format: { style: "currency", currency: "USD", maximumFractionDigits: 0 } } },
+      score: { title: "Your rating", type: "number", widget: "rating", maximum: 5, "x-ui-options": { half: true }, description: "Arrows step by half a star; click the value again to clear it." },
+      brand: { title: "Brand colour", type: "string", widget: "color", pattern: "^#[0-9a-f]{6}$", description: "Type #0f766e, rgb(…), hsl(…) or a name like teal." },
+    },
+  } as UiSchema;
+  picked.value = { volume: 40, price: { from: 100, to: 300 }, score: 3.5, brand: "#2563eb" };
+  const out4 = document.createElement("output");
+  out4.className = "gallery-log";
+  const log4 = (): void => void (out4.textContent = JSON.stringify(picked.value));
+  picked.addEventListener("ui-change", log4);
+  log4();
+  frame.append(h4, picked, out4);
 }

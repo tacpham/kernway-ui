@@ -1,0 +1,16 @@
+/* ui-rating: stars filled by a gradient clipped to the glyph (0, 50 or 100 % each), touch-sized. */
+@layer ui.components {
+  .ui-rating__stars { display: inline-flex; gap: var(--ui-space-1); border-radius: var(--ui-radius-control); cursor: pointer; }
+  .ui-rating__stars[aria-readonly="true"] { cursor: default; }
+  .ui-rating__star {
+    display: grid; place-items: center; min-inline-size: var(--ui-touch-target); min-block-size: var(--ui-touch-target);
+    font-size: calc(var(--ui-control-height) * 0.7); line-height: 1; user-select: none;
+    background: linear-gradient(to right, var(--ui-rating-on, var(--ui-color-warning, var(--ui-color-primary))) var(--ui-rating-fill), var(--ui-border) var(--ui-rating-fill));
+    background-clip: text; -webkit-background-clip: text; color: transparent;
+  }
+  .ui-rating__star:dir(rtl) { background: linear-gradient(to left, var(--ui-rating-on, var(--ui-color-warning, var(--ui-color-primary))) var(--ui-rating-fill), var(--ui-border) var(--ui-rating-fill)); background-clip: text; -webkit-background-clip: text; }
+  @media (forced-colors: active) {
+    .ui-rating__star { background: none; color: GrayText; }
+    .ui-rating__star:not([style*="fill: 0%"]) { color: Highlight; }
+  }
+}
