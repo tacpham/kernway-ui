@@ -2573,6 +2573,55 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/pivot/ui-pivot.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiPivot",
+          "tagName": "ui-pivot",
+          "customElement": true,
+          "description": "<ui-pivot> (components.md 2.10): one value by two fields, as a table people read across and down: <ui-pivot resource=\"orders\" rows=\"customer\" columns=\"orderedOn:month\" value=\"total:sum\" label=\"Sales\"></ui-pivot> - `value`: \"field:op\" (sum, avg, min, max, count) or \"count\" for the number of rows. - `rows` / `columns`: a group field, a date one with its bucket (\"orderedOn:month\"). - The data comes from a shared query (`query=\"orders\"`: the screen's filters apply) or a resource, through the data client (`data`, else the one an ancestor provides). Three grouped requests (`limit=0`) give the cells and every total, each computed by the server. - With a `schema`, three selects let people change the rows, the columns and the value: fields marked `x-ui-groupable` (a date one with its bucket), and number fields (sum, average) or the row count. The schema also gives titles, option labels and money formats. - `heat`: cells shaded by their size. The table scrolls inside its box, the row titles stay. - A native table: a caption, column and row headers, a total row and column.",
+          "attributes": [
+            {
+              "name": "columns"
+            },
+            {
+              "name": "heat"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "query"
+            },
+            {
+              "name": "resource"
+            },
+            {
+              "name": "rows"
+            },
+            {
+              "name": "value"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-pivot",
+          "declaration": {
+            "name": "UiPivot",
+            "module": "dist/components/pivot/ui-pivot.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/playground/ui-playground.js",
       "declarations": [
         {

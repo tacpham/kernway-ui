@@ -9,6 +9,8 @@ import "../../src/components/chart/ui-sparkline.ts";
 import "../../src/components/chart/ui-gauge.ts";
 import "../../src/components/chart/ui-heatmap.ts";
 import "../../src/components/chart/ui-funnel.ts";
+import { UiPivot } from "../../src/components/pivot/ui-pivot.ts";
+import type { UiSchema } from "../../src/schema/types.ts";
 import { UiQuery } from "../../src/components/query/ui-query.ts";
 import { UiTable } from "../../src/components/table/ui-table.ts";
 import type { UiChartElement } from "../../src/components/chart/chart-element.ts";
@@ -93,5 +95,24 @@ export function render(frame: HTMLElement): void {
     gauge({ label: "Server load", value: "88", low: "50", high: "80", optimum: "0", format: JSON.stringify({ style: "unit", unit: "percent" }) }),
     gauge({ label: "Monthly target", value: "41500", max: "60000", format: money }),
   );
-  frame.append(note, query, grid, small, counts, table);
+  // A pivot on the same query: customers by month, the value and both axes picked from the schema.
+  const pivotTitle = document.createElement("h2");
+  pivotTitle.className = "gallery-subtitle";
+  pivotTitle.textContent = "Pivot";
+  const pivot = new UiPivot();
+  pivot.id = "orders-pivot";
+  const props = ordersSchema.properties!;
+  pivot.schema = {
+    ...ordersSchema,
+    properties: {
+      ...props,
+      customer: { ...props["customer"], "x-ui-groupable": true },
+      status: { ...props["status"], "x-ui-groupable": true },
+      paid: { ...props["paid"], "x-ui-groupable": true },
+      orderedOn: { ...props["orderedOn"], "x-ui-groupable": "quarter" },
+    },
+  } as UiSchema;
+  for (const [k, v] of Object.entries({ label: "Orders", query: query.id, rows: "customer", columns: "orderedOn:quarter", value: "total:sum", heat: "" })) pivot.setAttribute(k, v);
+  pivot.data = client;
+  frame.append(note, query, grid, small, pivotTitle, pivot, counts, table);
 }

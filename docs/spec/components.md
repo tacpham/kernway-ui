@@ -77,6 +77,7 @@ are part of 1.0.
 | Component | Purpose | Wave |
 |---|---|---|
 | `ui-table` | Full data grid (section 2) | W1–W2 |
+| `ui-pivot` | One value by two fields (rows × columns) with server totals, axes picked by the user (section 2.10) | W3 |
 | `ui-tree`, `ui-tree-table` | Tree; tree inside a table, branches loaded lazily | W2 |
 | `ui-list`, `ui-virtual-list` | List; virtual list of millions of rows | W1 |
 | `ui-descriptions` | Label/value pairs for detail pages | W1 |
@@ -327,7 +328,21 @@ Common rules for all three modes:
     open across redraws and are read again when the data changes; another query closes them.
   - The pager is hidden while grouped. The grouping is part of the query: kept in the address
     (`group=status`) and in saved views, only on a groupable column.
-- Pivot.
+- Pivot. Done, as `<ui-pivot>`: one value by two fields, rows and columns.
+  ```html
+  <ui-pivot query="orders" rows="customer" columns="orderedOn:quarter" value="total:sum" label="Orders" heat></ui-pivot>
+  ```
+  - `value`: `field:op` (sum, avg, min, max, count), or `count` for the number of rows (a count
+    on the row key). `rows` / `columns`: a group field, a date one with its bucket.
+  - Data from a shared query (the screen's filters apply) or a `resource`, through the data
+    client. Three grouped requests (`limit=0`, backend-contract.md 2): the cells, the row totals,
+    the column totals with the grand total; every total is the server's (no average of averages).
+  - With a `schema`, three selects (Rows, Columns, Value) offer the fields marked
+    `x-ui-groupable` and the number fields (sum, average) or the row count; the schema also gives
+    titles, option labels and money formats.
+  - A native table: caption ("Orders · Sum of Total"), column and row headers, a total column and
+    row. It scrolls inside its box with the column titles, row titles and totals held in place.
+    An empty cell shows "—" named "No value". `heat` shades cells by their size.
 - Tree data in a table (`ui-tree-table`).
 - Advanced AND/OR condition filters built by the **user** (this is query data sent to the server,
   not logic in the schema). Done: **Filter** in the toolbar (shown when some column is filterable)
