@@ -6,6 +6,7 @@ import { navMenuTests } from "./nav-menu.ts";
 import { screenTests } from "./screen.ts";
 import { tableColumnTests } from "./table-columns.ts";
 import { tableExpandTests } from "./table-expand.ts";
+import { tableExportJobTests } from "./table-export-job.ts";
 import { tableSelectionTests } from "./table-selection.ts";
 import { tableTotalsTests } from "./table-totals.ts";
 import { tableSizeTests } from "./table-size.ts";
@@ -13,7 +14,7 @@ import { tableVirtualTests } from "./table-virtual.ts";
 import { touchTests } from "./touch.ts";
 
 type Case = [name: string, fn: () => Promise<void>];
-const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests, ...tableColumnTests, ...tableExpandTests, ...tableTotalsTests, ...tableSelectionTests];
+const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests, ...tableColumnTests, ...tableExpandTests, ...tableTotalsTests, ...tableSelectionTests, ...tableExportJobTests];
 
 const results = document.getElementById("results") as HTMLElement;
 const summary = document.getElementById("summary") as HTMLElement;

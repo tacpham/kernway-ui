@@ -268,7 +268,9 @@ Common rules for all three modes:
 - **Scope:** selected rows, the visible page/block, or **all rows matching the filter**.
 - **Columns:** the currently shown columns in on-screen order, or a custom column selection.
 - **Threshold:** ≤ 10,000 rows are exported on the client; larger exports move to a **server-side job** (contract section 9)
-  with a progress bar, cancellable, with a download link when done.
+  with a progress bar, cancellable, with a download link when done. The job runs through the
+  adapter's optional `startExport` / `job` / `cancelJob` (`followJob` in `kernway-ui/data` follows
+  one to its end); an adapter without them keeps the client limit and says so.
 - **Security:** formula injection is blocked: cells starting with `=`, `+`, `-`, `@`, tab or CR get a `'` prefix
   in CSV/TSV/XLSX.
 - Additional formats (e.g. XML) are registered by name via `registerExporter`.

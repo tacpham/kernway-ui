@@ -180,6 +180,7 @@ when a request exceeds permissions, even if the client has hidden it.
 | `GET /ui-jobs/{jobId}` | `200 { "status": "queued|running|done|failed|cancelled", "progress": 0.42, "result": { "url": "...", "expiresAt": "..." }, "error": {…section 3} }` |
 | `DELETE /ui-jobs/{jobId}` | `204` (cancel) |
 
+- `result.url` is absolute, or a path under the API base (`/ui-jobs/j1/file`), like every other path.
 - Minimum `format`: `csv`, `tsv`, `json`, `xlsx`; `pdf` if the backend supports it (declared in
   `GET /ui-capabilities`, section 10).
 - Money/date columns keep their number/date types in XLSX; CSV uses UTF-8 with a BOM.

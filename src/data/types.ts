@@ -52,6 +52,31 @@ export interface UiActionResult {
   jobId?: string;
 }
 
+/** Rows picked by id, or all rows matching a search and filter except some (backend-contract.md 2.2). */
+export type UiSelectionRequest = { ids: UiId[] } | { all: true; q?: string; filter?: UiFilter; except: UiId[] };
+
+/** A server export (backend-contract.md 9). */
+export interface UiExportRequest {
+  format: string;
+  /** The fields, in order. */
+  columns: string[];
+  sort?: string;
+  selection: UiSelectionRequest;
+  locale?: string;
+}
+
+export type UiJobStatus = "queued" | "running" | "done" | "failed" | "cancelled";
+
+/** A long-running server job (backend-contract.md 9). */
+export interface UiJob {
+  status: UiJobStatus;
+  /** 0..1, when the server knows. */
+  progress?: number;
+  /** When done: the file, its `url` absolute (the adapter resolves a path against the API). */
+  result?: { url: string; expiresAt?: string };
+  error?: { title?: string; detail?: string };
+}
+
 /** What kernway-ui needs from a backend. `ui-adapter-rest` is the default; write one for other shapes. */
 export interface UiAdapter {
   list(resource: string, query: UiListQuery, opts?: UiCallOptions): Promise<UiPage>;
@@ -59,4 +84,11 @@ export interface UiAdapter {
   create(resource: string, data: UiRecord): Promise<UiRecord>;
   update(resource: string, id: UiId, data: UiRecord, version: number): Promise<UiRecord>;
   remove(resource: string, id: UiId, version: number): Promise<void>;
+  /**
+   * Optional: server jobs (backend-contract.md 9). Without them a table exports on the client only,
+   * up to its limit.
+   */
+  startExport?(resource: string, request: UiExportRequest, opts?: UiCallOptions): Promise<{ jobId: string }>;
+  job?(jobId: string, opts?: UiCallOptions): Promise<UiJob>;
+  cancelJob?(jobId: string): Promise<void>;
 }

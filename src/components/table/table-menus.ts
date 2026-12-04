@@ -3,11 +3,14 @@
  * - Columns (components.md 2.4): a toggle per column, "Show all", "Reset to default".
  * - A column's own menu (right click or Shift+F10 on its title): pin, move, fit, reset width, hide.
  * - Export (components.md 2.7).
- * The export The menu: which rows (selected / shown / all matching), then the format.
+ * The export menu: which rows (selected / shown / all matching), then the format.
  * Files are saved through a download link; "copy" puts TSV on the clipboard (pastes into a sheet).
+ * More rows than the client exports become a server job when the adapter has jobs
+ * (backend-contract.md 9): its progress and a Cancel button, then a Download link.
  * The outcome goes to `note` (a status region).
  */
 import type { UiDataClient } from "../../data/client.ts";
+import { followJob } from "../../data/jobs.ts";
 import type { UiId, UiListQuery, UiRecord } from "../../data/types.ts";
 import { el } from "../../dom/field-element.ts";
 import { t } from "../../dom/i18n.ts";
@@ -189,10 +192,44 @@ export async function runExport(host: UiExportHost, format: UiExportFormat, scop
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     note.textContent = t(locale, "ui.export.done", { count: fmt(rows.length) });
   } catch (err) {
+    if (err instanceof UiExportTooLarge && format !== "clipboard" && host.client.adapter.startExport && host.client.adapter.job) {
+      return serverExport(host, format, scope === "selected" ? "selected" : "all", err.count);
+    }
     note.dataset["uiTone"] = "danger";
     note.textContent =
       err instanceof UiExportTooLarge
         ? t(locale, "ui.export.tooLarge", { count: fmt(err.count), limit: fmt(UI_EXPORT_LIMIT) })
         : t(locale, "ui.export.failed", { reason: err instanceof Error ? err.message : String(err) });
+  }
+}
+
+/** An export too large for the client, as a server job: progress and Cancel, then Download. */
+async function serverExport(host: UiExportHost, format: UiExportFormat, scope: "selected" | "all", count: number): Promise<void> {
+  const { locale, note } = host;
+  const adapter = host.client.adapter;
+  const fmt = (n: number): string => new Intl.NumberFormat(locale).format(n);
+  const controller = new AbortController();
+  const show = (text: string, ...more: HTMLElement[]): void => note.replaceChildren(text, ...more);
+  const cancel = el("button", { type: "button", class: "ui-button ui-table__button" }, t(locale, "ui.export.cancel"));
+  cancel.dataset["uiAction"] = "cancel-export";
+  cancel.addEventListener("click", () => controller.abort(new Error("cancelled")));
+  const progress = (p?: number): void =>
+    show(p === undefined ? t(locale, "ui.export.server", { count: fmt(count) }) : t(locale, "ui.export.serverProgress", { count: fmt(count), percent: Math.round(p * 100) }), cancel);
+  progress();
+  try {
+    const { q, filter, sort } = host.base;
+    const selection = scope === "selected" ? host.selection : { all: true as const, ...(q ? { q } : {}), ...(filter ? { filter } : {}), except: [] };
+    const request = { format, columns: host.columns.map((c) => c.field), ...(sort ? { sort } : {}), selection, locale };
+    const { jobId } = await adapter.startExport!(host.resource, request, { signal: controller.signal });
+    const job = await followJob(adapter, jobId, { signal: controller.signal, onProgress: (j) => progress(j.progress) });
+    if (job.status === "cancelled") return show(t(locale, "ui.export.cancelled"));
+    if (job.status !== "done" || !job.result) throw new Error(job.error?.detail ?? job.error?.title ?? job.status);
+    const link = el("a", { href: job.result.url, class: "ui-table__download" }, t(locale, "ui.export.download"));
+    link.download = "";
+    show(`${t(locale, "ui.export.ready", { count: fmt(count) })} `, link);
+  } catch (err) {
+    if (controller.signal.aborted) return show(t(locale, "ui.export.cancelled"));
+    note.dataset["uiTone"] = "danger";
+    show(t(locale, "ui.export.failed", { reason: err instanceof Error ? err.message : String(err) }));
   }
 }

@@ -2,7 +2,7 @@
  * The parts of ui-table that need no DOM: columns from the schema, sort cycling, the selection
  * (including "all rows matching the filter" without their ids, components.md 2.5), cell text.
  */
-import type { UiAggregate, UiAggregateOp, UiFilter, UiId, UiRecord } from "../../data/types.ts";
+import type { UiAggregate, UiAggregateOp, UiFilter, UiId, UiRecord, UiSelectionRequest } from "../../data/types.ts";
 import { deref } from "../../schema/at.ts";
 import { formatMoney, moneyDigits } from "../money/money-format.ts";
 import type { UiSchema } from "../../schema/types.ts";
@@ -126,7 +126,7 @@ export function filterParam(texts: Record<string, string>): UiFilter {
 }
 
 /** What the server receives for "these rows" (components.md 2.5, backend-contract.md 2.2). */
-export type UiSelectionRequest = { ids: UiId[] } | { all: true; q?: string; filter?: UiFilter; except: UiId[] };
+export type { UiSelectionRequest } from "../../data/types.ts";
 
 /**
  * Selected rows. Either a set of ids, or "all rows matching the query" minus some: the second form
