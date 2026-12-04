@@ -1,0 +1,12 @@
+/* ui-phone: the country beside the number; the country narrow (its flag and code show first), on
+   its own line in a very narrow container. */
+@layer ui.components {
+  ui-phone { container-type: inline-size; }
+  .ui-phone__parts { display: flex; gap: var(--ui-space-2); }
+  .ui-phone__country { flex: 0 1 9rem; min-inline-size: 0; text-overflow: ellipsis; }
+  .ui-phone__number { flex: 1 1 10rem; min-inline-size: 0; font-variant-numeric: tabular-nums; }
+  @container (inline-size < 18rem) {
+    .ui-phone__parts { flex-direction: column; }
+    .ui-phone__country { flex-basis: auto; }
+  }
+}

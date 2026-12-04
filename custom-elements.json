@@ -1359,6 +1359,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/mask/ui-mask.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiMask",
+          "tagName": "ui-mask",
+          "customElement": true,
+          "description": "<ui-mask path=\"/taxId\">: text typed into a mask (components.md 9.1): `x-ui-options.mask`, as in mask-model.ts (\"99/99/9999\", \"AA-9999-*\"). The literals appear as one types; pasted text keeps what fits; deleting a literal deletes the character before it. Stored as the raw characters (`\"12032026\"`), or with the literals when `x-ui-options.store` is \"masked\". A schema `pattern` or `minLength` says when it is complete (the server checks the same).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-mask",
+          "declaration": {
+            "name": "UiMask",
+            "module": "dist/components/mask/ui-mask.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/menu/ui-menu.js",
       "declarations": [
         {
@@ -1597,6 +1631,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/otp/ui-otp.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiOtp",
+          "tagName": "ui-otp",
+          "customElement": true,
+          "description": "<ui-otp path=\"/code\">: a one-time code or PIN (components.md 9.3) shown as a row of boxes. It is one real input under the boxes, so the phone's code suggestion (`autocomplete=\"one-time-code\"`), pasting the whole code, and screen readers all work as with any text field. Length: `x-ui-options.length`, else the schema's `maxLength` (default 6). Digits only unless `x-ui-options.chars` is \"alphanumeric\" (letters made upper case); `secret` hides them as dots. When the code is complete the element fires `ui-complete` with it (a page may submit at once).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-otp",
+          "declaration": {
+            "name": "UiOtp",
+            "module": "dist/components/otp/ui-otp.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/page/ui-page.js",
       "declarations": [
         {
@@ -1720,6 +1788,40 @@
           "declaration": {
             "name": "UiPercent",
             "module": "dist/components/percent/ui-percent.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/phone/ui-phone.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiPhone",
+          "tagName": "ui-phone",
+          "customElement": true,
+          "description": "<ui-phone path=\"/mobile\">: a phone number (components.md 9.2) as a country and the number typed the way people there write it; stored as E.164 (\"+84901234567\"), which a schema `pattern` (`^\\+[1-9]\\d{6,14}$`) checks on both sides. The country starts as `x-ui-options.country`, else the page locale's region; typing or pasting an international number (\"+44…\", \"0044…\") picks its country. The number is grouped to read when focus leaves it; `x-ui-options.countries` limits the list.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-phone",
+          "declaration": {
+            "name": "UiPhone",
+            "module": "dist/components/phone/ui-phone.js"
           }
         }
       ]

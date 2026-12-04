@@ -6,6 +6,9 @@ import "../../src/components/calendar/ui-calendar.ts";
 import "../../src/components/period/ui-period.ts";
 import "../../src/components/duration/ui-duration.ts";
 import "../../src/components/timezone/ui-timezone.ts";
+import "../../src/components/mask/ui-mask.ts";
+import "../../src/components/phone/ui-phone.ts";
+import "../../src/components/otp/ui-otp.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 
 export const inputs: UiSchema = {
@@ -124,4 +127,30 @@ export function render(frame: HTMLElement): void {
   out2.className = "gallery-log";
   cal.addEventListener("ui-change", () => (out2.textContent = JSON.stringify(cal.value)));
   frame.append(h, cal, out2);
+
+  // Typed to a shape: a mask, a phone number stored as E.164, a one-time code.
+  const h3 = document.createElement("h2");
+  h3.className = "gallery-subtitle";
+  h3.textContent = "Shaped text (ui-mask, ui-phone, ui-otp)";
+  const shaped = new UiFormElement();
+  shaped.schema = {
+    type: "object",
+    required: ["mobile"],
+    properties: {
+      taxId: { title: "Tax ID", type: "string", widget: "mask", pattern: "^\\d{10}$", "x-ui-options": { mask: "999-999-9999" }, description: "Stored as the 10 digits; paste 123.456.7890 to try." },
+      plate: { title: "Licence plate", type: "string", widget: "mask", "x-ui-options": { mask: "AA-9999-*", store: "masked" }, description: "Letters made upper case; stored with the dashes." },
+      mobile: { title: "Mobile", type: "string", widget: "phone", pattern: "^\\+[1-9]\\d{6,14}$", "x-ui-options": { country: "VN" }, description: "Stored as E.164; type +44 20 7946 0958 to switch country." },
+      office: { title: "Office phone", type: "string", widget: "phone", "x-ui-options": { countries: ["DE", "AT", "CH"] } },
+      code: { title: "Sign-in code", type: "string", widget: "otp", minLength: 6, maxLength: 6, description: "Paste the whole code; ui-complete fires when it is full." },
+      pin: { title: "PIN", type: "string", widget: "otp", "x-ui-options": { length: 4, secret: true } },
+    },
+  } as UiSchema;
+  shaped.value = { taxId: "1234567890", mobile: "+84901234567", office: "+41446681800" };
+  const out3 = document.createElement("output");
+  out3.className = "gallery-log";
+  const log3 = (): void => void (out3.textContent = JSON.stringify(shaped.value));
+  shaped.addEventListener("ui-change", log3);
+  shaped.addEventListener("ui-complete", (e) => (out3.textContent = `ui-complete: ${(e as CustomEvent<{ code: string }>).detail.code}`));
+  log3();
+  frame.append(h3, shaped, out3);
 }

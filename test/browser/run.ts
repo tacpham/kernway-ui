@@ -14,6 +14,7 @@ import { transferTests } from "./transfer.ts";
 import { calendarTests } from "./calendar.ts";
 import { fileTests } from "./files.ts";
 import { imageViewTests } from "./image-view.ts";
+import { shapedTests } from "./shaped.ts";
 import { tableSelectionTests } from "./table-selection.ts";
 import { tableTotalsTests } from "./table-totals.ts";
 import { tableSizeTests } from "./table-size.ts";
@@ -21,7 +22,7 @@ import { tableVirtualTests } from "./table-virtual.ts";
 import { touchTests } from "./touch.ts";
 
 type Case = [name: string, fn: () => Promise<void>];
-const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests, ...tableColumnTests, ...tableExpandTests, ...tableTotalsTests, ...tableSelectionTests, ...tableExportJobTests, ...tablePrintTests, ...importTests, ...treeTests, ...transferTests, ...calendarTests, ...fileTests, ...imageViewTests];
+const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests, ...tableColumnTests, ...tableExpandTests, ...tableTotalsTests, ...tableSelectionTests, ...tableExportJobTests, ...tablePrintTests, ...importTests, ...treeTests, ...transferTests, ...calendarTests, ...fileTests, ...imageViewTests, ...shapedTests];
 
 const results = document.getElementById("results") as HTMLElement;
 const summary = document.getElementById("summary") as HTMLElement;

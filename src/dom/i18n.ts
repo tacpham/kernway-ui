@@ -268,6 +268,7 @@ const messages: Record<string, Dict> = {
     "ui.gallery.open": "open full screen",
     "ui.gallery.count": "{n} of {total}",
     "ui.gallery.show": "Show picture {n}",
+    "ui.phone.country": "Country code",
     "ui.image.choose": "Choose an image",
     "ui.image.chooseMany": "Choose images",
     "ui.image.replace": "Replace the image",

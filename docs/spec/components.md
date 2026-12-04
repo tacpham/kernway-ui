@@ -655,3 +655,34 @@ End anywhere in it. The slides scroll and snap, so a swipe works on touch, with 
 person asks for less. A slide opens the viewer there; closing it comes back to the picture last
 seen. `ratio` sets the slides' shape; `ui-change` gives `{ index }`; `thumb` is shown in the slides
 and the thumbnails, `src` in the viewer.
+
+## 9. Shaped and picked inputs (wave W2)
+
+### 9.1 Masks (`ui-mask`)
+`widget: "mask"` with `x-ui-options.mask`: `9` a digit, `a` a letter, `A` a letter made upper case,
+`*` a letter or digit, `\` before a character makes it a literal, anything else is a literal
+(`"99/99/9999"`, `"AA-9999-*"`, `"(999) 999-9999"`). The placeholder shows the shape (`__/__/____`);
+digit-only masks bring up the numeric keyboard. The literals appear as one types; pasted text keeps
+the characters that fit, in order ("31.12.2026" → `31/12/2026`); Backspace right after a literal
+deletes the character before it. Stored as the raw characters (`"31122026"`), or with the literals
+when `store: "masked"`. The mask does not make a value complete: give a `pattern` or `minLength`,
+which the server checks with the same schema.
+
+### 9.2 Phone numbers (`ui-phone`)
+`widget: "phone"` on a string field: a country (a native select: the platform's own picker on
+phones; flag, name in the page's language, calling code) and the number typed the national way.
+Stored as E.164 (`"+84901234567"`: the code and the national number without its trunk 0, kept in
+Italy, the Vatican and San Marino); an empty number is no value. Check it with
+`"pattern": "^\\+[1-9]\\d{6,14}$"`. The country starts as `x-ui-options.country`, else the region of
+the page's locale; typing or pasting an international number (`+44…`, `0044…`) picks its country
+(countries sharing a code prefer the one chosen, else the main one: +1 the United States, +7 Russia,
++44 the United Kingdom). The number is grouped to read when focus leaves it (`(555) 123-4567` in +1,
+else groups of three). `countries` limits the list. The input is `type="tel"` with
+`autocomplete="tel-national"`.
+
+### 9.3 One-time codes (`ui-otp`)
+`widget: "otp"`: a row of boxes over **one** real input, so the platform's code suggestion
+(`autocomplete="one-time-code"`), pasting the whole code ("123 456" keeps the digits) and screen
+readers work as with any field. Length: `x-ui-options.length`, else `maxLength` (default 6). Digits
+only unless `chars: "alphanumeric"` (made upper case); `secret: true` shows dots (a password input).
+When the code is full the element fires `ui-complete` `{ code }`, so a page may submit at once.
