@@ -1976,6 +1976,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/transfer/ui-transfer.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiTransfer",
+          "tagName": "ui-transfer",
+          "customElement": true,
+          "description": "<ui-transfer path=\"/members\">: two lists, the options left and the chosen ones right, moved back and forth (components.md 1.2). The value is an array of ids, in the order they were chosen.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-transfer",
+          "declaration": {
+            "name": "UiTransfer",
+            "module": "dist/components/transfer/ui-transfer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/tree/ui-tree.js",
       "declarations": [
         {

@@ -346,6 +346,15 @@ Examples: Province → District → Ward; Category → Product → Variant; Ware
 - The same mechanism works for `ui-cascader`, `ui-tree-select`, `ui-autocomplete`, and `enum` filter columns
   in `ui-table` (filtering one column narrows the options of another).
 
+**Two lists (`ui-transfer`, wave W2).** An array field with `widget: "transfer"`: the options left, the
+chosen ones right, in the order they were chosen. Options are `items.enum` (labels from
+`x-ui-options.labels`) or a resource (`x-ui-options: { resource, filter, labelField }`), read 100 at a
+time as the left list scrolls and searched on the server (`q`); a `{ "$field": … }` in `filter` reloads it
+as above. Chosen ids not read yet get their labels by id. Each side has a search box (the chosen side is
+searched in the page) and a virtual multi-select listbox with one tab stop: Space ticks, Shift+arrows
+or Shift+click tick a run, Ctrl/Cmd+A ticks all shown, Enter or a double click moves one row; the buttons
+between move the ticked rows. Side by side from 36rem of container width, one above the other below it.
+
 ### 3.2 Other dependencies between fields
 | Need | Declaration | Notes |
 |---|---|---|

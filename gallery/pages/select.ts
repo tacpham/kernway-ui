@@ -92,4 +92,23 @@ export function render(frame: HTMLElement): void {
   effect(() => {
     out.textContent = JSON.stringify(form.form.value.value, null, 2);
   });
+
+  // ui-transfer: 5,000 people on the server, read 100 at a time as the list scrolls, searched there.
+  const first = ["Ann", "Bo", "Cy", "Dee", "Eli", "Fay", "Gus", "Hal", "Ida", "Jo"];
+  const last = ["Lee", "Chen", "Ode", "Park", "Silva", "Novak", "Haas", "Moro", "Kade", "Ruiz"];
+  const people = Array.from({ length: 5000 }, (_, i) => ({ id: i + 1, label: `${first[i % 10]} ${last[Math.floor(i / 10) % 10]} ${String(i + 1).padStart(4, "0")}` }));
+  const team = new UiFormElement();
+  team.data = new UiDataClient(new UiMemoryAdapter({ people }, { latency: 200 }));
+  team.schema = {
+    type: "object",
+    properties: {
+      members: { title: "Team members", type: "array", items: { type: "integer" }, widget: "transfer", "x-ui-options": { resource: "people" }, description: "Space ticks, Enter or a double click moves one, Shift+arrows tick a run." },
+      days: { title: "Working days", type: "array", widget: "transfer", items: { enum: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] }, "x-ui-options": { labels: { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" } } },
+    },
+  } as UiSchema;
+  team.value = { members: [12, 4711], days: ["mon", "tue", "wed"] };
+  const h = document.createElement("h2");
+  h.className = "gallery-subtitle";
+  h.textContent = "Two lists (ui-transfer)";
+  frame.append(h, team);
 }
