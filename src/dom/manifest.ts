@@ -85,6 +85,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-segmented": "../components/segmented/ui-segmented.js",
   "ui-select": "../components/select/ui-select.js",
   "ui-shell": "../components/shell/ui-shell.js",
+  "ui-signature": "../components/signature/ui-signature.js",
   "ui-skeleton": "../components/loading/ui-loading.js",
   "ui-slider": "../components/slider/ui-slider.js",
   "ui-sparkline": "../components/chart/ui-sparkline.js",

@@ -66,7 +66,7 @@ are part of 1.0.
 | `ui-file` | Drag and drop, multiple files, type/size limits, progress, **chunked upload + resume after network loss** | W2 |
 | `ui-image` | Image upload, preview, crop, rotate, downscale before sending | W2 |
 | `ui-avatar` | Profile picture, initials when there is no image | W1 |
-| `ui-signature` | Handwritten signature, export PNG/SVG | W3 |
+| `ui-signature` | Handwritten signature, export PNG/SVG (section 8.5) | W3 |
 | `ui-camera` | Take a photo/scan a code from the camera | W3 |
 | `ui-rich-text` | Rich text editing: bold/italic, lists, tables, links, images, clean paste from Word | W3 |
 | `ui-markdown` | Markdown editing + preview | W3 |
@@ -750,6 +750,21 @@ and the thumbnails, `src` in the viewer.
   text under the bars unless `hide-text`. A value that does not fit says why instead of drawing.
 - `svg` gives the drawing as text, to download or print.
 - The browser tests read every drawing back with the browser's own detector when it has one.
+
+### 8.5 Signatures (`ui-signature`, wave W3)
+```json
+{ "signature": { "type": "string", "title": "Signature", "widget": "signature" } }
+```
+- A form field whose value is the signature as an SVG image: `data:image/svg+xml,…` (a string the
+  server stores as it is and an `<img>` shows). No value until something is drawn or typed, so
+  `required` works as for any field.
+- Drawn with a finger, pen or mouse on a light pad (dark ink on paper in every theme), strokes
+  smoothed; "Clear" starts again. "Type instead" gives a text box: the typed name becomes the
+  signature in a handwriting font, so the field works from the keyboard alone (WCAG 2.5.7, 2.1.1).
+- A saved signature shows as it was; drawing again replaces it. Read-only and disabled stop
+  drawing and typing.
+- The field is a group named by its label; the pad says "Signed" or how to sign. `svg` gives the
+  drawing as text, `png(scale)` a PNG blob.
 
 ## 9. Shaped and picked inputs (wave W2)
 

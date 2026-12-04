@@ -16,6 +16,7 @@ import "../../src/components/phone/ui-phone.ts";
 import "../../src/components/otp/ui-otp.ts";
 import "../../src/components/slider/ui-slider.ts";
 import "../../src/components/rating/ui-rating.ts";
+import "../../src/components/signature/ui-signature.ts";
 import "../../src/components/color/ui-color.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 
@@ -229,7 +230,7 @@ export function render(frame: HTMLElement): void {
   // Picked, not typed: a slider (one thumb or two), stars, a colour.
   const h4 = document.createElement("h2");
   h4.className = "gallery-subtitle";
-  h4.textContent = "Picked values (ui-slider, ui-rating, ui-color)";
+  h4.textContent = "Picked values (ui-slider, ui-rating, ui-color, ui-signature)";
   const picked = new UiFormElement();
   picked.schema = {
     type: "object",
@@ -238,12 +239,14 @@ export function render(frame: HTMLElement): void {
       price: { title: "Price range", type: "object", widget: "slider", minimum: 0, maximum: 500, multipleOf: 50, properties: { from: { type: "number" }, to: { type: "number" } }, "x-ui-options": { ticks: true, labels: true, format: { style: "currency", currency: "USD", maximumFractionDigits: 0 } } },
       score: { title: "Your rating", type: "number", widget: "rating", maximum: 5, "x-ui-options": { half: true }, description: "Arrows step by half a star; click the value again to clear it." },
       brand: { title: "Brand colour", type: "string", widget: "color", pattern: "^#[0-9a-f]{6}$", description: "Type #0f766e, rgb(…), hsl(…) or a name like teal." },
+      signature: { title: "Signature", type: "string", widget: "signature", description: "Draw with a finger, pen or mouse, or type your name." },
     },
   } as UiSchema;
   picked.value = { volume: 40, price: { from: 100, to: 300 }, score: 3.5, brand: "#2563eb" };
   const out4 = document.createElement("output");
   out4.className = "gallery-log";
-  const log4 = (): void => void (out4.textContent = JSON.stringify(picked.value));
+  // The signature is a long data URL: the log shows its size only.
+  const log4 = (): void => void (out4.textContent = JSON.stringify(picked.value, (k, v) => (k === "signature" && typeof v === "string" ? `(${v.length} characters of SVG)` : v)));
   picked.addEventListener("ui-change", log4);
   log4();
   frame.append(h4, picked, out4);

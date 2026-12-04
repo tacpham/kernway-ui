@@ -1,0 +1,14 @@
+/* ui-signature: a light pad (paper in every theme) with a base line, the tools under it. */
+@layer ui.components {
+  .ui-signature__box { display: grid; gap: var(--ui-space-2); max-inline-size: var(--ui-measure-text); }
+  .ui-signature__pad {
+    display: block; inline-size: 100%; block-size: auto; aspect-ratio: 8 / 3;
+    background: var(--ui-code-paper); border: var(--ui-border-width) solid var(--ui-border);
+    border-radius: var(--ui-radius-control); touch-action: none; cursor: crosshair;
+  }
+  .ui-signature__pad[data-ui-locked] { cursor: default; }
+  .ui-signature__box[aria-invalid="true"] .ui-signature__pad { border-color: var(--ui-color-danger); }
+  .ui-signature__line { stroke: var(--ui-border); stroke-dasharray: 4 4; }
+  .ui-signature__ink { fill: none; stroke: var(--ui-code-ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ui-signature__tools { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+}

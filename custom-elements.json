@@ -3243,6 +3243,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/signature/ui-signature.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiSignature",
+          "tagName": "ui-signature",
+          "customElement": true,
+          "description": "<ui-signature path=\"/signature\"> (components.md 8.5): a handwritten signature, kept as an SVG image (`data:image/svg+xml,…`) in a string field. - Drawn with a finger, pen or mouse on a light pad (dark ink on light in every theme, like paper); strokes are smoothed. \"Clear\" starts again. - \"Type instead\" gives a text box: the typed name becomes the signature, drawn in a handwriting font, so the field works from the keyboard alone. - A saved signature shows as it was; drawing again replaces it. - `svg` gives the drawing as text, `png(scale)` as a PNG blob (to upload or print). - `required`, read-only and disabled come from the schema like any field.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-signature",
+          "declaration": {
+            "name": "UiSignature",
+            "module": "dist/components/signature/ui-signature.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/slider/ui-slider.js",
       "declarations": [
         {
