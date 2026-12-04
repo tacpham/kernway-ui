@@ -24,6 +24,8 @@ data:
       - { name: list-filter-null }
       - { name: list-aggregate }
       - { name: create }
+      - { name: list-group }
+      - { name: list-group-not-allowed }
       - { name: create-invalid }
       - { name: create-duplicate }
       - { name: get }

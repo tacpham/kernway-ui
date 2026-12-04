@@ -62,6 +62,17 @@ List parameter conventions:
   return `400`.
 - Totals row: `aggregate=total:sum,qty:avg` adds `"aggregates": { "total": { "sum": 12345 } }` to the response,
   computed over **all** rows matching the filter.
+- Grouped totals (charts): `group=region,createdAt:month&aggregate=total:sum` adds one entry per group,
+  ordered by key, computed over all rows matching the filter and search:
+  `"groups": [ { "key": ["North", "2026-03"], "aggregates": { "total": { "sum": 1200 } } } ]`.
+  - At most **two** group fields (a series and a category: stacked bars, a heatmap); more is `400`.
+  - A `date` or `date-time` field may take a bucket: `day`, `week` (ISO 8601: `2026-W11`), `month`
+    (`2026-03`), `quarter` (`2026-Q1`), `year` (`2026`). Date-times fall in the bucket of their day in
+    the IANA time zone `tz=Europe/Berlin` (default `UTC`); an unknown zone or bucket is `400`. A bucket
+    on any other field is `400`.
+  - Grouping is allowed on fields the schema marks `x-ui-sortable` or `x-ui-filterable`; others are `400`.
+  - The key holds the field's value (a reference field's `id`); an empty value is `null` and sorts first.
+  - A chart sends `limit=0`: only `groups` (and `total`) come back, no rows.
 - Ordering must be stable: when rows are equal by `sort`, the backend orders them further by `id`, so that data blocks
   do not duplicate or skip rows while scrolling.
 

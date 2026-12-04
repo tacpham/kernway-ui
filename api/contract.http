@@ -66,6 +66,16 @@ Content-Type: application/json
 
 {"code": "C-{{$uuid}}", "name": "Contract item", "qty": 3, "status": "active"}
 
+### list-group
+# @assert status == 200
+# @assert json.items.length == 0
+# @assert json.groups.length >= 1
+GET {{baseUrl}}/{{resource}}?limit=0&group=status,createdAt:month&aggregate=qty:sum&tz=Europe/Berlin
+
+### list-group-not-allowed
+# @assert status == 400
+GET {{baseUrl}}/{{resource}}?limit=0&group=name&aggregate=qty:sum
+
 ### create-invalid
 # missing required name, qty below minimum: 422 with JSON Pointer paths
 # @assert status == 422

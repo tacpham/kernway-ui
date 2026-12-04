@@ -22,6 +22,18 @@ export interface UiListQuery {
   fields?: string[];
   /** Totals over every row matching the filter (`aggregate=total:sum`), in the page's `aggregates`. */
   aggregate?: UiAggregate[];
+  /** Totals per group instead of per page (`group=region,createdAt:month`, at most two), in `groups`. */
+  group?: UiGroup[];
+  /** The IANA time zone date-time buckets are counted in (`tz=Europe/Berlin`; default UTC). */
+  tz?: string;
+}
+
+export type UiGroupBucket = "day" | "week" | "month" | "quarter" | "year";
+
+/** A group field; a date or date-time field may be put in buckets. */
+export interface UiGroup {
+  field: string;
+  bucket?: UiGroupBucket;
 }
 
 export type UiAggregateOp = "sum" | "avg" | "min" | "max" | "count";
@@ -40,6 +52,8 @@ export interface UiPage<T = UiRecord> {
   nextCursor?: string | null;
   /** The totals asked for with `aggregate`: `{ total: { sum: 12345 } }`. */
   aggregates?: Record<string, Partial<Record<UiAggregateOp, number>>>;
+  /** With `group`: one entry per group, ordered by key; `key` has one value per group field. */
+  groups?: { key: (string | number | boolean | null)[]; aggregates: Record<string, Partial<Record<UiAggregateOp, number>>> }[];
 }
 
 export interface UiCallOptions {

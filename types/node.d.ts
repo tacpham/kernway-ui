@@ -86,6 +86,6 @@ declare module "node:http" {
     setHeader(name: string, value: string | number): void;
     end(data?: string | Uint8Array): void;
   }
-  export interface Server { listen(port: number, host: string, cb?: () => void): Server; close(): void }
+  export interface Server { listen(port: number, host: string, cb?: () => void): Server; close(): void; on(event: "error", cb: (e: Error & { code?: string }) => void): Server }
   export function createServer(handler: (req: IncomingMessage, res: ServerResponse) => void): Server;
 }

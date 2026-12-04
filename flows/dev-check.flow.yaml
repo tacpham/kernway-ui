@@ -7,7 +7,7 @@ description: >
 tags: [dev, regression, ci]
 
 inputs:
-  # The backend contract against the mock server (examples/mock-server): 24 requests and a load test.
+  # The backend contract against the mock server (examples/mock-server): every request of api/contract.http and a load test.
   contract: { type: bool, default: true }
   # Folders held to 90% line coverage (Q7: schema + form; core too).
   core_paths: { type: list, default: ["src/core", "src/schema", "src/form"] }

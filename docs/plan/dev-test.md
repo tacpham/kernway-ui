@@ -8,7 +8,7 @@
 | File | Purpose | Checked |
 |---|---|---|
 | `api/contract.http` + `api/http-client.env.json` | 25 requests checking the backend contract: 3 pagination styles, sort/filter/totals, create/update/delete, 409, 422 with `path`, duplicate code, fetching labels by id, server-side validation, bulk actions by filter, export job, load test with 1 million rows | `http_requests`: reads all 25 requests + asserts + captures |
-| `flows/contract.flow.yaml` | Starts the mock server, runs 24 requests in order and checks each one, load test checks p95 ≤ 300 ms and 0 errors. Environment `mock` or `custom` (real backend) | `flow_outline`: valid |
+| `flows/contract.flow.yaml` | Starts the mock server, runs the requests of `api/contract.http` in order and checks each one, load test checks p95 ≤ 300 ms and 0 errors. Environment `mock` or `custom` (real backend) | `flow_outline`: valid |
 | `flows/dev-check.flow.yaml` | Pre-commit check: lint, typecheck, unit tests + coverage (Q7 threshold), build + size budget, calls the contract flow | `flow_outline`: valid |
 | `flows/gallery-smoke.flow.yaml` + `flows/data/gallery-pages.json` | Opens the gallery in Chrome via Reins; for each component × 3 themes: reads the accessibility tree, catches `UI…` runtime errors, catches interactive elements without a name, takes screenshots | `flow_outline`: valid |
 | `flows/browser-tests.flow.yaml` + `test/browser/` | Opens `/test/` in Chrome via Reins: tests of code that needs a real DOM (`mountScreen` of `kernway-ui/testing` driving a `<ui-form>`); the page writes `browser-tests: done (N passed, M failed)` into a status region and the flow reads it | run: passes |
@@ -16,7 +16,7 @@
 
 The files these flows and configurations use all exist: the mock server (`examples/mock-server/server.ts`, its logic in
 `mock.ts`, tested in `test/examples/mock.test.ts`), `src/cli/lint.ts`, and the scripts in `package.json`. The mock passes
-`flows/contract.flow.yaml` (24 requests, p95 of the far block well under 300 ms), and `dev-check` runs that flow.
+`flows/contract.flow.yaml` (every request, p95 of the far block well under 300 ms), and `dev-check` runs that flow.
 
 The mock's `GET /__stats` returns `{ requests, routes: { "GET /ui-conformance-items": 2, … }, log: [{ method, url }] }`
 (the last 200 requests, its own calls not counted); `DELETE /__stats` starts the count again.

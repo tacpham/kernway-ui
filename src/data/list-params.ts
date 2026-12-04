@@ -8,9 +8,10 @@
  * Values stay strings (the server knows each field's type); `in` lists stay comma-joined, as the
  * contract writes them. Numbers that are not numbers throw a `UiListParamError`.
  */
-import type { UiAggregateOp, UiFilter, UiListQuery } from "./types.ts";
+import type { UiAggregateOp, UiFilter, UiGroupBucket, UiListQuery } from "./types.ts";
 
 const OPS: readonly string[] = ["sum", "avg", "min", "max", "count"];
+const BUCKETS: readonly string[] = ["day", "week", "month", "quarter", "year"];
 
 export interface UiServerListQuery extends UiListQuery {
   /** Present (maybe empty) when the client pages by cursor. */
@@ -50,6 +51,24 @@ export function readListParams(p: URLSearchParams): UiServerListQuery {
       if (!field || !op || !OPS.includes(op)) throw new UiListParamError(`"aggregate" takes field:op pairs (op: ${OPS.join(", ")}), got "${a}"`);
       return { field, op: op as UiAggregateOp };
     });
+  }
+  const group = p.get("group");
+  if (group) {
+    q.group = group.split(",").map((g) => {
+      const [field, bucket] = g.split(":");
+      if (!field || (bucket !== undefined && !BUCKETS.includes(bucket))) throw new UiListParamError(`"group" takes field or field:bucket (bucket: ${BUCKETS.join(", ")}), got "${g}"`);
+      return bucket ? { field, bucket: bucket as UiGroupBucket } : { field };
+    });
+    if (q.group.length > 2) throw new UiListParamError(`"group" takes at most two fields, got ${q.group.length}`);
+  }
+  const tz = p.get("tz");
+  if (tz) {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: tz });
+    } catch {
+      throw new UiListParamError(`"tz" is an IANA time zone, got "${tz}"`);
+    }
+    q.tz = tz;
   }
   const filter: Record<string, unknown> = {};
   for (const [key, value] of p) {

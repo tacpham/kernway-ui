@@ -10,7 +10,8 @@
  *   `DELETE /__stats` starts the count again. Its own calls are not counted.
  */
 import { readListParams, UiListParamError, type UiServerListQuery } from "../../src/data/list-params.ts";
-import { matches } from "../../src/data/memory-adapter.ts";
+import { aggregates, matches } from "../../src/data/memory-adapter.ts";
+import { groupRows } from "../../src/data/group.ts";
 import type { UiId, UiRecord } from "../../src/data/types.ts";
 import { validate } from "../../src/schema/index.ts";
 import type { UiError, UiSchema } from "../../src/schema/types.ts";
@@ -277,6 +278,12 @@ export class UiMock {
     for (const a of q.aggregate ?? []) {
       if (a.field !== "qty" || !["sum", "avg", "min", "max", "count"].includes(a.op)) return problem(400, `cannot aggregate ${a.field}:${a.op}`);
     }
+    // Groups: on fields that can be sorted or filtered on; buckets only on dates and date-times.
+    for (const g of q.group ?? []) {
+      const s = props[g.field];
+      if (!s?.["x-ui-sortable"] && !s?.["x-ui-filterable"]) return problem(400, `"${g.field}" cannot be grouped on`);
+      if (g.bucket && s.format !== "date" && s.format !== "date-time") return problem(400, `"${g.field}" is not a date: no "${g.bucket}" buckets`);
+    }
     return null;
   }
 
@@ -318,6 +325,7 @@ export class UiMock {
       }
       (out.body as Record<string, unknown>)["aggregates"] = aggregates;
     }
+    if (q.group?.length) (out.body as Record<string, unknown>)["groups"] = groupRows(rows, q.group, q.aggregate ?? [], aggregates, q.tz);
     return out;
   }
 

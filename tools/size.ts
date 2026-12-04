@@ -4,9 +4,9 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { root, walk } from "./files.ts";
 
-interface Rule { name?: string; prefix: string | string[]; suffix?: string; not?: string; max: number }
+interface Rule { name?: string; prefix: string | string[]; suffix?: string; not?: string; exclude?: string[]; max: number }
 const matches = (f: string, r: Rule): boolean =>
-  (Array.isArray(r.prefix) ? r.prefix : [r.prefix]).some((p) => f.startsWith(p)) && (!r.suffix || f.endsWith(r.suffix)) && (!r.not || !f.endsWith(r.not));
+  (Array.isArray(r.prefix) ? r.prefix : [r.prefix]).some((p) => f.startsWith(p)) && (!r.suffix || f.endsWith(r.suffix)) && (!r.not || !f.endsWith(r.not)) && !r.exclude?.includes(f);
 const budget = JSON.parse(readFileSync(join(root, "tools/size-budget.json"), "utf8")) as { groups: Rule[]; perFile: Rule[] };
 
 const files = walk(root, "dist", (n) => n.endsWith(".js") || n.endsWith(".css"));

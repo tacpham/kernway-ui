@@ -28,6 +28,8 @@ export function listParams(query: UiListQuery): URLSearchParams {
   put("q", query.q);
   put("fields", query.fields);
   put("aggregate", query.aggregate?.map((a) => `${a.field}:${a.op}`));
+  put("group", query.group?.map((g) => (g.bucket ? `${g.field}:${g.bucket}` : g.field)));
+  put("tz", query.tz);
   for (const [field, cond] of Object.entries(query.filter ?? ({} as UiFilter))) {
     if (cond !== null && typeof cond === "object" && !Array.isArray(cond)) {
       for (const [op, arg] of Object.entries(cond)) put(`filter[${field}][${op}]`, arg);

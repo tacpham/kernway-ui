@@ -6,6 +6,7 @@
 import { UiProblem } from "../core/problem.ts";
 import { jsonEqual } from "../schema/condition.ts";
 import type { UiAdapter, UiAggregate, UiCallOptions, UiFilter, UiId, UiListQuery, UiPage, UiRecord } from "./types.ts";
+import { groupRows } from "./group.ts";
 
 export interface UiMemoryOptions {
   /** Milliseconds every call waits, to see loading states and cancellation. */
@@ -123,6 +124,7 @@ export class UiMemoryAdapter implements UiAdapter {
       page = { items: rows.slice(offset, offset + limit), total };
     }
     if (query.aggregate?.length) page.aggregates = aggregates(rows, query.aggregate);
+    if (query.group?.length) page.groups = groupRows(rows, query.group, query.aggregate ?? [], aggregates, query.tz);
     const fields = query.fields;
     page.items = page.items.map((r) => (fields ? Object.fromEntries(fields.filter((f) => f in r).map((f) => [f, copy(r[f])])) : copy(r)));
     return page;
