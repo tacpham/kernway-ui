@@ -1,5 +1,18 @@
-/* ui-date / ui-time / ui-datetime: the native control, sized like the others. */
+/* ui-date / ui-time / ui-datetime: the native control, sized like the others. The drawn picker: a
+   text box (and a time box) with the button that opens the months; the popover is the select's (a
+   bottom sheet when narrow or on touch), holding the calendar's months. */
 @layer ui.components {
   .ui-date__input { font-variant-numeric: tabular-nums; }
   .ui-date__input::-webkit-calendar-picker-indicator { cursor: pointer; }
+  .ui-date__box { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
+  .ui-date__box > .ui-date__input { flex: 1 1 9rem; min-inline-size: 9rem; }
+  .ui-date__box > .ui-date__time { flex: 0 1 5.5rem; min-inline-size: 5.5rem; }
+  .ui-date__open { inline-size: var(--ui-control-height); padding: 0; flex: none; }
+  .ui-date__open::before { content: "📅" / ""; }
+  .ui-date__popup { overflow: auto; max-block-size: none; inline-size: auto; min-inline-size: min(18rem, 90vw); padding: var(--ui-space-3); }
+  .ui-date__popup .ui-calendar__box { inline-size: auto; }
+  /* On touch the days are full-size targets. */
+  .ui-date__popup[data-ui-sheet] .ui-calendar__box { inline-size: 100%; }
+  .ui-date__popup[data-ui-sheet] .ui-calendar__grid { inline-size: 100%; }
+  .ui-date__popup[data-ui-sheet] .ui-calendar__day { inline-size: auto; block-size: max(var(--ui-control-height), var(--ui-touch-target)); }
 }

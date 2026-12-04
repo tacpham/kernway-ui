@@ -60,3 +60,55 @@ export function formatDateTime(iso: string, locale: string, zone?: string): stri
   if (Number.isNaN(ms)) return iso;
   return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", ...(zone ? { timeZone: zone } : {}) }).format(ms);
 }
+
+/** The order of day, month and year in `locale`'s short numeric dates, and the mark between them. */
+export function datePattern(locale: string): { order: ("day" | "month" | "year")[]; separator: string } {
+  const parts = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).formatToParts(Date.UTC(2026, 11, 5));
+  const order = parts.filter((p) => p.type === "day" || p.type === "month" || p.type === "year").map((p) => p.type as "day" | "month" | "year");
+  const separator = parts.find((p) => p.type === "literal")?.value.trim() || "/";
+  return { order: order.length === 3 ? order : ["month", "day", "year"], separator };
+}
+
+/** A `date` value as typed in `locale`: "2026-12-05" → "05/12/2026" (vi), "12/05/2026" (en-US). */
+export function dayText(value: string, locale: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!m) return "";
+  const { order, separator } = datePattern(locale);
+  const part = { year: m[1]!, month: m[2]!, day: m[3]! };
+  return order.map((k) => part[k]).join(separator);
+}
+
+/** What to type in `locale`, for a placeholder: "dd/mm/yyyy", with `names` for day, month and year letters. */
+export function dayHint(locale: string, names: { day: string; month: string; year: string } = { day: "dd", month: "mm", year: "yyyy" }): string {
+  const { order, separator } = datePattern(locale);
+  return order.map((k) => names[k]).join(separator);
+}
+
+/**
+ * Typed text → a `date` value, read in `locale`'s order: "5/12/2026", "05.12.2026", "5 12 26" (vi)
+ * → "2026-12-05". Two-digit years are 20xx. Not a real day → undefined.
+ */
+export function parseDay(text: string, locale: string): string | undefined {
+  const bits = text.trim().split(/[^\d]+/).filter(Boolean);
+  if (bits.length !== 3) return undefined;
+  const { order } = datePattern(locale);
+  const got: Record<string, number> = {};
+  order.forEach((k, i) => (got[k] = Number(bits[i])));
+  let y = got["year"]!;
+  if (bits[order.indexOf("year")]!.length <= 2) y += 2000;
+  const mo = got["month"]!;
+  const d = got["day"]!;
+  const at = new Date(Date.UTC(y, mo - 1, d));
+  if (at.getUTCFullYear() !== y || at.getUTCMonth() !== mo - 1 || at.getUTCDate() !== d) return undefined;
+  return `${pad(y, 4)}-${pad(mo)}-${pad(d)}`;
+}
+
+/** Typed "14:30", "9.5", "930" → "14:30" / "09:05" / "09:30"; not a time of day → undefined. */
+export function parseTime(text: string): string | undefined {
+  const t = text.trim();
+  const m = /^(\d{1,2})(?:[^\d]+(\d{1,2}))?$/.exec(t) ?? /^(\d{1,2})(\d{2})$/.exec(t);
+  if (!m) return undefined;
+  const h = Number(m[1]);
+  const mi = Number(m[2] ?? 0);
+  return h < 24 && mi < 60 ? `${pad(h)}:${pad(mi)}` : undefined;
+}

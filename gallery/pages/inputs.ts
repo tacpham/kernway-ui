@@ -39,6 +39,7 @@ export const inputs: UiSchema = {
     price: { title: "Price", type: "number", widget: "money", minimum: 0, "x-ui-options": { currency: "EUR" } },
     discount: { title: "Discount", type: "number", widget: "percent", minimum: 0, maximum: 100, "x-ui-options": { fractionDigits: 1 } },
     startsOn: { title: "Starts on", type: "string", format: "date", "x-ui-options": { min: "2026-01-01", max: "2027-12-31" } },
+    drawnOn: { title: "Delivery day (drawn picker)", type: "string", format: "date", "x-ui-options": { picker: "calendar", min: "2026-01-01" }, description: "Typed in your order, or chosen in the months (↓ opens them)." },
     opensAt: { title: "Opens at", type: "string", format: "time" },
     meeting: { title: "Meeting", type: "string", format: "date-time", "x-ui-timezone": "Europe/Berlin", description: "Shown in Berlin time, stored in UTC." },
     notify: { title: "Email me when an order ships", type: "boolean", widget: "switch" },

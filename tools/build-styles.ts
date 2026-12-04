@@ -8,13 +8,15 @@ import { dirname, join, relative } from "node:path";
 import { root, walk } from "./files.ts";
 
 /** Modules that use another file's styles: module (under components/, no extension) → css. */
-const ALSO: Record<string, string> = {
+const ALSO: Record<string, string | string[]> = {
   "shell/ui-nav-menu": "shell/ui-shell.css",
   "shell/ui-bottom-nav": "shell/ui-shell.css",
   "list/ui-virtual-list": "list/ui-list.css",
   "date-range/ui-time-range": "date-range/ui-date-range.css",
   "pagination/pager": "pagination/ui-pagination.css",
   "chart/chart-element": "chart/ui-chart.css",
+  "calendar/calendar-view": "calendar/ui-calendar.css",
+  "date/date-picker": ["date/ui-date.css", "select/ui-select.css", "calendar/ui-calendar.css"],
 };
 
 /** Comments out, runs of white space shortened (component CSS has no strings that hold either). */
@@ -50,7 +52,7 @@ export function buildStyles(): { modules: number; shared: number; all: number } 
   const owners = walk(root, "src/components", (n) => n.endsWith(".ts"));
   for (const ts of owners) {
     const mod = ts.slice("src/components/".length, -".ts".length);
-    const sheets = [`${mod}.css`, ALSO[mod]].filter((c): c is string => c !== undefined && existsSync(join(root, "src/components", c)));
+    const sheets = [`${mod}.css`, ...[ALSO[mod] ?? []].flat()].filter((c): c is string => c !== undefined && existsSync(join(root, "src/components", c)));
     if (!sheets.length) continue;
     const js = join(dist, "components", `${mod}.js`);
     if (!existsSync(js)) continue;

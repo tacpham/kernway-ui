@@ -7,10 +7,16 @@
  * - The value is stored half-open (range-model.ts): `ui-date-range` dates with `to` the day after
  *   the last one picked; `ui-datetime-range` UTC instants of 00:00 in the display zone
  *   (`x-ui-timezone`, else the browser's). The validator checks it the same way on the server.
+ * - The drawn picker (`x-ui-options.picker: "calendar"` or `data-ui-picker="calendar"` on an
+ *   ancestor, date/date-picker.ts): both days typed in the person's order, or chosen as a range in
+ *   the months of a popover.
  */
+import type { UiCleanup } from "../../core/signal.ts";
 import { el, UiFieldElement } from "../../dom/field-element.ts";
 import { t } from "../../dom/i18n.ts";
-import type { UiField } from "../../form/form.ts";
+import type { UiField, UiForm } from "../../form/form.ts";
+import { dayHint, dayText, parseDay } from "../date/date-format.ts";
+import { UiDatePicker, wantsCalendar } from "../date/date-picker.ts";
 import { fromValue, pickLimits, presetRange, toValue, UI_RANGE_PRESETS, type UiDayRange, type UiRangePreset, type UiRangeRules } from "./range-model.ts";
 
 export class UiDateRange extends UiFieldElement {
@@ -19,6 +25,8 @@ export class UiDateRange extends UiFieldElement {
   #to!: HTMLInputElement;
   #presets!: HTMLElement;
   protected readonly instants: boolean = false;
+  #picker: UiDatePicker | null = null;
+  #locked = false;
 
   protected get control(): HTMLElement {
     return this.group;
@@ -45,12 +53,21 @@ export class UiDateRange extends UiFieldElement {
 
   #picked(): UiDayRange {
     const r: UiDayRange = {};
-    if (this.#from.value) r.from = this.#from.value;
-    if (this.#to.value) r.to = this.#to.value;
+    const read = (input: HTMLInputElement): string | undefined => (this.#picker ? parseDay(input.value, this.locale) : input.value || undefined);
+    const from = read(this.#from);
+    const to = read(this.#to);
+    if (from) r.from = from;
+    if (to) r.to = to;
     return r;
   }
 
+  /** What an end's box shows for day `d`. */
+  #text(d: string | undefined): string {
+    return !d ? "" : this.#picker ? dayText(d, this.locale) : d;
+  }
+
   #limit(): void {
+    if (this.#picker) return;
     const r = this.#picked();
     for (const [input, end] of [[this.#from, "from"], [this.#to, "to"]] as const) {
       const l = pickLimits(r, end, this.#rules);
@@ -60,8 +77,8 @@ export class UiDateRange extends UiFieldElement {
   }
 
   #set(r: UiDayRange): void {
-    this.#from.value = r.from ?? "";
-    this.#to.value = r.to ?? "";
+    this.#from.value = this.#text(r.from);
+    this.#to.value = this.#text(r.to);
     this.#limit();
     this.commit(toValue(r, this.instants, this.#zone));
   }
@@ -80,7 +97,15 @@ export class UiDateRange extends UiFieldElement {
     const end = (key: "from" | "to"): HTMLInputElement => {
       const input = el("input", { type: "date", class: "ui-control ui-date-range__input", id: `${this.id_}-${key}` });
       input.setAttribute("aria-label", t(locale, `ui.range.${key}`));
-      input.addEventListener("input", () => this.#set(this.#picked()));
+      input.addEventListener("input", () => {
+        if (!this.#picker) return this.#set(this.#picked());
+        // Typed: committed as the days read; a box that does not read is marked, and left alone.
+        const r = this.#picked();
+        this.commit(toValue(r, this.instants, this.#zone));
+      });
+      input.addEventListener("change", () => {
+        if (this.#picker) input.setAttribute("aria-invalid", String(input.value.trim() !== "" && !parseDay(input.value, this.locale)));
+      });
       return input;
     };
     this.#from = end("from");
@@ -98,7 +123,47 @@ export class UiDateRange extends UiFieldElement {
     this.append(this.labelEl, this.group, this.#presets, this.hintEl, this.errorEl);
   }
 
-  protected override bound(): never[] {
+  protected override bound(form: UiForm, field: UiField): UiCleanup[] {
+    if (!this.#picker && wantsCalendar(this, field.schema?.["x-ui-options"])) this.#drawn();
+    return this.#presetButtons();
+  }
+
+  /** Both ends become text boxes, with one button that opens the months to choose the range. */
+  #drawn(): void {
+    const locale = this.locale;
+    const hint = dayHint(locale, { day: t(locale, "ui.date.dd"), month: t(locale, "ui.date.mm"), year: t(locale, "ui.date.yyyy") });
+    for (const input of [this.#from, this.#to]) {
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.autocomplete = "off";
+      input.placeholder = hint;
+      input.addEventListener("keydown", (e) => this.#picker?.key(e));
+    }
+    const picker = new UiDatePicker({
+      element: this,
+      locale: () => this.locale,
+      range: () => true,
+      picked: () => fromValue(this.field?.value.peek(), this.instants, this.#zone),
+      rules: () => {
+        const r = this.#rules;
+        const out: { min?: string; max?: string; span?: number } = {};
+        if (r.min) out.min = r.min;
+        if (r.max) out.max = r.max;
+        if (r.maxSpanDays) out.span = r.maxSpanDays;
+        return out;
+      },
+      locked: () => this.#locked,
+      choose: (r) => this.#set(r),
+      back: () => this.#from,
+      labelledBy: this.labelEl.id,
+    });
+    this.#picker = picker;
+    this.group.append(picker.button);
+    this.append(picker.popup);
+    this.show(this.field?.value.peek());
+  }
+
+  #presetButtons(): never[] {
     const presets = (this.#rules.presets ?? []).filter((p): p is UiRangePreset => (UI_RANGE_PRESETS as readonly string[]).includes(p));
     this.#presets.hidden = presets.length === 0;
     this.#presets.replaceChildren(
@@ -114,9 +179,13 @@ export class UiDateRange extends UiFieldElement {
 
   protected show(value: unknown): void {
     const r = fromValue(value, this.instants, this.#zone);
-    if (this.#from.value !== (r.from ?? "")) this.#from.value = r.from ?? "";
-    if (this.#to.value !== (r.to ?? "")) this.#to.value = r.to ?? "";
+    // While a day is typed, its box keeps the person's text when it already says that day.
+    for (const [input, d] of [[this.#from, r.from], [this.#to, r.to]] as const) {
+      const typing = !!this.#picker && input.matches(":focus") && parseDay(input.value, this.locale) === d;
+      if (!typing && input.value !== this.#text(d)) input.value = this.#text(d);
+    }
     this.#limit();
+    this.#picker?.paint();
     // The preset that gives exactly this range is shown pressed.
     const picked = JSON.stringify(r);
     for (const b of this.#presets.querySelectorAll<HTMLButtonElement>("button")) {
@@ -131,6 +200,8 @@ export class UiDateRange extends UiFieldElement {
   }
 
   protected lock(locked: boolean): void {
+    this.#locked = locked;
+    if (this.#picker) this.#picker.button.disabled = locked;
     this.#from.readOnly = locked;
     this.#to.readOnly = locked;
     this.#presets.querySelectorAll("button").forEach((b) => (b.disabled = locked));

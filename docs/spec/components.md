@@ -515,6 +515,17 @@ declared; everything else calls a function by name.
 
 - A field can declare `"x-ui-timezone": "Europe/Berlin"` to always display in a fixed time zone
   (e.g. a branch's opening hours), independent of the viewer's machine.
+- **The control.** By default the browser's own (its calendar, the system's look). Where that does
+  not fit (a touch screen with a brand colour, a rule against system pickers), `ui-date`,
+  `ui-datetime`, `ui-date-range` and `ui-datetime-range` draw their own: per field with
+  `"x-ui-options": { "picker": "calendar" }`, for a whole app or screen with
+  `data-ui-picker="calendar"` on an ancestor (`<html>`); `"picker": "native"` keeps the browser's on
+  one field. The day is typed in the person's order (`dd/mm/yyyy` for `vi` or `en-GB`, any marks
+  between the numbers, two-digit years are 20xx) or chosen in the months of `ui-calendar` in a
+  popover: a bottom sheet with full-size days on narrow or touch screens, two months for a range
+  when there is room. ↓ in the box opens it, Enter chooses, Escape closes, focus comes back to the
+  box. A date-time adds a typed time (`14:30`, `930`). Text that is not a day stays as typed and the
+  field says so.
 
 ### 4.2 From/to ranges
 ```json
