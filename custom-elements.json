@@ -1334,6 +1334,34 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/devtools/ui-devtools.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiDevtools",
+          "tagName": "ui-devtools",
+          "customElement": true,
+          "description": "<ui-devtools> (architecture.md 6.6): a panel for developers, docked at the bottom of the window, showing what the framework is doing. For development builds only. <ui-devtools></ui-devtools> <!-- Ctrl+Shift+D opens and closes it; or the `open` attribute --> - Requests: every adapter call wrapped with `recorded(adapter)` (request-log.ts): method, target, outcome, time; pending ones show as such. - Cache: the data client's cached reads (`client.inspect()`) and labels; the client is `data`, or the one the page provides. - Forms: each `ui-form` on the page: value, dirty, valid, errors and the final schema. - Queries: the shared query stores: their resource, state and selection. Tabs follow the WAI-ARIA tabs pattern (arrows move between them); everything else is plain text and tables, so it can be read and copied.",
+          "attributes": [
+            {
+              "name": "open"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-devtools",
+          "declaration": {
+            "name": "UiDevtools",
+            "module": "dist/components/devtools/ui-devtools.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/dialog/ui-dialog.js",
       "declarations": [
         {

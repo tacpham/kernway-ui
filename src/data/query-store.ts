@@ -84,6 +84,11 @@ type Use = (store: UiQueryStore | null) => void;
 const stores = new Map<string, UiQueryStore>();
 const watchers = new Map<string, Set<Use>>();
 
+/** The stores registered now (for ui-devtools). */
+export function queryStores(): UiQueryStore[] {
+  return [...stores.values()];
+}
+
 /** Makes `store` the one named `store.name` (replacing any other) and tells its watchers. */
 export function registerQuery(store: UiQueryStore): () => void {
   stores.set(store.name, store);

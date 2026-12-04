@@ -1,0 +1,21 @@
+/* ui-devtools: a popover in the top layer, docked at the bottom of the window, scrolling inside. */
+@layer ui.components {
+  ui-devtools:popover-open {
+    position: fixed; inset-inline: 0; inset-block: auto 0; margin: 0; padding: 0; inline-size: auto; max-inline-size: none;
+    display: grid; grid-template-rows: auto 1fr; block-size: min(40dvh, 28rem); background: var(--ui-surface); color: var(--ui-text);
+    border: 0; border-block-start: var(--ui-border-width-strong) solid var(--ui-border); font-size: var(--ui-font-size-1);
+  }
+  .ui-devtools__bar { display: flex; align-items: center; gap: var(--ui-space-2); padding-inline: var(--ui-space-2); background: var(--ui-surface-sunken); }
+  .ui-devtools__tabs { display: flex; flex: 1; overflow-x: auto; }
+  .ui-devtools__tab {
+    min-block-size: var(--ui-touch-target); padding-inline: var(--ui-space-3); border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+    border-block-end: var(--ui-border-width-strong) solid transparent;
+  }
+  .ui-devtools__tab[aria-selected="true"] { border-block-end-color: var(--ui-color-primary); font-weight: var(--ui-weight-strong); }
+  .ui-devtools__panel { overflow: auto; padding: var(--ui-space-2) var(--ui-space-3); display: grid; align-content: start; gap: var(--ui-space-2); }
+  .ui-devtools__table { border-collapse: collapse; inline-size: 100%; font-family: var(--ui-font-family-mono); }
+  .ui-devtools__table :is(th, td) { padding: var(--ui-space-1) var(--ui-space-2); border-block-end: var(--ui-border-width) solid var(--ui-border-subtle); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+  .ui-devtools__json { margin: 0; font-family: var(--ui-font-family-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ui-devtools__item > summary { cursor: pointer; font-weight: var(--ui-weight-strong); }
+  .ui-devtools__panel > .ui-button { justify-self: start; }
+}

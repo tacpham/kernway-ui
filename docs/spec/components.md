@@ -134,7 +134,7 @@ and can export PNG/SVG.
 | Tool | Purpose | Wave |
 |---|---|---|
 | `ui-playground` | Type a schema, see the screen immediately, see meta-validate errors | W2 |
-| `ui-devtools` | View the final schema, form state, adapter requests | W3 |
+| `ui-devtools` | View the final schema, form state, adapter requests (section 10.5) | W3 |
 | `ui-designer` | Build forms/screens by drag and drop, export to JSON schema | W4 |
 | Gallery page | Every component has an example page, every variant, every state | W1–W4 |
 
@@ -941,6 +941,23 @@ palette.sources = [{ resource: "customers", labelField: "name", group: "Customer
   Enter picks, Escape closes and gives the focus back; the number of results is said.
 - Picking fires `ui-command` { item } (cancelable, for the app's router); unless cancelled the
   command runs, or the page goes to its `href`.
+
+### 10.5 Developer tools (`ui-devtools`, wave W3)
+```js
+const client = new UiDataClient(recorded(new UiRestAdapter({ base: "/api" })));   // development only
+```
+```html
+<ui-devtools></ui-devtools>   <!-- Ctrl+Shift+D, or the open attribute -->
+```
+- A panel docked at the bottom of the window, in the top layer, with four tabs (WAI-ARIA tabs,
+  arrows move between them):
+  - Requests: every call of an adapter wrapped with `recorded()`: method, target, outcome
+    (pending / ok / error / cancelled), time, rows read; the last 200 kept; Clear.
+  - Cache: the data client's cached list reads (`client.inspect()`), loading or not, rows, total;
+    the number of labels cached.
+  - Forms: each `ui-form` on the page: value, dirty, valid, errors, and the final schema.
+  - Queries: the shared query stores (`queryStores()`): resource, state, selection.
+- The client is `data`, or the one the page provides. Plain text and tables, to read and copy.
 
 ## 11. Charts (wave W3)
 

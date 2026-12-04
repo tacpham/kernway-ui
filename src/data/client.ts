@@ -245,6 +245,14 @@ export class UiDataClient {
     this.#changed(resource);
   }
 
+  /** What the caches hold now (for ui-devtools): each list read and the number of labels. */
+  inspect(): { reads: { key: string; loading: boolean; waiting: number; rows: number; total?: number }[]; labels: number } {
+    return {
+      reads: [...this.#reads].map(([key, e]) => ({ key, loading: !e.settled, waiting: e.waiting, rows: e.page?.items.length ?? 0, ...(e.page?.total !== undefined ? { total: e.page.total } : {}) })),
+      labels: this.#labels.size,
+    };
+  }
+
   /** Listens to changes made elsewhere (see `receive`); returns the way to stop. */
   onChange(listener: (change: UiChange) => void): () => void {
     this.#listeners.add(listener);

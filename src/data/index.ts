@@ -12,7 +12,7 @@ export { UiRestAdapter, listParams } from "./rest-adapter.ts";
 export type { UiRestOptions } from "./rest-adapter.ts";
 export type { UiActionResult, UiAdapter, UiAggregate, UiAggregateOp, UiCallOptions, UiFileRef, UiUploadFile, UiUploadStart, UiExportRequest, UiFilter, UiFilterOp, UiId, UiImportReport, UiImportRequest, UiJob, UiJobStatus, UiListQuery, UiPage, UiRecord, UiSelectionRequest } from "./types.ts";
 export { followJob } from "./jobs.ts";
-export { UiQueryStore, parseSort, registerQuery, watchQuery } from "./query-store.ts";
+export { UiQueryStore, parseSort, queryStores, registerQuery, watchQuery } from "./query-store.ts";
 export type { UiQueryState, UiSortKey } from "./query-store.ts";
 export { readListParams, UiListParamError } from "./list-params.ts";
 export type { UiServerListQuery } from "./list-params.ts";

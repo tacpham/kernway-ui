@@ -33,6 +33,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-datetime": "../components/date/ui-date.js",
   "ui-datetime-range": "../components/date-range/ui-date-range.js",
   "ui-descriptions": "../components/descriptions/ui-descriptions.js",
+  "ui-devtools": "../components/devtools/ui-devtools.js",
   "ui-dialog": "../components/dialog/ui-dialog.js",
   "ui-diff": "../components/diff/ui-diff.js",
   "ui-divider": "../components/layout/ui-layout.js",
