@@ -11,6 +11,7 @@
  */
 import { el } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
+import { inlineKey } from "../../dom/direction.ts";
 
 export interface UiOrgNode {
   id: string;
@@ -157,8 +158,7 @@ export class UiOrgChart extends HTMLElement {
     const found = this.#find(id)!;
     const kids = found.node.children ?? [];
     const open = kids.length > 0 && !this.#closed.has(id);
-    const rtl = getComputedStyle(this).direction === "rtl";
-    const key = rtl && e.key === "ArrowLeft" ? "ArrowRight" : rtl && e.key === "ArrowRight" ? "ArrowLeft" : e.key;
+    const key = inlineKey(e.key, this);
     let to: string | undefined;
     if (key === "ArrowDown") to = shown[i + 1];
     else if (key === "ArrowUp") to = shown[i - 1];

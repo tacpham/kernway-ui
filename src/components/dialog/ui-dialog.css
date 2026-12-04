@@ -68,6 +68,7 @@
     .ui-dialog[side="start"] .ui-drawer__box[open] { translate: -100% 0; }
     .ui-dialog[side="bottom"] .ui-drawer__box[open] { translate: 0 100%; }
     :dir(rtl) .ui-drawer__box[open] { translate: -100% 0; }
+    .ui-dialog[side="start"]:dir(rtl) .ui-drawer__box[open] { translate: 100% 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .ui-dialog__box { transition: none; }

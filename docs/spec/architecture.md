@@ -563,10 +563,23 @@ With nothing declared, every component already has a sensible default narrow beh
 - Font sizes and spacing use `clamp()` tokens, so they scale gradually with width instead of jumping between steps.
 - `rem` units for text, to respect the font size the user has chosen.
 
+### 8.7 Writing direction and forced colours
+- Layout uses logical properties only (`inset-inline-start`, `margin-inline`), so a right-to-left page
+  mirrors with no extra rule. A `translate` along the inline axis, which does not flip, gets a
+  `:dir(rtl)` rule or is replaced by centring with `margin-inline: auto`.
+- Arrow keys that mean "previous / next along the line" go through `inlineKey()` (`kernway-ui/dom`):
+  in a right-to-left page ArrowLeft moves forward. Up and Down, and keys that move a picture, stay
+  physical.
+- A state shown by a fill (pressed, selected, current) also has a `forced-colors` rule (an outline
+  or `Highlight`), unless the element uses a shared pattern that has one (`.ui-button`,
+  `.ui-list-item`).
+
 ## 9. What kernway-ui does not do
 - It does not manage login/sessions: the app provides them via hooks.
 - No global event bus.
 - Schemas may not contain code or free-form expressions.
+- No markup from data reaches the page unsanitized: text goes in as text; rich text and Markdown pass
+  the allow-list in `sanitize.ts`; links and pictures from data pass `safeUrl()` (no `javascript:`).
 - No hidden requests: every server call is visible in devtools.
 - Apps are never forced to use a build tool, not even to change the look.
 - No external libraries, not even during development: only TypeScript and what Node and the browser provide.

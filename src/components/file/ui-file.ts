@@ -19,6 +19,7 @@ import type { UiField, UiForm } from "../../form/form.ts";
 import { consume } from "../../dom/context.ts";
 import { el, UiFieldElement } from "../../dom/field-element.ts";
 import { errorText, t } from "../../dom/i18n.ts";
+import { safeUrl } from "../../dom/safe-url.ts";
 
 export interface UiFileOptions {
   accept?: string;
@@ -273,7 +274,8 @@ export class UiFile extends UiFieldElement {
   #draw(): void {
     const locale = this.locale;
     const rows = this.items.map((item) => {
-      const name: HTMLElement = item.state === "done" && item.ref?.url ? el("a", { class: "ui-file__name", href: item.ref.url, target: "_blank", rel: "noopener" }, item.name) : el("span", { class: "ui-file__name" }, item.name);
+      const url = item.state === "done" && item.ref?.url ? safeUrl(item.ref.url) : null;
+      const name: HTMLElement = url ? el("a", { class: "ui-file__name", href: url, target: "_blank", rel: "noopener" }, item.name) : el("span", { class: "ui-file__name" }, item.name);
       const li = el("li", { class: "ui-list-item ui-file__item", "data-ui-key": String(item.key), "data-ui-state": item.state }, name, el("span", { class: "ui-file__size" }, fileSize(item.size, locale)));
       if (item.state === "uploading") {
         const bar = el("progress", { class: "ui-file__progress", max: 1, value: item.size ? item.sent / item.size : 0 });

@@ -89,4 +89,5 @@
     border-radius: var(--ui-radius-1);
   }
   .ui-tree-table__status { margin: 0; color: var(--ui-text-muted); }
+  @media (forced-colors: active) { .ui-tree-table__grid tbody tr[aria-selected="true"] td { outline: var(--ui-border-width) solid Highlight; } }
 }

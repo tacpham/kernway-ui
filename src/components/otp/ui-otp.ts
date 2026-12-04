@@ -21,6 +21,20 @@ export class UiOtp extends UiFieldElement {
     return (this.field?.schema?.["x-ui-options"] ?? {}) as { length?: number; chars?: "digits" | "alphanumeric"; secret?: boolean };
   }
 
+  readonly #onSelection = (): void => {
+    if (document.activeElement === this.input) this.#paint();
+  };
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    document.addEventListener("selectionchange", this.#onSelection);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    document.removeEventListener("selectionchange", this.#onSelection);
+  }
+
   protected build(): void {
     this.input = el("input", { class: "ui-otp__input", id: `${this.id_}-input`, type: "text", autocomplete: "one-time-code", spellcheck: false });
     (this.labelEl as HTMLLabelElement).htmlFor = this.input.id;
@@ -36,9 +50,6 @@ export class UiOtp extends UiFieldElement {
       if (clean.length === this.#length) this.dispatchEvent(new CustomEvent("ui-complete", { detail: { code: clean }, bubbles: true }));
     });
     for (const type of ["focus", "blur", "select", "keyup", "pointerup"]) this.input.addEventListener(type, sync);
-    document.addEventListener("selectionchange", () => {
-      if (document.activeElement === this.input) this.#paint();
-    });
     this.frame(el("div", { class: "ui-otp__field" }, this.#boxes, this.input));
   }
 

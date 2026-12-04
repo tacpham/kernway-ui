@@ -19,6 +19,7 @@ import { el, uid } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
 import type { UiFormElement } from "../form/ui-form.ts";
 import { clearRequestLog, requestLog } from "./request-log.ts";
+import { inlineKey } from "../../dom/direction.ts";
 
 const TABS = ["requests", "cache", "forms", "queries"] as const;
 type Tab = (typeof TABS)[number];
@@ -98,7 +99,7 @@ export class UiDevtools extends HTMLElement {
       b.setAttribute("aria-controls", this.#panel.id);
       b.addEventListener("click", () => this.#pick(name));
       b.addEventListener("keydown", (e) => {
-        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[inlineKey(e.key, this)];
         if (to === undefined) return;
         e.preventDefault();
         const n = (to + TABS.length) % TABS.length;

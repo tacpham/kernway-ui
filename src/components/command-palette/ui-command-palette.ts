@@ -24,6 +24,7 @@ import { localeOf, t } from "../../dom/i18n.ts";
 import { splitMatch } from "../autocomplete/suggest.ts";
 import { visibleItems, type UiNavItem } from "../shell/nav-items.ts";
 import { navCommands, paletteMatches, type UiPaletteItem } from "./palette-model.ts";
+import { safeUrl } from "../../dom/safe-url.ts";
 
 export type { UiPaletteItem } from "./palette-model.ts";
 
@@ -293,7 +294,10 @@ export class UiCommandPalette extends HTMLElement {
     this.close();
     if (!go) return;
     if (item.run) void item.run();
-    else if (item.href) location.assign(item.href);
+    else if (item.href) {
+      const url = safeUrl(item.href);
+      if (url) location.assign(url);
+    }
   }
 }
 

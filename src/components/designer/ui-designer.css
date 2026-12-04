@@ -53,4 +53,5 @@
     .ui-designer__add { grid-column: auto; grid-row: span 2; }
     .ui-designer__preview, .ui-designer__output { grid-column: span 1; }
   }
+  @media (forced-colors: active) { .ui-designer__pick[aria-pressed="true"] { outline: var(--ui-border-width-strong) solid Highlight; } }
 }

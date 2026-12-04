@@ -55,6 +55,7 @@ import { countPart, moreParts, pagerParts, sizeButtons } from "../pagination/pag
 import { applyLayout, bulkBar, fitWidth, footRow, headRows, menuButton, resizeGrips, runAction, searchBox, statusParts } from "./table-head.ts";
 import { layoutToSave, readLayout, resizeColumn, shownColumns, type UiColumnLayout } from "./table-columns.ts";
 import { syncTableUrl, tableUrlQuery } from "./table-url.ts";
+import { inlineKey } from "../../dom/direction.ts";
 
 type Query = UiQueryState;
 type Asked = ["ask" | "dropped", Query] | null;
@@ -860,7 +861,7 @@ export class UiTable extends HTMLElement {
       e.preventDefault();
       return this.#expand(Number(node.closest<HTMLElement>("tr")?.dataset["index"]), want);
     }
-    const to = e.altKey ? null : gridMove(e.key, r, c, { last: this.#grid.rows.length - 1, page: Math.max(1, this.#body.rows.length >> 1), ctrl: e.ctrlKey, typing });
+    const to = e.altKey ? null : gridMove(inlineKey(e.key, this), r, c, { last: this.#grid.rows.length - 1, page: Math.max(1, this.#body.rows.length >> 1), ctrl: e.ctrlKey, typing });
     if (to) {
       e.preventDefault();
       const next = this.#at(to[0], to[1]);

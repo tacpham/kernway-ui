@@ -21,6 +21,7 @@
  * - Wraps on a narrow box; every control stays a touch target.
  */
 import { openMenu, type UiMenuItem } from "../menu/ui-menu.ts";
+import { inlineKey } from "../../dom/direction.ts";
 
 const ITEMS = "button, a[href], input, select, textarea, [role='button'], [tabindex]";
 const TYPING = new Set(["text", "search", "email", "url", "tel", "number", "password"]);
@@ -83,12 +84,12 @@ export class UiToolbar extends HTMLElement {
       this.#open(target);
       return;
     }
-    const rtl = getComputedStyle(this).direction === "rtl";
-    const next = vertical ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
-    const prev = vertical ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
+    const k = inlineKey(e.key, this);
+    const next = vertical ? "ArrowDown" : "ArrowRight";
+    const prev = vertical ? "ArrowUp" : "ArrowLeft";
     let to = -1;
-    if (e.key === next && !typing) to = (i + 1) % items.length;
-    else if (e.key === prev && !typing) to = (i - 1 + items.length) % items.length;
+    if (k === next && !typing) to = (i + 1) % items.length;
+    else if (k === prev && !typing) to = (i - 1 + items.length) % items.length;
     else if (e.key === "Home" && !typing) to = 0;
     else if (e.key === "End" && !typing) to = items.length - 1;
     if (to < 0) return;

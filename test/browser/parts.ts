@@ -294,4 +294,32 @@ export const partsTests: [string, () => Promise<void>][] = [
       }
     },
   ],
+  [
+    "RTL: inline arrows follow the writing direction (toolbar, org chart, inlineKey)",
+    async () => {
+      const box = document.createElement("div");
+      box.dir = "rtl";
+      box.innerHTML = `<ui-toolbar label="T"><button class="ui-button">A</button><button class="ui-button">B</button></ui-toolbar><ui-org-chart></ui-org-chart>`;
+      stage().append(box);
+      try {
+        const { inlineKey } = await import("../../src/dom/direction.ts");
+        check(inlineKey("ArrowLeft", box) === "ArrowRight" && inlineKey("ArrowUp", box) === "ArrowUp" && inlineKey("ArrowLeft", document.body) === "ArrowLeft", "inlineKey");
+        await tick();
+        const [a, b] = [...box.querySelectorAll<HTMLButtonElement>("button")];
+        a!.focus();
+        key(a!, "ArrowLeft");
+        check(document.activeElement === b, "rtl left goes to next");
+        const chart = box.querySelector("ui-org-chart") as UiOrgChart;
+        chart.nodes = [{ id: "a", title: "A", children: [{ id: "b", title: "B" }] }];
+        const item = (id: string): HTMLElement => chart.querySelector<HTMLElement>(`[data-ui-id="${id}"]`)!;
+        item("a").focus();
+        key(item("a"), "ArrowLeft");
+        check(document.activeElement === item("b"), "rtl left goes to child");
+        key(item("b"), "ArrowRight");
+        check(document.activeElement === item("a"), "rtl right goes to parent");
+      } finally {
+        box.remove();
+      }
+    },
+  ],
 ];

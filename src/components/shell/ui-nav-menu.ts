@@ -25,6 +25,7 @@ import { el, uid } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
 import { tooltip } from "../tooltip/ui-tooltip.ts";
 import { containsHref, currentHref, visibleItems, type UiNavItem } from "./nav-items.ts";
+import { safeUrl } from "../../dom/safe-url.ts";
 
 export type { UiNavItem } from "./nav-items.ts";
 
@@ -112,7 +113,7 @@ export class UiNavMenu extends HTMLElement {
         li.append(button, sub);
         railTip(button);
       } else {
-        const a = el("a", { class: "ui-nav-menu__link", href: item.href ?? "#" }, ...parts);
+        const a = el("a", { class: "ui-nav-menu__link", href: (item.href && safeUrl(item.href)) || "#" }, ...parts);
         if (item.href !== undefined && item.href === current) a.setAttribute("aria-current", "page");
         a.addEventListener("click", () => this.dispatchEvent(new CustomEvent("ui-navigate", { bubbles: true, detail: { item } })));
         li.append(a);

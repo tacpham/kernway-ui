@@ -30,17 +30,8 @@ const IMPLIED: Record<string, [readonly string[], readonly string[]]> = {
 };
 const CLOSES_P = new Set(["p", "ul", "ol", "h2", "h3", "h4", "blockquote", "pre", "table", "hr"]);
 
-/** A URL kept in `href` or `src`: web, mail and phone links, relative ones, and pictures as data. */
-export function safeUrl(url: string, picture = false): string | null {
-  const u = url.trim().replace(/[\u0000-\u001f\u007f]/g, "");
-  if (!u) return null;
-  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(u)?.[1]?.toLowerCase();
-  if (!scheme) return u.startsWith("//") ? null : u;
-  if (scheme === "http" || scheme === "https") return u;
-  if (!picture && (scheme === "mailto" || scheme === "tel")) return u;
-  if (picture && /^data:image\/(png|jpeg|gif|webp);base64,[a-z0-9+/=\s]+$/i.test(u)) return u;
-  return null;
-}
+export { safeUrl } from "../../dom/safe-url.ts";
+import { safeUrl } from "../../dom/safe-url.ts";
 
 const escapeText = (s: string): string => s.replace(/&(?!(#\d{1,7}|#x[0-9a-f]{1,6}|[a-z][a-z0-9]{1,31});)/gi, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const escapeAttr = (s: string): string => escapeText(s).replace(/"/g, "&quot;");

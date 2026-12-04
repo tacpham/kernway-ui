@@ -8,6 +8,7 @@
 import { el } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
 import { clampZoom, fitted, NO_ZOOM, panBy, STEP, zoomAt, type UiZoom } from "./zoom.ts";
+import { inlineKey } from "../../dom/direction.ts";
 
 export interface UiImageItem {
   src: string;
@@ -179,7 +180,8 @@ export function openViewer(host: Element, items: readonly UiImageItem[], index: 
   dialog.append(el("div", { class: "ui-image-view__top" }, count, close), el("div", { class: "ui-image-view__stage" }, prev, view, next), caption);
   dialog.addEventListener("keydown", (e) => {
     if (items.length < 2) return;
-    const step = e.key === "PageUp" || e.key === "ArrowLeft" ? -1 : e.key === "PageDown" || e.key === "ArrowRight" ? 1 : 0;
+    const key = inlineKey(e.key, dialog);
+    const step = key === "PageUp" || key === "ArrowLeft" ? -1 : key === "PageDown" || key === "ArrowRight" ? 1 : 0;
     // Arrows move a zoomed picture (the view stops them); here they go through the pictures.
     if (!step) return;
     e.preventDefault();

@@ -23,6 +23,7 @@ import { consume } from "../../dom/context.ts";
 import { el, uid } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
 import { UiTreeChecks, visibleRows, type UiTreeRow } from "./tree-model.ts";
+import { inlineKey } from "../../dom/direction.ts";
 
 /** Rows drawn above and below the visible ones. */
 const EXTRA = 8;
@@ -300,7 +301,7 @@ export class UiTree extends HTMLElement {
     const row = this.#rows[this.#active];
     const i = this.#active;
     let done = true;
-    switch (e.key) {
+    switch (inlineKey(e.key, this)) {
       case "ArrowDown":
         this.#go(i + 1);
         break;

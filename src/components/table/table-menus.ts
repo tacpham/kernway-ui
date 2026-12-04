@@ -19,6 +19,7 @@ import { registeredExporters } from "./table-exporters.ts";
 import { gatherRows, toDelimited, toJson, UI_EXPORT_LIMIT, UiExportTooLarge, type UiExportFormat } from "./table-export.ts";
 import type { UiResolvedColumn, UiRowAction, UiSelectionRequest } from "./table-model.ts";
 import { moveColumn, pinColumn, readLayout, resizeColumn, shownColumns, toggleColumn, type UiColumnLayout } from "./table-columns.ts";
+import { safeUrl } from "../../dom/safe-url.ts";
 
 /**
  * The Columns menu: a toggle per column, "Show all", and "Reset to default" (the schema's layout:
@@ -240,7 +241,9 @@ async function serverExport(host: UiExportHost, format: UiExportFormat, scope: "
     const job = await followJob(adapter, jobId, { signal: controller.signal, onProgress: (j) => progress(j.progress) });
     if (job.status === "cancelled") return show(t(locale, "ui.export.cancelled"));
     if (job.status !== "done" || !job.result) throw new Error(job.error?.detail ?? job.error?.title ?? job.status);
-    const link = el("a", { href: job.result.url, class: "ui-table__download" }, t(locale, "ui.export.download"));
+    const url = safeUrl(job.result.url);
+    if (!url) throw new Error("the download address is not a web link");
+    const link = el("a", { href: url, class: "ui-table__download" }, t(locale, "ui.export.download"));
     link.download = "";
     show(`${t(locale, "ui.export.ready", { count: fmt(count) })} `, link);
   } catch (err) {

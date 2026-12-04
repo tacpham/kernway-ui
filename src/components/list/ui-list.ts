@@ -14,6 +14,7 @@
 import { el } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
 import { UiVirtualList } from "./ui-virtual-list.ts";
+import { safeUrl } from "../../dom/safe-url.ts";
 
 export interface UiListItem {
   id?: string | number;
@@ -25,7 +26,8 @@ export interface UiListItem {
 }
 
 export function listRow(item: UiListItem): HTMLElement {
-  const title = item.href ? el("a", { class: "ui-list__title", href: item.href }, item.title) : el("span", { class: "ui-list__title" }, item.title);
+  const href = item.href ? safeUrl(item.href) : null;
+  const title = href ? el("a", { class: "ui-list__title", href }, item.title) : el("span", { class: "ui-list__title" }, item.title);
   const main = el("span", { class: "ui-list__main" }, title);
   if (item.description) main.append(el("span", { class: "ui-list__description" }, item.description));
   const row = el("div", { class: "ui-list__item" });

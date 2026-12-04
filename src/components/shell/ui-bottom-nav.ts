@@ -11,6 +11,7 @@
 import { el } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
 import { currentHref, visibleItems, type UiNavItem } from "./nav-items.ts";
+import { safeUrl } from "../../dom/safe-url.ts";
 
 export class UiBottomNav extends HTMLElement {
   static readonly observedAttributes = ["current", "label", "lang"];
@@ -62,7 +63,7 @@ export class UiBottomNav extends HTMLElement {
     nav.setAttribute("aria-label", this.getAttribute("label") || t(locale, "ui.shell.bottom"));
     nav.style.setProperty("--_count", String(Math.max(1, items.length)));
     for (const item of items) {
-      const a = el("a", { class: "ui-bottom-nav__item", href: item.href! });
+      const a = el("a", { class: "ui-bottom-nav__item", href: safeUrl(item.href!) ?? "#" });
       if (item.href === current) a.setAttribute("aria-current", "page");
       const icon = el("span", { class: "ui-bottom-nav__icon", ariaHidden: "true" });
       if (item.icon instanceof HTMLElement) icon.append(item.icon.cloneNode(true));
