@@ -32,7 +32,7 @@
   .ui-rich-text__panel-error[hidden] { display: none; }
   .ui-rich-text__area.ui-control {
     display: block; min-block-size: 8rem; max-block-size: var(--ui-rich-text-height, 30rem); overflow: auto; padding: var(--ui-space-2) var(--ui-space-3);
-    border: 0; border-radius: 0; outline: none; line-height: 1.5; overflow-wrap: break-word; white-space: pre-wrap;
+    border: 0; border-radius: 0; outline: none; line-height: 1.5; overflow-wrap: break-word; white-space: break-spaces;
   }
   .ui-rich-text__area[aria-readonly="true"] { background: var(--ui-surface-sunken); }
   .ui-rich-text__area > :first-child { margin-block-start: 0; }
