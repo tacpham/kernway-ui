@@ -32,7 +32,10 @@ development, and removed no sooner than the next major version.
   (the shell's `bottom` slot on narrow screens).
 - Labels follow the texts: `addMessages` after elements are on the page, or a changed `lang`,
   rewrites their fixed labels (`localize`, `onLocaleChange` in `kernway-ui/dom`).
-- `ui-page`: `x-ui-page.create` / `delete` set to `false` for fixed lists.
+- `ui-page`: `x-ui-page.create` / `delete` set to `false` for fixed lists; `toolbar: "inline"` and
+  `title: false`; the `duplicate` row action.
+- `ui-table`: row actions as buttons in the row (`inline`, `icon`), `refresh`, `search: "end"`,
+  `table.lead`, the `check` widget for yes / no columns; `reload()` reads from the server.
 
 ### Wave 3 (0.3)
 - Charts: bar, line, area, pie, donut, combo, scatter, heat map, funnel, sparkline, gauge (own SVG,

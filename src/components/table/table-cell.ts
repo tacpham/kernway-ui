@@ -7,14 +7,19 @@
 import { badge, toneFor } from "../badge/ui-badge.ts";
 import { t } from "../../dom/i18n.ts";
 import "../truncate/ui-truncate.ts";
-import { cellText, routeFor, type UiResolvedColumn, type UiTableSpec } from "./table-model.ts";
+import { cellText, routeFor, type UiResolvedColumn, type UiRowAction, type UiTableSpec } from "./table-model.ts";
 
 export interface UiRowContext {
   spec: UiTableSpec;
   columns: UiResolvedColumn[];
   locale: string;
   multi: boolean;
+  /** An actions cell at the end of each row. */
   actions: boolean;
+  /** Actions shown as buttons in the row (`inline`), in order; the rest go in the `⋯` menu. */
+  inline: UiRowAction[];
+  /** Whether a `⋯` menu is needed (actions not inline). */
+  menu: boolean;
   /** The row's name, for the checkbox and the ⋯ button. */
   name: (row: Record<string, unknown>) => string;
 }
@@ -67,16 +72,36 @@ export function rowElement(ctx: UiRowContext, row: Record<string, unknown>, inde
     }
   });
   if (ctx.actions) {
-    const more = make("button", "ui-button ui-table__more");
-    more.type = "button";
-    more.textContent = "⋯";
-    more.dataset["uiQuiet"] = "";
-    more.dataset["uiSize"] = "small";
-    more.dataset["uiAction"] = "row-menu";
-    more.setAttribute("aria-haspopup", "menu");
-    more.setAttribute("aria-expanded", "false");
-    more.setAttribute("aria-label", t(locale, "ui.table.rowActions", { row: ctx.name(row) }));
-    cell("ui-table__actions").append(more);
+    const td = cell("ui-table__actions");
+    ctx.inline.forEach((a, i) => {
+      const label = a.label ? t(locale, a.label) : (a.name ?? "");
+      const b = make("button", "ui-button ui-table__do");
+      b.type = "button";
+      b.textContent = a.icon ?? label;
+      b.dataset["uiQuiet"] = "";
+      b.dataset["uiSize"] = "small";
+      b.dataset["uiAction"] = "row-do";
+      b.dataset["uiIndex"] = String(i);
+      if (a.danger) b.dataset["uiDanger"] = "";
+      // A picture alone says nothing: its label (and the row) is its name and its tooltip.
+      if (a.icon) {
+        b.setAttribute("aria-label", `${label}, ${ctx.name(row)}`);
+        b.title = label;
+      }
+      td.append(b);
+    });
+    if (ctx.menu) {
+      const more = make("button", "ui-button ui-table__more");
+      more.type = "button";
+      more.textContent = "⋯";
+      more.dataset["uiQuiet"] = "";
+      more.dataset["uiSize"] = "small";
+      more.dataset["uiAction"] = "row-menu";
+      more.setAttribute("aria-haspopup", "menu");
+      more.setAttribute("aria-expanded", "false");
+      more.setAttribute("aria-label", t(locale, "ui.table.rowActions", { row: ctx.name(row) }));
+      td.append(more);
+    }
   }
   return tr;
 }
@@ -145,6 +170,16 @@ export function fillCell(td: HTMLElement, text: string, c: UiResolvedColumn, row
     td.append(none);
   }
   else if ((c.widget ?? c.schema.widget) === "badge") td.append(badge(text, toneFor(c.schema["x-ui-options"], row[c.field])));
+  else if ((c.widget ?? c.schema.widget) === "check" && typeof row[c.field] === "boolean") {
+    // ✓ / ✗ in the success / danger colour; the words (yes / no) are its name.
+    const mark = document.createElement("span");
+    mark.className = "ui-table__mark";
+    mark.dataset["uiValue"] = String(row[c.field]);
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", text);
+    mark.textContent = row[c.field] ? "✓" : "✗";
+    td.append(mark);
+  }
   else if (c.truncate) {
     const cut = document.createElement("ui-truncate");
     cut.textContent = text;

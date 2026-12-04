@@ -13,6 +13,10 @@
   }
 
   .ui-table__toolbar { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
+  /* The page's or app's own buttons (New) at the start; the search may go to the end of the row. */
+  .ui-table__lead { display: contents; }
+  ui-table[data-ui-search="end"] :is(.ui-table__search, .ui-table__clear) { order: 1; }
+  ui-table[data-ui-search="end"] .ui-table__search { margin-inline-start: auto; }
   /* The condition builder: rows of field / condition / value / remove that wrap when narrow; an
      inner group framed and indented. */
   .ui-where {
@@ -145,7 +149,13 @@
   .ui-table__grid [data-ui-pin="end"] { box-shadow: inset var(--ui-border-width) 0 0 var(--ui-border-subtle); }
   th.ui-table__num .ui-table__sort { flex-direction: row-reverse; }
   .ui-table__select, .ui-table__actions { inline-size: 1%; }
-  .ui-table__actions { text-align: end; }
+  .ui-table__actions { text-align: end; white-space: nowrap; }
+  /* A row's own action buttons: a picture (or a word) each, quiet until pointed at. */
+  .ui-table__do:not([data-ui-danger]) { --_fg: var(--ui-text-muted); }
+  .ui-table__do:hover:not([data-ui-danger]) { --_fg: var(--ui-color-primary); }
+  /* A yes / no column shown as ✓ / ✗ (widget "check"). */
+  .ui-table__mark { font-weight: var(--ui-weight-strong); color: var(--ui-color-success); }
+  .ui-table__mark[data-ui-value="false"] { color: var(--ui-color-danger); }
   .ui-table__more { --_fg: var(--ui-text-muted); padding: 0; font-size: var(--ui-font-size-4); line-height: 1; }
   .ui-table__more[aria-expanded="true"] { --_fg: var(--ui-color-primary); }
   /* Totals row (components.md 2.4): stays at the bottom of the scroll box, like the header at the top. */

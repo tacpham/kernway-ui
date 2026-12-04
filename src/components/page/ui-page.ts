@@ -15,6 +15,11 @@
  * the action has `confirm`); a row action "open" or "edit" opens the record.
  * A fixed list (records that may be edited but not added or removed): `x-ui-page.create: false`
  * leaves out New, `x-ui-page.delete: false` leaves out Delete (and ignores a "delete" row action).
+ * A row action "duplicate" opens a new record filled from that row (not its key, version or
+ * read-only fields); with "list", `ui-page-new` carries `{ copy: id }`.
+ * `x-ui-page.toolbar: "inline"` puts New at the start of the table's toolbar (and the search at its
+ * end) instead of a header of its own; `x-ui-page.title: false` keeps the title for screen readers
+ * only (the app's header already shows it).
  * Someone else's change to the open record (real time, or a save refused with 409) is handled in
  * page-live.ts: an untouched form takes it, unsaved changes are kept and compared with it.
  * Events: `ui-page-open` { id } (null for a new record), `ui-page-close`, `ui-page-delete` { id }.
@@ -48,6 +53,7 @@ export class UiPage extends HTMLElement {
   #message!: HTMLElement;
   #remove!: HTMLButtonElement;
   #add!: HTMLButtonElement;
+  #head!: HTMLElement;
   #record: UiRecord | null = null;
   #form: UiFormElement | null = null;
   #open: { id: UiId | null } | null = null;
@@ -97,7 +103,7 @@ export class UiPage extends HTMLElement {
     const add = (this.#add = localize(el("button", { type: "button", class: "ui-button ui-form__button" }), "ui.page.new", null, this));
     add.dataset["uiPrimary"] = "";
     add.addEventListener("click", () => this.open(null));
-    const head = el("header", { class: "ui-page__head" }, this.#title, add);
+    const head = (this.#head = el("header", { class: "ui-page__head" }, this.#title, add));
     // Outcomes of actions on rows (a delete), read out without moving focus.
     this.#message = el("p", { class: "ui-page__message" });
     this.#message.setAttribute("role", "status");
@@ -113,6 +119,7 @@ export class UiPage extends HTMLElement {
         if (this.#may("delete")) void this.#delete(row, false);
       }
       else if ((name === "open" || name === "edit") && this.template === "list-detail") void this.open(id);
+      else if (name === "duplicate" && this.#may("create")) void this.open(null, { copy: id });
     });
     const list = el("div", { class: "ui-page__list" }, this.#table);
 
@@ -139,11 +146,12 @@ export class UiPage extends HTMLElement {
 
   /**
    * Opens record `id` (null: a new one) in the detail pane. Refused, with a message, while the record
-   * already open has unsaved changes. Resolves to whether it opened.
+   * already open has unsaved changes. Resolves to whether it opened. `copy`: a new record filled from
+   * record `copy` (Duplicate).
    */
-  async open(id: UiId | null): Promise<boolean> {
+  async open(id: UiId | null, options: { copy?: UiId } = {}): Promise<boolean> {
     if (this.template !== "list-detail") {
-      if (id === null) this.dispatchEvent(new CustomEvent("ui-page-new", { bubbles: true }));
+      if (id === null) this.dispatchEvent(new CustomEvent("ui-page-new", { bubbles: true, ...(options.copy !== undefined ? { detail: { copy: options.copy } } : {}) }));
       return false;
     }
     const locale = localeOf(this);
@@ -172,13 +180,15 @@ export class UiPage extends HTMLElement {
     this.dispatchEvent(new CustomEvent("ui-page-open", { bubbles: true, detail: { id } }));
 
     let record = (defaultsOf(schema) ?? {}) as UiRecord;
-    if (id !== null) {
+    const read = id ?? options.copy ?? null;
+    if (read !== null) {
       try {
-        record = await data.get(resource, id);
+        record = await data.get(resource, read);
+        if (id === null) record = copyOf(schema, record);
       } catch {
         if (request !== this.#request) return false;
         const retry = el("button", { type: "button", class: "ui-button ui-form__button" }, t(locale, "ui.table.retry"));
-        retry.addEventListener("click", () => void this.open(id));
+        retry.addEventListener("click", () => void this.open(id, options));
         this.#detailTitle.textContent = t(locale, "ui.page.failed");
         this.#detailBody.replaceChildren(retry);
         return false;
@@ -314,8 +324,17 @@ export class UiPage extends HTMLElement {
   }
 
   #heading(): void {
+    const page = (this.#schema?.["x-ui-page"] ?? {}) as { toolbar?: string; title?: boolean };
     this.#title.textContent = this.#schema?.title ?? "";
+    this.#title.classList.toggle("ui-visually-hidden", page.title === false);
     this.#add.hidden = !this.#may("create");
+    // Inline: New starts the table's toolbar, the search ends it; the header keeps only the title.
+    const inline = page.toolbar === "inline";
+    if (inline) this.#table.lead.append(this.#add);
+    else this.#head.append(this.#add);
+    if (inline) this.#table.dataset["uiSearch"] = "end";
+    else delete this.#table.dataset["uiSearch"];
+    this.#head.classList.toggle("ui-visually-hidden", page.title === false && (inline || this.#add.hidden));
   }
 
   /** Whether the schema allows adding (`create`) or removing (`delete`) records: yes unless `false`. */
@@ -325,3 +344,10 @@ export class UiPage extends HTMLElement {
 }
 
 if (!customElements.get("ui-page")) customElements.define("ui-page", UiPage);
+
+/** A new record from `record`: without its key, version and read-only fields (the server sets them). */
+function copyOf(schema: UiSchema, record: UiRecord): UiRecord {
+  const rowKey = ((schema["x-ui-table"] ?? {}) as { rowKey?: string }).rowKey ?? "id";
+  const props = (schema.properties ?? {}) as Record<string, { readOnly?: boolean }>;
+  return Object.fromEntries(Object.entries(record).filter(([k]) => k !== rowKey && k !== "id" && k !== "version" && !props[k]?.readOnly));
+}

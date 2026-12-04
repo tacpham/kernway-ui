@@ -79,7 +79,7 @@ export const tableWhereTests: [string, () => Promise<void>][] = [
         await until(() => codes() === "C5,C17,C29,C32,C35,C38", `matching rows, got ${codes()}`);
         if (sent[n] !== JSON.stringify({ $and: [{ status: "paid" }, { $or: [{ total: { gte: 300 } }, { vip: true }] }] })) throw new Error(`sent ${sent[n]}`);
         if ((button.textContent as string) !== "Filter (3)") throw new Error(`count: ${button.textContent}`);
-        const clear = table.querySelector<HTMLButtonElement>(".ui-table__toolbar .ui-table__button:not(.ui-table__where):not(.ui-table__columns):not(.ui-table__export)")!;
+        const clear = table.querySelector<HTMLButtonElement>(".ui-table__clear")!;
         if (clear.hidden || clear.textContent !== "Clear filters (3)") throw new Error(`clear: ${clear.textContent}`);
         // Closing keeps them; the clear button drops them, and the panel's draft too.
         button.click();

@@ -35,6 +35,10 @@ export interface UiRowAction {
   confirm?: boolean;
   /** Shown only to people with one of these roles. */
   roles?: string[];
+  /** A button in the row itself instead of an entry of the `⋯` menu. */
+  inline?: boolean;
+  /** What an inline button shows (a character or emoji); its label names it. Default: the label. */
+  icon?: string;
 }
 
 /**
@@ -75,6 +79,10 @@ export interface UiTableSpec {
   views?: boolean | string;
   /** Keep page, size, sort, search and filters in the address (true), under a prefix (a string). */
   url?: boolean | string;
+  /** A Refresh button in the toolbar: reads the current page again. */
+  refresh?: boolean;
+  /** The search box at the end of the toolbar (default: first). */
+  search?: "start" | "end";
 }
 
 export interface UiResolvedColumn extends UiTableColumn {

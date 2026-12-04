@@ -74,4 +74,59 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
       }
     },
   ],
+  [
+    "ui-page inline toolbar: New and Refresh in the table's toolbar, row buttons with Duplicate, a ✓/✗ column",
+    async () => {
+      const memory = new UiMemoryAdapter({ kinds: [{ id: 1, name: "Visit", active: true, version: 1 }] });
+      const page = document.createElement("ui-page") as UiPage;
+      page.schema = {
+        type: "object",
+        resource: "kinds",
+        title: "Kinds",
+        properties: { id: { type: "integer", title: "ID", readOnly: true }, name: { type: "string", title: "Name" }, active: { type: "boolean", title: "Active" } },
+        "x-ui-table": {
+          columns: [{ field: "name" }, { field: "active", widget: "check" }],
+          rowKey: "id",
+          refresh: true,
+          rowActions: [{ name: "duplicate", label: "ui.action.duplicate", icon: "⧉", inline: true }, { name: "edit", label: "ui.action.edit", icon: "✎", inline: true }, { name: "delete", label: "ui.action.delete", danger: true }],
+        },
+        "x-ui-page": { toolbar: "inline", title: false },
+      } as unknown as UiSchema;
+      page.data = new UiDataClient(memory);
+      stage().append(page);
+      try {
+        const rows = (): number => page.querySelectorAll("tbody tr[data-index]").length;
+        for (let i = 0; i < 100 && rows() !== 1; i++) await tick(25);
+        const toolbar = page.querySelector<HTMLElement>(".ui-table__toolbar")!;
+        check(!!toolbar.querySelector(".ui-table__lead [data-ui-primary]"), "New is in the table's toolbar");
+        check(page.querySelector(".ui-page__head")!.classList.contains("ui-visually-hidden"), "the header is for screen readers only");
+        check(page.querySelector("ui-table")!.getAttribute("data-ui-search") === "end", "search at the end");
+        const mark = page.querySelector<HTMLElement>(".ui-table__mark")!;
+        check(mark.textContent === "✓" && mark.getAttribute("aria-label") === "Yes", `check column: ${mark.textContent} ${mark.getAttribute("aria-label")}`);
+        const [dup, edit] = [...page.querySelectorAll<HTMLButtonElement>("tbody .ui-table__do")];
+        check(dup?.getAttribute("aria-label") === "Duplicate, Visit" && dup.title === "Duplicate", `inline label: ${dup?.getAttribute("aria-label")}`);
+        check(!!page.querySelector("tbody .ui-table__more"), "the rest stay in the ⋯ menu");
+        dup!.focus();
+        dup!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+        check(document.activeElement === edit, "→ goes to the next button of the cell");
+        // Refresh reads again: a record added behind the table's back shows up.
+        await memory.create("kinds", { name: "Check-up", active: false });
+        const refresh = toolbar.querySelector<HTMLButtonElement>(".ui-table__refresh")!;
+        check(!refresh.hidden && refresh.textContent === "Refresh", "Refresh shown");
+        refresh.click();
+        for (let i = 0; i < 100 && rows() !== 2; i++) await tick(25);
+        check(rows() === 2, "refresh read the new record");
+        check(page.querySelectorAll<HTMLElement>(".ui-table__mark")[1]?.getAttribute("aria-label") === "No", "✗ reads No");
+        // Duplicate: a new record filled from the row, without its id.
+        page.querySelector<HTMLButtonElement>("tbody tr[data-index='0'] .ui-table__do")!.click();
+        for (let i = 0; i < 100 && !page.querySelector(".ui-page__detail ui-form"); i++) await tick(25);
+        await tick(50);
+        const name = [...page.querySelectorAll<HTMLInputElement>(".ui-page__detail input")].find((x) => x.value === "Visit" || x.value === "Check-up");
+        check(!!name, "the copy is filled from the row");
+        check(page.querySelector(".ui-page__detail-title")!.textContent === "New record", `a new record: ${page.querySelector(".ui-page__detail-title")!.textContent}`);
+      } finally {
+        page.remove();
+      }
+    },
+  ],
 ];

@@ -264,6 +264,17 @@ Common rules for all three modes:
     when it changes later), so the scroll range and position do not move.
 - Row menu: the `⋯` button at the end of the row opens a `ui-menu` with the `rowActions` (text + optional icon). Right-clicking a row
   opens the same menu. Items are hidden or disabled by role/condition; `danger` items ask for confirmation.
+- Row buttons: an action with `inline: true` is a button in the row itself (its `icon`, named and
+  titled by its label and the row; no icon: the label as text), before `⋯`, which then holds only the
+  rest (no `⋯` when every action is inline). ← / → move between the buttons of the cell; a right
+  click or the menu key still lists every action. `ui-page` answers `duplicate` with a new record
+  filled from the row (not its key, version or read-only fields).
+- Toolbar: `"refresh": true` adds Refresh, which reads the current page again from the server (the
+  client's cached reads of the resource are dropped, as `table.reload()` does); `"search": "end"`
+  puts the search box at the end of the row. `table.lead` is the start of the toolbar, for a page's
+  or an app's own buttons (`ui-page` with `x-ui-page.toolbar: "inline"` puts New there).
+- A yes / no column with `"widget": "check"` shows ✓ (success colour) or ✗ (danger colour), read
+  out as the words.
 
 ### 2.7 Data export (`ui-export`)
 | Format | Where | Notes |
@@ -395,10 +406,13 @@ form's starting point, so it is not dirty and Save stays off until something cha
 edited is never filled in with defaults behind the user's back; a default taken from another field is
 `x-ui-default` (3.2).
 
-**Fixed lists.** Records that may be edited but not added or removed (kinds seeded by the system):
+**Fixed lists, one-row toolbars.** Records that may be edited but not added or removed (kinds seeded by the system):
 `"x-ui-page": { "create": false, "delete": false }` leaves out New and the record's Delete, and
 `ui-page` ignores a "delete" row action. Either may be set alone. The server still refuses the
 calls (405); this only keeps the screen from offering them.
+`"toolbar": "inline"` puts New at the start of the table's toolbar and the search at its end, so
+the list is one row of controls; `"title": false` keeps the title for screen readers only, when the
+app's own header already shows it.
 
 ### 3.1 Dependent (cascading) dropdowns
 Examples: Province → District → Ward; Category → Product → Variant; Warehouse → Location.
