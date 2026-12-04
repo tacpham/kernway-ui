@@ -4,7 +4,7 @@
  * that stays the same for the same name. It is an image named by `name` (role="img"); add
  * `decorative` when the name is already written next to it, so it is not read twice.
  */
-import { localeOf } from "../../dom/i18n.ts";
+import { localeOf, t } from "../../dom/i18n.ts";
 import { colourIndex, initials } from "./initials.ts";
 
 const TONES = ["primary", "success", "warning", "neutral"] as const;
@@ -49,4 +49,61 @@ export class UiAvatar extends HTMLElement {
   }
 }
 
+/**
+ * <ui-avatar-group max="3" label="Assigned to">: avatars overlapped, the ones past `max` counted in a
+ * last "+2" circle whose tooltip and label name them. One image for screen readers: "Assigned to: Ann
+ * Lee, Ben Ito and 2 more" (the avatars inside are decorative). `size` is passed to the avatars.
+ */
+export class UiAvatarGroup extends HTMLElement {
+  static readonly observedAttributes = ["max", "label", "size", "lang"];
+  #observer = new MutationObserver(() => this.#draw());
+
+  connectedCallback(): void {
+    this.classList.add("ui-avatar-group");
+    this.setAttribute("role", "img");
+    this.#draw();
+    this.#observer.observe(this, { childList: true });
+  }
+
+  disconnectedCallback(): void {
+    this.#observer.disconnect();
+  }
+
+  attributeChangedCallback(): void {
+    if (this.isConnected) this.#draw();
+  }
+
+  #draw(): void {
+    this.#observer.disconnect();
+    const locale = localeOf(this);
+    const avatars = [...this.children].filter((c): c is UiAvatar => c instanceof UiAvatar);
+    const max = Math.max(1, Number(this.getAttribute("max")) || 4);
+    const size = this.getAttribute("size");
+    const shown = avatars.length > max ? max - 1 : avatars.length;
+    avatars.forEach((a, i) => {
+      a.setAttribute("decorative", "");
+      if (size) a.setAttribute("size", size);
+      a.hidden = i >= shown;
+    });
+    this.querySelector(":scope > .ui-avatar-group__more")?.remove();
+    const names = avatars.map((a) => a.getAttribute("name") ?? "");
+    const rest = names.slice(shown);
+    if (rest.length) {
+      const more = document.createElement("span");
+      more.className = "ui-avatar ui-avatar-group__more";
+      more.dataset["uiSize"] = size === "small" || size === "large" ? size : "medium";
+      more.dataset["uiTone"] = "neutral";
+      more.textContent = `+${rest.length}`;
+      more.title = new Intl.ListFormat(locale, { type: "conjunction" }).format(rest);
+      more.setAttribute("aria-hidden", "true");
+      this.append(more);
+    }
+    const list = rest.length ? t(locale, "ui.avatar.andMore", { names: names.slice(0, shown).join(", "), count: rest.length }) : new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
+    const label = this.getAttribute("label");
+    this.setAttribute("aria-label", label ? `${label}: ${list}` : list);
+    if (this.isConnected) this.#observer.observe(this, { childList: true });
+  }
+}
+
 if (!customElements.get("ui-avatar")) customElements.define("ui-avatar", UiAvatar);
+if (!customElements.get("ui-avatar-group")) customElements.define("ui-avatar-group", UiAvatarGroup);

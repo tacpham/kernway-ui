@@ -1,0 +1,17 @@
+/* ui-inplace: the value reads as text, with a faint underline that says it can be changed. */
+@layer ui.components {
+  ui-inplace { display: inline-block; max-inline-size: 100%; }
+  .ui-inplace__show {
+    min-block-size: var(--ui-touch-target); max-inline-size: 100%; padding: var(--ui-space-1); border: 0; border-radius: var(--ui-radius-control);
+    background: none; color: inherit; font: inherit; text-align: start; cursor: text; overflow-wrap: anywhere;
+    text-decoration: underline dotted var(--ui-text-muted); text-underline-offset: var(--ui-space-1);
+  }
+  .ui-inplace__show:hover:not(:disabled) { background: var(--ui-state-hover); }
+  .ui-inplace__show:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); }
+  .ui-inplace__show[data-ui-empty] { color: var(--ui-text-muted); font-style: italic; }
+  .ui-inplace__show:disabled { cursor: default; text-decoration: none; }
+  .ui-inplace__form { display: flex; flex-wrap: wrap; align-items: start; gap: var(--ui-space-1); }
+  .ui-inplace__form[hidden] { display: none; }
+  .ui-inplace__form > .ui-control { flex: 1 1 12rem; min-inline-size: 0; }
+  .ui-inplace__actions { display: flex; gap: var(--ui-space-1); }
+}

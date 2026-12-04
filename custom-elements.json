@@ -268,6 +268,27 @@
               "name": "src"
             }
           ]
+        },
+        {
+          "kind": "class",
+          "name": "UiAvatarGroup",
+          "tagName": "ui-avatar-group",
+          "customElement": true,
+          "description": "<ui-avatar-group max=\"3\" label=\"Assigned to\">: avatars overlapped, the ones past `max` counted in a last \"+2\" circle whose tooltip and label name them. One image for screen readers: \"Assigned to: Ann Lee, Ben Ito and 2 more\" (the avatars inside are decorative). `size` is passed to the avatars.",
+          "attributes": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "max"
+            },
+            {
+              "name": "size"
+            }
+          ]
         }
       ],
       "exports": [
@@ -277,6 +298,71 @@
           "declaration": {
             "name": "UiAvatar",
             "module": "dist/components/avatar/ui-avatar.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-avatar-group",
+          "declaration": {
+            "name": "UiAvatarGroup",
+            "module": "dist/components/avatar/ui-avatar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/fab/ui-speed-dial.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiBackToTop",
+          "tagName": "ui-back-to-top",
+          "customElement": true,
+          "description": "<ui-speed-dial label=\"New\" icon=\"+\"> (coverage.md): a floating action button at the end corner of the window (or `placement=\"inline\"` where it stands). Alone it is one action (`ui-click`); with `actions` it opens them in a column above it (a menu button: `aria-expanded`, the actions are buttons with their names; Escape or a click outside closes, focus goes back), and the pick comes as `ui-pick` { action }.",
+          "attributes": [
+            {
+              "name": "for"
+            },
+            {
+              "name": "lang"
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "name": "UiSpeedDial",
+          "tagName": "ui-speed-dial",
+          "customElement": true,
+          "description": "<ui-speed-dial label=\"New\" icon=\"+\"> (coverage.md): a floating action button at the end corner of the window (or `placement=\"inline\"` where it stands). Alone it is one action (`ui-click`); with `actions` it opens them in a column above it (a menu button: `aria-expanded`, the actions are buttons with their names; Escape or a click outside closes, focus goes back), and the pick comes as `ui-pick` { action }.",
+          "attributes": [
+            {
+              "name": "icon"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-back-to-top",
+          "declaration": {
+            "name": "UiBackToTop",
+            "module": "dist/components/fab/ui-speed-dial.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-speed-dial",
+          "declaration": {
+            "name": "UiSpeedDial",
+            "module": "dist/components/fab/ui-speed-dial.js"
           }
         }
       ]
@@ -391,6 +477,40 @@
           "declaration": {
             "name": "UiBarcode",
             "module": "dist/components/barcode/ui-barcode.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/shell/ui-bottom-nav.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiBottomNav",
+          "tagName": "ui-bottom-nav",
+          "customElement": true,
+          "description": "<ui-bottom-nav data-ui-slot=\"bottom\" current=\"#orders\" label=\"Main\"> (coverage.md): the few main places of an app as a bar along the bottom of a phone screen, each an icon over its label. `ui-shell` shows it only while its sidebar is a drawer (narrow windows), where the thumb reaches it.",
+          "attributes": [
+            {
+              "name": "current"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-bottom-nav",
+          "declaration": {
+            "name": "UiBottomNav",
+            "module": "dist/components/shell/ui-bottom-nav.js"
           }
         }
       ]
@@ -932,6 +1052,43 @@
           "declaration": {
             "name": "UiChartScatter",
             "module": "dist/components/chart/ui-chart-scatter.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/chat/ui-chat.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiChat",
+          "tagName": "ui-chat",
+          "customElement": true,
+          "description": "<ui-chat label=\"Order ORD-0042\" me=\"u1\"> (coverage.md): a conversation — messages in a log, grouped by day, the person's own at the end side — and a box to write the next one.",
+          "attributes": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "me"
+            },
+            {
+              "name": "placeholder"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-chat",
+          "declaration": {
+            "name": "UiChat",
+            "module": "dist/components/chat/ui-chat.js"
           }
         }
       ]
@@ -2091,6 +2248,49 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/inplace/ui-inplace.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiInplace",
+          "tagName": "ui-inplace",
+          "customElement": true,
+          "description": "<ui-inplace label=\"Title\" value=\"Spring window\" type=\"text|textarea|number\"> (coverage.md): a value shown as text that turns into its field when activated (a button named \"Edit Title: Spring window\"). Enter (Ctrl+Enter in a textarea) or Save keeps it, Escape or Cancel goes back; focus returns to the text. A change fires `ui-change` { value, previous } first: cancel it to refuse the value (the field stays open). An empty value shows `placeholder` (default \"Empty\").",
+          "attributes": [
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "placeholder"
+            },
+            {
+              "name": "type"
+            },
+            {
+              "name": "value"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-inplace",
+          "declaration": {
+            "name": "UiInplace",
+            "module": "dist/components/inplace/ui-inplace.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/json/ui-json.js",
       "declarations": [
         {
@@ -2670,6 +2870,37 @@
           "declaration": {
             "name": "UiOffline",
             "module": "dist/components/offline/ui-offline.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/org-chart/ui-org-chart.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiOrgChart",
+          "tagName": "ui-org-chart",
+          "customElement": true,
+          "description": "<ui-org-chart label=\"Company\"> (coverage.md): a hierarchy drawn top-down as boxes joined by lines, each box a person or unit with a line under the name. A WAI-ARIA tree underneath, so it reads and moves like ui-tree: Up/Down go through the boxes shown in reading order, Right opens a closed box or goes to its first child, Left closes an open one or goes to its parent, Home/End, Enter opens the record (`ui-node-open` { node }). A box's toggle shows or hides what is under it.",
+          "attributes": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-org-chart",
+          "declaration": {
+            "name": "UiOrgChart",
+            "module": "dist/components/org-chart/ui-org-chart.js"
           }
         }
       ]
@@ -3962,6 +4193,37 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/toolbar/ui-toolbar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiToolbar",
+          "tagName": "ui-toolbar",
+          "customElement": true,
+          "description": "<ui-toolbar label=\"Text\"> (components.md 1.8, coverage.md): a row of controls that is one tab stop (WAI-ARIA toolbar): Left/Right (Up/Down with `orientation=\"vertical\"`), Home and End move between them; Tab leaves. Text fields inside keep their arrow keys.",
+          "attributes": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "orientation"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-toolbar",
+          "declaration": {
+            "name": "UiToolbar",
+            "module": "dist/components/toolbar/ui-toolbar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/tooltip/ui-tooltip.js",
       "declarations": [
         {
@@ -4206,6 +4468,34 @@
           "declaration": {
             "name": "UiVirtualList",
             "module": "dist/components/list/ui-virtual-list.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/watermark/ui-watermark.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiWatermark",
+          "tagName": "ui-watermark",
+          "customElement": true,
+          "description": "<ui-watermark text=\"Confidential · Ann Lee · 2027-03-09\"> (coverage.md): its content with a faint text repeated across it, tilted, on screen and on paper. It is a mark, not a lock: the text is a drawing over the content (no clicks taken, not read out), and anyone with the page can remove it; the server decides who sees what.",
+          "attributes": [
+            {
+              "name": "text"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-watermark",
+          "declaration": {
+            "name": "UiWatermark",
+            "module": "dist/components/watermark/ui-watermark.js"
           }
         }
       ]

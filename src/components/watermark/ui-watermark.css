@@ -1,0 +1,11 @@
+/* ui-watermark: the tile repeated over the content as a mask filled with a faint text colour; it takes
+   no clicks and prints. */
+@layer ui.components {
+  ui-watermark { display: block; position: relative; isolation: isolate; }
+  ui-watermark::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: var(--ui-text-muted); opacity: var(--ui-watermark-opacity, 0.12);
+    mask: var(--_mark) center / auto repeat; print-color-adjust: exact;
+  }
+  ui-watermark[data-ui-empty]::after { display: none; }
+}

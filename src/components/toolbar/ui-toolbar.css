@@ -1,0 +1,11 @@
+/* ui-toolbar: controls in a row that wraps; pressed toggles in the primary container colour; a split
+   button is two buttons joined. */
+@layer ui.components {
+  ui-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1); }
+  ui-toolbar[aria-orientation="vertical"] { flex-direction: column; align-items: stretch; }
+  ui-toolbar [aria-pressed="true"] { background: var(--ui-color-primary-container); color: var(--ui-color-on-primary-container); }
+  .ui-split-button { display: inline-flex; }
+  .ui-split-button > .ui-button:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .ui-split-button > .ui-button + .ui-button { border-start-start-radius: 0; border-end-start-radius: 0; margin-inline-start: calc(var(--ui-border-width) * -1); padding-inline: var(--ui-space-2); }
+  .ui-toolbar__separator { align-self: stretch; inline-size: var(--ui-border-width); background: var(--ui-border-subtle); margin-inline: var(--ui-space-1); }
+}

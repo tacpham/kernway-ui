@@ -10,6 +10,7 @@ import { root, walk } from "./files.ts";
 /** Modules that use another file's styles: module (under components/, no extension) → css. */
 const ALSO: Record<string, string> = {
   "shell/ui-nav-menu": "shell/ui-shell.css",
+  "shell/ui-bottom-nav": "shell/ui-shell.css",
   "list/ui-virtual-list": "list/ui-list.css",
   "date-range/ui-time-range": "date-range/ui-date-range.css",
   "pagination/pager": "pagination/ui-pagination.css",

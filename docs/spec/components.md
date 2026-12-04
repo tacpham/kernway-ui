@@ -66,6 +66,7 @@ are part of 1.0.
 | `ui-file` | Drag and drop, multiple files, type/size limits, progress, **chunked upload + resume after network loss** | W2 |
 | `ui-image` | Image upload, preview, crop, rotate, downscale before sending | W2 |
 | `ui-avatar` | Profile picture, initials when there is no image | W1 |
+| `ui-avatar-group` | Avatars overlapped, "+n" for the rest, one label naming everyone | W4 |
 | `ui-signature` | Handwritten signature, export PNG/SVG (section 8.5) | W3 |
 | `ui-camera` | Take a photo/scan a code from the camera (section 8.6) | W3 |
 | `ui-rich-text` | Rich text editing: bold/italic, lists, tables, links, images, clean paste from Word | W3 |
@@ -85,6 +86,10 @@ are part of 1.0.
 | `ui-timeline` | Event timeline, change history | W2 |
 | `ui-diff` | Compare two versions of a record (history/audit) | W3 |
 | `ui-badge`, `ui-tag`, `ui-truncate`, `ui-tooltip` | Labels; "…" truncation showing the full text on hover/focus | W1 |
+| `ui-inplace` | A value shown as text that turns into its field, saved or cancelled in place | W4 |
+| `ui-org-chart` | A hierarchy drawn top-down as boxes and lines (a WAI-ARIA tree; an indented list when narrow) | W4 |
+| `ui-chat` | A conversation: messages by day in a live log, a box to write the next one | W4 |
+| `ui-watermark` | A faint repeated text over a region, on screen and on paper | W4 |
 | `ui-image-view`, `ui-gallery` | Zoomed image view, image carousel | W2 |
 | `ui-progress` | Progress bar/ring | W1 |
 | `ui-qrcode`, `ui-barcode` | Generate QR codes, barcodes (Code128, EAN-13) (section 8.4) | W3 |
@@ -117,6 +122,9 @@ and can export PNG/SVG.
 | `ui-accordion`, `ui-divider`, `ui-anchor` | | W1 |
 | `ui-split` | Split panes, drag to resize | W2 |
 | `ui-grid`, `ui-stack` | Responsive grid/stack layout | W1 |
+| `ui-toolbar` | A row of controls with one tab stop: toggles, split buttons, menu buttons (a menu bar) | W4 |
+| `ui-bottom-nav` | The main places as a bar along the bottom, shown by `ui-shell` on narrow screens | W4 |
+| `ui-speed-dial`, `ui-back-to-top` | Floating action button (alone or opening its actions); back to the top after scrolling | W4 |
 | `ui-command-palette` | Ctrl/Cmd + K: find screens, find records, run commands (section 10.4) | W3 |
 | `ui-dashboard` | Widget grid with drag/resize, layout saved per user (section 17) | W4 |
 

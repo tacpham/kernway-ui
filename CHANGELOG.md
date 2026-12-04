@@ -1,0 +1,63 @@
+# Changelog
+
+kernway-ui follows [semantic versioning](https://semver.org). What counts as the public API, and so
+what a major version may break:
+
+- Element names (`ui-*`), their attributes, properties, methods and events (`ui-*`), as listed in
+  `custom-elements.json`.
+- The schema keywords (`x-ui-*`, `widget`) and what they mean; the backend contract
+  (`docs/spec/backend-contract.md`) and its HTTP shapes.
+- The exports of `kernway-ui`, `kernway-ui/loader`, `kernway-ui/dom` and `kernway-ui/testing` (their
+  `.d.ts`), the theme tokens (`--ui-*`) and the i18n keys (`ui.*`).
+- Error codes (`UI####`) keep their meaning; their wording may change.
+
+Not public: CSS class names inside components (`.ui-*__*`), the DOM inside an element, file paths
+under `dist/` other than the exports, and anything named with a leading `#` or `_`.
+
+A minor version adds; a patch fixes. A deprecation is announced in a minor version, warned about in
+development, and removed no sooner than the next major version.
+
+## Unreleased
+
+### Wave 4 (toward 1.0)
+- `ui-gantt`: tasks with an outline (summary bars), milestones, finish-to-start links with conflicts
+  marked, day/week/month scales, rescheduling by drag or keys, saved through the data client.
+- `ui-tour`: a step-by-step guide that lights its target; remembered as seen.
+- `ui-dashboard`: tiles each person arranges (drag, keys, resize, hide); layout saved.
+- `ui-designer`: build a form from field kinds; plain JSON schema out, every other keyword kept.
+- `ui-shell`: `nav="drawer" | "rail" | "full"` keeps one layout at every width.
+- Coverage against five UI kits (`docs/spec/coverage.md`), and the parts it found missing:
+  `ui-toolbar` (toggles, split buttons, menu bars), `ui-speed-dial`, `ui-back-to-top`,
+  `ui-avatar-group`, `ui-inplace`, `ui-org-chart`, `ui-chat`, `ui-watermark`, and `ui-bottom-nav`
+  (the shell's `bottom` slot on narrow screens).
+
+### Wave 3 (0.3)
+- Charts: bar, line, area, pie, donut, combo, scatter, heat map, funnel, sparkline, gauge (own SVG,
+  table alternative, PNG/SVG export); `ui-pivot`.
+- Calendars: `ui-scheduler`, `ui-resource-timeline`, `ui-recurrence` (RRULE).
+- `ui-kanban`; editors `ui-rich-text`, `ui-markdown`, `ui-code`, `ui-json`, `ui-diff`.
+- Table: in-cell editing, grouping with subtotals, user-built AND/OR filters, saved views.
+- `ui-mention`, `ui-signature`, `ui-camera`, `ui-qrcode`, `ui-barcode`, `ui-command-palette`.
+- Real time (SSE changes, a new-record bar, conflicts compared in `ui-page`), offline and retry
+  (`resilient`, `ui-offline`), `ui-devtools` with `recorded()`.
+
+### Wave 2 (0.2)
+- Table: virtual mode, resize/pin/reorder columns, row expansion, totals, export (CSV, XLSX, print,
+  server jobs).
+- `ui-import` (CSV, TSV, JSON, XLSX; mapping, checks, server jobs).
+- Choices: `ui-tree`, `ui-tree-select`, `ui-cascader`, `ui-transfer`, `ui-tree-table`.
+- Dates: `ui-calendar`, periods (month, quarter, year, week), `ui-duration`, `ui-timezone`.
+- Files: `ui-file` (resumable chunks), `ui-image` (crop, turn, downsize), `ui-image-view`,
+  `ui-gallery`.
+- Shaped input: `ui-mask`, `ui-phone`, `ui-otp`; picked values: `ui-slider`, `ui-rating`,
+  `ui-color`; `ui-split`, `ui-timeline`, `ui-playground`.
+
+### Wave 1 (0.1)
+- The schema engine (plain JSON schema, named rules, `*When` conditions, wizards), signals, the
+  form, the field widgets, `ui-table`, `ui-page`, the data client and REST adapter, the backend
+  contract and its conformance suite.
+- Display, feedback, overlays, navigation and layout components; `ui-shell`.
+- Style packs (crisp, soft), light/dark/high-contrast themes from one seed colour, density, touch
+  mode; component styles in `@layer ui.*` from `--ui-*` tokens only.
+- `kernway-ui/testing` (`formHarness`, `mountScreen`, `memoryAdapter`), the loader by tag and
+  `custom-elements.json`.

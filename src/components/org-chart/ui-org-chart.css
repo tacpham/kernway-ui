@@ -1,0 +1,45 @@
+/* ui-org-chart: boxes centred over their children, joined by lines drawn with borders; under 40rem of
+   container the same tree is an indented list. */
+@layer ui.components {
+  ui-org-chart { display: block; container-type: inline-size; }
+  .ui-org-chart__scroll { overflow: auto; padding: var(--ui-space-2); }
+  .ui-org-chart__tree, .ui-org-chart__group { display: flex; justify-content: center; margin: 0; padding: 0; list-style: none; }
+  .ui-org-chart__tree { inline-size: max-content; min-inline-size: 100%; }
+  .ui-org-chart__item { position: relative; display: flex; flex-direction: column; align-items: center; padding: var(--ui-space-4) var(--ui-space-2) 0; }
+  .ui-org-chart__tree > .ui-org-chart__item { padding-block-start: 0; }
+  .ui-org-chart__group { position: relative; padding-block-start: var(--ui-space-4); }
+  /* Lines: up from each child, across the row of children, down from the parent. */
+  .ui-org-chart__group > .ui-org-chart__item::before {
+    content: ""; position: absolute; inset-block-start: 0; inset-inline: 0; border-block-start: var(--ui-border-width) solid var(--ui-border);
+  }
+  .ui-org-chart__group > .ui-org-chart__item:first-child::before { inset-inline-start: 50%; }
+  .ui-org-chart__group > .ui-org-chart__item:last-child::before { inset-inline-end: 50%; }
+  .ui-org-chart__group > .ui-org-chart__item:only-child::before { display: none; }
+  .ui-org-chart__group > .ui-org-chart__item > .ui-org-chart__box::before {
+    content: ""; position: absolute; inset-block-end: 100%; inset-inline-start: 50%; inline-size: var(--ui-border-width); block-size: calc(var(--ui-space-4) + var(--ui-border-width)); background: var(--ui-border);
+  }
+  .ui-org-chart__item[aria-expanded="true"] > .ui-org-chart__box::after {
+    content: ""; position: absolute; inset-block-start: 100%; inset-inline-start: 50%; inline-size: var(--ui-border-width); block-size: var(--ui-space-4); background: var(--ui-border);
+  }
+  .ui-org-chart__box {
+    position: relative; display: grid; justify-items: center; gap: var(--ui-space-1); min-inline-size: 9rem; max-inline-size: 14rem;
+    padding: var(--ui-space-2) var(--ui-space-3); border: var(--ui-border-width) solid var(--ui-border); border-radius: var(--ui-radius-surface);
+    background: var(--ui-surface); text-align: center; cursor: pointer; overflow-wrap: anywhere;
+  }
+  .ui-org-chart__sub { color: var(--ui-text-muted); font-size: var(--ui-font-size-1); }
+  .ui-org-chart__item:focus { outline: none; }
+  .ui-org-chart__item:focus-visible > .ui-org-chart__box { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset, 0.125rem); }
+  .ui-org-chart__toggle {
+    min-inline-size: var(--ui-touch-target); min-block-size: var(--ui-touch-target); padding: 0 var(--ui-space-1); border: var(--ui-border-width) solid var(--ui-border);
+    border-radius: var(--ui-radius-control); background: var(--ui-surface-sunken); color: inherit; font: inherit; font-size: var(--ui-font-size-1); cursor: pointer;
+  }
+  @container (inline-size < 40rem) {
+    .ui-org-chart__tree, .ui-org-chart__group { display: block; inline-size: auto; }
+    .ui-org-chart__item { display: block; padding: var(--ui-space-1) 0 0; }
+    .ui-org-chart__group { padding-block-start: 0; padding-inline-start: var(--ui-space-4); border-inline-start: var(--ui-border-width) solid var(--ui-border); margin-inline-start: var(--ui-space-2); }
+    .ui-org-chart__group > .ui-org-chart__item::before, .ui-org-chart__group > .ui-org-chart__item > .ui-org-chart__box::before, .ui-org-chart__item[aria-expanded="true"] > .ui-org-chart__box::after { display: none; }
+    .ui-org-chart__box { grid-template-columns: 1fr auto; justify-items: start; text-align: start; min-inline-size: 0; max-inline-size: none; }
+    .ui-org-chart__sub { grid-column: 1; }
+    .ui-org-chart__toggle { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  }
+}

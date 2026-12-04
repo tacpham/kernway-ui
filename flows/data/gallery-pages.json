@@ -58,5 +58,8 @@
   },
   {
     "component": "designer"
+  },
+  {
+    "component": "parts"
   }
 ]

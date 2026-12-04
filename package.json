@@ -29,7 +29,8 @@
   "files": [
     "conformance",
     "custom-elements.json",
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "lint": "node tools/lint.ts && node tools/manifest.ts --check && node src/cli/lint.ts examples",

@@ -1,0 +1,23 @@
+/* ui-speed-dial: a round primary button at the window's end corner, its actions in a column above it.
+   ui-back-to-top: the same corner, a plain round button. */
+@layer ui.components {
+  ui-speed-dial, ui-back-to-top {
+    position: fixed; inset-block-end: var(--ui-space-4); inset-inline-end: var(--ui-space-4); z-index: 3;
+    display: flex; flex-direction: column; align-items: end; gap: var(--ui-space-2);
+  }
+  ui-speed-dial[placement="inline"] { position: static; display: inline-flex; }
+  ui-back-to-top { inset-block-end: calc(var(--ui-space-4) * 2 + var(--ui-touch-target) * 1.25); }
+  ui-back-to-top[hidden] { display: none; }
+  .ui-speed-dial__main, ui-back-to-top > .ui-button {
+    inline-size: calc(var(--ui-touch-target) * 1.25); block-size: calc(var(--ui-touch-target) * 1.25); padding: 0;
+    border-radius: 50%; box-shadow: var(--ui-shadow-2); font-size: var(--ui-font-size-3);
+  }
+  .ui-speed-dial__icon { display: inline-block; }
+  @media (prefers-reduced-motion: no-preference) { .ui-speed-dial__icon { transition: rotate var(--ui-duration-1) var(--ui-ease); } }
+  ui-speed-dial[data-ui-open] .ui-speed-dial__icon { rotate: 45deg; }
+  .ui-speed-dial__actions { display: flex; flex-direction: column-reverse; gap: var(--ui-space-2); margin: 0; padding: 0; list-style: none; }
+  .ui-speed-dial__actions[hidden] { display: none; }
+  .ui-speed-dial__actions > li { display: flex; align-items: center; justify-content: end; gap: var(--ui-space-2); }
+  .ui-speed-dial__label { padding: var(--ui-space-1) var(--ui-space-2); border-radius: var(--ui-radius-control); background: var(--ui-surface-raised); box-shadow: var(--ui-shadow-2); font-size: var(--ui-font-size-1); white-space: nowrap; }
+  .ui-speed-dial__action { inline-size: var(--ui-touch-target); block-size: var(--ui-touch-target); padding: 0; border-radius: 50%; background: var(--ui-surface-raised); box-shadow: var(--ui-shadow-2); margin-inline-end: calc(var(--ui-touch-target) * 0.125); }
+}

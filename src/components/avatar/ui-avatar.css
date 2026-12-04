@@ -25,5 +25,11 @@
   .ui-avatar[data-ui-tone="success"] { --_fg: var(--ui-color-on-success-container); --_bg: var(--ui-color-success-container); }
   .ui-avatar[data-ui-tone="warning"] { --_fg: var(--ui-color-on-warning-container); --_bg: var(--ui-color-warning-container); }
   .ui-avatar__img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  /* A group: overlapped, each ringed in the surface colour so the edges read. */
+  ui-avatar-group { display: inline-flex; align-items: center; }
+  ui-avatar-group > .ui-avatar[hidden] { display: none; }
+  ui-avatar-group > .ui-avatar { box-shadow: 0 0 0 var(--ui-border-width-strong) var(--ui-surface); }
+  ui-avatar-group > .ui-avatar + .ui-avatar { margin-inline-start: calc(var(--_size) * -0.2); }
+  .ui-avatar-group__more { font-size: calc(var(--_size) * 0.35); }
   @media (forced-colors: active) { .ui-avatar { border: var(--ui-border-width) solid CanvasText; } }
 }

@@ -6,6 +6,7 @@
  *     <span data-ui-slot="brand">Northwind</span>
  *     <ui-nav-menu data-ui-slot="nav"></ui-nav-menu>
  *     <div data-ui-slot="actions">…search, account…</div>
+ *     <ui-bottom-nav data-ui-slot="bottom"></ui-bottom-nav>   <!-- optional: shown on narrow screens -->
  *     …the screen (every other child)…
  *   </ui-shell>
  *
@@ -79,6 +80,7 @@ export class UiShell extends HTMLElement {
     const brand = slot("brand");
     const navContent = slot("nav");
     const actions = slot("actions");
+    const bottom = slot("bottom");
     const rest = [...this.childNodes].filter((n) => !(n instanceof HTMLElement && n.dataset["uiSlot"]));
 
     this.#main = el("main", { class: "ui-shell__main", id: uid("ui-shell-main"), tabIndex: -1 }, ...rest);
@@ -100,7 +102,7 @@ export class UiShell extends HTMLElement {
     this.addEventListener("ui-nav-group", () => {
       if (this.mode === "rail" && !this.open) this.#show(true);
     });
-    this.replaceChildren(skip, header, this.#nav, backdrop, this.#main);
+    this.replaceChildren(skip, header, this.#nav, backdrop, this.#main, ...bottom);
     try {
       this.#folded = localStorage.getItem(KEY) === "1";
     } catch {

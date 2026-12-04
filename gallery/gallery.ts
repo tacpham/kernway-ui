@@ -22,9 +22,10 @@ import * as kanban from "./pages/kanban.ts";
 import * as gantt from "./pages/gantt.ts";
 import * as dashboard from "./pages/dashboard.ts";
 import * as designer from "./pages/designer.ts";
+import * as parts from "./pages/parts.ts";
 
 interface Page { render(frame: HTMLElement): void | Promise<void> }
-const pages: Record<string, Page> = { overview, form, inputs, select, tree, table, import: importPage, files, display, feedback, navigation, shell, page: pageTemplates, playground, charts, scheduler, kanban, gantt, dashboard, designer };
+const pages: Record<string, Page> = { overview, form, inputs, select, tree, table, import: importPage, files, display, feedback, navigation, shell, page: pageTemplates, playground, charts, scheduler, kanban, gantt, dashboard, designer, parts };
 
 const params = new URLSearchParams(location.search);
 if (params.has("check")) watchErrors();
