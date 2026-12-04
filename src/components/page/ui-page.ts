@@ -13,6 +13,8 @@
  * Moving to another row while the open one has unsaved changes is refused, with a message.
  * Delete: the open record's Delete button, or a row action named "delete" (the table asks first when
  * the action has `confirm`); a row action "open" or "edit" opens the record.
+ * A fixed list (records that may be edited but not added or removed): `x-ui-page.create: false`
+ * leaves out New, `x-ui-page.delete: false` leaves out Delete (and ignores a "delete" row action).
  * Someone else's change to the open record (real time, or a save refused with 409) is handled in
  * page-live.ts: an untouched form takes it, unsaved changes are kept and compared with it.
  * Events: `ui-page-open` { id } (null for a new record), `ui-page-close`, `ui-page-delete` { id }.
@@ -23,7 +25,7 @@ import { UiProblem } from "../../core/problem.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { el, uid } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t } from "../../dom/i18n.ts";
 import { UiFormElement } from "../form/ui-form.ts";
 import { UiTable } from "../table/ui-table.ts";
 import { cellText, columnsFrom } from "../table/table-model.ts";
@@ -45,6 +47,7 @@ export class UiPage extends HTMLElement {
   #notice!: HTMLElement;
   #message!: HTMLElement;
   #remove!: HTMLButtonElement;
+  #add!: HTMLButtonElement;
   #record: UiRecord | null = null;
   #form: UiFormElement | null = null;
   #open: { id: UiId | null } | null = null;
@@ -91,7 +94,7 @@ export class UiPage extends HTMLElement {
     this.dataset["uiTemplate"] = this.template;
     const locale = localeOf(this);
     this.#title = el("h2", { class: "ui-page__title", id: `${this.#id}-title` });
-    const add = el("button", { type: "button", class: "ui-button ui-form__button" }, t(locale, "ui.page.new"));
+    const add = (this.#add = localize(el("button", { type: "button", class: "ui-button ui-form__button" }), "ui.page.new", null, this));
     add.dataset["uiPrimary"] = "";
     add.addEventListener("click", () => this.open(null));
     const head = el("header", { class: "ui-page__head" }, this.#title, add);
@@ -106,18 +109,20 @@ export class UiPage extends HTMLElement {
     });
     this.#table.addEventListener("ui-row-action", (e) => {
       const { name, id, row } = (e as CustomEvent<{ name?: string; id: UiId; row: UiRecord }>).detail;
-      if (name === "delete") void this.#delete(row, false);
+      if (name === "delete") {
+        if (this.#may("delete")) void this.#delete(row, false);
+      }
       else if ((name === "open" || name === "edit") && this.template === "list-detail") void this.open(id);
     });
     const list = el("div", { class: "ui-page__list" }, this.#table);
 
     this.#detailTitle = el("h3", { class: "ui-page__detail-title", id: `${this.#id}-detail` });
-    const back = el("button", { type: "button", class: "ui-button ui-page__back", "data-ui-quiet": "" }, t(locale, "ui.page.back"));
+    const back = localize(el("button", { type: "button", class: "ui-button ui-page__back", "data-ui-quiet": "" }), "ui.page.back", null, this);
     back.addEventListener("click", () => this.close());
     this.#notice = el("div", { class: "ui-page__notice", hidden: true });
     this.#notice.setAttribute("role", "alert");
     this.#detailBody = el("div", { class: "ui-page__detail-body" });
-    this.#remove = el("button", { type: "button", class: "ui-page__delete", hidden: true }, t(locale, "ui.action.delete"));
+    this.#remove = localize(el("button", { type: "button", class: "ui-page__delete", hidden: true }), "ui.action.delete", null, this);
     this.#remove.addEventListener("click", () => {
       if (this.#record) void this.#delete(this.#record, true);
     });
@@ -250,7 +255,7 @@ export class UiPage extends HTMLElement {
       if (!saved) return;
       current = saved;
       this.#record = saved;
-      this.#remove.hidden = false;
+      this.#remove.hidden = !this.#may("delete");
       form.value = saved;
       if (this.#open) this.#open.id = saved["id"] as UiId;
       this.#table.current = saved["id"] as UiId;
@@ -260,7 +265,7 @@ export class UiPage extends HTMLElement {
     form.addEventListener("input", () => (this.#notice.hidden ||= this.#notice.dataset["uiLive"] === undefined));
     this.#form = form;
     this.#record = record["id"] === undefined ? null : record;
-    this.#remove.hidden = this.#record === null;
+    this.#remove.hidden = this.#record === null || !this.#may("delete");
     this.#detailTitle.textContent = record["id"] === undefined ? t(localeOf(this), "ui.page.newRecord") : this.#label(record);
     this.#detailBody.replaceChildren(form);
     form.querySelector<HTMLElement>("input:not([readonly]), textarea, [role='combobox']")?.focus();
@@ -310,6 +315,12 @@ export class UiPage extends HTMLElement {
 
   #heading(): void {
     this.#title.textContent = this.#schema?.title ?? "";
+    this.#add.hidden = !this.#may("create");
+  }
+
+  /** Whether the schema allows adding (`create`) or removing (`delete`) records: yes unless `false`. */
+  #may(what: "create" | "delete"): boolean {
+    return (this.#schema?.["x-ui-page"] as { create?: boolean; delete?: boolean } | undefined)?.[what] !== false;
   }
 }
 

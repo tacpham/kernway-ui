@@ -20,7 +20,7 @@ import type { UiDataClient, UiOption } from "../../data/client.ts";
 import { uiCommands } from "../../dom/command.ts";
 import { consume } from "../../dom/context.ts";
 import { el, uid } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t } from "../../dom/i18n.ts";
 import { splitMatch } from "../autocomplete/suggest.ts";
 import { visibleItems, type UiNavItem } from "../shell/nav-items.ts";
 import { navCommands, paletteMatches, type UiPaletteItem } from "./palette-model.ts";
@@ -135,14 +135,14 @@ export class UiCommandPalette extends HTMLElement {
     this.#input.setAttribute("aria-autocomplete", "list");
     this.#input.setAttribute("aria-expanded", "true");
     this.#input.setAttribute("aria-controls", listId);
-    this.#input.setAttribute("aria-label", t(locale, "ui.palette.label"));
+    localize(this.#input, "ui.palette.label", "aria-label", this);
     this.#list = el("div", { class: "ui-palette__list", id: listId });
     this.#list.setAttribute("role", "listbox");
-    this.#list.setAttribute("aria-label", t(locale, "ui.palette.results"));
+    localize(this.#list, "ui.palette.results", "aria-label", this);
     this.#status = el("p", { class: "ui-visually-hidden" });
     this.#status.setAttribute("aria-live", "polite");
     this.#box = el("dialog", { class: "ui-surface ui-palette" }, this.#input, this.#list, this.#status);
-    this.#box.setAttribute("aria-label", t(locale, "ui.palette.label"));
+    localize(this.#box, "ui.palette.label", "aria-label", this);
     this.#input.addEventListener("input", () => {
       this.#records = [];
       this.#refresh();

@@ -6,7 +6,7 @@
  * value (the field stays open). An empty value shows `placeholder` (default "Empty").
  */
 import { el, uid } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t } from "../../dom/i18n.ts";
 
 export class UiInplace extends HTMLElement {
   static readonly observedAttributes = ["label", "value", "type", "placeholder", "lang", "disabled"];
@@ -55,8 +55,8 @@ export class UiInplace extends HTMLElement {
         this.#form.requestSubmit();
       }
     });
-    const save = el("button", { type: "submit", class: "ui-button", "data-ui-primary": "" }, t(locale, "ui.inplace.save"));
-    const cancel = el("button", { type: "button", class: "ui-button", "data-ui-quiet": "" }, t(locale, "ui.inplace.cancel"));
+    const save = localize(el("button", { type: "submit", class: "ui-button", "data-ui-primary": "" }), "ui.inplace.save", null, this);
+    const cancel = localize(el("button", { type: "button", class: "ui-button", "data-ui-quiet": "" }), "ui.inplace.cancel", null, this);
     cancel.addEventListener("click", () => this.cancel());
     const label = el("label", { class: "ui-visually-hidden", htmlFor: this.#field.id });
     this.#form = el("form", { class: "ui-inplace__form", hidden: true }, label, this.#field, el("span", { class: "ui-inplace__actions" }, save, cancel));

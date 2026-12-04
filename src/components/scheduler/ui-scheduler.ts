@@ -19,7 +19,7 @@ import type { UiRecord } from "../../data/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el } from "../../dom/field-element.ts";
 import { swallowClick } from "../../dom/transfer.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t } from "../../dom/i18n.ts";
 import { addDays, dayIn, daysOf, expand, instant, moveAnchor, placeRow, viewDays, type UiEvent, type UiOccurrence, type UiView } from "./schedule-model.ts";
 import { renderTime, type UiSchedulerHost } from "./scheduler-time.ts";
 
@@ -134,7 +134,7 @@ export class UiScheduler extends HTMLElement {
     this.#title.setAttribute("aria-live", "polite");
     this.#views = el("div", { class: "ui-scheduler__views" });
     this.#views.setAttribute("role", "group");
-    this.#views.setAttribute("aria-label", t(locale, "ui.scheduler.views"));
+    localize(this.#views, "ui.scheduler.views", "aria-label", this);
     for (const v of this.viewNames()) {
       const b = button(v, t(locale, `ui.scheduler.${v}`), () => this.setAttribute("view", v));
       b.dataset["uiView"] = v;
@@ -444,7 +444,7 @@ export class UiScheduler extends HTMLElement {
     const box = el("div", { class: "ui-scheduler__list" });
     const byDay = new Map<string, UiOccurrence[]>();
     for (const o of list) for (const d of daysOf(o, this.#zone)) if (d.slice(0, 7) === this.date.slice(0, 7)) byDay.set(d, [...(byDay.get(d) ?? []), o]);
-    if (!byDay.size) box.append(el("p", { class: "ui-scheduler__empty" }, t(locale, "ui.scheduler.empty")));
+    if (!byDay.size) box.append(localize(el("p", { class: "ui-scheduler__empty" }), "ui.scheduler.empty", null, this));
     const fmt = new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
     for (const [d, items] of [...byDay].sort(([a], [b]) => (a < b ? -1 : 1))) {
       const head = el("h3", { class: "ui-scheduler__list-day" }, fmt.format(Date.parse(`${d}T00:00:00Z`)));

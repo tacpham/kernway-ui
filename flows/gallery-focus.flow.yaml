@@ -1,0 +1,53 @@
+kernway-flow: 1
+name: Gallery focus (Chrome)
+description: >
+  The quick form of gallery-smoke for the pages being worked on: the pages listed in
+  data/gallery-focus.json, at 320 and 1440 px, crisp light and soft dark. Same checks (runtime
+  errors, unnamed controls, the in-page checker), no screenshots or baselines. Edit the list, run,
+  read the result; gallery-smoke stays the full pass.
+tags: [ui, a11y, responsive]
+
+inputs:
+  base: { type: string, default: "http://127.0.0.1:4200" }
+
+data:
+  pages: { file: data/gallery-focus.json }
+
+setup:
+  - name: Serve the gallery and the mock server
+    tool: run_task
+    args: { command: "npm run dev" }
+  - wait: { tool: http_run, args: { method: GET, url: "${inputs.base}/" }, save: { s: "$.status" }, until: s == 200 }
+    timeout: 60s
+
+steps:
+  - tool: reins_open
+    args: { url: "${inputs.base}/" }
+  - foreach: ${data.pages}
+    as: page
+    steps:
+      - foreach: [{ "style": "crisp", "theme": "light", "width": 320 }, { "style": "crisp", "theme": "light", "width": 1440 }, { "style": "soft", "theme": "dark", "width": 320 }, { "style": "soft", "theme": "dark", "width": 1440 }]
+        as: look
+        steps:
+          - tool: reins_navigate
+            args: { url: "${inputs.base}/gallery/${page.component}?style=${look.style}&theme=${look.theme}&width=${look.width}&check=1" }
+          - tool: reins_wait
+            args: { text: "ui-check: done", ms: 10000 }
+          - tool: reins_snapshot
+            save: { tree: "$" }
+          - name: Read the page's own checks and unnamed controls
+            script: |
+              const text = typeof tree === "string" ? tree : JSON.stringify(tree).replaceAll('\\"', '"');
+              const lines = text.split(/\\n|\n/);
+              const roles = ["button", "textbox", "combobox", "checkbox", "radio", "gridcell", "menuitem", "option", "tab", "switch", "slider"];
+              const unnamed = lines.filter(l => roles.some(r => l.includes(`] ${r} ""`) || l.trimEnd().endsWith(`] ${r}`)));
+              const problems = lines.filter(l => l.includes("ui-check: fail"));
+              const runtime = lines.filter(l => /UI\d{4}/.test(l));
+              return { unnamed, problems, runtime };
+            save: { found: result }
+          - check: found.runtime.length == 0 && found.unnamed.length == 0 && found.problems.length == 0
+            message: "${page.component} ${look.style} ${look.theme} ${look.width}px: ${found.runtime.join(' | ')} ${found.unnamed.join(' | ')} ${found.problems.join(' | ')}"
+
+finally:
+  - tool: reins_close
+  - tool: run_stop

@@ -42,7 +42,7 @@ import type { UiId, UiPage, UiRecord } from "../../data/types.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el, uid } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t } from "../../dom/i18n.ts";
 import { localStateStore, type UiStateStore } from "../../dom/state-store.ts";
 import { gridAt, gridPosition, gridStop, rowElement, skeletonRow, windowRows, type UiRowContext } from "./table-cell.ts";
 import type { UiTableVirtual } from "./table-virtual.ts";
@@ -326,8 +326,8 @@ export class UiTable extends HTMLElement {
       },
       note: this.#note,
     });
-    this.#columnsButton = menuButton(t(locale, "ui.table.columns"), "ui-table__columns", () => this.#columnsMenu());
-    this.#exportButton = menuButton(t(locale, "ui.table.export"), "ui-table__export", (b) => this.#exportMenu(b));
+    this.#columnsButton = localize(menuButton("", "ui-table__columns", () => this.#columnsMenu()), "ui.table.columns", null, this);
+    this.#exportButton = localize(menuButton("", "ui-table__export", (b) => this.#exportMenu(b)), "ui.table.export", null, this);
     const toolbar = el("div", { class: "ui-table__toolbar" }, this.#search, this.#clear, this.#note, ...this.#extras.buttons, this.#columnsButton, this.#exportButton);
     this.#bulk = el("div", { class: "ui-table__bulk", hidden: true });
     this.#bulk.setAttribute("role", "status");

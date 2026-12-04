@@ -16,7 +16,7 @@ import type { UiDataClient } from "../../data/client.ts";
 import { queryStores } from "../../data/query-store.ts";
 import { consume } from "../../dom/context.ts";
 import { el, uid } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t } from "../../dom/i18n.ts";
 import type { UiFormElement } from "../form/ui-form.ts";
 import { clearRequestLog, requestLog } from "./request-log.ts";
 import { inlineKey } from "../../dom/direction.ts";
@@ -88,7 +88,7 @@ export class UiDevtools extends HTMLElement {
     this.classList.add("ui-devtools");
     this.setAttribute("popover", "manual");
     this.setAttribute("role", "region");
-    this.setAttribute("aria-label", t(locale, "ui.devtools.label"));
+    localize(this, "ui.devtools.label", "aria-label", this);
     const list = el("div", { class: "ui-devtools__tabs" });
     list.setAttribute("role", "tablist");
     this.#panel = el("div", { class: "ui-devtools__panel", id: `${this.#id}-panel`, tabIndex: 0 });
@@ -110,7 +110,7 @@ export class UiDevtools extends HTMLElement {
     });
     list.append(...this.#tabs);
     const close = el("button", { type: "button", class: "ui-button ui-devtools__close", "data-ui-quiet": "" }, "×");
-    close.setAttribute("aria-label", t(locale, "ui.devtools.close"));
+    localize(close, "ui.devtools.close", "aria-label", this);
     close.addEventListener("click", () => this.removeAttribute("open"));
     this.append(el("div", { class: "ui-devtools__bar" }, list, close), this.#panel);
     this.#pick(this.#tab);
@@ -133,16 +133,16 @@ export class UiDevtools extends HTMLElement {
     const parts: HTMLElement[] = [];
     if (this.#tab === "requests") {
       const log = requestLog.peek();
-      const clear = el("button", { type: "button", class: "ui-button" }, t(locale, "ui.devtools.clear"));
+      const clear = localize(el("button", { type: "button", class: "ui-button" }), "ui.devtools.clear", null, this);
       clear.addEventListener("click", () => clearRequestLog());
-      parts.push(clear, log.length ? table(["#", "Method", "Target", "Outcome", "ms", "Detail"], [...log].reverse().map((e) => [e.id, e.method, e.target, e.outcome, e.ms ?? "…", e.detail ?? ""])) : el("p", {}, t(locale, "ui.devtools.noRequests")));
+      parts.push(clear, log.length ? table(["#", "Method", "Target", "Outcome", "ms", "Detail"], [...log].reverse().map((e) => [e.id, e.method, e.target, e.outcome, e.ms ?? "…", e.detail ?? ""])) : localize(el("p", {}), "ui.devtools.noRequests", null, this));
     } else if (this.#tab === "cache") {
       const c = this.#client?.inspect();
-      if (!c) parts.push(el("p", {}, t(locale, "ui.devtools.noClient")));
+      if (!c) parts.push(localize(el("p", {}), "ui.devtools.noClient", null, this));
       else parts.push(el("p", {}, t(locale, "ui.devtools.labels", { count: c.labels })), table(["Read", "Loading", "Waiting", "Rows", "Total"], c.reads.map((r) => [r.key, r.loading ? "yes" : "", r.waiting, r.rows, r.total ?? ""])));
     } else if (this.#tab === "forms") {
       const forms = [...document.querySelectorAll<UiFormElement>("ui-form")];
-      if (!forms.length) parts.push(el("p", {}, t(locale, "ui.devtools.noForms")));
+      if (!forms.length) parts.push(localize(el("p", {}), "ui.devtools.noForms", null, this));
       forms.forEach((f, i) => {
         const form = f.form;
         const name = f.id || f.getAttribute("aria-label") || `ui-form ${i + 1}`;
@@ -151,7 +151,7 @@ export class UiDevtools extends HTMLElement {
       });
     } else {
       const stores = queryStores();
-      if (!stores.length) parts.push(el("p", {}, t(locale, "ui.devtools.noQueries")));
+      if (!stores.length) parts.push(localize(el("p", {}), "ui.devtools.noQueries", null, this));
       for (const s of stores) parts.push(el("details", { class: "ui-devtools__item", open: true }, el("summary", {}, `${s.name} (${s.resource})`), json({ state: s.state.peek(), selected: s.selected.peek() })));
     }
     // Keep open details open across redraws.

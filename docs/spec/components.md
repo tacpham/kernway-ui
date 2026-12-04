@@ -395,6 +395,11 @@ form's starting point, so it is not dirty and Save stays off until something cha
 edited is never filled in with defaults behind the user's back; a default taken from another field is
 `x-ui-default` (3.2).
 
+**Fixed lists.** Records that may be edited but not added or removed (kinds seeded by the system):
+`"x-ui-page": { "create": false, "delete": false }` leaves out New and the record's Delete, and
+`ui-page` ignores a "delete" row action. Either may be set alone. The server still refuses the
+calls (405); this only keeps the screen from offering them.
+
 ### 3.1 Dependent (cascading) dropdowns
 Examples: Province → District → Ward; Category → Product → Variant; Warehouse → Location.
 

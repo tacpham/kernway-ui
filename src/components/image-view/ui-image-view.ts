@@ -6,7 +6,7 @@
  * the arrow keys (unzoomed), PageUp/PageDown and Previous/Next go through them.
  */
 import { el } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t } from "../../dom/i18n.ts";
 import { clampZoom, fitted, NO_ZOOM, panBy, STEP, zoomAt, type UiZoom } from "./zoom.ts";
 import { inlineKey } from "../../dom/direction.ts";
 
@@ -41,7 +41,7 @@ export class UiImageView extends HTMLElement {
     this.#box.setAttribute("role", "img");
     const button = (key: string, text: string, run: () => void): HTMLButtonElement => {
       const b = el("button", { class: "ui-button", type: "button", "data-ui-quiet": "", "data-ui-size": "small" }, text);
-      b.setAttribute("aria-label", t(locale, `ui.imageView.${key}`));
+      localize(b, `ui.imageView.${key}`, "aria-label", this);
       b.title = b.getAttribute("aria-label")!;
       b.addEventListener("click", run);
       return b;

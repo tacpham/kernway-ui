@@ -7,7 +7,7 @@
  * `ratio` sets the slides' shape ("4/3" by default). `ui-change` tells the index shown.
  */
 import { el } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t } from "../../dom/i18n.ts";
 import { openViewer, type UiImageItem } from "./ui-image-view.ts";
 
 export class UiGallery extends HTMLElement {
@@ -51,7 +51,7 @@ export class UiGallery extends HTMLElement {
     this.#track.setAttribute("aria-live", "polite");
     const button = (key: string, text: string, step: number): HTMLButtonElement => {
       const b = el("button", { class: "ui-button ui-gallery__nav", type: "button", "data-ui-nav": key }, text);
-      b.setAttribute("aria-label", t(locale, `ui.gallery.${key}`));
+      localize(b, `ui.gallery.${key}`, "aria-label", this);
       b.addEventListener("click", () => this.show(this.#index + step));
       return b;
     };

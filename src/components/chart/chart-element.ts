@@ -14,7 +14,7 @@ import { queryFilter, watchQuery, type UiQueryState } from "../../data/query-sto
 import type { UiFilter, UiListQuery, UiPage } from "../../data/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t } from "../../dom/i18n.ts";
 import { bucketLabel, chartFromGroups, parseAxis, parseMeasure, type UiChartData } from "./chart-model.ts";
 
 export type { UiChartData, UiChartSeries } from "./chart-model.ts";
@@ -133,12 +133,12 @@ export abstract class UiChartElement extends HTMLElement {
     this.#live.setAttribute("aria-live", "polite");
     this.#legend = el("div", { class: "ui-chart__legend" });
     this.#legend.setAttribute("role", "group");
-    this.#legend.setAttribute("aria-label", t(locale, "ui.chart.legend"));
+    localize(this.#legend, "ui.chart.legend", "aria-label", this);
     this.#table = el("table", { class: "ui-chart__table" });
-    const details = el("details", { class: "ui-chart__data" }, el("summary", {}, t(locale, "ui.chart.table")), el("div", { class: "ui-chart__table-wrap" }, this.#table));
+    const details = el("details", { class: "ui-chart__data" }, localize(el("summary", {}), "ui.chart.table", null, this), el("div", { class: "ui-chart__table-wrap" }, this.#table));
     const download = (kind: "svg" | "png"): HTMLButtonElement => {
       const b = el("button", { class: "ui-button", type: "button", "data-ui-size": "small", "data-ui-quiet": "" }, kind.toUpperCase());
-      b.setAttribute("aria-label", t(locale, `ui.chart.${kind}`));
+      localize(b, `ui.chart.${kind}`, "aria-label", this);
       b.title = b.getAttribute("aria-label")!;
       b.addEventListener("click", () => void this.download(kind));
       return b;

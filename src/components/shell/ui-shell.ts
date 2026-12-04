@@ -22,7 +22,7 @@
  * header is the banner landmark, the screen is `main`.
  */
 import { el, uid } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localize } from "../../dom/i18n.ts";
 import { uiCommands } from "../../dom/command.ts";
 
 type Mode = "full" | "rail" | "drawer";
@@ -75,7 +75,6 @@ export class UiShell extends HTMLElement {
   #build(): void {
     this.classList.add("ui-shell");
     uiCommands(this, { "toggle-nav": () => this.#flip(), "close-nav": () => this.close() });
-    const locale = localeOf(this);
     const slot = (name: string): HTMLElement[] => [...this.children].filter((c): c is HTMLElement => c instanceof HTMLElement && c.dataset["uiSlot"] === name);
     const brand = slot("brand");
     const navContent = slot("nav");
@@ -86,10 +85,10 @@ export class UiShell extends HTMLElement {
     this.#main = el("main", { class: "ui-shell__main", id: uid("ui-shell-main"), tabIndex: -1 }, ...rest);
     this.#nav = el("div", { class: "ui-shell__nav", id: uid("ui-shell-nav") }, ...navContent);
     this.#toggle = el("button", { type: "button", class: "ui-button ui-shell__toggle", "data-ui-quiet": "" }, el("span", { class: "ui-shell__burger" }));
-    this.#toggle.setAttribute("aria-label", t(locale, "ui.shell.menu"));
+    localize(this.#toggle, "ui.shell.menu", "aria-label", this);
     this.#toggle.setAttribute("aria-controls", this.#nav.id);
     this.#toggle.addEventListener("click", () => this.#flip());
-    const skip = el("a", { class: "ui-shell__skip", href: `#${this.#main.id}` }, t(locale, "ui.shell.skip"));
+    const skip = localize(el("a", { class: "ui-shell__skip", href: `#${this.#main.id}` }), "ui.shell.skip", null, this);
     skip.addEventListener("click", (e) => {
       e.preventDefault();
       this.#main?.focus();

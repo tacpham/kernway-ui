@@ -9,7 +9,7 @@
  * `ui-change` tells `{ schema, problems }` after each read.
  */
 import { el } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t } from "../../dom/i18n.ts";
 import { checkSchema, type UiSchemaProblem } from "../../schema/check.ts";
 import type { UiRegistry, UiSchema } from "../../schema/types.ts";
 import { UiFormElement } from "../form/ui-form.ts";
@@ -78,14 +78,14 @@ export class UiPlayground extends HTMLElement {
     this.#editor = el("textarea", { class: "ui-control ui-playground__editor", id: `${id}-text`, spellcheck: false, autocomplete: "off", wrap: "off" });
     this.#editor.setAttribute("autocapitalize", "off");
     this.#editor.value = this.#text;
-    const head = el("label", { class: "ui-playground__title", htmlFor: this.#editor.id }, t(locale, "ui.playground.schema"));
+    const head = localize(el("label", { class: "ui-playground__title", htmlFor: this.#editor.id }), "ui.playground.schema", null, this);
     this.#samples = el("select", { class: "ui-control ui-playground__samples" });
-    this.#samples.setAttribute("aria-label", t(locale, "ui.playground.samples"));
+    localize(this.#samples, "ui.playground.samples", "aria-label", this);
     this.#samples.addEventListener("change", () => {
       const s = this.#list[Number(this.#samples.value)];
       if (s) this.schema = s.schema;
     });
-    const format = el("button", { class: "ui-button", type: "button", "data-ui-size": "small" }, t(locale, "ui.playground.format"));
+    const format = localize(el("button", { class: "ui-button", type: "button", "data-ui-size": "small" }), "ui.playground.format", null, this);
     format.addEventListener("click", () => {
       try {
         this.schema = JSON.parse(this.#editor!.value) as UiSchema;
@@ -109,13 +109,13 @@ export class UiPlayground extends HTMLElement {
     const preview = el(
       "section",
       { class: "ui-playground__preview" },
-      el("h3", { class: "ui-playground__title" }, t(locale, "ui.playground.preview")),
+      localize(el("h3", { class: "ui-playground__title" }), "ui.playground.preview", null, this),
       this.#form,
-      el("h3", { class: "ui-playground__title" }, t(locale, "ui.playground.value")),
+      localize(el("h3", { class: "ui-playground__title" }), "ui.playground.value", null, this),
       this.#value,
     );
-    source.setAttribute("aria-label", t(locale, "ui.playground.schema"));
-    preview.setAttribute("aria-label", t(locale, "ui.playground.preview"));
+    localize(source, "ui.playground.schema", "aria-label", this);
+    localize(preview, "ui.playground.preview", "aria-label", this);
     const split = new UiSplit();
     split.className = "ui-playground__split";
     split.append(source, preview);
@@ -182,7 +182,7 @@ export class UiPlayground extends HTMLElement {
     this.#problems = checkSchema(schema, this.#registry ? { registry: this.#registry } : {});
     this.#editor!.setAttribute("aria-invalid", String(this.#problems.length > 0));
     if (!this.#problems.length) {
-      this.#report.replaceChildren(el("p", { class: "ui-playground__ok" }, t(locale, "ui.playground.ok")));
+      this.#report.replaceChildren(localize(el("p", { class: "ui-playground__ok" }), "ui.playground.ok", null, this));
     } else {
       const places = placesOf(text);
       this.#report.replaceChildren(

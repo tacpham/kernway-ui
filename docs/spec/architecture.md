@@ -280,7 +280,7 @@ by special cases in the framework.
 | Backend data in another shape | `mapAdapter(adapter, { read, write, filter })` | epoch seconds ↔ ISO strings |
 | A screen the schema does not fit | a hand-written screen (escape hatch) using the same parts | below |
 | Look | tokens, then the tiers of 7.8 | |
-| Messages, other languages | `addMessages(locale, dict)` | |
+| Messages, other languages | `addMessages(locale, dict)`, any time: elements already on the page relabel; an element of its own marks fixed labels with `localize(node, key)` | `localize(button, "app.print", null, this)` |
 
 A field of its own binds to the form like a built-in one (value, validation, readonly, errors):
 ```ts

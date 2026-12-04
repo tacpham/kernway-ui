@@ -14,7 +14,7 @@
  * - `stream`: a MediaStream to use instead of asking for the camera (an app's own, or a test's).
  */
 import { el } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t } from "../../dom/i18n.ts";
 
 interface Detector {
   detect(source: CanvasImageSource): Promise<{ rawValue: string; format: string }[]>;
@@ -95,8 +95,8 @@ export class UiCamera extends HTMLElement {
     });
     this.#stop = button("ui.camera.stop", () => this.stop());
     const input = el("input", { type: "text", class: "ui-control", id: `${this.id || "ui-camera"}-code`, autocomplete: "off" });
-    const label = el("label", { htmlFor: input.id }, t(locale, "ui.camera.code"));
-    this.#manual = el("form", { class: "ui-camera__manual" }, label, input, el("button", { type: "submit", class: "ui-button" }, t(locale, "ui.camera.use")));
+    const label = localize(el("label", { htmlFor: input.id }), "ui.camera.code", null, this);
+    this.#manual = el("form", { class: "ui-camera__manual" }, label, input, localize(el("button", { type: "submit", class: "ui-button" }), "ui.camera.use", null, this));
     this.#manual.addEventListener("submit", (e) => {
       e.preventDefault();
       const value = input.value.trim();

@@ -15,7 +15,7 @@
  */
 import { el, uid } from "../../dom/field-element.ts";
 import { sortable } from "../../dom/drag.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t } from "../../dom/i18n.ts";
 import { checkSchema } from "../../schema/check.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { UiFormElement } from "../form/ui-form.ts";
@@ -64,12 +64,12 @@ export class UiDesigner extends HTMLElement {
     const locale = localeOf(this);
     this.classList.add("ui-designer");
     this.setAttribute("role", "region");
-    this.setAttribute("aria-label", t(locale, "ui.designer.label"));
+    localize(this, "ui.designer.label", "aria-label", this);
     this.#palette = el("div", { class: "ui-designer__palette" });
     this.#palette.setAttribute("role", "group");
     this.#palette.setAttribute("aria-labelledby", `${this.#id}-palette`);
     for (const k of KINDS) {
-      const b = el("button", { type: "button", class: "ui-button", "data-ui-quiet": "", "data-ui-kind": k.kind }, t(locale, `ui.designer.kind.${k.kind}`));
+      const b = localize(el("button", { type: "button", class: "ui-button", "data-ui-quiet": "", "data-ui-kind": k.kind }), `ui.designer.kind.${k.kind}`, null, this);
       b.addEventListener("click", () => this.#add(k.kind));
       this.#palette.append(b);
     }
@@ -88,8 +88,8 @@ export class UiDesigner extends HTMLElement {
     this.#preview = new UiFormElement();
     this.#preview.setAttribute("lang", this.getAttribute("lang") ?? "");
     this.#json = el("pre", { class: "ui-designer__json", tabIndex: 0 });
-    this.#json.setAttribute("aria-label", t(locale, "ui.designer.json"));
-    const copy = el("button", { type: "button", class: "ui-button" }, t(locale, "ui.designer.copy"));
+    localize(this.#json, "ui.designer.json", "aria-label", this);
+    const copy = localize(el("button", { type: "button", class: "ui-button" }), "ui.designer.copy", null, this);
     copy.addEventListener("click", () => {
       void navigator.clipboard?.writeText(JSON.stringify(this.schema, null, 2)).then(
         () => (this.#live.textContent = t(locale, "ui.designer.copied")),
@@ -105,7 +105,7 @@ export class UiDesigner extends HTMLElement {
       el(
         "section",
         { class: "ui-designer__part ui-designer__form" },
-        el("label", { class: "ui-designer__row", htmlFor: this.#formTitle.id }, t(locale, "ui.designer.formTitle")),
+        localize(el("label", { class: "ui-designer__row", htmlFor: this.#formTitle.id }), "ui.designer.formTitle", null, this),
         this.#formTitle,
         heading("fields", "ui.designer.fields"),
         this.#list,
@@ -147,7 +147,7 @@ export class UiDesigner extends HTMLElement {
       return el("li", { class: "ui-designer__field" }, handle, pick, tool("copy", "⧉", "ui.designer.duplicate"), tool("remove", "×", "ui.designer.remove"));
     });
     this.#list.replaceChildren(...items);
-    if (!items.length) this.#list.append(el("li", { class: "ui-designer__empty" }, t(locale, "ui.designer.empty")));
+    if (!items.length) this.#list.append(localize(el("li", { class: "ui-designer__empty" }), "ui.designer.empty", null, this));
     if (focus) this.#list.querySelector<HTMLElement>(`[data-ui-index="${focus.index}"].ui-designer__${focus.part}`)?.focus();
   }
 
@@ -223,7 +223,7 @@ export class UiDesigner extends HTMLElement {
   #drawProps(): void {
     const locale = localeOf(this);
     const f = this.#field;
-    if (!f) return void this.#props.replaceChildren(el("p", { class: "ui-designer__hint" }, t(locale, "ui.designer.noneSelected")));
+    if (!f) return void this.#props.replaceChildren(localize(el("p", { class: "ui-designer__hint" }), "ui.designer.noneSelected", null, this));
     const k = kindOf(f.kind);
     const id = (name: string): string => `${this.#id}-p-${name}`;
     const row = (name: string, label: string, control: HTMLElement): HTMLElement => {
@@ -258,8 +258,8 @@ export class UiDesigner extends HTMLElement {
       row("key", "ui.designer.key", key),
     );
     const kind = el("select", { class: "ui-control" });
-    for (const x of KINDS) kind.append(el("option", { value: x.kind, selected: x.kind === f.kind }, t(locale, `ui.designer.kind.${x.kind}`)));
-    if (!k) kind.append(el("option", { value: f.kind, selected: true }, t(locale, "ui.designer.kind.custom")));
+    for (const x of KINDS) kind.append(localize(el("option", { value: x.kind, selected: x.kind === f.kind }), `ui.designer.kind.${x.kind}`, null, this));
+    if (!k) kind.append(localize(el("option", { value: f.kind, selected: true }), "ui.designer.kind.custom", null, this));
     kind.addEventListener("change", () => {
       const next = kindOf(kind.value);
       f.kind = kind.value;
@@ -287,7 +287,7 @@ export class UiDesigner extends HTMLElement {
       else delete f.required;
       this.#changed();
     });
-    parts.push(el("div", { class: "ui-designer__row ui-designer__check" }, req, el("label", { htmlFor: id("required") }, t(locale, "ui.designer.required"))));
+    parts.push(el("div", { class: "ui-designer__row ui-designer__check" }, req, localize(el("label", { htmlFor: id("required") }), "ui.designer.required", null, this)));
     if (k?.limits) {
       const word = LIMIT_WORDS[k.limits];
       const num = (which: "min" | "max"): HTMLInputElement =>
@@ -303,7 +303,7 @@ export class UiDesigner extends HTMLElement {
     // Show only when.
     const others = this.#design.fields.filter((x) => x !== f && x.key);
     if (others.length) {
-      const which = el("select", { class: "ui-control" }, el("option", { value: "" }, t(locale, "ui.designer.always")));
+      const which = el("select", { class: "ui-control" }, localize(el("option", { value: "" }), "ui.designer.always", null, this));
       for (const o of others) which.append(el("option", { value: o.key, selected: f.visibleWhen?.field === o.key }, this.#name(o)));
       const eq = input(f.visibleWhen ? String(f.visibleWhen.eq) : "", (v) => {
         if (f.visibleWhen) f.visibleWhen.eq = this.#typed(f.visibleWhen.field, v);
@@ -333,7 +333,7 @@ export class UiDesigner extends HTMLElement {
 
   #optionsEditor(f: UiDesignField): HTMLElement {
     const locale = localeOf(this);
-    const box = el("fieldset", { class: "ui-designer__options" }, el("legend", {}, t(locale, "ui.designer.options")));
+    const box = el("fieldset", { class: "ui-designer__options" }, localize(el("legend", {}), "ui.designer.options", null, this));
     const draw = (focusRow?: number): void => {
       box.querySelectorAll(".ui-designer__option, .ui-designer__add-option").forEach((n) => n.remove());
       (f.options ?? []).forEach((o, i) => {
@@ -358,7 +358,7 @@ export class UiDesigner extends HTMLElement {
         });
         box.append(el("div", { class: "ui-designer__option" }, value, label, remove));
       });
-      const add = el("button", { type: "button", class: "ui-button ui-designer__add-option", "data-ui-quiet": "" }, t(locale, "ui.designer.addOption"));
+      const add = localize(el("button", { type: "button", class: "ui-button ui-designer__add-option", "data-ui-quiet": "" }), "ui.designer.addOption", null, this);
       add.addEventListener("click", () => {
         const n = (f.options ??= []).length + 1;
         f.options.push({ value: `option${n}`, label: `Option ${n}` });

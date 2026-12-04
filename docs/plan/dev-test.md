@@ -11,6 +11,7 @@
 | `flows/contract.flow.yaml` | Starts the mock server, runs the requests of `api/contract.http` in order and checks each one, load test checks p95 ≤ 300 ms and 0 errors. Environment `mock` or `custom` (real backend) | `flow_outline`: valid |
 | `flows/dev-check.flow.yaml` | Pre-commit check: lint, typecheck, unit tests + coverage (Q7 threshold), build + size budget, calls the contract flow | `flow_outline`: valid |
 | `flows/gallery-smoke.flow.yaml` + `flows/data/gallery-pages.json` | Opens the gallery in Chrome via Reins; for each component × 3 themes: reads the accessibility tree, catches `UI…` runtime errors, catches interactive elements without a name, takes screenshots | `flow_outline`: valid |
+| `flows/gallery-focus.flow.yaml` + `flows/data/gallery-focus.json` | The quick form of `gallery-smoke` for the pages being worked on: the listed pages at 320 and 1440 px, crisp light and soft dark, same checks, no screenshots. Browser checks go through flows rather than one Reins call at a time: a flow runs outside the agent's context and only its result is read | run: passes |
 | `flows/browser-tests.flow.yaml` + `test/browser/` | Opens `/test/` in Chrome via Reins: tests of code that needs a real DOM (`mountScreen` of `kernway-ui/testing` driving a `<ui-form>`); the page writes `browser-tests: done (N passed, M failed)` into a status region and the flow reads it | run: passes |
 | `.kernway/launch.json` | 4 Node debug configurations: currently open test file, all tests, mock server, lint CLI | `debug_configs`: all 4 `ready` |
 

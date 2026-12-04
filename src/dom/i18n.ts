@@ -771,9 +771,45 @@ const messages: Record<string, Dict> = {
   },
 };
 
-/** Adds or overrides texts of a locale (`"de"`, `"fr-CA"`, `"en"`…). */
+/** Adds or overrides texts of a locale (`"de"`, `"fr-CA"`, `"en"`…). Elements already on the page relabel. */
 export function addMessages(locale: string, dict: Dict): void {
   messages[locale] = { ...messages[locale], ...dict };
+  changed();
+}
+
+const listeners = new Set<() => void>();
+let observer: MutationObserver | undefined;
+let queued = false;
+
+/** Calls the listeners once, after the current task's changes (several `addMessages` → one call). */
+function changed(): void {
+  if (queued || listeners.size === 0) return;
+  queued = true;
+  queueMicrotask(() => {
+    queued = false;
+    for (const fn of [...listeners]) fn();
+  });
+}
+
+/**
+ * Calls `fn` when the texts may have changed: after `addMessages`, or when a `lang` attribute is set,
+ * changed or removed anywhere in the document. An element that writes its labels once (when it
+ * connects) subscribes here to write them again; one that renders on every change needs nothing.
+ * Returns the unsubscribe function; the `lang` watch stops with the last listener.
+ */
+export function onLocaleChange(fn: () => void): () => void {
+  listeners.add(fn);
+  if (!observer && typeof MutationObserver === "function" && typeof document === "object") {
+    observer = new MutationObserver(changed);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"], subtree: true });
+  }
+  return () => {
+    listeners.delete(fn);
+    if (listeners.size === 0) {
+      observer?.disconnect();
+      observer = undefined;
+    }
+  };
 }
 
 /**
@@ -808,4 +844,35 @@ export function errorText(locale: string, error: { code: string; params?: Record
   // A format may have its own text (`ui.error.format.email`), else the generic one.
   const key = error.code === "format" && typeof format === "string" && known(`ui.error.format.${format}`) ? `ui.error.format.${format}` : `ui.error.${error.code}`;
   return t(locale, known(key) ? key : "ui.error.unknown", error.params ?? {});
+}
+
+let relabelling: (() => void) | undefined;
+
+/**
+ * Writes the text of `key` into `node` (its text, or the attribute `attr`, e.g. `aria-label`) and
+ * marks it (`data-ui-text` / `data-ui-label` / `data-ui-title`), so that it is written again in the
+ * page's language when `addMessages` runs or a `lang` changes, wherever it sits in the document.
+ * For fixed labels without parameters; returns `node`. `from` gives the language while `node` is not
+ * on the page yet (the element building it).
+ */
+export function localize<T extends Element>(node: T, key: string, attr?: "aria-label" | "title" | null, from?: Element): T {
+  const mark = attr === "aria-label" ? "data-ui-label" : attr === "title" ? "data-ui-title" : "data-ui-text";
+  node.setAttribute(mark, key);
+  write(node, mark, from);
+  relabelling ??= onLocaleChange(relabelAll);
+  return node;
+}
+
+const MARKS = ["data-ui-text", "data-ui-label", "data-ui-title"] as const;
+
+function write(node: Element, mark: (typeof MARKS)[number], from?: Element): void {
+  const key = node.getAttribute(mark);
+  if (!key) return;
+  const text = t(localeOf(node.isConnected || !from ? node : from), key);
+  if (mark === "data-ui-text") node.textContent = text;
+  else node.setAttribute(mark === "data-ui-label" ? "aria-label" : "title", text);
+}
+
+function relabelAll(): void {
+  for (const mark of MARKS) for (const node of document.querySelectorAll(`[${mark}]`)) write(node, mark);
 }
