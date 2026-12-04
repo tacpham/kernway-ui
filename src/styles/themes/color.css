@@ -39,6 +39,7 @@
     --_t-text-muted: 0.48;
     --_t-border: 0.62;
     --_t-border-subtle: 0.9;
+    --_t-chart: 0.55 0.15;
   }
   [data-ui-theme="dark"] {
     color-scheme: dark;
@@ -71,6 +72,7 @@
     --_t-text-muted: 0.76;
     --_t-border: 0.58;
     --_t-border-subtle: 0.32;
+    --_t-chart: 0.76 0.13;
   }
   @media (prefers-color-scheme: dark) {
     [data-ui-theme="auto"] {
@@ -104,6 +106,7 @@
       --_t-text-muted: 0.76;
       --_t-border: 0.58;
       --_t-border-subtle: 0.32;
+      --_t-chart: 0.76 0.13;
     }
   }
   [data-ui-theme="high-contrast"] {
@@ -137,6 +140,7 @@
     --_t-text-muted: 1;
     --_t-border: 1;
     --_t-border-subtle: 1;
+    --_t-chart: 0.86 0.17;
   }
   /* Recomputed wherever the theme or the style pack changes, so both apply to the subtree. */
   :root, [data-ui-theme], [data-ui-style] {
@@ -165,5 +169,17 @@
     --ui-border: oklch(from var(--_seed-neutral) var(--_t-border) min(c, var(--ui-neutral-chroma)) h);
     --ui-border-subtle: oklch(from var(--_seed-neutral) var(--_t-border-subtle) min(c, var(--ui-neutral-chroma)) h);
     --ui-focus-ring: var(--ui-color-primary);
+    --ui-chart-1: oklch(from var(--_seed-primary) var(--_t-chart) calc(h + 0));
+    --ui-chart-2: oklch(from var(--_seed-primary) var(--_t-chart) calc(h + 137.5));
+    --ui-chart-3: oklch(from var(--_seed-primary) var(--_t-chart) calc(h + 275));
+    --ui-chart-4: oklch(from var(--_seed-primary) var(--_t-chart) calc(h + 52.5));
+    --ui-chart-5: oklch(from var(--_seed-primary) var(--_t-chart) calc(h + 190));
+    --ui-chart-6: oklch(from var(--_seed-primary) var(--_t-chart) calc(h + 327.5));
+    --ui-chart-7: oklch(from var(--_seed-primary) var(--_t-chart) calc(h + 105));
+    --ui-chart-8: oklch(from var(--_seed-primary) var(--_t-chart) calc(h + 242.5));
+    --ui-chart-9: oklch(from var(--_seed-primary) var(--_t-chart) calc(h + 20));
+    --ui-chart-10: oklch(from var(--_seed-primary) var(--_t-chart) calc(h + 157.5));
+    --ui-chart-11: oklch(from var(--_seed-primary) var(--_t-chart) calc(h + 295));
+    --ui-chart-12: oklch(from var(--_seed-primary) var(--_t-chart) calc(h + 72.5));
   }
 }

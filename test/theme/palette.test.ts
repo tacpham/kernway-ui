@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { contrast, hexToRgb, mapToSrgb, oklchToRgb, rgbToHex, rgbToOklch } from "../../src/theme/color.ts";
-import { roleColor, UI_CONTRAST, UI_SEEDS, UI_THEMES, type UiSeeds } from "../../src/theme/palette.ts";
+import { chartColor, roleColor, UI_CONTRAST, UI_SEEDS, UI_THEMES, type UiSeeds } from "../../src/theme/palette.ts";
 import { themeCss } from "../../tools/build-themes.ts";
 
 test("colour maths: hex <-> OKLCH round-trips; known values", () => {
@@ -56,6 +56,24 @@ test("the other seeds (danger, success, warning) of every hue also hold", () => 
         for (const [fg, bg, min] of UI_CONTRAST) {
           const ratio = contrast(roleColor(fg, theme, seeds, 0.012, gamut), roleColor(bg, theme, seeds, 0.012, gamut));
           if (ratio < min) failures.push(`${theme} ${s} ${gamut}: ${fg} on ${bg} = ${ratio.toFixed(2)} < ${min}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual([...new Set(failures)].slice(0, 15), []);
+});
+
+test("chart colours reach 3:1 on every surface, for seeds of every hue, in every theme", () => {
+  const failures: string[] = [];
+  for (const primary of seedSet()) {
+    const seeds: UiSeeds = { ...UI_SEEDS, primary };
+    for (const theme of UI_THEMES) {
+      for (const gamut of ["clip", "map"] as const) {
+        for (let n = 1; n <= 12; n++) {
+          for (const bg of ["surface", "surface-raised"]) {
+            const ratio = contrast(chartColor(n, theme, seeds, gamut), roleColor(bg, theme, seeds, 0.012, gamut));
+            if (ratio < 3) failures.push(`${theme} ${primary} ${gamut}: chart-${n} on ${bg} = ${ratio.toFixed(2)}`);
+          }
         }
       }
     }

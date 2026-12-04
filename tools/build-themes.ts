@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { UI_FIXED_SEEDS, UI_ROLES, UI_SEEDS, type UiThemeName } from "../src/theme/palette.ts";
+import { UI_CHART, UI_FIXED_SEEDS, UI_ROLES, UI_SEEDS, type UiThemeName } from "../src/theme/palette.ts";
 import { root } from "./files.ts";
 
 const SEED_VAR = { primary: "--ui-seed", danger: "--ui-seed-danger", success: "--ui-seed-success", warning: "--ui-seed-warning" } as const;
@@ -19,6 +19,7 @@ function block(theme: UiThemeName, indent: string): string {
     const [l, cap] = role.tones[theme];
     lines.push(`--_t-${name}: ${l}${cap === null ? "" : ` min(c, ${cap})`};`);
   }
+  lines.push(`--_t-chart: ${UI_CHART.tones[theme].join(" ")};`);
   return lines.map((l) => `${indent}${l}`).join("\n");
 }
 
@@ -53,6 +54,7 @@ ${block("high-contrast", "    ")}
   :root, [data-ui-theme], [data-ui-style] {
 ${roles.join("\n")}
     --ui-focus-ring: var(--ui-color-primary);
+${UI_CHART.hues.map((h, i) => `    --ui-chart-${i + 1}: oklch(from var(--_seed-primary) var(--_t-chart) calc(h + ${h}));`).join("\n")}
   }
 }
 `;

@@ -74,7 +74,26 @@ export const UI_CONTRAST: readonly (readonly [string, string, number])[] = [
   }),
 ];
 
+/**
+ * Chart series colours --ui-chart-1…12 (architecture.md 7.3): the primary seed's hue turned by the
+ * golden angle each time (neighbours far apart on the wheel, the first the brand's own), at one
+ * lightness and chroma per theme, so every series reads on the surface (WCAG 3:1 for graphics).
+ */
+export const UI_CHART = {
+  hues: Array.from({ length: 12 }, (_, i) => Math.round((i * 137.5) % 360 * 10) / 10),
+  tones: { light: [0.55, 0.15], dark: [0.76, 0.13], "high-contrast": [0.86, 0.17] } as Record<UiThemeName, readonly [number, number]>,
+};
+
 export interface UiSeeds { primary: string; danger: string; success: string; warning: string }
+
+/** The sRGB colour of chart series `n` (1…12). */
+export function chartColor(n: number, theme: UiThemeName, seeds: UiSeeds, gamut: "clip" | "map" = "map"): Rgb {
+  const hex = UI_FIXED_SEEDS[theme]?.primary ?? seeds.primary;
+  const seed = rgbToOklch(hexToRgb(hex));
+  const [l, c] = UI_CHART.tones[theme];
+  const h = ((Number.isNaN(seed.h) ? 0 : seed.h) + UI_CHART.hues[n - 1]!) % 360;
+  return gamut === "clip" ? clipToSrgb({ l, c, h }) : mapToSrgb({ l, c, h });
+}
 
 /** The sRGB colour a role shows, as a browser that `clip`s or `map`s out-of-gamut colours would. */
 export function roleColor(role: string, theme: UiThemeName, seeds: UiSeeds, neutralChroma: number, gamut: "clip" | "map" = "map"): Rgb {
