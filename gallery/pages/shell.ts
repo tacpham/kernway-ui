@@ -13,7 +13,7 @@ export function render(frame: HTMLElement): void {
     <ui-shell>
       <span data-ui-slot="brand">Northwind</span>
       <ui-nav-menu data-ui-slot="nav" current="#orders"></ui-nav-menu>
-      <div data-ui-slot="actions">
+      <div data-ui-slot="actions" class="gallery-demo">
         <button type="button" class="ui-button" commandfor="gallery-palette" command="--open" aria-keyshortcuts="Control+K Meta+K">Search <kbd>Ctrl K</kbd></button>
         <label class="gallery-role">Role
           <select class="ui-control" data-role><option value="clerk">clerk</option><option value="manager">manager</option><option value="">all</option></select>
