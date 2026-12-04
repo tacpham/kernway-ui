@@ -273,7 +273,68 @@ function dragTitles(grid: HTMLTableElement, ctx: () => UiRowContext, layout: () 
 }
 
 /** The selection bar's buttons: "export" opens the export menu at its button, others `run`. */
-export function bulkButtons(locale: string, actions: UiRowAction[], exportMenu: (button: HTMLElement) => void, run: (action: UiRowAction, label: string) => void): HTMLElement[] {
+export interface UiBulkBar {
+  count: number;
+  total: number;
+  /** "All matching" is selected. */
+  all: boolean;
+  /** Every row shown is selected and more match: offer "select all matching". */
+  more: boolean;
+  /** The search or filter changed under the selection (components.md 2.5). */
+  asked: "ask" | "dropped" | null;
+  actions: UiRowAction[];
+  exportMenu(button: HTMLElement): void;
+  run(action: UiRowAction, label: string): void;
+  /** Keep (asked "ask") or undo (asked "dropped"). */
+  answer(): void;
+  selectMatching(): void;
+  clear(): void;
+}
+
+/** The selection bar's content: its question if any, the count, then the bulk actions. */
+export function bulkBar(locale: string, b: UiBulkBar): HTMLElement[] {
+  const out = b.asked ? selectionNotice(locale, b.asked, b.answer) : [];
+  if (!b.count) return out;
+  const fmt = (n: number): string => new Intl.NumberFormat(locale).format(n);
+  const button = (text: string, click: () => void): HTMLButtonElement => {
+    const x = node("button", "ui-button ui-table__button");
+    x.type = "button";
+    x.textContent = text;
+    x.addEventListener("click", click);
+    return x;
+  };
+  const count = node("span", "ui-table__count");
+  count.textContent = t(locale, b.all ? "ui.table.allSelected" : "ui.table.selected", { count: fmt(b.count), total: fmt(b.total) });
+  out.push(count);
+  if (b.more) {
+    const more = button(t(locale, "ui.table.selectMatching", { total: fmt(b.total) }), b.selectMatching);
+    more.dataset["uiAction"] = "select-matching";
+    out.push(more);
+  }
+  out.push(...bulkButtons(locale, b.actions, b.exportMenu, b.run), button(t(locale, "ui.table.clearSelection"), b.clear));
+  return out;
+}
+
+/**
+ * The question in the selection bar after the search or filter changed under a selection
+ * (components.md 2.5): keep the rows picked before (dropping them is the bar's Clear selection),
+ * or, when "all matching" was dropped, undo the change.
+ */
+export function selectionNotice(locale: string, asked: "ask" | "dropped", answer: () => void): HTMLElement[] {
+  const ask = asked === "ask";
+  const text = document.createElement("span");
+  text.className = "ui-table__notice";
+  text.textContent = t(locale, ask ? "ui.table.filterChangedAsk" : "ui.table.filterChangedDropped");
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "ui-button ui-table__button";
+  b.dataset["uiAction"] = ask ? "keep-selection" : "undo-filter";
+  b.textContent = t(locale, ask ? "ui.table.keepSelection" : "ui.table.undoFilter");
+  b.addEventListener("click", answer);
+  return [text, b];
+}
+
+function bulkButtons(locale: string, actions: UiRowAction[], exportMenu: (button: HTMLElement) => void, run: (action: UiRowAction, label: string) => void): HTMLElement[] {
   return actions
     .filter((a) => a.type !== "separator")
     .map((a) => {

@@ -138,6 +138,10 @@ export class UiSelection {
   readonly ids = new Map<string, UiId>();
   readonly except = new Map<string, UiId>();
   #anchor: number | null = null;
+  /** The search and filter the selection was made under (a key, see `scopeTo`). */
+  #scope = "";
+  /** "All matching" as `scopeTo` dropped it, for `restore`. */
+  #dropped: { scope: string; except: Map<string, UiId> } | null = null;
 
   has(id: UiId): boolean {
     const k = String(id);
@@ -188,6 +192,34 @@ export class UiSelection {
     this.ids.clear();
     this.except.clear();
     this.#anchor = null;
+  }
+
+  /**
+   * The query's search and filter are now `scope` (a key of them). Rows picked by id under another
+   * scope stay selected, and the table asks whether to keep them ("ask"); "all matching" would now
+   * mean other rows, so it is dropped and saved for `restore` ("dropped"). Nothing selected, or the
+   * same scope: null.
+   */
+  scopeTo(scope: string): "ask" | "dropped" | null {
+    const was = this.#scope;
+    this.#scope = scope;
+    if (was === scope || (!this.all && !this.ids.size)) return null;
+    if (!this.all) return "ask";
+    const except = new Map(this.except);
+    this.clear();
+    this.#dropped = { scope: was, except };
+    return "dropped";
+  }
+
+  /** "All matching" back as `scopeTo` dropped it; the scope it had, which the query goes back to. */
+  restore(): string | null {
+    const d = this.#dropped;
+    if (!d) return null;
+    this.#dropped = null;
+    this.selectAllMatching();
+    d.except.forEach((id, k) => this.except.set(k, id));
+    this.#scope = d.scope;
+    return d.scope;
   }
 
   count(total: number): number {

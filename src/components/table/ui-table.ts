@@ -51,11 +51,12 @@ import {
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
 import { countPart, moreParts, pagerParts, sizeButtons } from "../pagination/pager.ts";
-import { applyLayout, bulkButtons, fitWidth, footRow, headRows, resizeGrips } from "./table-head.ts";
+import { applyLayout, bulkBar, fitWidth, footRow, headRows, resizeGrips } from "./table-head.ts";
 import { layoutToSave, readLayout, resizeColumn, shownColumns, type UiColumnLayout } from "./table-columns.ts";
 import { syncTableUrl, tableUrlQuery } from "./table-url.ts";
 
 type Query = UiQueryState;
+type Asked = ["ask" | "dropped", Query] | null;
 type Mode = "pages" | "infinite" | "virtual";
 
 export class UiTable extends HTMLElement {
@@ -72,6 +73,9 @@ export class UiTable extends HTMLElement {
   readonly #result = signal<{ state: "loading" | "ready" | "failed"; page: UiPage | null }>({ state: "loading", page: null });
   readonly #selection = new UiSelection();
   readonly #selectionVersion = signal(0);
+  /** The search or filter changed under a selection: what the bar asks, and the query before. */
+  #asked: Asked = null;
+  #lastQuery: Query | null = null;
   readonly #current = signal<UiId | null>(null);
   readonly #mode = signal<Mode>("pages");
   #virtual: UiTableVirtual | null = null;
@@ -369,6 +373,9 @@ export class UiTable extends HTMLElement {
     if (!schema || !client || !resource) return;
     client.revision(resource).value;
     untrack(() => {
+      const asked = this.#selection.scopeTo(JSON.stringify([q.q, q.filters]));
+      if (asked && this.#lastQuery) this.#select(() => {}, [asked, this.#lastQuery]);
+      this.#lastQuery = q;
       this.#controller?.abort(new Error("replaced by a newer query"));
       this.#moreController?.abort(new Error("replaced by a newer query"));
       this.#more.value = "idle";
@@ -687,22 +694,31 @@ export class UiTable extends HTMLElement {
     } else if (state === "loading" && page === null) this.#status.append(el("span", {}, t(locale, "ui.table.loading")));
 
     const count = this.#selection.count(total);
-    this.#bulk.hidden = count === 0;
-    this.#bulk.replaceChildren();
-    if (count > 0) {
-      const fmt = (n: number): string => new Intl.NumberFormat(locale).format(n);
-      this.#bulk.append(el("span", { class: "ui-table__count" }, t(locale, this.#selection.all ? "ui.table.allSelected" : "ui.table.selected", { count: fmt(count), total: fmt(total) })));
-      if (!this.#selection.all && this.#selection.pageState(ids) === "all" && total > ids.length) {
-        const more = el("button", { type: "button", class: "ui-button ui-table__button" }, t(locale, "ui.table.selectMatching", { total: fmt(total) }));
-        more.dataset["uiAction"] = "select-matching";
-        more.addEventListener("click", () => this.#select(() => this.#selection.selectAllMatching()));
-        this.#bulk.append(more);
-      }
-      this.#bulk.append(...bulkButtons(this.#locale, allowedActions(bulkActionList(tableSpec(this.#schema.peek() ?? {})), this.#roles), (b) => this.#exportMenu(b, true), (a, label) => void this.#bulk_(a, label, count)));
-      const none = el("button", { type: "button", class: "ui-button ui-table__button" }, t(locale, "ui.table.clearSelection"));
-      none.addEventListener("click", () => this.#select(() => this.#selection.clear()));
-      this.#bulk.append(none);
-    }
+    const asked = this.#asked;
+    const sel = this.#selection;
+    this.#bulk.hidden = count === 0 && !asked;
+    this.#bulk.replaceChildren(
+      ...bulkBar(locale, {
+        count,
+        total,
+        all: sel.all,
+        more: !sel.all && sel.pageState(ids) === "all" && total > ids.length,
+        asked: asked?.[0] ?? null,
+        actions: allowedActions(bulkActionList(tableSpec(this.#schema.peek() ?? {})), this.#roles),
+        exportMenu: (b) => this.#exportMenu(b, true),
+        run: (a, label) => void this.#bulk_(a, label, count),
+        answer: () =>
+          this.#select(() => {
+            // Undo: "all matching" back, with the search and filter it was made under.
+            if (asked?.[0] !== "dropped" || !sel.restore()) return;
+            this.#headFor = null;
+            this.#search.value = asked[1].q;
+            this.#query.value = { ...asked[1] };
+          }),
+        selectMatching: () => this.#select(() => sel.selectAllMatching()),
+        clear: () => this.#select(() => sel.clear()),
+      }),
+    );
     if (!virtual) this.#expander?.place(this.#body);
     footRow(this.#grid, this.#rowContext(), virtual ? this.#sums : page?.aggregates);
     applyLayout(this.#grid, this.#rowContext(), this.#layout);
@@ -741,7 +757,9 @@ export class UiTable extends HTMLElement {
 
   // --- interaction ----------------------------------------------------------------------------
 
-  #select(change: () => void): void {
+  /** A change of the selection (which answers the bar's question, unless `asked` is a new one). */
+  #select(change: () => void, asked: Asked = null): void {
+    this.#asked = asked;
     change();
     this.#selectionVersion.value++;
     const q = this.#query.peek();

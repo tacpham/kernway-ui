@@ -226,7 +226,10 @@ Common rules for all three modes:
   `{ "all": true, "filter": {...}, "q": "...", "except": [deselected ids] }` and sent as-is to the server when
   running a bulk action or an export.
 - The bulk action bar appears when rows are selected: row count, the `bulkActions`, "Deselect".
-- The selection is kept while scrolling and changing pages; changing the filter asks whether to keep or drop it.
+- The selection is kept while scrolling and changing pages. A new search or filter under a selection:
+  rows picked by id stay selected and the selection bar asks to keep them ("Keep selection", or its
+  "Clear selection"); "all matching" would now mean other rows, so it is cleared, and the bar offers
+  "Undo", which brings back both the selection and the search and filter it was made under.
 
 ### 2.6 Row click, row expansion, row menu
 - `rowClick`:

@@ -76,6 +76,25 @@ test("selection: ids, Shift ranges, page checkbox, all matching minus exceptions
   assert.equal(sel.count(10), 0);
 });
 
+test("selection: a new search or filter asks about ids, drops all matching (restorable)", () => {
+  const s = new UiSelection();
+  assert.equal(s.scopeTo("a"), null, "nothing selected");
+  s.set(1, true);
+  assert.equal(s.scopeTo("a"), null, "same scope");
+  assert.equal(s.scopeTo("b"), "ask");
+  assert.equal(s.has(1), true, "ids stay selected until answered");
+  assert.equal(s.restore(), null, "nothing was dropped");
+  s.selectAllMatching();
+  s.set(7, false);
+  assert.equal(s.scopeTo("c"), "dropped");
+  assert.equal(s.all, false);
+  assert.equal(s.count(100), 0);
+  assert.equal(s.restore(), "b", "back to the scope it was made under");
+  assert.deepEqual([s.all, s.has(7), s.count(100)], [true, false, 99]);
+  assert.equal(s.scopeTo("b"), null);
+  assert.equal(s.restore(), null, "restored once");
+});
+
 test("cells: grouped numbers, money, labels, yes/no, dates, references", () => {
   const cols = Object.fromEntries(columnsFrom(orders).map((c) => [c.field, c]));
   assert.equal(cellText(1234567, cols["total"]!, "en"), "1,234,567.00");
