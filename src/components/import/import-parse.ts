@@ -39,7 +39,7 @@ export function unguard(text: string): string {
 
 /** Rows of `text` split on `sep` (found when not given). */
 export function parseDelimited(text: string, sep?: string): UiImportTable {
-  const src = text.replace(/^﻿/, "");
+  const src = text.replace(/^\uFEFF/, "");
   const d = sep ?? sniffDelimiter(src.slice(0, src.search(/\r?\n|$/)));
   const rows: string[][] = [];
   let row: string[] = [];
@@ -77,7 +77,7 @@ export function parseDelimited(text: string, sep?: string): UiImportTable {
 
 /** A JSON array of objects or of arrays. */
 export function parseJson(text: string): UiImportTable {
-  const data: unknown = JSON.parse(text.replace(/^﻿/, ""));
+  const data: unknown = JSON.parse(text.replace(/^\uFEFF/, ""));
   if (!Array.isArray(data)) throw new Error("JSON: an array of rows is expected");
   const cell = (v: unknown): UiImportCell => (v === undefined || v === null ? null : typeof v === "object" ? JSON.stringify(v) : (v as UiImportCell));
   if (data.every(Array.isArray)) return tableOf((data as unknown[][]).map((r) => r.map(cell)));

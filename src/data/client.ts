@@ -219,6 +219,14 @@ export class UiDataClient {
     this.#changed(resource);
   }
 
+  /**
+   * `resource` changed outside this client (an import, a server job): its cached reads and labels
+   * are dropped and its revision grows, so tables and selects read it again.
+   */
+  invalidate(resource: string): void {
+    this.#changed(resource);
+  }
+
   #changed(resource: string): void {
     for (const key of [...this.#reads.keys()]) if (key.startsWith(`${resource}?`)) this.#reads.delete(key);
     for (const key of [...this.#labels.keys()]) if (key.startsWith(`${resource}:`)) this.#labels.delete(key);

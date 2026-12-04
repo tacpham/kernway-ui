@@ -41,7 +41,7 @@ export function toDelimited(rows: readonly UiRecord[], columns: readonly UiResol
     return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   };
   const lines = [columns.map((c) => cell(c.title)).join(sep), ...rows.map((r) => columns.map((c) => cell(exportValue(r[c.field], c, yesNo))).join(sep))];
-  return `${sep === "," ? "﻿" : ""}${lines.join("\r\n")}\r\n`;
+  return `${sep === "," ? "\uFEFF" : ""}${lines.join("\r\n")}\r\n`;
 }
 
 /** Rows as JSON: the raw values of the columns shown, keyed by field. */

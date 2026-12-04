@@ -445,6 +445,25 @@ Symmetric with `ui-export`:
 4. Choose how to handle duplicate rows: skip, overwrite, or report an error.
 5. Sent to the server as a job (contract section 9). With progress; when done, a downloadable report of failed rows.
 
+How `<ui-import>` does it (`schema` with its `resource`, `data` a `UiDataClient`; event `ui-import-done`):
+- Files are read on the client, with no library: CSV / TSV (quotes, line breaks in quotes, a BOM,
+  the delimiter found from the first line), JSON (an array of objects or of arrays), XLSX (the first
+  sheet; dates in a date format become ISO dates). Text an export guarded against formulas (`'=…`)
+  gets its text back, so an export imports back as it was.
+- The fields a file can fill are the schema's top-level fields of a plain type, not read-only.
+  Columns are matched by the field's name or title (exactly, then partly); the person's last mapping
+  for the resource is a template kept in `stateStore`. Required fields must be matched to go on.
+- Cells become the field's type: numbers with either decimal mark (decided per column, so `25.000`
+  beside `1.500,00` is 25000), yes/no words and the locale's, enum labels back to their values.
+  Each row is then checked with `validate(schema, row)`; an invalid cell shows its message under it
+  and can be fixed in place ("Only rows with errors" by default when there are some). Rows still
+  invalid are left out, and the Import button says how many.
+- Duplicates (skip, overwrite, error) and the key that finds them (the schema's `x-ui-unique` field
+  by default) are asked when the adapter has `startImport`; the rows go as records (contract 9),
+  the job is followed with progress and Cancel, and the report speaks of the file's row numbers.
+  Without `startImport` the rows are created one by one, their errors in the same report.
+- Afterwards the resource's tables and selects read it again (`UiDataClient.invalidate`).
+
 ## 6. Cross-cutting behavior
 | Group | Requirement |
 |---|---|

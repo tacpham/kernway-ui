@@ -1,0 +1,63 @@
+/* ui-import: one step at a time; tables scroll inside their own box; an invalid cell carries its message. */
+@layer ui.components {
+  .ui-import { display: flex; flex-direction: column; gap: var(--ui-space-3); inline-size: 100%; min-inline-size: 0; container-type: inline-size; }
+  .ui-import__heading { margin: 0; font-size: var(--ui-font-size-4); font-weight: var(--ui-weight-strong); }
+  .ui-import__heading:focus { outline: none; }
+  .ui-import__heading:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); }
+  .ui-import p { margin: 0; }
+  .ui-import__drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-6) var(--ui-space-4);
+    border: var(--ui-border-width-strong) dashed var(--ui-border);
+    border-radius: var(--ui-radius-surface);
+    background: var(--ui-surface-sunken);
+    text-align: center;
+    cursor: pointer;
+  }
+  .ui-import__drop[data-ui-over] { border-color: var(--ui-color-primary); background: var(--ui-color-primary-container); }
+  .ui-import__drop:focus-within { outline: var(--ui-focus-width) solid var(--ui-focus-ring); }
+  .ui-import__pick { font-weight: var(--ui-weight-strong); color: var(--ui-color-primary); }
+  .ui-import__hint { color: var(--ui-text-muted); font-size: var(--ui-font-size-2); }
+  .ui-import__input { inline-size: 100%; max-inline-size: var(--ui-measure-field); }
+  .ui-import__scroll {
+    overflow: auto;
+    max-block-size: var(--ui-table-virtual-height);
+    border: var(--ui-border-width) solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-surface);
+  }
+  .ui-import__table { border-collapse: collapse; inline-size: 100%; }
+  .ui-import__table th,
+  .ui-import__table td {
+    padding: var(--ui-space-1) var(--ui-space-2);
+    border-block-end: var(--ui-border-width) solid var(--ui-border-subtle);
+    text-align: start;
+    vertical-align: top;
+  }
+  .ui-import__table thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--ui-surface-header); font-weight: var(--ui-weight-strong); }
+  .ui-import__table:not(.ui-import__preview) :is(th, td) { vertical-align: middle; }
+  .ui-import__examples { color: var(--ui-text-muted); overflow-wrap: anywhere; }
+  .ui-import__num { color: var(--ui-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ui-import__cell { min-inline-size: var(--ui-measure-cell); inline-size: 100%; }
+  .ui-import__preview tr[data-ui-invalid] > th { color: var(--ui-color-danger); }
+  .ui-import__error { display: block; margin-block-start: var(--ui-space-1); color: var(--ui-color-danger); font-size: var(--ui-font-size-2); }
+  .ui-import__problem { color: var(--ui-color-danger); }
+  .ui-import__only { display: inline-flex; align-items: center; gap: var(--ui-space-2); }
+  .ui-import__duplicates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-2) var(--ui-space-4);
+    margin: 0;
+    padding: var(--ui-space-3);
+    border: var(--ui-border-width) solid var(--ui-border-subtle);
+    border-radius: var(--ui-radius-surface);
+  }
+  .ui-import__duplicates label { display: inline-flex; align-items: center; gap: var(--ui-space-2); }
+  .ui-import__failures { margin: 0; padding-inline-start: var(--ui-space-4); color: var(--ui-color-danger); }
+  .ui-import__actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); justify-content: flex-end; }
+  .ui-import__actions:empty,
+  .ui-import__status:empty { display: none; }
+}

@@ -971,6 +971,30 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/import/ui-import.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiImport",
+          "tagName": "ui-import",
+          "customElement": true,
+          "description": "<ui-import>: rows from a file into a resource (components.md 5), symmetric with the table's export:",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-import",
+          "declaration": {
+            "name": "UiImport",
+            "module": "dist/components/import/ui-import.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/list/ui-list.js",
       "declarations": [
         {

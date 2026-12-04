@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { coerceCell, guessMapping, importFields, importRows, mappingTemplate, parseNumber, unmappedRequired } from "../../src/components/import/import-map.ts";
+import { coerceCell, decimalMark, guessMapping, importFields, importRows, mappingTemplate, parseNumber, unmappedRequired } from "../../src/components/import/import-map.ts";
 import type { UiSchema } from "../../src/schema/types.ts";
 
 const schema: UiSchema = {
@@ -36,6 +36,9 @@ test("numbers: either decimal mark, grouping, spaces", () => {
   const cases: [string, number][] = [["1.234,5", 1234.5], ["1,234.5", 1234.5], ["1,234", 1234], ["1,5", 1.5], ["1.234.567", 1234567], ["12 345,6", 12345.6], ["-3e2", -300], ["1'234", 1234]];
   for (const [text, n] of cases) assert.equal(parseNumber(text), n, text);
   for (const bad of ["", "abc", "1,2,3.4.5", "12x"]) assert.ok(Number.isNaN(parseNumber(bad)), bad);
+  assert.deepEqual(["25.000", "1.500,00"].map((t) => parseNumber(t, decimalMark(["25.000", "1.500,00"]))), [25000, 1500]);
+  assert.deepEqual(["25,000", "12.5"].map((t) => parseNumber(t, decimalMark(["25,000", "12.5"]))), [25000, 12.5]);
+  assert.equal(decimalMark(["1.000", "2.000.000"]), null);
 });
 
 test("cells: to the field's type; unreadable text kept for the schema to report", () => {
@@ -54,4 +57,6 @@ test("rows: records of the mapped fields, with the schema's errors per field", (
   assert.deepEqual(rows[0], { record: { code: "C1", name: "Ann", creditLimit: 100, vip: true }, errors: [] });
   assert.deepEqual(rows[1]!.record, { code: "TOO-LONG", creditLimit: -5, vip: "maybe" });
   assert.deepEqual(rows[1]!.errors.map((e) => `${e.path} ${e.code}`).sort(), ["/code maxLength", "/creditLimit minimum", "/name required", "/vip type"]);
+  const de = importRows(schema, { headers: ["Code", "Name", "Limit"], rows: [["C1", "Ann", "1.500,00"], ["C2", "Bo", "25.000"]] }, ["code", "name", "creditLimit"]);
+  assert.deepEqual(de.map((r) => r.record["creditLimit"]), [1500, 25000], "the column's decimal mark");
 });

@@ -7,7 +7,7 @@ import { toXlsx, zip } from "../../src/components/table/table-xlsx.ts";
 import type { UiResolvedColumn } from "../../src/components/table/table-model.ts";
 
 test("csv: quotes, line breaks inside, CRLF, BOM, guarded formulas, empty rows", () => {
-  const t = parseDelimited('﻿Code,Name,Note\r\nC1,"Lee, Ann","say ""hi""\nthere"\r\n,,\r\nC2,Bo,\'=1+1\r\nC3,"\'=2"\n');
+  const t = parseDelimited('\uFEFFCode,Name,Note\r\nC1,"Lee, Ann","say ""hi""\nthere"\r\n,,\r\nC2,Bo,\'=1+1\r\nC3,"\'=2"\n');
   assert.deepEqual(t.headers, ["Code", "Name", "Note"]);
   assert.deepEqual(t.rows, [
     ["C1", "Lee, Ann", 'say "hi"\nthere'],
