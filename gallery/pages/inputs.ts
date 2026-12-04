@@ -6,6 +6,10 @@ import "../../src/components/calendar/ui-calendar.ts";
 import "../../src/components/period/ui-period.ts";
 import "../../src/components/duration/ui-duration.ts";
 import "../../src/components/recurrence/ui-recurrence.ts";
+import "../../src/components/rich-text/ui-rich-text.ts";
+import "../../src/components/markdown/ui-markdown.ts";
+import "../../src/components/code/ui-code.ts";
+import "../../src/components/json/ui-json.ts";
 import "../../src/components/timezone/ui-timezone.ts";
 import "../../src/components/mask/ui-mask.ts";
 import "../../src/components/phone/ui-phone.ts";
@@ -151,6 +155,50 @@ export function render(frame: HTMLElement): void {
   outR.className = "gallery-log";
   rep.addEventListener("ui-change", () => (outR.textContent = JSON.stringify(rep.value)));
   frame.append(hr, rep, outR);
+
+  // Rich text: stored as allowed HTML only; pasted Word or web content is cleaned on the way in.
+  const rich = new UiFormElement();
+  rich.schema = {
+    type: "object",
+    properties: {
+      notes: { title: "Delivery notes", type: "string", widget: "rich-text", maxLength: 500, description: "Paste from Word or a web page: only headings, marks, lists, links, pictures and tables stay." },
+      terms: { title: "Terms (read only)", type: "string", widget: "rich-text", readOnly: true },
+      readme: { title: "Read me (Markdown)", type: "string", widget: "markdown", description: "Side by side when there is room, Write and Preview tabs when not." },
+      query: { title: "Report query", type: "string", widget: "code", "x-ui-options": { language: "sql" }, description: "Tab indents; Escape, then Tab, leaves." },
+      settings: { title: "Settings (JSON)", type: "string", widget: "code", "x-ui-options": { language: "json" } },
+      rules: {
+        title: "Shipping rules",
+        type: "object",
+        widget: "json",
+        description: "Checked against a schema: a rate must be 0 or more, a zone needs a name.",
+        "x-ui-options": {
+          schema: {
+            type: "object",
+            properties: {
+              currency: { type: "string", enum: ["EUR", "USD", "VND"] },
+              zones: { type: "array", items: { type: "object", required: ["name"], properties: { name: { type: "string", minLength: 1 }, rate: { type: "number", minimum: 0 } } } },
+              freeOver: { type: ["number", "null"] },
+            },
+          },
+        },
+      },
+    },
+  } as UiSchema;
+  rich.value = {
+    notes: "<h3>Before you arrive</h3><p>Call <strong>ten minutes</strong> ahead and use the <em>back door</em>.</p><ul><li>Pallets to bay 2</li><li>Cold goods first</li></ul><p>Map: <a href=\"https://example.com/map\">site plan</a></p>",
+    query: "-- Sales by store this month\nSELECT store, SUM(total) AS sales\nFROM orders\nWHERE created_at >= '2027-03-01'\nGROUP BY store\nORDER BY sales DESC;",
+    settings: "{\n  \"currency\": \"EUR\",\n  \"pageSize\": 50,\n  \"darkMode\": false\n}",
+    rules: { currency: "EUR", zones: [{ name: "City", rate: 4.5 }, { name: "Region", rate: -1 }], freeOver: null, express: true },
+    readme: "## Opening\n\nDoors open at **8:00**; the *loading bay* at 6:30.\n\n- Badge in at the side gate\n- Coffee in the break room\n\n| Day | Hours |\n|---|---|\n| Mon–Fri | 8–20 |\n| Sat | 9–14 |\n\nMore on the [staff site](https://example.com/staff).",
+    terms: "<p>Goods stay ours until paid in full.</p><table><thead><tr><th>Days late</th><th>Fee</th></tr></thead><tbody><tr><td>1–30</td><td>2%</td></tr><tr><td>31+</td><td>5%</td></tr></tbody></table>",
+  };
+  const hrt = document.createElement("h2");
+  hrt.className = "gallery-subtitle";
+  hrt.textContent = "Rich text, Markdown, code and JSON (ui-rich-text, ui-markdown, ui-code, ui-json)";
+  const outT = document.createElement("output");
+  outT.className = "gallery-log";
+  rich.addEventListener("ui-change", () => (outT.textContent = JSON.stringify(rich.value)));
+  frame.append(hrt, rich, outT);
 
   // Typed to a shape: a mask, a phone number stored as E.164, a one-time code.
   const h3 = document.createElement("h2");

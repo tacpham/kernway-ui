@@ -9,7 +9,7 @@
  * - `GET /__stats`: requests counted per route and the last 200 of them (acceptance T2, A3, C1);
  *   `DELETE /__stats` starts the count again. Its own calls are not counted.
  */
-import { readListParams, UiListParamError, type UiServerListQuery } from "../../src/data/list-params.ts";
+import { filterFields, mapFilter, readListParams, UiListParamError, type UiServerListQuery } from "../../src/data/list-params.ts";
 import { aggregates, matches } from "../../src/data/memory-adapter.ts";
 import { groupRows } from "../../src/data/group.ts";
 import type { UiId, UiRecord } from "../../src/data/types.ts";
@@ -234,7 +234,7 @@ export class UiMock {
 
   #route(method: string, parts: string[], params: URLSearchParams, body: unknown): UiMockResponse {
     const [first, second, third] = parts;
-    if (first === "ui-capabilities" && method === "GET") return { status: 200, body: { paging: ["pages", "virtual", "infinite"], export: ["csv", "json"], jobs: true } };
+    if (first === "ui-capabilities" && method === "GET") return { status: 200, body: { paging: ["pages", "virtual", "infinite"], export: ["csv", "json"], jobs: true, filterGroups: true } };
     if (first === "ui-schemas" && method === "GET") {
       return second === ITEMS ? { status: 200, body: { name: ITEMS, version: 1, data: itemSchema } } : problem(404, `no schema named "${second}"`);
     }
@@ -272,7 +272,7 @@ export class UiMock {
       const f = k.replace(/^-/, "");
       if (f !== "id" && !props[f]?.["x-ui-sortable"]) return problem(400, `"${f}" cannot be sorted on`);
     }
-    for (const f of Object.keys(q.filter ?? {})) {
+    for (const f of filterFields(q.filter)) {
       if (f !== "id" && !props[f]?.["x-ui-filterable"]) return problem(400, `"${f}" cannot be filtered on`);
     }
     for (const a of q.aggregate ?? []) {
@@ -289,12 +289,7 @@ export class UiMock {
 
   #matching(q: { q?: string; filter?: UiServerListQuery["filter"] }): UiRecord[] {
     // Filter values arrive as text: compare numbers as numbers.
-    const filter = Object.fromEntries(
-      Object.entries(q.filter ?? {}).map(([f, c]) => {
-        const num = (v: unknown): unknown => (f === "qty" || f === "id") && typeof v === "string" && v !== "" && !v.includes(",") && !Number.isNaN(Number(v)) ? Number(v) : v;
-        return [f, c !== null && typeof c === "object" && !Array.isArray(c) ? Object.fromEntries(Object.entries(c).map(([op, v]) => [op, num(v)])) : num(c)];
-      }),
-    );
+    const filter = mapFilter(q.filter ?? {}, (f, v) => ((f === "qty" || f === "id") && typeof v === "string" && v !== "" && !v.includes(",") && !Number.isNaN(Number(v)) ? Number(v) : v));
     let rows = this.#items.filter((r) => matches(r, filter));
     if (q.q) {
       const s = q.q.toLowerCase();

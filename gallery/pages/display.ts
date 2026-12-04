@@ -10,6 +10,7 @@ import "../../src/components/card/ui-card.ts";
 import "../../src/components/avatar/ui-avatar.ts";
 import "../../src/components/image-view/ui-image-view.ts";
 import { UiTimeline } from "../../src/components/timeline/ui-timeline.ts";
+import { UiDiff } from "../../src/components/diff/ui-diff.ts";
 import { UiGallery } from "../../src/components/image-view/ui-gallery.ts";
 import { UiDescriptions } from "../../src/components/descriptions/ui-descriptions.ts";
 import { UiList, type UiListItem } from "../../src/components/list/ui-list.ts";
@@ -158,6 +159,19 @@ export function render(frame: HTMLElement): void {
     { at: new Date(Date.now() - 9 * 86_400_000).toISOString().slice(0, 10), title: "Quote sent", text: "A day without a time." },
   ];
   frame.append(history, timeline);
+
+  const changes = document.createElement("h2");
+  changes.className = "gallery-subtitle";
+  changes.textContent = "Changes (ui-diff)";
+  const diff = new UiDiff();
+  diff.setAttribute("label", "Order ORD-0042");
+  diff.setAttribute("previous-label", "Your version");
+  diff.setAttribute("current-label", "Latest version");
+  diff.setAttribute("only-changed", "");
+  diff.schema = ordersSchema;
+  diff.previous = { code: "ORD-0042", customer: "Cara Park", total: 1249000, paid: false, note: "Deliver to the back door before noon." };
+  diff.current = { code: "ORD-0042", customer: "Cara Park", total: 1299000, paid: true, note: "Deliver to the front door before 10 am.", status: "paid" };
+  frame.append(changes, diff);
 }
 
 const PICTURES: [string, number][] = [["Front door", 12], ["Counter", 48], ["Shelves", 140], ["Store room", 210], ["Garden", 100]];

@@ -939,3 +939,128 @@ architecture.md 3.3 is for charts drawn from raw rows by the hundred thousand, w
   below. A change of row is in `ui-event-change` under the `resource-field` name and is saved in that
   field. Free slots, rules on who may be booked, and conflicts are the server's: it refuses a save
   with a 409 or 422 (backend-contract) and the bar goes back.
+
+## 13. Boards (`ui-kanban`, wave W3)
+```html
+<ui-kanban resource="tasks" group="status" order="rank" card-fields="assignee,due"
+  columns='[{"value":"todo","label":"To do","limit":5},{"value":"doing","label":"In progress","limit":3},{"value":"done","label":"Done"}]'></ui-kanban>
+```
+- **Columns** are values of the `group` field (`columns` attribute as JSON, or the property), each
+  with a name and an optional WIP `limit`. A column's header says its count ("3 / 5" against a
+  limit); over its limit the column is marked and says "Over the limit of 5" in words. A limit warns,
+  it does not refuse: refusing is the server's (a 422 on the save, below).
+- **Reads:** each column reads its own cards, `page-size` (20) at a time:
+  `filter[status][eq]=todo&sort=rank,id&offset=0&limit=20`, and "Show more" reads the next ones, so a
+  long backlog never loads whole. The count is the page's `total`. When the resource changes (saved
+  here or elsewhere) the columns are read again, as many cards as each showed. `records` set by hand
+  are grouped and sorted here instead.
+- **Cards** are buttons in a list per column, showing `card-title` (default `title`) and the
+  `card-fields`; activating one fires `ui-card-open { record, column }`. Arrows go from card to card
+  (up and down a column, across to the same place in the next).
+- **Moving** (unless `readonly`): drag a card to any place in any column (the shared drag of
+  `src/dom/transfer.ts`: a copy follows the pointer, a marker shows where it lands, edges scroll,
+  Escape cancels; on touch a short hold starts the drag so a swipe still scrolls). From the keyboard:
+  Alt + Up/Down within the column, Alt + Left/Right to the next column. Each move fires
+  `ui-card-move { record, from, to, index, rank }` first (cancel it to handle it yourself); then the
+  board shows it at once, reads it out ("Fix the lock: Done, 2 of 7"), and saves `group` and, with
+  `order`, a rank halfway between the new neighbours (`rankBetween`; the server may renumber a column
+  whenever it likes, only the order counts). Saves of one card go one after another; a failed save
+  reads the columns again and a status line says so.
+- Columns sit side by side and scroll across, snapping to a column; on a narrow screen one column
+  fills most of the width and the next one peeks in.
+
+## 14. Text and documents (wave W3)
+
+### 14.1 Rich text (`ui-rich-text`)
+```json
+{ "notes": { "title": "Delivery notes", "type": "string", "widget": "rich-text", "maxLength": 500 } }
+```
+- **The value is HTML, and only this HTML**: `p br h2 h3 h4 strong em u s sub sup code pre blockquote
+  hr ul ol(start) li a(href title) img(src alt width height) table thead tbody tr th(colspan rowspan
+  scope) td(colspan rowspan)`. `sanitize.ts` applies the list with a small tokenizer and no DOM, so a
+  server running JavaScript applies the same rule to what it receives (backend-contract: the server
+  never trusts stored HTML from a client); others apply the same list. Everything else goes:
+  unknown tags keep their text, `script`/`style`/`iframe`/… lose their content too, `style`,
+  `class` and `on*` attributes go, links keep only `http`, `https`, `mailto`, `tel` and relative
+  addresses (and get `rel="noopener noreferrer"`), pictures only `http(s)`, relative or
+  `data:image/png|jpeg|gif|webp`. Output is well formed. Empty text is no value. `maxLength` counts
+  the text, not the markup ("120 / 500 characters", marked when over).
+- **Toolbar** (`role="toolbar"`, one tab stop, arrows/Home/End between controls): text style
+  (paragraph, heading, subheading, small heading, quote, code), bold, italic, underline,
+  strikethrough (with `aria-pressed` from the selection), bulleted and numbered lists, link, picture,
+  table, clear formatting, undo, redo. Ctrl/Cmd + B, I, U, K in the text. Tab leaves the field.
+- **Links and pictures** are asked for in a panel under the toolbar (address; for a picture a
+  description and, when the app sets `uploadImage(file) → Promise<url>`, a file); a bad address is
+  refused with a message; Escape cancels; never a browser dialog.
+- **Paste and drop** go in cleaned: HTML through the same list (Word's markup, styles and classes
+  removed, its pictures by local path dropped), plain text as paragraphs; picture files are uploaded
+  with `uploadImage`, or left out without it.
+- Editing uses the browser's editing commands, behind one module (`commands.ts`), keeping the
+  native undo.
+
+### 14.2 Markdown (`ui-markdown`)
+```json
+{ "readme": { "title": "Read me", "type": "string", "widget": "markdown" } }
+```
+- The value is the Markdown text. The preview (`markdownToHtml`, DOM-free) covers the common parts
+  of CommonMark and GitHub's tables and strikethrough: headings (shown from `h2`, as the page has
+  its own `h1`), paragraphs, emphasis, code spans and blocks, quotes, nested lists, links, pictures,
+  autolinks, breaks, pipe tables (alignment not kept). Raw HTML in the text is shown as text, and the
+  result goes through the rich-text allowlist (14.1), so a preview holds what ui-rich-text holds.
+- In a container 48rem or wider, the text and the preview sit side by side; narrower, Write and
+  Preview tabs (`role="tablist"`, arrows switch). Read only: the preview alone.
+- A toolbar (one tab stop) edits around the selection: bold, italic, heading, bulleted and numbered
+  lists, quote, code, link (`edit.ts`, DOM-free); Ctrl/Cmd + B, I, K. Edits go through the editing
+  commands, so Undo takes them back.
+
+### 14.3 Code (`ui-code`)
+```json
+{ "query": { "title": "Report query", "type": "string", "widget": "code", "x-ui-options": { "language": "sql", "indent": 2 } } }
+```
+- Code as text, coloured as it is typed (`highlight.ts`, DOM-free, rules for js, ts, json, css,
+  html, xml, sql and python; others plain), line numbers in a margin that stays put, no wrapping (the
+  box scrolls across and down). The text is a real textarea over its coloured copy, so typing,
+  selection, undo and screen readers are the browser's; the copy is hidden from them. In forced
+  colours only the plain text shows.
+- Tab indents (the selected lines, or at the caret), Shift + Tab outdents, Enter keeps the line's
+  indent (one more after `{ [ ( :`). Tab must not trap the keyboard: Escape, then Tab, leaves the
+  field, and the field's description says so to screen readers.
+- Colours are the theme's text colours (primary, the "on container" colours, muted), readable on
+  the surface in every theme.
+
+### 14.4 JSON (`ui-json`)
+```json
+{ "rules": { "title": "Shipping rules", "type": "object", "widget": "json",
+  "x-ui-options": { "schema": { "type": "object", "properties": { "rate": { "type": "number", "minimum": 0 } } }, "mode": "tree" } } }
+```
+- The value is the JSON value itself (any type). Two views in tabs, Tree (default) and Text.
+- **Tree:** a row per member or item: open/close (`aria-expanded`) for objects and lists, the
+  member's name (editable, refused when empty or taken, kept in its place), its kind (text, number,
+  true/false, empty, object, list: changing it keeps what can be kept, "12" → 12), its value, and Add
+  (objects and lists), Up/Down (items) and Remove. Every control is named by its place ("Value of
+  /zones/1/rate"). Focus stays on the control that was used, or goes to what was added.
+- **Text:** the JSON typed out. While it is not JSON, the value stays as it was and the place it
+  stops being JSON is said ("Not JSON from line 3, column 8", from the field's own scanner, as
+  engines do not all tell); Format lays it out again.
+- **Schema check:** with `x-ui-options.schema`, the framework's validator checks the value as it
+  changes; problems are listed by place with the usual messages, and the rows are marked. The form's
+  own schema for the field (its `type`, `required`) still applies as for any field.
+
+### 14.5 Comparing versions (`ui-diff`)
+```js
+const diff = document.createElement("ui-diff");
+diff.schema = ordersSchema;           // field names from its titles
+diff.previous = yours; diff.current = latest;
+diff.setAttribute("only-changed", "");
+```
+- A table, field / earlier / later (`previous-label`, `current-label`), one row per field: nested
+  objects by their leaves, lists of records item by item ("Lines › 2 › Quantity"), lists of plain
+  values as one field. Changed, added and removed rows are marked on their edge and say so in a word;
+  `only-changed` leaves the rest out; the caption counts the changes.
+- Long or multi-word texts show the words that changed: struck on the earlier side, underlined on the
+  later, each with a hidden "removed:"/"added:" for screen readers (`diffText`: longest common
+  subsequence of words, lines for very long texts). Values are shown as the field would read them
+  (numbers in the locale, Yes/No, "—" for nothing).
+- `diff.ts` is DOM-free (`diffRecords`, `diffText`); the property names are `previous`/`current`
+  because `before`/`after` are DOM methods already. Used for history, audit, and a 409 on save
+  (backend-contract): the form shows "your version / latest version" with it.

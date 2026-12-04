@@ -1,0 +1,41 @@
+/* ui-code: line numbers, then the text: a transparent textarea over its coloured copy, both in one
+   grid cell with the same font and spacing, scrolling together inside the box. Token colours are
+   text colours of the theme, readable on the surface. */
+@layer ui.components {
+  ui-code { display: grid; gap: var(--ui-space-1); container-type: inline-size; }
+  .ui-code__box {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); max-block-size: var(--ui-code-height, 28rem); overflow: auto;
+    border: var(--ui-border-width) solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface);
+    font-family: var(--ui-font-family-mono); font-size: var(--ui-font-size-1); line-height: 1.5;
+  }
+  .ui-code__box:focus-within { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
+  ui-code[aria-invalid="true"] .ui-code__box, .ui-code__box:has([aria-invalid="true"]) { border-color: var(--ui-color-danger); }
+  .ui-code__gutter {
+    display: grid; align-content: start; position: sticky; inset-inline-start: 0; z-index: 1; padding: var(--ui-space-2) var(--ui-space-2);
+    border-inline-end: var(--ui-border-width) solid var(--ui-border-subtle); background: var(--ui-surface-sunken);
+    color: var(--ui-text-muted); text-align: end; font-variant-numeric: tabular-nums; user-select: none;
+  }
+  .ui-code__stack { display: grid; min-inline-size: 0; }
+  .ui-code__view, .ui-code__input {
+    grid-area: 1 / 1; margin: 0; padding: var(--ui-space-2) var(--ui-space-3); border: 0;
+    font: inherit; line-height: inherit; letter-spacing: 0; tab-size: 2; white-space: pre; overflow: hidden;
+  }
+  .ui-code__view { color: var(--ui-text); pointer-events: none; }
+  .ui-code__input {
+    inline-size: max(100%, calc(var(--_cols, 40) * 1ch + 2 * var(--ui-space-3))); box-sizing: border-box; resize: none;
+    background: transparent; color: transparent; caret-color: var(--ui-text); outline: none;
+  }
+  .ui-code__input::selection { background: color-mix(in oklab, var(--ui-color-primary) 30%, transparent); color: transparent; }
+  .ui-code__input[readonly] { cursor: default; }
+  .ui-code__t--keyword { color: var(--ui-color-primary); font-weight: bold; }
+  .ui-code__t--string { color: var(--ui-color-on-success-container); }
+  .ui-code__t--number { color: var(--ui-color-on-warning-container); }
+  .ui-code__t--comment { color: var(--ui-text-muted); font-style: italic; }
+  .ui-code__t--tag { color: var(--ui-color-primary); }
+  .ui-code__t--attr, .ui-code__t--property { color: var(--ui-color-on-danger-container); }
+  .ui-code__t--punct { color: var(--ui-text-muted); }
+  @media (forced-colors: active) {
+    .ui-code__view { display: none; }
+    .ui-code__input { color: CanvasText; }
+  }
+}

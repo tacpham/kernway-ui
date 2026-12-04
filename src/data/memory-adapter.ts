@@ -65,6 +65,8 @@ function matchOne(value: unknown, op: string, arg: unknown): boolean {
 
 export function matches(record: UiRecord, filter: UiFilter = {}): boolean {
   return Object.entries(filter).every(([field, cond]) => {
+    if (field === "$or") return (cond as UiFilter[]).some((f) => matches(record, f));
+    if (field === "$and") return (cond as UiFilter[]).every((f) => matches(record, f));
     const value = record[field];
     if (cond !== null && typeof cond === "object" && !Array.isArray(cond)) {
       return Object.entries(cond).every(([op, arg]) => matchOne(value, op, arg));

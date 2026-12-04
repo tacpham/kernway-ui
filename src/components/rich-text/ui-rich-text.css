@@ -1,0 +1,57 @@
+/* ui-rich-text: a box holding the toolbar (wrapping into rows on narrow screens), the link/picture
+   panel, and the text; the text's own elements are styled here so stored HTML reads the same
+   wherever it is shown inside the field. */
+@layer ui.components {
+  ui-rich-text { display: grid; gap: var(--ui-space-1); container-type: inline-size; }
+  .ui-rich-text__box {
+    display: grid; border: var(--ui-border-width) solid var(--ui-border); border-radius: var(--ui-radius-control);
+    background: var(--ui-surface); overflow: hidden;
+  }
+  .ui-rich-text__box:focus-within { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
+  ui-rich-text[aria-invalid="true"] .ui-rich-text__box, .ui-rich-text__box:has([aria-invalid="true"]) { border-color: var(--ui-color-danger); }
+  .ui-rich-text__toolbar {
+    display: flex; flex-wrap: wrap; gap: var(--ui-space-1) var(--ui-space-2); padding: var(--ui-space-1);
+    border-block-end: var(--ui-border-width) solid var(--ui-border-subtle); background: var(--ui-surface-sunken);
+  }
+  .ui-rich-text__group { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
+  .ui-rich-text__block { inline-size: auto; min-inline-size: 8rem; }
+  .ui-rich-text__tool { min-inline-size: var(--ui-touch-target); }
+  .ui-rich-text__tool[data-ui-tool="bold"] { font-weight: bold; }
+  .ui-rich-text__tool[data-ui-tool="italic"] { font-style: italic; }
+  .ui-rich-text__tool[data-ui-tool="underline"] { text-decoration: underline; }
+  .ui-rich-text__tool[data-ui-tool="strikeThrough"] { text-decoration: line-through; }
+  .ui-rich-text__tool[aria-pressed="true"] { background: var(--ui-color-primary-container); color: var(--ui-color-on-primary-container); border-color: var(--ui-color-primary); }
+  .ui-rich-text__panel {
+    display: flex; flex-wrap: wrap; align-items: end; gap: var(--ui-space-2); padding: var(--ui-space-2);
+    border-block-end: var(--ui-border-width) solid var(--ui-border-subtle);
+  }
+  .ui-rich-text__panel[hidden] { display: none; }
+  .ui-rich-text__panel-field { display: grid; gap: var(--ui-space-1); flex: 1 1 12rem; min-inline-size: 0; }
+  .ui-rich-text__panel-actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
+  .ui-rich-text__panel-error { flex-basis: 100%; margin: 0; color: var(--ui-color-danger); }
+  .ui-rich-text__panel-error[hidden] { display: none; }
+  .ui-rich-text__area.ui-control {
+    display: block; min-block-size: 8rem; max-block-size: var(--ui-rich-text-height, 30rem); overflow: auto; padding: var(--ui-space-2) var(--ui-space-3);
+    border: 0; border-radius: 0; outline: none; line-height: 1.5; overflow-wrap: break-word; white-space: pre-wrap;
+  }
+  .ui-rich-text__area[aria-readonly="true"] { background: var(--ui-surface-sunken); }
+  .ui-rich-text__area > :first-child { margin-block-start: 0; }
+  .ui-rich-text__area > :last-child { margin-block-end: 0; }
+  .ui-rich-text__area :is(p, ul, ol, blockquote, pre, table) { margin-block: var(--ui-space-2); }
+  .ui-rich-text__area :is(h2, h3, h4) { margin-block: var(--ui-space-3) var(--ui-space-1); line-height: 1.25; }
+  .ui-rich-text__area h2 { font-size: var(--ui-font-size-4); }
+  .ui-rich-text__area h3 { font-size: var(--ui-font-size-3); }
+  .ui-rich-text__area h4 { font-size: var(--ui-font-size-2); }
+  .ui-rich-text__area :is(ul, ol) { padding-inline-start: var(--ui-space-6); }
+  .ui-rich-text__area blockquote { margin-inline: 0; padding-inline-start: var(--ui-space-3); border-inline-start: var(--ui-border-width-strong) solid var(--ui-border); color: var(--ui-text-muted); }
+  .ui-rich-text__area :is(pre, code) { font-family: var(--ui-font-family-mono); font-size: var(--ui-font-size-1); }
+  .ui-rich-text__area pre { padding: var(--ui-space-2); border-radius: var(--ui-radius-control); background: var(--ui-surface-sunken); overflow-x: auto; white-space: pre; }
+  .ui-rich-text__area a { color: var(--ui-color-primary); }
+  .ui-rich-text__area img { max-inline-size: 100%; block-size: auto; }
+  .ui-rich-text__area table { border-collapse: collapse; inline-size: 100%; }
+  .ui-rich-text__area :is(th, td) { padding: var(--ui-space-1) var(--ui-space-2); border: var(--ui-border-width) solid var(--ui-border); text-align: start; vertical-align: top; min-inline-size: 4rem; }
+  .ui-rich-text__area th { background: var(--ui-surface-sunken); }
+  .ui-rich-text__count { margin: 0; color: var(--ui-text-muted); font-size: var(--ui-font-size-1); text-align: end; }
+  .ui-rich-text__count[hidden] { display: none; }
+  .ui-rich-text__count[data-ui-over] { color: var(--ui-color-danger); }
+}

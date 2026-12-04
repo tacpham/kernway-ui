@@ -969,6 +969,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/code/ui-code.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiCode",
+          "tagName": "ui-code",
+          "customElement": true,
+          "description": "<ui-code path=\"/query\">: code in a field (components.md 14.3): `x-ui-options.language` (js, ts, json, css, html, xml, sql, python; else plain) coloured as typed, line numbers in the margin, no wrapping (it scrolls across). The text is a real textarea over the coloured copy, so typing, selection, undo, spelling off and screen readers are the browser's own.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-code",
+          "declaration": {
+            "name": "UiCode",
+            "module": "dist/components/code/ui-code.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/color/ui-color.js",
       "declarations": [
         {
@@ -1255,6 +1289,46 @@
           "declaration": {
             "name": "UiDrawer",
             "module": "dist/components/dialog/ui-dialog.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/diff/ui-diff.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiDiff",
+          "tagName": "ui-diff",
+          "customElement": true,
+          "description": "<ui-diff only-changed previous-label=\"Yours\" current-label=\"Latest\">: two versions of a record side by side (components.md 14.5), field by field: set `previous`, `current` and, for field names, `schema`. Changed, added and removed fields are marked (and said: a hidden word in each row); long texts show the words that changed (`<del>`, `<ins>`, each with a hidden \"removed:\"/\"added:\"). With `only-changed`, unchanged fields are left out. Used for history, audit and the 409 \"your version / latest version\" choice.",
+          "attributes": [
+            {
+              "name": "current-label"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "only-changed"
+            },
+            {
+              "name": "previous-label"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-diff",
+          "declaration": {
+            "name": "UiDiff",
+            "module": "dist/components/diff/ui-diff.js"
           }
         }
       ]
@@ -1775,6 +1849,95 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/json/ui-json.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiJson",
+          "tagName": "ui-json",
+          "customElement": true,
+          "description": "<ui-json path=\"/settings\">: a JSON value edited as a tree or as text (components.md 14.4). The field's value is the JSON value itself. `x-ui-options.schema` (a JSON schema) checks it as it changes, with the framework's own validator; problems are listed by place under the editor and the place is marked in the tree. `x-ui-options.mode` starts in \"tree\" (default) or \"text\".",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-json",
+          "declaration": {
+            "name": "UiJson",
+            "module": "dist/components/json/ui-json.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/kanban/ui-kanban.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiKanban",
+          "tagName": "ui-kanban",
+          "customElement": true,
+          "description": "<ui-kanban resource=\"tasks\" group=\"status\" order=\"rank\" columns='[{\"value\":\"todo\",\"label\":\"To do\",\"limit\":5}, …]'>: a board of columns (components.md 13). Each column reads its own cards (`filter[group][eq]=value`, sorted by `order`), `page-size` at a time, with \"Show more\" for the rest; or `records` set by hand are grouped here. A column shows its count against its WIP `limit` and says when it is over.",
+          "attributes": [
+            {
+              "name": "card-fields"
+            },
+            {
+              "name": "card-title"
+            },
+            {
+              "name": "columns"
+            },
+            {
+              "name": "group"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "order"
+            },
+            {
+              "name": "page-size"
+            },
+            {
+              "name": "readonly"
+            },
+            {
+              "name": "resource"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-kanban",
+          "declaration": {
+            "name": "UiKanban",
+            "module": "dist/components/kanban/ui-kanban.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/list/ui-list.js",
       "declarations": [
         {
@@ -1901,6 +2064,40 @@
           "declaration": {
             "name": "UiSpinner",
             "module": "dist/components/loading/ui-loading.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/markdown/ui-markdown.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiMarkdown",
+          "tagName": "ui-markdown",
+          "customElement": true,
+          "description": "<ui-markdown path=\"/description\">: Markdown text with its preview (components.md 14.2). The value is the Markdown itself. On a wide container the text and the preview sit side by side; on a narrow one, Write and Preview tabs. A small toolbar (bold, italic, heading, lists, quote, code, link) edits the text around the selection; Ctrl/Cmd + B, I, K too. Read only shows the preview alone. The preview is `markdownToHtml`: the rich-text allowlist, raw HTML shown as text.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-markdown",
+          "declaration": {
+            "name": "UiMarkdown",
+            "module": "dist/components/markdown/ui-markdown.js"
           }
         }
       ]
@@ -2691,6 +2888,40 @@
           "declaration": {
             "name": "UiResourceTimeline",
             "module": "dist/components/resource-timeline/ui-resource-timeline.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/rich-text/ui-rich-text.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiRichText",
+          "tagName": "ui-rich-text",
+          "customElement": true,
+          "description": "<ui-rich-text path=\"/description\">: rich text (components.md 14.1), the field's value an HTML string with only the tags of `sanitize.ts`. A toolbar (one tab stop, arrows between its controls) sets the block (paragraph, headings, quote, code), marks (bold, italic, underline, strike), lists, links, pictures and tables; Ctrl/Cmd + B, I, U and K work in the text. Pasted or dropped content is cleaned to the allowed HTML (Word's markup included) before it goes in; pasted pictures are uploaded through `uploadImage` when the app sets it, otherwise left out. Links and pictures are asked for in a small panel under the toolbar, never in a browser dialog.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-rich-text",
+          "declaration": {
+            "name": "UiRichText",
+            "module": "dist/components/rich-text/ui-rich-text.js"
           }
         }
       ]

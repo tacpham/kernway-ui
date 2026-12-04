@@ -46,6 +46,13 @@ List parameter conventions:
 - `q`: free-text search; the backend decides which fields to search.
 - `filter[field]=v` means equals; `filter[field][op]=v` with `op` ∈ `eq, ne, lt, lte, gt, gte, in, contains, null`;
   `in` takes a comma-separated list; `null=true` matches an empty (null or missing) value, `null=false` the rest.
+- Conditions are all required (AND). Groups the **user** builds (a table's advanced filter) add
+  `$or` and `$and`: a list of filters by index, any (`$or`) or all (`$and`) of which must hold, nested
+  at most 3 groups deep, 50 conditions in all:
+  `filter[status]=new&filter[$or][0][total][gte]=100&filter[$or][1][vip]=true&filter[$or][1][$and][0][city]=Lyon`.
+  This is query data, never logic in a schema. A backend that does not take groups answers `400`
+  (and says so in `capabilities`: `"filterGroups": false`); the table then offers plain conditions
+  only. Fields in a group obey the same rules as plain filters (only filterable fields; else `400`).
 - Tree resources (`ui-tree`, `ui-tree-select`, `ui-cascader`, `ui-tree-table`): each record names its parent in
   a field (`parentId` by default, `null` at the top) and may say whether it has children (`hasChildren`;
   without it a node shows as a branch until opened). A level is the list endpoint itself:
@@ -217,7 +224,7 @@ when a request exceeds permissions, even if the client has hidden it.
 
 ## 10. Backend capabilities (optional)
 
-`GET /ui-capabilities` → `{ "paging": ["pages","virtual","infinite"], "export": ["csv","xlsx","pdf"], "jobs": true }`.
+`GET /ui-capabilities` → `{ "paging": ["pages","virtual","infinite"], "export": ["csv","xlsx","pdf"], "jobs": true, "filterGroups": true }`.
 The client uses it to hide features the backend lacks (e.g. not showing "PDF"). Without this endpoint the
 client only uses what the schema declares.
 

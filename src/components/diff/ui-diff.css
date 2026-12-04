@@ -1,0 +1,38 @@
+/* ui-diff: a table, field / before / after. A changed row is tinted with a mark on its edge and a
+   small word (changed, added, removed); within long texts the words that went are struck on the
+   danger tint and the words that came are underlined on the success tint. Narrow: it scrolls across. */
+@layer ui.components {
+  ui-diff { display: block; container-type: inline-size; }
+  .ui-diff__scroll { overflow-x: auto; }
+  .ui-diff__table { inline-size: 100%; border-collapse: collapse; }
+  .ui-diff__table caption { padding-block-end: var(--ui-space-2); font-weight: bold; text-align: start; }
+  .ui-diff__count { color: var(--ui-text-muted); font-weight: normal; }
+  .ui-diff__table :is(th, td) { padding: var(--ui-space-2); border-block-end: var(--ui-border-width) solid var(--ui-border-subtle); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+  .ui-diff__table thead th { color: var(--ui-text-muted); font-size: var(--ui-font-size-1); }
+  .ui-diff__table tbody th { inline-size: 25%; min-inline-size: 8rem; font-weight: normal; border-inline-start: var(--ui-border-width-strong) solid transparent; }
+  .ui-diff__table td { inline-size: 37.5%; min-inline-size: 10rem; white-space: pre-wrap; }
+  .ui-diff__table tr[data-ui-change="changed"] th { border-inline-start-color: var(--ui-color-warning); }
+  .ui-diff__table tr[data-ui-change="added"] th { border-inline-start-color: var(--ui-color-success); }
+  .ui-diff__table tr[data-ui-change="removed"] th { border-inline-start-color: var(--ui-color-danger); }
+  .ui-diff__table tr:not([data-ui-change="same"]) { background: var(--ui-surface-sunken); }
+  .ui-diff__kind { display: block; color: var(--ui-text-muted); font-size: var(--ui-font-size-1); }
+  .ui-diff__table del { background: var(--ui-color-danger-container); color: var(--ui-color-on-danger-container); text-decoration: line-through; }
+  .ui-diff__table ins { background: var(--ui-color-success-container); color: var(--ui-color-on-success-container); text-decoration: underline; }
+  .ui-diff__none { color: var(--ui-text-muted); }
+  /* Narrow: each field a block, its two values under it, each named by its column (the column
+     heads stay in the tree for screen readers, out of sight). */
+  @container (max-width: 30rem) {
+    .ui-diff__table, .ui-diff__table :is(tbody, tr, th, td) { display: block; }
+    .ui-diff__table caption { display: block; }
+    .ui-diff__table thead { position: absolute; inline-size: var(--ui-border-width); block-size: var(--ui-border-width); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .ui-diff__table tbody th { inline-size: auto; min-inline-size: 0; }
+    .ui-diff__table td { inline-size: auto; min-inline-size: 0; border-block-end: 0; padding-block: 0 var(--ui-space-2); border-inline-start: var(--ui-border-width-strong) solid transparent; }
+    .ui-diff__table tr { border-block-end: var(--ui-border-width) solid var(--ui-border-subtle); }
+    .ui-diff__table tbody th { border-block-end: 0; }
+    .ui-diff__table td::before { content: attr(data-ui-label) ": "; color: var(--ui-text-muted); font-size: var(--ui-font-size-1); }
+    .ui-diff__table tr[data-ui-change="changed"] td { border-inline-start-color: var(--ui-color-warning); }
+    .ui-diff__table tr[data-ui-change="added"] td { border-inline-start-color: var(--ui-color-success); }
+    .ui-diff__table tr[data-ui-change="removed"] td { border-inline-start-color: var(--ui-color-danger); }
+  }
+  @media (forced-colors: active) { .ui-diff__table :is(del, ins) { border: var(--ui-border-width) solid CanvasText; } }
+}

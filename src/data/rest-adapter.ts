@@ -30,11 +30,17 @@ export function listParams(query: UiListQuery): URLSearchParams {
   put("aggregate", query.aggregate?.map((a) => `${a.field}:${a.op}`));
   put("group", query.group?.map((g) => (g.bucket ? `${g.field}:${g.bucket}` : g.field)));
   put("tz", query.tz);
-  for (const [field, cond] of Object.entries(query.filter ?? ({} as UiFilter))) {
-    if (cond !== null && typeof cond === "object" && !Array.isArray(cond)) {
-      for (const [op, arg] of Object.entries(cond)) put(`filter[${field}][${op}]`, arg);
-    } else put(`filter[${field}]`, cond);
-  }
+  // Groups nest by index: filter[$or][0][status]=new&filter[$or][1][total][gte]=100.
+  const write = (prefix: string, filter: UiFilter): void => {
+    for (const [field, cond] of Object.entries(filter)) {
+      if (field === "$or" || field === "$and") {
+        (cond as UiFilter[]).forEach((f, i) => write(`${prefix}[${field}][${i}]`, f));
+      } else if (cond !== null && typeof cond === "object" && !Array.isArray(cond)) {
+        for (const [op, arg] of Object.entries(cond)) put(`${prefix}[${field}][${op}]`, arg);
+      } else put(`${prefix}[${field}]`, cond);
+    }
+  };
+  write("filter", query.filter ?? ({} as UiFilter));
   return p;
 }
 

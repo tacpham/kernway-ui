@@ -5,7 +5,15 @@ export type UiRecord = Record<string, unknown>;
 /** `filter[field]=v` (equals) or `filter[field][op]=v`. */
 /** `null`: true for empty (null or missing) values, false for the rest. */
 export type UiFilterOp = "eq" | "ne" | "lt" | "lte" | "gt" | "gte" | "in" | "contains" | "null";
-export type UiFilter = Record<string, unknown | Partial<Record<UiFilterOp, unknown>>>;
+/**
+ * Field conditions, all of which must hold; `$or` / `$and` hold lists of filters (any / all of them),
+ * nested at most 3 groups deep: `{ status: "new", $or: [{ total: { gte: 100 } }, { vip: true }] }`.
+ */
+export type UiFilter = Record<string, unknown | Partial<Record<UiFilterOp, unknown>>> & { $or?: UiFilter[]; $and?: UiFilter[] };
+
+/** How deep `$or` / `$and` groups may nest, and how many conditions a filter may hold in all. */
+export const UI_FILTER_DEPTH = 3;
+export const UI_FILTER_CONDITIONS = 50;
 
 export interface UiListQuery {
   /** `pages` mode: from 1. */

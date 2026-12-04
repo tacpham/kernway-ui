@@ -10,6 +10,7 @@
     --ui-border-width: 1px; --ui-border-width-strong: 2px;
     --ui-backdrop: rgb(0 0 0 / 0.4);
     --ui-font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --ui-font-family-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     --ui-font-size-1: 0.75rem; --ui-font-size-2: 0.875rem;
     --ui-font-size-4: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
     --ui-weight-strong: 600;

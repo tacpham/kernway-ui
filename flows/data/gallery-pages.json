@@ -46,5 +46,8 @@
   },
   {
     "component": "scheduler"
+  },
+  {
+    "component": "kanban"
   }
 ]

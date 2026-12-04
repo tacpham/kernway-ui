@@ -1,0 +1,53 @@
+/* ui-markdown: text and preview side by side in a wide container, Write/Preview tabs in a narrow
+   one; read only shows the preview alone. The preview reads like ui-rich-text's text. */
+@layer ui.components {
+  ui-markdown { display: grid; gap: var(--ui-space-1); container-type: inline-size; }
+  .ui-markdown__box { display: grid; gap: var(--ui-space-2); }
+  .ui-markdown__tabs { display: flex; gap: var(--ui-space-1); border-block-end: var(--ui-border-width) solid var(--ui-border-subtle); }
+  .ui-markdown__tab {
+    min-block-size: var(--ui-touch-target); padding: 0 var(--ui-space-3); border: 0; border-block-end: var(--ui-border-width-strong) solid transparent;
+    background: none; color: var(--ui-text-muted); font: inherit; cursor: pointer;
+  }
+  .ui-markdown__tab[aria-selected="true"] { border-block-end-color: var(--ui-color-primary); color: var(--ui-text); font-weight: bold; }
+  .ui-markdown__tab:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: calc(-1 * var(--ui-focus-width)); }
+  .ui-markdown__write { display: grid; gap: var(--ui-space-1); align-content: start; }
+  .ui-markdown__toolbar { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
+  .ui-markdown__tool { min-inline-size: var(--ui-touch-target); }
+  .ui-markdown__tool[data-ui-tool="bold"] { font-weight: bold; }
+  .ui-markdown__tool[data-ui-tool="italic"] { font-style: italic; }
+  .ui-markdown__input { min-block-size: 12rem; font-family: var(--ui-font-family-mono); font-size: var(--ui-font-size-1); line-height: 1.5; resize: vertical; }
+  .ui-markdown__preview {
+    min-block-size: 12rem; max-block-size: var(--ui-markdown-height, 30rem); overflow: auto; padding: var(--ui-space-2) var(--ui-space-3);
+    border: var(--ui-border-width) solid var(--ui-border-subtle); border-radius: var(--ui-radius-control); background: var(--ui-surface);
+    line-height: 1.5; overflow-wrap: break-word;
+  }
+  .ui-markdown__preview:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); }
+  .ui-markdown__preview > :first-child { margin-block-start: 0; }
+  .ui-markdown__preview > :last-child { margin-block-end: 0; }
+  .ui-markdown__preview :is(h2, h3, h4) { margin-block: var(--ui-space-3) var(--ui-space-1); line-height: 1.25; }
+  .ui-markdown__preview h2 { font-size: var(--ui-font-size-4); }
+  .ui-markdown__preview h3 { font-size: var(--ui-font-size-3); }
+  .ui-markdown__preview h4 { font-size: var(--ui-font-size-2); }
+  .ui-markdown__preview :is(ul, ol) { padding-inline-start: var(--ui-space-6); }
+  .ui-markdown__preview blockquote { margin-inline: 0; padding-inline-start: var(--ui-space-3); border-inline-start: var(--ui-border-width-strong) solid var(--ui-border); color: var(--ui-text-muted); }
+  .ui-markdown__preview :is(pre, code) { font-family: var(--ui-font-family-mono); font-size: var(--ui-font-size-1); }
+  .ui-markdown__preview pre { padding: var(--ui-space-2); border-radius: var(--ui-radius-control); background: var(--ui-surface-sunken); overflow-x: auto; }
+  .ui-markdown__preview a { color: var(--ui-color-primary); }
+  .ui-markdown__preview img { max-inline-size: 100%; block-size: auto; }
+  .ui-markdown__preview table { border-collapse: collapse; }
+  .ui-markdown__preview :is(th, td) { padding: var(--ui-space-1) var(--ui-space-2); border: var(--ui-border-width) solid var(--ui-border); text-align: start; }
+  .ui-markdown__empty { color: var(--ui-text-muted); }
+
+  /* Narrow: one at a time. */
+  ui-markdown[data-ui-tab="write"] .ui-markdown__preview, ui-markdown[data-ui-tab="preview"] .ui-markdown__write { display: none; }
+  /* Wide: side by side, no tabs. */
+  @container (min-width: 48rem) {
+    .ui-markdown__box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .ui-markdown__tabs { display: none; }
+    ui-markdown[data-ui-tab] .ui-markdown__write, ui-markdown[data-ui-tab] .ui-markdown__preview { display: grid; }
+    ui-markdown[data-ui-tab] .ui-markdown__preview { display: block; }
+  }
+  /* Read only: the preview alone. */
+  ui-markdown[data-ui-readonly] .ui-markdown__tabs, ui-markdown[data-ui-readonly] .ui-markdown__write { display: none; }
+  ui-markdown[data-ui-readonly] .ui-markdown__preview { display: block; grid-column: 1 / -1; }
+}
