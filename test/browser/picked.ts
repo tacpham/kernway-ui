@@ -87,4 +87,33 @@ export const pickedTests: [string, () => Promise<void>][] = [
       }
     },
   ],
+  [
+    "ui-form: a new record starts from the schema's defaults (not dirty); a record given is never filled in",
+    async () => {
+      const schema = {
+        type: "object",
+        properties: {
+          kind: { title: "Kind", type: "string", enum: ["person", "company"], default: "company" },
+          stars: { title: "Stars", type: "number", widget: "rating", default: 3 },
+          note: { title: "Note", type: "string" },
+        },
+      } as UiSchema;
+      const fresh = new UiFormElement();
+      fresh.schema = schema;
+      const given = new UiFormElement();
+      given.schema = schema;
+      given.value = { note: "kept" };
+      document.getElementById("stage")!.append(fresh, given);
+      try {
+        await until(() => fresh.querySelectorAll("input[type=radio]").length === 2, "the radios");
+        if (JSON.stringify(fresh.value) !== JSON.stringify({ kind: "company", stars: 3 })) throw new Error(`defaults: ${JSON.stringify(fresh.value)}`);
+        if (!fresh.querySelector<HTMLInputElement>('input[type=radio][value="company"]')?.checked && !fresh.querySelectorAll<HTMLInputElement>("input[type=radio]")[1]!.checked) throw new Error("the default is shown");
+        if (fresh.form.dirty.peek()) throw new Error("defaults are not a change");
+        if (JSON.stringify(given.value) !== JSON.stringify({ note: "kept" })) throw new Error(`a given record: ${JSON.stringify(given.value)}`);
+      } finally {
+        fresh.remove();
+        given.remove();
+      }
+    },
+  ],
 ];

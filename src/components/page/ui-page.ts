@@ -25,6 +25,7 @@ import { localeOf, t } from "../../dom/i18n.ts";
 import { UiFormElement } from "../form/ui-form.ts";
 import { UiTable } from "../table/ui-table.ts";
 import { cellText, columnsFrom } from "../table/table-model.ts";
+import { defaultsOf } from "../form/defaults.ts";
 
 type Template = "list" | "list-detail";
 
@@ -160,7 +161,7 @@ export class UiPage extends HTMLElement {
     this.#detailBody.replaceChildren(el("p", { class: "ui-page__loading" }, t(locale, "ui.page.loading")));
     this.dispatchEvent(new CustomEvent("ui-page-open", { bubbles: true, detail: { id } }));
 
-    let record: UiRecord = {};
+    let record = (defaultsOf(schema) ?? {}) as UiRecord;
     if (id !== null) {
       try {
         record = await data.get(resource, id);

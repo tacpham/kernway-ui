@@ -308,6 +308,12 @@ Common rules for all three modes:
 
 ## 3. Form behavior
 
+**New records start from `default`.** A `ui-form` given no value, and the record `ui-page` opens with
+New, start from every `default` in the schema (nested objects too, when they hold one). That is the
+form's starting point, so it is not dirty and Save stays off until something changes. A record being
+edited is never filled in with defaults behind the user's back; a default taken from another field is
+`x-ui-default` (3.2).
+
 ### 3.1 Dependent (cascading) dropdowns
 Examples: Province → District → Ward; Category → Product → Variant; Warehouse → Location.
 

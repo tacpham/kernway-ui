@@ -57,6 +57,7 @@ import "../select/ui-select.ts";
 import "../tabs/ui-tabs.ts";
 import "../repeater/ui-repeater.ts";
 import type { UiDataClient } from "../../data/client.ts";
+import { defaultsOf } from "./defaults.ts";
 
 export class UiFormElement extends HTMLElement {
   /** Commands it answers to (`command="--submit"`, architecture.md 4.5). */
@@ -253,7 +254,8 @@ export class UiFormElement extends HTMLElement {
   }
 
   #rebuild(): void {
-    const opts = { registry: this.#registry, value: this.#value ?? this.form.value.peek() };
+    // A form given no record is a new one: it starts from the schema's defaults (not dirty).
+    const opts = { registry: this.#registry, value: this.#value ?? this.form.value.peek() ?? defaultsOf(this.#schema) };
     this.#form.value = createForm(this.#schema ? { ...opts, schema: this.#schema } : opts);
     if (this.isConnected) this.#render();
   }
