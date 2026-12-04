@@ -25,7 +25,7 @@
  * - Row actions (`x-ui-table.rowActions`): a `⋯` button at the end of each row, a right click on the
  *   row, or Shift+F10 / the menu key opens them; `confirm` ones ask first; `roles` filters them by the
  *   `roles` property.
- * - Export: CSV / TSV / JSON / the clipboard, of the selected rows, the rows shown, or all matching
+ * - Export: CSV / TSV / XLSX / JSON / the clipboard, of the selected rows, the rows shown, or all matching
  *   rows (up to 10,000; more is a server job). `bulkActions` puts buttons in the selection bar; one
  *   named "export" opens the export menu for the selection.
  * Events: `ui-row-open`, `ui-selection-change` { count, request }, `ui-row-action` { name, id, row },

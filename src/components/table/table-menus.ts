@@ -131,7 +131,7 @@ export function openExportMenu(host: UiExportHost, anchor: HTMLElement): void {
         ["page", t(locale, "ui.export.scopePage", { count: fmt(host.rows.length) })],
         ["all", t(locale, "ui.export.scopeAll", { count: fmt(host.total ?? host.rows.length) })],
       ];
-  const formats = (["csv", "tsv", "json", "clipboard"] as UiExportFormat[]).filter((f) => !host.formats || host.formats.includes(f));
+  const formats = (["csv", "tsv", "xlsx", "json", "clipboard"] as UiExportFormat[]).filter((f) => !host.formats || host.formats.includes(f));
   const items = (): UiMenuItem[] => [
     ...scopes.map(([name, label]) => ({ name: `scope:${name}`, label, checked: scope === name, radio: true })),
     ...(scopes.length ? [{ type: "separator" as const }] : []),
@@ -170,9 +170,16 @@ export async function runExport(host: UiExportHost, format: UiExportFormat, scop
       note.textContent = t(locale, "ui.export.copied", { count: fmt(rows.length) });
       return;
     }
-    const text = format === "json" ? toJson(rows, host.columns) : toDelimited(rows, host.columns, format === "csv" ? "," : "\t", yesNo);
-    const type = format === "json" ? "application/json" : format === "csv" ? "text/csv" : "text/tab-separated-values";
-    const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+    let file: Blob;
+    if (format === "xlsx") {
+      const { toXlsx, XLSX_TYPE } = await import("./table-xlsx.ts");
+      file = new Blob([(await toXlsx(rows, host.columns, yesNo, host.resource)) as BlobPart], { type: XLSX_TYPE });
+    } else {
+      const text = format === "json" ? toJson(rows, host.columns) : toDelimited(rows, host.columns, format === "csv" ? "," : "\t", yesNo);
+      const type = format === "json" ? "application/json" : format === "csv" ? "text/csv" : "text/tab-separated-values";
+      file = new Blob([text], { type: `${type};charset=utf-8` });
+    }
+    const url = URL.createObjectURL(file);
     const a = el("a", { href: url });
     a.download = `${host.resource}-${new Date().toISOString().slice(0, 10)}.${format}`;
     a.hidden = true;

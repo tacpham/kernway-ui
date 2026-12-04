@@ -1,5 +1,5 @@
 /**
- * Export of table rows on the client (components.md 2.7): CSV, TSV, JSON, the clipboard. No DOM here:
+ * Export of table rows on the client (components.md 2.7): CSV, TSV, JSON, the clipboard (XLSX: table-xlsx.ts). No DOM here:
  * the table gathers the rows (`gatherRows`) and saves the text.
  * - Columns: those shown, in their order; titles in the first line.
  * - Values: numbers stay numbers (a dot for decimals, no grouping) so a spreadsheet reads them as
@@ -11,7 +11,7 @@
 import type { UiId, UiListQuery, UiPage, UiRecord } from "../../data/types.ts";
 import { cellText, type UiResolvedColumn, type UiSelectionRequest } from "./table-model.ts";
 
-export type UiExportFormat = "csv" | "tsv" | "json" | "clipboard";
+export type UiExportFormat = "csv" | "tsv" | "xlsx" | "json" | "clipboard";
 
 export const UI_EXPORT_LIMIT = 10_000;
 
