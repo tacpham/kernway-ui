@@ -1,0 +1,38 @@
+/* ui-dashboard: a grid of --_cols columns; a tile takes --_span columns and --_rows rows. Under 64rem
+   two columns (wide tiles both), under 40rem one, in the layout's order. */
+@layer ui.components {
+  ui-dashboard { display: grid; gap: var(--ui-space-2); container-type: inline-size; }
+  .ui-dashboard__toolbar:empty, .ui-dashboard__hidden:empty { display: none; }
+  .ui-dashboard__toolbar, .ui-dashboard__hidden { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); }
+  .ui-dashboard__toolbar > [aria-pressed="true"] { background: var(--ui-color-primary-container); color: var(--ui-color-on-primary-container); }
+  .ui-dashboard__hidden > span { color: var(--ui-text-muted); }
+  .ui-dashboard__grid {
+    display: grid; gap: var(--ui-space-3); grid-template-columns: repeat(var(--_cols, 12), minmax(0, 1fr));
+    grid-auto-rows: var(--ui-dashboard-row, 9rem); grid-auto-flow: row dense;
+  }
+  .ui-dashboard__tile { position: relative; grid-column: span var(--_span, 4); grid-row: span var(--_rows, 1); min-inline-size: 0; min-block-size: 0; overflow: auto; }
+  .ui-dashboard__tile[hidden] { display: none; }
+  @container (inline-size < 64rem) {
+    .ui-dashboard__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
+    .ui-dashboard__tile { grid-column: span 1; }
+    .ui-dashboard__tile[data-ui-wide] { grid-column: span 2; }
+  }
+  @container (inline-size < 40rem) {
+    .ui-dashboard__grid { grid-template-columns: minmax(0, 1fr); }
+    .ui-dashboard__tile, .ui-dashboard__tile[data-ui-wide] { grid-column: span 1; }
+  }
+  ui-dashboard[data-ui-editing] .ui-dashboard__tile { outline: var(--ui-border-width) dashed var(--ui-border); outline-offset: var(--ui-border-width); }
+  .ui-dashboard__tools {
+    position: sticky; inset-block-start: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: var(--ui-space-1);
+    padding: var(--ui-space-1); background: var(--ui-surface-sunken); border-radius: var(--ui-radius-control);
+  }
+  .ui-dashboard__tools > .ui-button { min-inline-size: var(--ui-touch-target); padding-inline: var(--ui-space-1); }
+  .ui-dashboard__handle { cursor: grab; touch-action: none; }
+  .ui-dashboard__tile[data-ui-dragging] { z-index: 5; opacity: 0.85; box-shadow: var(--ui-shadow-2); cursor: grabbing; }
+  .ui-dashboard__marker {
+    position: absolute; inset-block: 0; inset-inline-start: calc(var(--ui-space-2) * -1); inline-size: var(--ui-border-width-strong);
+    background: var(--ui-color-primary); pointer-events: none;
+  }
+  [data-ui-drop-after] > .ui-dashboard__marker { inset-inline: auto calc(var(--ui-space-2) * -1); }
+  @media (prefers-reduced-motion: no-preference) { .ui-dashboard__tile { transition: box-shadow var(--ui-duration-1) var(--ui-ease); } }
+}

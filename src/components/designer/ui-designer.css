@@ -1,0 +1,56 @@
+/* ui-designer: kinds, fields and settings side by side on a wide box, then the preview and the
+   schema; stacked on a narrow one. */
+@layer ui.components {
+  ui-designer {
+    display: grid; gap: var(--ui-space-3); container-type: inline-size;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ui-designer__part { display: grid; align-content: start; gap: var(--ui-space-2); min-inline-size: 0; }
+  .ui-designer__heading { margin: 0; font-size: var(--ui-font-size-2); }
+  .ui-designer__palette { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); }
+  .ui-designer__fields { display: grid; gap: var(--ui-space-1); margin: 0; padding: 0; list-style: none; }
+  .ui-designer__field {
+    display: flex; align-items: center; gap: var(--ui-space-1); padding: var(--ui-space-1);
+    border: var(--ui-border-width) solid var(--ui-border-subtle); border-radius: var(--ui-radius-control); background: var(--ui-surface);
+  }
+  .ui-designer__field[data-ui-dragging] { box-shadow: var(--ui-shadow-2); }
+  .ui-designer__field > .ui-button { min-inline-size: var(--ui-touch-target); padding-inline: var(--ui-space-1); flex: none; }
+  .ui-designer__handle { cursor: grab; touch-action: none; }
+  .ui-designer__pick {
+    flex: 1; min-inline-size: 0; min-block-size: var(--ui-touch-target); display: grid; text-align: start; padding: var(--ui-space-1) var(--ui-space-2);
+    border: 0; border-radius: var(--ui-radius-control); background: none; color: inherit; font: inherit; cursor: pointer;
+  }
+  .ui-designer__pick[aria-pressed="true"] { background: var(--ui-color-primary-container); color: var(--ui-color-on-primary-container); }
+  .ui-designer__pick:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); }
+  .ui-designer__name, .ui-designer__kind { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ui-designer__kind { color: var(--ui-text-muted); font-size: var(--ui-font-size-1); }
+  .ui-designer__pick[aria-pressed="true"] .ui-designer__kind { color: inherit; }
+  .ui-designer__empty, .ui-designer__hint { color: var(--ui-text-muted); margin: 0; }
+  .ui-designer__props { display: grid; gap: var(--ui-space-2); }
+  .ui-designer__row { display: grid; gap: var(--ui-space-1); }
+  .ui-designer__row[hidden] { display: none; }
+  ui-designer .ui-control { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; }
+  .ui-designer__check > input { inline-size: var(--ui-check-size); block-size: var(--ui-check-size); margin: 0; accent-color: var(--ui-color-primary); }
+  .ui-designer__check { display: flex; align-items: center; gap: var(--ui-space-2); min-block-size: var(--ui-touch-target); }
+  .ui-designer__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--ui-space-2); }
+  .ui-designer__options { display: grid; gap: var(--ui-space-1); margin: 0; padding: var(--ui-space-2); border: var(--ui-border-width) solid var(--ui-border-subtle); border-radius: var(--ui-radius-control); min-inline-size: 0; }
+  .ui-designer__option { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--ui-space-1); }
+  .ui-designer__add-option { justify-self: start; }
+  .ui-designer__output > .ui-button { justify-self: start; }
+  .ui-designer__problems:empty { display: none; }
+  .ui-designer__problems { margin: 0; padding-inline-start: var(--ui-space-4); color: var(--ui-color-danger); }
+  .ui-designer__json {
+    margin: 0; padding: var(--ui-space-2); max-block-size: var(--ui-designer-json-height, 24rem); overflow: auto;
+    background: var(--ui-surface-sunken); border-radius: var(--ui-radius-control); font-family: var(--ui-font-family-mono); font-size: var(--ui-font-size-1);
+  }
+  .ui-designer__preview { padding: var(--ui-space-3); border: var(--ui-border-width) dashed var(--ui-border); border-radius: var(--ui-radius-surface); }
+  @container (inline-size >= 48rem) {
+    ui-designer { grid-template-columns: minmax(10rem, 1fr) minmax(0, 2fr); }
+    .ui-designer__add { grid-column: 1 / -1; }
+  }
+  @container (inline-size >= 72rem) {
+    ui-designer { grid-template-columns: minmax(10rem, 14rem) minmax(0, 1.2fr) minmax(0, 1fr); }
+    .ui-designer__add { grid-column: auto; grid-row: span 2; }
+    .ui-designer__preview, .ui-designer__output { grid-column: span 1; }
+  }
+}

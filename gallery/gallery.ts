@@ -20,9 +20,11 @@ import * as charts from "./pages/charts.ts";
 import * as scheduler from "./pages/scheduler.ts";
 import * as kanban from "./pages/kanban.ts";
 import * as gantt from "./pages/gantt.ts";
+import * as dashboard from "./pages/dashboard.ts";
+import * as designer from "./pages/designer.ts";
 
 interface Page { render(frame: HTMLElement): void | Promise<void> }
-const pages: Record<string, Page> = { overview, form, inputs, select, tree, table, import: importPage, files, display, feedback, navigation, shell, page: pageTemplates, playground, charts, scheduler, kanban, gantt };
+const pages: Record<string, Page> = { overview, form, inputs, select, tree, table, import: importPage, files, display, feedback, navigation, shell, page: pageTemplates, playground, charts, scheduler, kanban, gantt, dashboard, designer };
 
 const params = new URLSearchParams(location.search);
 if (params.has("check")) watchErrors();

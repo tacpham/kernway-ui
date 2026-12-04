@@ -111,14 +111,14 @@ and can export PNG/SVG.
 ### 1.8 Navigation and layout
 | Component | Purpose | Wave |
 |---|---|---|
-| `ui-shell` | App frame: header, collapsible sidebar, content area, responsive | W1 |
+| `ui-shell` | App frame: header, collapsible sidebar, content area, responsive; `nav="drawer"` (or rail, full) keeps one layout at every width | W1 |
 | `ui-nav-menu` | Multi-level menu, hidden by role, marks the active item | W1 |
 | `ui-tabs`, `ui-breadcrumb`, `ui-pagination`, `ui-steps` | | W1 |
 | `ui-accordion`, `ui-divider`, `ui-anchor` | | W1 |
 | `ui-split` | Split panes, drag to resize | W2 |
 | `ui-grid`, `ui-stack` | Responsive grid/stack layout | W1 |
 | `ui-command-palette` | Ctrl/Cmd + K: find screens, find records, run commands (section 10.4) | W3 |
-| `ui-dashboard` | Widget grid with drag/resize, layout saved per user | W4 |
+| `ui-dashboard` | Widget grid with drag/resize, layout saved per user (section 17) | W4 |
 
 ### 1.9 Feedback and overlays
 | Component | Wave |
@@ -135,7 +135,7 @@ and can export PNG/SVG.
 |---|---|---|
 | `ui-playground` | Type a schema, see the screen immediately, see meta-validate errors | W2 |
 | `ui-devtools` | View the final schema, form state, adapter requests (section 10.5) | W3 |
-| `ui-designer` | Build forms/screens by drag and drop, export to JSON schema | W4 |
+| `ui-designer` | Build forms/screens by drag and drop, export to JSON schema (section 18) | W4 |
 | Gallery page | Every component has an example page, every variant, every state | W1–W4 |
 
 
@@ -1315,3 +1315,46 @@ tour.start();
   `ui-tour-end` { completed, index }.
 - `storage-key` remembers the tour as seen (finished or skipped); `autostart` starts it on connect
   only for people who have not seen it (`seen`).
+
+## 17. Dashboards (`ui-dashboard`, wave W4)
+```html
+<ui-dashboard editable storage-key="home" label="Shop overview">
+  <section data-ui-tile="sales" data-ui-span="8" data-ui-rows="2"><h2>Sales</h2><ui-chart-bar …></ui-chart-bar></section>
+  <section data-ui-tile="orders" data-ui-span="4"><ui-stat …></ui-stat></section>
+</ui-dashboard>
+```
+- Tiles are any content the app puts in children marked `data-ui-tile` (an id), `data-ui-span`
+  columns wide (of `columns`, default 12) and `data-ui-rows` rows high (1–6, `--ui-dashboard-row`).
+  Titles come from `data-ui-title`, else the first heading.
+- The grid follows its box (architecture.md 8): two columns under 64rem (tiles of half the grid or
+  more take both), one under 40rem, in the layout's order.
+- `editable` adds Customize. While customizing each tile has a toolbar: a handle (drag it; or focus it
+  and use the arrow keys to move the tile a place), Narrower/Wider, Shorter/Taller, Hide; hidden
+  tiles are listed with Show; Reset layout goes back to the declared one. Moves are read out.
+- The layout (`layout`: ids in order, span, rows, hidden) is the DOM order, so reading and tab order
+  follow what people see. Each change fires `ui-layout-change` { layout } (the app saves it per
+  person); with `storage-key` it is also kept on the device. A layout set back is merged with the
+  tiles there are: new tiles after, gone ones dropped, sizes kept inside the grid.
+- DOM-free parts in `dashboard-model.ts` (`merge`, `move`, `step`, `update`).
+
+## 18. Form designer (`ui-designer`, wave W4)
+```js
+designer.schema = existingSchema;   // optional: open one
+designer.addEventListener("ui-schema-change", (e) => save(e.detail.schema));
+```
+- Kinds of field to add (text, long text, email, phone, web address, number, whole number, money,
+  date, date and time, time, one choice, several choices, checkbox, switch, rating, colour,
+  formatted text); a new field goes after the selected one, its key made from its title.
+- The fields in order: select one to edit it; drag its handle, or focus the handle and use Up/Down;
+  Duplicate (a new key), Delete. Moves, additions and deletions are read out.
+- Settings of the selected field: title, key (follows the title until typed by hand; conditions that
+  read it follow a rename), kind, help text, required, limits by kind (length, value, number
+  picked), options (value and label; labels go to `x-ui-options.labels`), and "show only when"
+  another field has a value (`x-ui-visibleWhen`).
+- The preview is a real `ui-form` of the schema; the schema is shown as JSON with Copy. Problems are
+  listed (bad or repeated keys, a choice with no options, smallest over largest, a condition on a
+  field that is gone), then the meta-validator's; the preview keeps the last schema without any.
+- Plain JSON schema out. A schema opened keeps every keyword the designer does not edit (on the form
+  and on each field; a property of an unknown kind is kept whole), so opening and saving loses
+  nothing. Round trip and checks are DOM-free in `designer-model.ts`.
+- Narrow boxes stack the parts; at 48rem two columns, at 72rem three.

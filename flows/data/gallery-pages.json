@@ -52,5 +52,11 @@
   },
   {
     "component": "gantt"
+  },
+  {
+    "component": "dashboard"
+  },
+  {
+    "component": "designer"
   }
 ]

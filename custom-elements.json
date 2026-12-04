@@ -1164,6 +1164,43 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/dashboard/ui-dashboard.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiDashboard",
+          "tagName": "ui-dashboard",
+          "customElement": true,
+          "description": "<ui-dashboard columns=\"12\" editable storage-key=\"home\" label=\"Overview\"> (components.md 17): tiles on a grid, arranged by each person. <section data-ui-tile=\"sales\" data-ui-span=\"8\" data-ui-rows=\"2\"><h2>Sales</h2><ui-chart …></section> - Tiles are the children with `data-ui-tile` (an id); `data-ui-span` columns wide (of `columns`, default 12), `data-ui-rows` rows high (1–6). The title is `data-ui-title`, else the tile's first heading, else its id. - The grid follows its box: under 40rem one column, under 64rem two (tiles of half the grid or more take both), in the layout's order. - `editable`: a Customize button; while customizing, each tile has a toolbar: a handle to drag it (or, focused, arrow keys to move it a place), Narrower/Wider, Shorter/Taller, Hide; hidden tiles are listed to show again; Reset goes back to the declared layout. Moves are read out. - The layout (`layout`: ids, sizes, hidden) is the DOM order, so reading and tab order follow it. Each change fires `ui-layout-change` { layout } (save it per person on the server) and, with `storage-key`, is kept on this device too. A saved layout set as `layout` is merged with the tiles there are (new tiles after, gone ones dropped).",
+          "attributes": [
+            {
+              "name": "columns"
+            },
+            {
+              "name": "editing"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-dashboard",
+          "declaration": {
+            "name": "UiDashboard",
+            "module": "dist/components/dashboard/ui-dashboard.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/date/ui-date.js",
       "declarations": [
         {
@@ -1328,6 +1365,34 @@
           "declaration": {
             "name": "UiDescriptions",
             "module": "dist/components/descriptions/ui-descriptions.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/designer/ui-designer.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiDesigner",
+          "tagName": "ui-designer",
+          "customElement": true,
+          "description": "<ui-designer> (components.md 18): build a form by picking fields, get plain JSON schema. - Kinds of field on the left (designer-model KINDS): a click adds one after the selected field. - The fields in the middle, in order: select one to edit it; drag its handle, or focus the handle and use Up/Down, to move it; Duplicate, Delete. - The selected field's settings on the right: title, key (follows the title until edited), kind, help text, required, limits (length, value or count, by kind), options (value and label), and \"show only when\" another field has a value. - Below: the form as people will see it (a real ui-form), and the schema as JSON with Copy. Problems (bad or repeated keys, a choice with no options, min over max, a condition on a missing field) and the meta-validator's (`checkSchema`) are listed. - `schema` sets the form to edit (keywords the designer does not edit are kept) and reads the one made; each change fires `ui-schema-change` { schema, problems }. Narrow boxes stack the parts; nothing needs a drag.",
+          "attributes": [
+            {
+              "name": "lang"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-designer",
+          "declaration": {
+            "name": "UiDesigner",
+            "module": "dist/components/designer/ui-designer.js"
           }
         }
       ]
@@ -3414,7 +3479,11 @@
           "tagName": "ui-shell",
           "customElement": true,
           "description": "<ui-shell>: the app frame (components.md 1.8, architecture.md 8.4): a header across the top, the navigation at the side, the screen in the middle.",
-          "attributes": [],
+          "attributes": [
+            {
+              "name": "nav"
+            }
+          ],
           "commands": [
             {
               "name": "close-nav"
