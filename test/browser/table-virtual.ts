@@ -49,6 +49,26 @@ export const tableVirtualTests: [string, () => Promise<void>][] = [
 
         scroll.scrollTop = scroll.scrollHeight;
         await until(() => ids().at(-1) === total, "the last row", state);
+
+        // Grid keys past the drawn rows: Ctrl+Home, Ctrl+End, PageUp scroll to the row and focus it.
+        const press = (key: string, ctrlKey = false): void => {
+          document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key, ctrlKey, bubbles: true, cancelable: true }));
+        };
+        const focused = (): number => Number(document.activeElement?.closest("tr")?.getAttribute("aria-rowindex") ?? 0) - 1;
+        scroll.scrollTop = 0;
+        await until(() => ids()[0] === 1, "back at the top", state);
+        // Tab reaches the grid: one tab stop, in the header while no cell had focus.
+        const stop = table.querySelectorAll<HTMLElement>("table [tabindex='0']");
+        if (stop.length !== 1 || !stop[0]!.closest("thead")) throw new Error(`one tab stop in the header, got ${stop.length}`);
+        stop[0]!.focus();
+        press("ArrowDown");
+        await until(() => focused() === 1, `ArrowDown from the header to row 1, at ${focused()}`, state);
+        press("End", true);
+        await until(() => focused() === total, `Ctrl+End to the last row, at ${focused()}`, state);
+        press("PageUp");
+        await until(() => focused() > total - 30 && focused() < total, `PageUp, at ${focused()}`, state);
+        press("Home", true);
+        await until(() => !!document.activeElement?.closest("thead") && ids()[0] === 1, "Ctrl+Home to the header", state);
       } finally {
         table.remove();
       }

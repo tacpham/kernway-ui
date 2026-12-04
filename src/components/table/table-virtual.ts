@@ -5,10 +5,12 @@
  * - Rows not here yet are drawn as skeletons. A fast scrollbar drag reads only where it stops
  *   (reads wait for 80 ms without scrolling), and blocks scrolled away while loading are cancelled.
  * - The table draws the rows (`draw`); this only says which, and where.
+ * - Grid keys that leave the drawn rows (arrows, pages, Ctrl+End) scroll to the row they mean and
+ *   focus it once it is drawn with its data.
  * Loaded on first use of the mode, so pages and infinite tables do not carry it.
  */
 import type { UiPage, UiRecord } from "../../data/types.ts";
-import { rowWindow, UiBlockCache } from "./table-window.ts";
+import { rowWindow, scrollToRow, UiBlockCache } from "./table-window.ts";
 
 export interface UiVirtualHost {
   scroll: HTMLElement;
@@ -33,6 +35,8 @@ export class UiTableVirtual {
   #rowHeight = 40;
   #frame = 0;
   #timer: ReturnType<typeof setTimeout> | undefined;
+  /** The row (and cell) a key asked for, focused once it is drawn loaded. */
+  #want: [row: number, cell: number] | null = null;
   readonly #onScroll = (): void => {
     cancelAnimationFrame(this.#frame);
     this.#frame = requestAnimationFrame(() => this.update());
@@ -46,6 +50,7 @@ export class UiTableVirtual {
   /** A new query (back to the top), or the same one read again after a save (`keep`: stay put). */
   reset(keep: boolean): void {
     this.#abort(() => true);
+    this.#want = null;
     this.#stale = keep ? this.#cache : null;
     this.#cache = new UiBlockCache<UiRecord>(this.#cache.size, this.#cache.max);
     if (!keep) {
@@ -66,6 +71,24 @@ export class UiTableVirtual {
     const rows = Array.from({ length: w.count }, (_, k) => (this.#total < 0 ? undefined : this.#cache.row(w.start + k) ?? this.#stale?.row(w.start + k)));
     body.style.setProperty("--_row", `${this.#rowHeight}px`);
     this.#host.draw(rows, w.start, w.before, w.after);
+    const heads = (head as HTMLTableSectionElement).rows.length;
+    // The grid's one tab stop, when the redraw took it: the first header cell (always drawn).
+    if (!head.parentElement?.querySelector("[tabindex='0']")) {
+      const first = (head as HTMLTableSectionElement).rows[0]?.cells[0];
+      head.querySelectorAll<HTMLElement>("a, button, input").forEach((x) => (x.tabIndex = -1));
+      ((first?.querySelector<HTMLElement>("a, button, input") ?? first) as HTMLElement | undefined)?.setAttribute("tabindex", "0");
+    }
+    const want = this.#want && body.querySelector<HTMLTableRowElement>(`tr[aria-rowindex="${this.#want[0] + heads + 1}"]`);
+    if (want) {
+      const cell = want.cells[this.#want![1]];
+      this.#want = null;
+      const target = cell?.querySelector<HTMLElement>("a, button, input") ?? cell;
+      if (target) {
+        // A plain cell takes focus too (the grid's focusin makes it the tab stop).
+        if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    }
     // The space below takes up what the drawn rows really use, so the scroll range stays the same
     // whatever their heights; rows are as tall as the loaded ones say (density, card layout).
     const drawn = [...body.children].filter((tr) => !tr.classList.contains("ui-table__spacer"));
@@ -88,6 +111,41 @@ export class UiTableVirtual {
     const missing = this.#cache.missing(w.start, end, total).filter((b) => !this.#loading.has(b));
     clearTimeout(this.#timer);
     if (missing.length) this.#timer = setTimeout(() => this.#read(missing), 80);
+  }
+
+  /**
+   * A grid key on `cell` (a header or body cell): true when it moved to a body row by scrolling,
+   * false to leave the key to the table (Ctrl+Home scrolls to the top and leaves it).
+   */
+  key(e: KeyboardEvent, cell: HTMLTableCellElement): boolean {
+    const { scroll, head, body } = this.#host;
+    const tr = cell.parentElement as HTMLTableRowElement;
+    const heads = (head as HTMLTableSectionElement).rows.length;
+    const now = tr.parentElement === body ? Number(tr.getAttribute("aria-rowindex")) - heads - 1 : -1;
+    const viewport = Math.max(this.#rowHeight, scroll.clientHeight - head.offsetHeight);
+    const page = Math.max(1, Math.floor(viewport / this.#rowHeight) - 1);
+    const last = this.#total - 1;
+    const down = e.key === "ArrowDown" ? 1 : e.key === "PageDown" ? page : 0;
+    const up = e.key === "ArrowUp" ? 1 : e.key === "PageUp" ? page : 0;
+    if (e.ctrlKey && e.key === "Home") scroll.scrollTop = 0;
+    let to: number;
+    if (e.ctrlKey && e.key === "End") to = last;
+    else if (now < 0) {
+      // From the header only the row under it, the way into the body.
+      if (!down || tr !== (head as HTMLTableSectionElement).rows[heads - 1]) return false;
+      to = 0;
+    } else if (down) to = Math.min(last, now + down);
+    else if (up && now - up >= 0) to = now - up;
+    else if (up) {
+      // Up past the first row: the header, which is always drawn.
+      scroll.scrollTop = 0;
+      return false;
+    } else return false;
+    if (to < 0) return false;
+    this.#want = [to, cell.cellIndex];
+    scroll.scrollTop = scrollToRow(scroll.scrollTop, to, viewport, this.#rowHeight, this.#total);
+    this.update();
+    return true;
   }
 
   stop(): void {

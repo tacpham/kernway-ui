@@ -34,6 +34,22 @@ export function rowWindow(scrollTop: number, viewport: number, rowHeight: number
   return { start, count, before, after: Math.max(0, height - before - count * rowHeight), height };
 }
 
+/**
+ * The scroll position that brings row `row` into view with the least movement (the same mapping as
+ * rowWindow, squeezed or not); `scrollTop` itself when the row is already in view.
+ */
+export function scrollToRow(scrollTop: number, row: number, viewport: number, rowHeight: number, total: number, maxPx = UI_MAX_SCROLL_PX): number {
+  const full = total * rowHeight;
+  const span = Math.max(0, Math.min(full, maxPx) - viewport);
+  const fullSpan = Math.max(0, full - viewport);
+  if (!span || !fullSpan) return 0;
+  const at = Math.min(Math.max(0, scrollTop), span);
+  const top = (at * fullSpan) / span;
+  const y = row * rowHeight;
+  const want = y < top ? y : y + rowHeight > top + viewport ? y + rowHeight - viewport : top;
+  return want === top ? at : Math.min(span, Math.max(0, (want * span) / fullSpan));
+}
+
 /** Row blocks by index, least recently used dropped past `max`. */
 export class UiBlockCache<T> {
   readonly #blocks = new Map<number, T[]>();

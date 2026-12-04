@@ -267,6 +267,9 @@ Common rules for all three modes:
   - Space: select the row. Enter: trigger `rowClick`. →/← on an expandable row: expand/collapse the row.
   - Shift + F10 or the Menu key: open the row menu.
 - `aria-rowcount` equals the real total row count (including rows not yet loaded); `aria-rowindex` is correct on every virtual row.
+- In virtual mode the grid keys reach rows not drawn yet: Arrow and Page keys past the drawn rows,
+  and Ctrl+End, scroll to the row and focus it once its data is in; Ctrl+Home goes back to the header.
+  The grid keeps one tab stop (in the header while no cell has had focus) across redraws.
 - Column headers have `aria-sort`; checkboxes have readable labels ("Select row ORD-001").
 
 ### 2.9 States and display

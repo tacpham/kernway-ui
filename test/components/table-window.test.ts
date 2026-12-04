@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rowWindow, UiBlockCache } from "../../src/components/table/table-window.ts";
+import { rowWindow, scrollToRow, UiBlockCache } from "../../src/components/table/table-window.ts";
 
 test("rowWindow: rows at a scroll position, plain heights", () => {
   const w = rowWindow(4000, 400, 40, 1000);
@@ -52,4 +52,18 @@ test("UiBlockCache: rows by index, missing blocks with a buffer, least recently 
   c.put(6, []);
   assert.equal(c.blocks, 3);
   assert.ok(c.has(2) && !c.has(3), "block 3, least recently used, went first");
+});
+
+test("scrollToRow: least movement, the same mapping as rowWindow", () => {
+  assert.equal(scrollToRow(0, 3, 400, 40, 100), 0, "already in view");
+  assert.equal(scrollToRow(0, 20, 400, 40, 100), 440, "below: to the bottom edge");
+  assert.equal(scrollToRow(1000, 2, 400, 40, 100), 80, "above: to the top edge");
+  // A million rows, squeezed: the row the position shows is the one asked for.
+  const at = scrollToRow(0, 999_999, 400, 40, 1_000_000);
+  const w = rowWindow(at, 400, 40, 1_000_000);
+  assert.ok(w.start + w.count === 1_000_000, "the last row is drawn");
+  const mid = scrollToRow(0, 500_000, 400, 40, 1_000_000);
+  const m = rowWindow(mid, 400, 40, 1_000_000);
+  assert.ok(m.start <= 500_000 && 500_000 < m.start + m.count);
+  assert.equal(scrollToRow(5, 0, 400, 40, 5), 0, "fits: no scroll");
 });

@@ -852,6 +852,7 @@ export class UiTable extends HTMLElement {
     if (!pos) return;
     const typing = node instanceof HTMLInputElement && node.type === "search";
     const [r, c] = pos;
+    if (!e.altKey && this.#virtual?.key(e, node.closest("td, th")!)) return e.preventDefault();
     const to = e.altKey ? null : gridMove(e.key, r, c, { last: this.#grid.rows.length - 1, page: Math.max(1, this.#body.rows.length >> 1), ctrl: e.ctrlKey, typing });
     if (to) {
       e.preventDefault();
