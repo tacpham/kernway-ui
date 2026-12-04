@@ -1,0 +1,14 @@
+/* ui-gauge: a half dial that scales with its box; the arc's colour says how the value reads. */
+@layer ui.components {
+  ui-gauge { display: inline-grid; justify-items: center; inline-size: var(--ui-gauge-width, 12rem); max-inline-size: 100%; }
+  ui-gauge svg { display: block; inline-size: 100%; }
+  .ui-gauge__track { fill: var(--ui-surface-sunken); stroke: var(--ui-border-subtle); stroke-width: 1; }
+  .ui-gauge__value { fill: var(--ui-color-primary); }
+  ui-gauge[data-ui-state="good"] .ui-gauge__value { fill: var(--ui-color-success); }
+  ui-gauge[data-ui-state="fair"] .ui-gauge__value { fill: var(--ui-color-warning); }
+  ui-gauge[data-ui-state="poor"] .ui-gauge__value { fill: var(--ui-color-danger); }
+  .ui-gauge__number { fill: var(--ui-text); font-family: var(--ui-font-family); font-weight: bold; }
+  .ui-gauge__end { fill: var(--ui-text-muted); font-family: var(--ui-font-family); }
+  .ui-gauge__label { color: var(--ui-text-muted); text-align: center; }
+  @media (forced-colors: active) { .ui-gauge__value { fill: Highlight; } }
+}

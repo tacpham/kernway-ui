@@ -1,0 +1,15 @@
+/* ui-sparkline: a word-sized trend that scales with its box. */
+@layer ui.components {
+  ui-sparkline { display: inline-block; inline-size: var(--ui-sparkline-width, 6rem); block-size: var(--ui-sparkline-height, 1.5rem); vertical-align: middle; }
+  ui-sparkline svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+  .ui-sparkline__line { fill: none; stroke: var(--ui-chart-1); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+  .ui-sparkline__area { fill: var(--ui-chart-1); fill-opacity: 0.2; }
+  .ui-sparkline__end { stroke: var(--ui-chart-1); stroke-width: 5; stroke-linecap: round; }
+  .ui-sparkline__bar { fill: var(--ui-chart-1); fill-opacity: 0.6; }
+  .ui-sparkline__bar--last { fill-opacity: 1; }
+    .ui-sparkline__line, .ui-sparkline__end { stroke: CanvasText; }
+  @media (forced-colors: active) {
+    .ui-sparkline__line, .ui-sparkline__end { stroke: CanvasText; }
+    .ui-sparkline__area, .ui-sparkline__bar { fill: Highlight; }
+  }
+}

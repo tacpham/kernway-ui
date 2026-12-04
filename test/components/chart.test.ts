@@ -70,3 +70,22 @@ test("chart: pie slices and arcs", async () => {
   assert.match(arcPath(50, 50, 10, 5, 0, Math.PI * 2), /^M50 40A.*ZM50 45A.*Z$/);
   assert.equal(arcPath(0, 0, 10, 5, 0, Math.PI * 1.5).includes(" 0 1 1 "), true);
 });
+
+test("chart: rows become scatter points, sorted, numbers only", async () => {
+  const { pointsFromRows } = await import("../../src/components/chart/chart-model.ts");
+  const d = pointsFromRows([{ p: 3, r: "4.5", k: "a", n: "x" }, { p: 1, r: 2, k: "b" }, { p: null, r: 1, k: "a" }, { p: "", r: 1 }], "p", "r", "k", "n");
+  assert.deepEqual(d, { categories: [], series: [{ name: "a", values: [] }, { name: "b", values: [] }], points: [{ x: 1, y: 2, series: 1 }, { x: 3, y: 4.5, series: 0, label: "x" }] });
+  assert.deepEqual(pointsFromRows([{ p: 1, r: 1 }], "p", "r").series, [{ name: "r", values: [] }]);
+});
+
+test("chart: meter states as <meter> reads them", async () => {
+  const { meterState } = await import("../../src/components/chart/chart-model.ts");
+  const o = { min: 0, max: 100, low: 30, high: 70, optimum: 90 };
+  assert.equal(meterState(80, o), "good");
+  assert.equal(meterState(50, o), "fair");
+  assert.equal(meterState(10, o), "poor");
+  assert.equal(meterState(10, { ...o, optimum: 0 }), "good");
+  assert.equal(meterState(50, { ...o, optimum: 50 }), "good");
+  assert.equal(meterState(90, { ...o, optimum: 50 }), "fair");
+  assert.equal(meterState(50, { min: 0, max: 100 }), "neutral");
+});

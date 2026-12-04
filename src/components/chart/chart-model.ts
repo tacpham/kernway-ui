@@ -9,10 +9,22 @@ export interface UiChartSeries {
   values: (number | null)[];
 }
 
-/** What every chart draws: categories along one axis, one value per category in each series. */
+/** A point of a scatter chart: its series (an index into `series`) and, if it has one, its name. */
+export interface UiChartPoint {
+  x: number;
+  y: number;
+  series: number;
+  label?: string;
+}
+
+/**
+ * What every chart draws: categories along one axis, one value per category in each series. A
+ * scatter chart draws `points` instead (its series then only name them; their values are empty).
+ */
 export interface UiChartData {
   categories: string[];
   series: UiChartSeries[];
+  points?: UiChartPoint[];
 }
 
 /** "createdAt:month" → { field, bucket }; "region" → { field }. */
@@ -177,6 +189,29 @@ export function chartFromGroups(groups: NonNullable<UiPage["groups"]>, measures:
   };
 }
 
+/**
+ * Rows → scatter points: `x` and `y` numeric fields (rows missing either are left out), `series` a
+ * field whose values become the series, `label` a field naming each point. Sorted by x, then y, so
+ * the keyboard goes left to right.
+ */
+export function pointsFromRows(rows: readonly Record<string, unknown>[], x: string, y: string, series?: string | null, label?: string | null, name = y): UiChartData {
+  const names: string[] = [];
+  const points: UiChartPoint[] = [];
+  const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+  for (const row of rows) {
+    const px = num(row[x]);
+    const py = num(row[y]);
+    if (px === null || py === null) continue;
+    const s = series ? String(row[series] ?? "") : name;
+    let i = names.indexOf(s);
+    if (i < 0) i = names.push(s) - 1;
+    const l = label ? row[label] : undefined;
+    points.push({ x: px, y: py, series: i, ...(l !== undefined && l !== null ? { label: String(l) } : {}) });
+  }
+  points.sort((a, b) => a.x - b.x || a.y - b.y);
+  return { categories: [], series: names.map((n) => ({ name: n, values: [] })), points };
+}
+
 /** A pie slice (or a donut's, with `inner` > 0) from angle a0 to a1 (radians, 0 at the top, clockwise). */
 export function arcPath(cx: number, cy: number, outer: number, inner: number, a0: number, a1: number): string {
   const pt = (r: number, a: number): string => `${f(cx + r * Math.sin(a))} ${f(cy - r * Math.cos(a))}`;
@@ -200,4 +235,19 @@ export function slices(values: readonly (number | null)[]): { a0: number; a1: nu
     a += share * Math.PI * 2;
     return { a0, a1: a, share };
   });
+}
+
+/**
+ * How a measurement reads, as HTML's <meter> does it: `low` and `high` cut [min, max] into three
+ * regions, `optimum` says which one is best. In it: good; next to it: fair; across: poor. Without
+ * `low` and `high` there is nothing to judge: neutral.
+ */
+export function meterState(value: number, o: { min: number; max: number; low?: number; high?: number; optimum?: number }): "good" | "fair" | "poor" | "neutral" {
+  if (o.low === undefined && o.high === undefined) return "neutral";
+  const low = Math.max(o.min, o.low ?? o.min);
+  const high = Math.min(o.max, Math.max(low, o.high ?? o.max));
+  const optimum = o.optimum ?? (o.min + o.max) / 2;
+  const region = (v: number): number => (v < low ? 0 : v > high ? 2 : 1);
+  const d = Math.abs(region(value) - region(optimum));
+  return d === 0 ? "good" : d === 1 ? "fair" : "poor";
 }

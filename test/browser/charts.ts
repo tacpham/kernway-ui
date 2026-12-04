@@ -3,6 +3,11 @@
 import "../../src/components/chart/ui-chart-bar.ts";
 import "../../src/components/chart/ui-chart-line.ts";
 import "../../src/components/chart/ui-chart-pie.ts";
+import "../../src/components/chart/ui-chart-scatter.ts";
+import "../../src/components/chart/ui-sparkline.ts";
+import "../../src/components/chart/ui-gauge.ts";
+import "../../src/components/chart/ui-heatmap.ts";
+import "../../src/components/chart/ui-funnel.ts";
 import { UiQuery } from "../../src/components/query/ui-query.ts";
 import type { UiChartElement } from "../../src/components/chart/chart-element.ts";
 import { UiDataClient } from "../../src/data/client.ts";
@@ -116,6 +121,103 @@ export const chartTests: [string, () => Promise<void>][] = [
         if (said() !== "c: Orders 4 (57.1%)") throw new Error(`after hiding: ${live.textContent}`);
       } finally {
         pie.remove();
+      }
+    },
+  ],
+  [
+    "charts: a scatter — records, not totals, at most `limit` (a line says so); dots by keyboard left to right; the legend hides a series; a row per dot in the table",
+    async () => {
+      const rows = [
+        { id: 1, name: "P1", kind: "a", price: 30, rating: 4 },
+        { id: 2, name: "P2", kind: "b", price: 10, rating: 3 },
+        { id: 3, name: "P3", kind: "a", price: 20, rating: 5 },
+        { id: 4, name: "P4", kind: "b", price: 40, rating: 2 },
+        { id: 5, name: "P5", kind: "a", price: 50, rating: 1 },
+      ];
+      const sc = document.createElement("ui-chart-scatter") as UiChartElement;
+      sc.data = new UiDataClient(new UiMemoryAdapter({ products: rows }));
+      for (const [k, v] of Object.entries({ resource: "products", x: "price", y: "rating", series: "kind", "point-label": "name", names: "Price,Rating", limit: "3", lang: "en-US", label: "Products" })) sc.setAttribute(k, v);
+      sc.style.inlineSize = "500px";
+      document.getElementById("stage")!.append(sc);
+      try {
+        await until(() => sc.querySelectorAll(".ui-chart__point").length === 3, "three dots");
+        const status = sc.querySelector<HTMLElement>(".ui-chart__status")!;
+        if (status.hidden || status.textContent !== "Showing 3 of 5 points.") throw new Error(`status: ${status.textContent}`);
+        const plot = sc.querySelector<HTMLElement>(".ui-chart__plot")!;
+        if (!plot.getAttribute("aria-label")!.startsWith("Products: 3 points, 2 series")) throw new Error(`summary: ${plot.getAttribute("aria-label")}`);
+        plot.focus();
+        plot.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+        const live = sc.querySelector<HTMLElement>("[aria-live]")!;
+        if (live.textContent !== "P2: Price 10, Rating 3") throw new Error(`read: ${live.textContent}`);
+        const cells = [...sc.querySelectorAll(".ui-chart__table tbody tr")].map((r) => [...r.children].map((c) => c.textContent).join("|"));
+        if (cells.join(";") !== "P2|10|3|b;P3|20|5|a;P1|30|4|a") throw new Error(`table: ${cells.join(";")}`);
+        sc.querySelectorAll<HTMLButtonElement>(".ui-chart__key")[0]!.click();
+        if (sc.querySelectorAll(".ui-chart__point").length !== 1) throw new Error("series a hidden");
+      } finally {
+        sc.remove();
+      }
+    },
+  ],
+  [
+    "ui-sparkline and ui-gauge: one named image with the trend in words; a meter with its value as text, coloured as <meter> reads it",
+    async () => {
+      const box = document.createElement("div");
+      const s = document.createElement("ui-sparkline");
+      s.setAttribute("lang", "en-US");
+      s.setAttribute("label", "Sales");
+      s.setAttribute("values", "3,5,,2,8");
+      const g = document.createElement("ui-gauge");
+      for (const [k, v] of Object.entries({ lang: "en-US", label: "Load", value: "88", low: "50", high: "80", optimum: "0" })) g.setAttribute(k, v);
+      box.append(s, g);
+      document.getElementById("stage")!.append(box);
+      try {
+        if (s.getAttribute("role") !== "img" || s.getAttribute("aria-label") !== "Sales: 5 values, from 3 to 8, lowest 2, highest 8") throw new Error(`sparkline: ${s.getAttribute("aria-label")}`);
+        const d = s.querySelector(".ui-sparkline__line")!.getAttribute("d")!;
+        if ((d.match(/M/g) ?? []).length !== 2) throw new Error(`a gap breaks the line: ${d}`);
+        (s as unknown as { values: (number | null)[] }).values = [1, 2];
+        if (!s.getAttribute("aria-label")!.startsWith("Sales: 2 values")) throw new Error("values from code");
+        if (g.getAttribute("role") !== "meter" || g.getAttribute("aria-valuenow") !== "88" || g.getAttribute("aria-valuetext") !== "88" || g.dataset["uiState"] !== "poor") throw new Error(`gauge: ${g.outerHTML.slice(0, 200)}`);
+        g.setAttribute("value", "60");
+        if ((g.dataset["uiState"] as string) !== "fair" || g.querySelector(".ui-gauge__number")!.textContent !== "60") throw new Error("gauge after a change");
+        g.setAttribute("value", "500");
+        if (g.getAttribute("aria-valuenow") !== "100") throw new Error("kept within max");
+      } finally {
+        box.remove();
+      }
+    },
+  ],
+  [
+    "ui-heatmap and ui-funnel: a cell per value shaded by it; funnel steps in `order`, the keyboard follows them with shares of the first and previous step",
+    async () => {
+      const box = document.createElement("div");
+      box.style.inlineSize = "500px";
+      const h = document.createElement("ui-heatmap") as UiChartElement;
+      h.setAttribute("lang", "en-US");
+      h.values = { categories: ["Mon", "Tue"], series: [{ name: "a", values: [0, 10] }, { name: "b", values: [5, null] }] };
+      const f = document.createElement("ui-funnel") as UiChartElement;
+      f.setAttribute("lang", "en-US");
+      f.setAttribute("order", "Visits,Sign-ups,Paid");
+      f.values = { categories: ["Paid", "Visits", "Sign-ups"], series: [{ name: "People", values: [50, 1000, 200] }] };
+      box.append(h, f);
+      document.getElementById("stage")!.append(box);
+      try {
+        await until(() => h.querySelectorAll(".ui-heatmap__cell[data-ui-i]").length === 4 && f.querySelectorAll(".ui-chart__bar").length === 3, "drawn");
+        const shade = [...h.querySelectorAll<SVGElement>(".ui-heatmap__cell[data-ui-i]")].map((c) => c.style.getPropertyValue("--_a") || "none");
+        if (shade.join() !== "0.08,1,0.54,none") throw new Error(`shades: ${shade.join()}`);
+        const plot = f.querySelector<HTMLElement>(".ui-chart__plot")!;
+        plot.focus();
+        const live = f.querySelector<HTMLElement>("[aria-live]")!;
+        const said = (): string => live.textContent ?? "";
+        plot.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+        if (said() !== "Visits: People 1,000 (100% of the first step, 100% of the step before)") throw new Error(`Home: ${said()}`);
+        plot.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+        if (said() !== "Sign-ups: People 200 (20% of the first step, 20% of the step before)") throw new Error(`next: ${said()}`);
+        plot.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+        if (said() !== "Paid: People 50 (5% of the first step, 25% of the step before)") throw new Error(`last: ${said()}`);
+        const firsts = [...f.querySelectorAll(".ui-chart__table tbody th")].map((c) => c.textContent).join();
+        if (firsts !== "Visits,Sign-ups,Paid") throw new Error(`table order: ${firsts}`);
+      } finally {
+        box.remove();
       }
     },
   ],

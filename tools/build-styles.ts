@@ -13,6 +13,7 @@ const ALSO: Record<string, string> = {
   "list/ui-virtual-list": "list/ui-list.css",
   "date-range/ui-time-range": "date-range/ui-date-range.css",
   "pagination/pager": "pagination/ui-pagination.css",
+  "chart/chart-element": "chart/ui-chart.css",
 };
 
 /** Comments out, runs of white space shortened (component CSS has no strings that hold either). */

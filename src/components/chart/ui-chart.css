@@ -23,6 +23,14 @@
   .ui-chart__slice[data-ui-active] { stroke: var(--ui-text); }
   .ui-chart__slice-label { fill: var(--ui-text); stroke: var(--ui-surface); stroke-width: 3; paint-order: stroke; font-size: var(--ui-font-size-1); font-family: var(--ui-font-family); font-weight: bold; pointer-events: none; }
   .ui-chart__total { fill: var(--ui-text); font-size: var(--ui-font-size-3); font-family: var(--ui-font-family); font-weight: bold; }
+  .ui-chart__point { fill: var(--_c); fill-opacity: 0.7; stroke: var(--_c); stroke-width: 1; }
+  .ui-chart__point[data-ui-active] { fill-opacity: 1; stroke: var(--ui-text); stroke-width: 2; r: 6; }
+  .ui-chart__axis-title { fill: var(--ui-text-muted); font-size: var(--ui-font-size-1); font-family: var(--ui-font-family); }
+  .ui-heatmap__cell { fill: var(--ui-chart-1); fill-opacity: var(--_a, 1); }
+  .ui-heatmap__cell--none { fill: var(--ui-surface-sunken); fill-opacity: 1; }
+  .ui-heatmap__value { fill: var(--ui-text); stroke: var(--ui-surface); stroke-width: 3; paint-order: stroke; font-size: var(--ui-font-size-1); font-family: var(--ui-font-family); pointer-events: none; }
+  .ui-chart--heatmap .ui-chart__legend { display: none; }
+  .ui-chart--heatmap [data-ui-active] { stroke: var(--ui-text); stroke-width: 2; }
   .ui-chart__dot { fill: var(--ui-surface); stroke: var(--_c); stroke-width: 2; }
   .ui-chart__dot--hidden { opacity: 0; }
   .ui-chart__dot[data-ui-active] { opacity: 1; fill: var(--_c); r: 5; }

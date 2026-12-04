@@ -11,7 +11,7 @@
 import { effect, signal, type UiCleanup } from "../../core/signal.ts";
 import type { UiDataClient } from "../../data/client.ts";
 import { watchQuery, type UiQueryState } from "../../data/query-store.ts";
-import type { UiFilter, UiListQuery } from "../../data/types.ts";
+import type { UiFilter, UiListQuery, UiPage } from "../../data/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
@@ -152,15 +152,19 @@ export abstract class UiChartElement extends HTMLElement {
     this.#plot.addEventListener("pointerleave", () => this.#point(-1, false));
     this.#plot.addEventListener("blur", () => this.#point(-1, false));
     this.#plot.addEventListener("keydown", (e) => {
-      const n = this.#data.peek()?.categories.length ?? 0;
+      const d = this.#data.peek();
+      const n = d ? this.count(d) : 0;
       if (!n) return;
       const rtl = getComputedStyle(this).direction === "rtl";
       const step = { ArrowRight: rtl ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowUp: -1 }[e.key];
-      const to = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : step === undefined ? null : Math.min(n - 1, Math.max(0, (this.#active < 0 ? (step > 0 ? -1 : n) : this.#active) + step));
+      // Positions in the order shown (a funnel's steps), each naming an item.
+      const seq = this.sequence(d!);
+      const now = this.#active < 0 ? -1 : seq.indexOf(this.#active);
+      const to = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : step === undefined ? null : Math.min(n - 1, Math.max(0, (now < 0 ? (step > 0 ? -1 : n) : now) + step));
       if (e.key === "Escape") this.#point(-1, true);
       if (to === null) return;
       e.preventDefault();
-      this.#point(to, true);
+      this.#point(seq[to] ?? to, true);
     });
   }
 
@@ -174,15 +178,11 @@ export abstract class UiChartElement extends HTMLElement {
     const read = (resource: string, state: UiQueryState | null): void => {
       const client = this.#client.peek();
       if (!client) return;
-      const axis = parseAxis(x);
-      const measures = y.split(",").map(parseMeasure);
-      const seriesField = this.getAttribute("series");
       const filter: UiFilter = {};
       for (const [f, text] of Object.entries(state?.filters ?? {})) if (text.trim()) filter[f] = { contains: text.trim() };
+      const { query: asked, read: toData } = this.ask(x, y);
       const query: UiListQuery = {
-        limit: 0,
-        group: seriesField ? [axis, parseAxis(seriesField)] : [axis],
-        aggregate: measures,
+        ...asked,
         ...(state?.q ? { q: state.q } : {}),
         ...(Object.keys(filter).length ? { filter } : {}),
         ...(this.getAttribute("tz") ? { tz: this.getAttribute("tz")! } : {}),
@@ -193,7 +193,7 @@ export abstract class UiChartElement extends HTMLElement {
         (page) => {
           if (request !== this.#request) return;
           this.#say("");
-          this.#data.value = chartFromGroups(page.groups ?? [], measures, axis.bucket, (this.getAttribute("names") ?? "").split(",").map((n) => n.trim()).filter(Boolean));
+          this.#data.value = toData(page);
         },
         (err: unknown) => {
           if (request !== this.#request || (err as Error)?.name === "AbortError") return;
@@ -212,6 +212,33 @@ export abstract class UiChartElement extends HTMLElement {
       const resource = this.getAttribute("resource");
       if (resource) this.#cleanups.push(effect(() => (this.#client.value, read(resource, null))));
     }
+  }
+
+  /** The request for `x` and `y`, and how its answer becomes chart data (default: grouped totals). */
+  protected ask(x: string, y: string): { query: UiListQuery; read: (page: UiPage) => UiChartData } {
+    const axis = parseAxis(x);
+    const measures = y.split(",").map(parseMeasure);
+    const seriesField = this.getAttribute("series");
+    const names = (this.getAttribute("names") ?? "").split(",").map((n) => n.trim()).filter(Boolean);
+    return {
+      query: { limit: 0, group: seriesField ? [axis, parseAxis(seriesField)] : [axis], aggregate: measures },
+      read: (page) => chartFromGroups(page.groups ?? [], measures, axis.bucket, names),
+    };
+  }
+
+  /** How many items the keyboard and the tooltip go through (categories; a scatter: points). */
+  protected count(data: UiChartData): number {
+    return data.categories.length;
+  }
+
+  /** A line above the plot (empty: none), e.g. "Showing 1,000 of 4,210 points". */
+  protected notice(text: string): void {
+    this.#say(text);
+  }
+
+  /** The items in the order the keyboard goes through them (default: as they are). */
+  protected sequence(data: UiChartData): number[] {
+    return Array.from({ length: this.count(data) }, (_, i) => i);
   }
 
   #say(text: string): void {
@@ -240,7 +267,7 @@ export abstract class UiChartElement extends HTMLElement {
     const label = this.getAttribute("label") ?? "";
     this.#title.textContent = label;
     this.#title.hidden = !label;
-    const empty = !data || data.categories.length === 0 || data.series.length === 0;
+    const empty = !data || this.count(data) === 0 || data.series.length === 0;
     if (data && empty) this.#say(t(locale, "ui.chart.empty"));
     const bucket = parseAxis(this.getAttribute("x") ?? "").bucket;
     const labels = (data?.categories ?? []).map((c) => (c === "" ? t(locale, "ui.chart.none") : bucketLabel(c, bucket, locale)));
@@ -248,7 +275,7 @@ export abstract class UiChartElement extends HTMLElement {
     const value = (v: number | null): string => (v === null ? "–" : fmt.format(v));
     const shown = (data ? this.keys(data) : []).map((_, i) => i).filter((i) => !this.#hidden.has(i));
     const { width, height } = this.#size;
-    this.#plot.setAttribute("aria-label", t(locale, this.summaryKey, { label: label || t(locale, `ui.chart.${this.kind}`), n: labels.length, series: shown.length }));
+    this.#plot.setAttribute("aria-label", t(locale, this.summaryKey, { label: label || t(locale, `ui.chart.${this.kind}`), n: data ? this.count(data) : 0, series: shown.length }));
     if (!data || empty || width < 10 || height < 10) {
       this.svgEl?.remove();
       this.svgEl = null;
@@ -264,8 +291,10 @@ export abstract class UiChartElement extends HTMLElement {
     else this.#plot.append(root);
     this.svgEl = root;
     this.#legendFor(data);
-    this.#tableFor(data, labels, value);
-    if (this.#active >= labels.length) this.#active = -1;
+    const table = this.table(data, labels, value);
+    const caption = this.getAttribute("label");
+    this.#table.replaceChildren(...(caption ? [el("caption", {}, caption)] : []), el("thead", {}, el("tr", {}, ...table.head.map((h) => el("th", { scope: "col" }, h)))), el("tbody", {}, ...table.rows.map(([h, ...cells]) => el("tr", {}, el("th", { scope: "row" }, h ?? ""), ...cells.map((c) => el("td", {}, c))))));
+    if (this.#active >= this.count(data)) this.#active = -1;
     if (this.#active >= 0) this.#point(this.#active, false);
   }
 
@@ -295,11 +324,12 @@ export abstract class UiChartElement extends HTMLElement {
     );
   }
 
-  #tableFor(data: UiChartData, labels: string[], value: (v: number | null) => string): void {
-    const head = el("tr", {}, el("th", { scope: "col" }, this.getAttribute("x")?.split(":")[0] ?? ""), ...data.series.map((s) => el("th", { scope: "col" }, s.name)));
-    const rows = labels.map((l, i) => el("tr", {}, el("th", { scope: "row" }, l), ...data.series.map((s) => el("td", {}, value(s.values[i] ?? null)))));
-    const caption = this.getAttribute("label");
-    this.#table.replaceChildren(...(caption ? [el("caption", {}, caption)] : []), el("thead", {}, head), el("tbody", {}, ...rows));
+  /** The data table: column heads, then rows (the first cell heads its row). */
+  protected table(data: UiChartData, labels: string[], value: (v: number | null) => string): { head: string[]; rows: string[][] } {
+    return {
+      head: [this.getAttribute("x")?.split(":")[0] ?? "", ...data.series.map((s) => s.name)],
+      rows: labels.map((l, i) => [l, ...data.series.map((s) => value(s.values[i] ?? null))]),
+    };
   }
 
   /** The category's name as people read it. */

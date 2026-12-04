@@ -8,11 +8,12 @@
 
 export interface UiCheckProblem { rule: string; message: string }
 
+// A grid cell counts once it can take focus (an empty cell of a totals row is not a control).
 const INTERACTIVE = [
   "button", "a[href]", "input:not([type=hidden])", "select", "textarea", "summary",
   '[role="button"]', '[role="checkbox"]', '[role="radio"]', '[role="tab"]', '[role="menuitem"]',
   '[role="option"]', '[role="switch"]', '[role="slider"]', '[role="combobox"]', '[role="textbox"]',
-  '[role="gridcell"]', '[role="link"]', '[tabindex]:not([tabindex="-1"])',
+  '[role="gridcell"][tabindex]', '[role="link"]', '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
 const errors: string[] = [];
@@ -70,7 +71,13 @@ export function check(frame: HTMLElement): UiCheckProblem[] {
     const r = el.getBoundingClientRect();
     // WCAG 2.5.8 exempts a link inside a sentence: in a p/li/td, or among other text of its parent.
     const inline = el.localName === "a" && (el.closest("p,li,td") !== null || (el.parentElement?.textContent ?? "").trim().length > (el.textContent ?? "").trim().length);
-    if (!inline && (r.width < minTarget || r.height < minTarget)) {
+    // A hit area widened by an absolutely placed ::before (a splitter's thin bar) counts at its size.
+    const hit = getComputedStyle(el, "::before");
+    const grown = hit.content !== "none" && hit.position === "absolute";
+    const px = (v: string): number => (v.endsWith("px") ? parseFloat(v) : 0);
+    const w = grown ? Math.max(r.width, r.width - px(hit.left) - px(hit.right)) : r.width;
+    const h = grown ? Math.max(r.height, r.height - px(hit.top) - px(hit.bottom)) : r.height;
+    if (!inline && (w < minTarget || h < minTarget)) {
       out.push({ rule: "target-size", message: `${describe(el)} is ${Math.round(r.width)}x${Math.round(r.height)}, needs ${minTarget}x${minTarget}${coarse ? " (touch)" : ""}` });
     }
   }

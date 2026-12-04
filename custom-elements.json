@@ -806,6 +806,67 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/chart/ui-chart-scatter.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiChartScatter",
+          "tagName": "ui-chart-scatter",
+          "customElement": true,
+          "description": "<ui-chart-scatter query=\"products\" x=\"price\" y=\"rating\" series=\"category\" point-label=\"name\">: one dot per record (components.md 11.4), at two numbers. It reads records, not totals: at most `limit` of them (1000 by default; a line says when there are more), in the shared query's search and filters. `names` titles the two axes (\"Price,Rating\"). The keyboard goes from dot to dot, left to right; the pointer finds the nearest dot within a finger's width.",
+          "attributes": [
+            {
+              "name": "format"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "limit"
+            },
+            {
+              "name": "names"
+            },
+            {
+              "name": "point-label"
+            },
+            {
+              "name": "query"
+            },
+            {
+              "name": "resource"
+            },
+            {
+              "name": "series"
+            },
+            {
+              "name": "tz"
+            },
+            {
+              "name": "x"
+            },
+            {
+              "name": "y"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-chart-scatter",
+          "declaration": {
+            "name": "UiChartScatter",
+            "module": "dist/components/chart/ui-chart-scatter.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/checkbox/ui-checkbox.js",
       "declarations": [
         {
@@ -1429,6 +1490,64 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/chart/ui-funnel.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiFunnel",
+          "tagName": "ui-funnel",
+          "customElement": true,
+          "description": "<ui-funnel query=\"deals\" x=\"stage\" y=\"id:count\" order=\"lead,qualified,proposal,won\">: how many reach each step (components.md 11.6). One bar per step, centred, its width the step's share of the largest; each says how many of the first step and of the one before got there. `order` lists the steps in their order (the others follow); without it, the largest first.",
+          "attributes": [
+            {
+              "name": "format"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "names"
+            },
+            {
+              "name": "order"
+            },
+            {
+              "name": "query"
+            },
+            {
+              "name": "resource"
+            },
+            {
+              "name": "series"
+            },
+            {
+              "name": "tz"
+            },
+            {
+              "name": "x"
+            },
+            {
+              "name": "y"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-funnel",
+          "declaration": {
+            "name": "UiFunnel",
+            "module": "dist/components/chart/ui-funnel.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/image-view/ui-gallery.js",
       "declarations": [
         {
@@ -1454,6 +1573,113 @@
           "declaration": {
             "name": "UiGallery",
             "module": "dist/components/image-view/ui-gallery.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/chart/ui-gauge.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiGauge",
+          "tagName": "ui-gauge",
+          "customElement": true,
+          "description": "<ui-gauge value=\"72\" min=\"0\" max=\"100\" low=\"40\" high=\"80\" optimum=\"100\" label=\"Stock level\">: one measurement on a half dial (components.md 11.5). `low`, `high` and `optimum` work as on HTML's <meter>: the arc is green in the best region, amber next to it, red across; without them it takes the primary colour. A `meter` to assistive tech (value, min, max, and the value as text with `format`); the number is written in the middle, min and max at the ends (their size in the dial's own units, so they scale with it). Sized by CSS (12rem wide).",
+          "attributes": [
+            {
+              "name": "format"
+            },
+            {
+              "name": "high"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "low"
+            },
+            {
+              "name": "max"
+            },
+            {
+              "name": "min"
+            },
+            {
+              "name": "optimum"
+            },
+            {
+              "name": "value"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-gauge",
+          "declaration": {
+            "name": "UiGauge",
+            "module": "dist/components/chart/ui-gauge.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/chart/ui-heatmap.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiHeatmap",
+          "tagName": "ui-heatmap",
+          "customElement": true,
+          "description": "<ui-heatmap query=\"orders\" x=\"orderedOn:month\" y=\"id:count\" series=\"status\">: a grid of cells (components.md 11.6), the categories across, the `series` field's values down, each cell's shade its value (one hue, lighter is less; a scale below says how much). The number is written in a cell when it fits. The keyboard and the tooltip go column by column with every row's value; the data table has them all.",
+          "attributes": [
+            {
+              "name": "format"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "names"
+            },
+            {
+              "name": "query"
+            },
+            {
+              "name": "resource"
+            },
+            {
+              "name": "series"
+            },
+            {
+              "name": "tz"
+            },
+            {
+              "name": "x"
+            },
+            {
+              "name": "y"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-heatmap",
+          "declaration": {
+            "name": "UiHeatmap",
+            "module": "dist/components/chart/ui-heatmap.js"
           }
         }
       ]
@@ -2535,6 +2761,46 @@
           "declaration": {
             "name": "UiSlider",
             "module": "dist/components/slider/ui-slider.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/chart/ui-sparkline.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiSparkline",
+          "tagName": "ui-sparkline",
+          "customElement": true,
+          "description": "<ui-sparkline values=\"3,5,2,8\" label=\"Sales, last 4 weeks\">: a word-sized trend for table cells and key figures (components.md 11.5): a line (or `kind=\"bar\"`, `kind=\"area\"`), the last value marked. It is one image to assistive tech, named with what it shows (\"Sales, last 4 weeks: 4 values, from 3 to 8, lowest 2, highest 8\"). Sized by CSS (6rem × 1.5rem by default); the line keeps its width at any size. `values` takes numbers from code too; empty values are gaps.",
+          "attributes": [
+            {
+              "name": "format"
+            },
+            {
+              "name": "kind"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "lang"
+            },
+            {
+              "name": "values"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-sparkline",
+          "declaration": {
+            "name": "UiSparkline",
+            "module": "dist/components/chart/ui-sparkline.js"
           }
         }
       ]

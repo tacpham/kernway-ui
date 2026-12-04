@@ -757,6 +757,11 @@ read.
 Hand-written SVG, no library (roadmap decision 7). Each chart is its own file, loaded when its tag
 first appears.
 
+**Size of the drawing.** Charts draw totals the server computed, so the points stay few: a time axis
+fills at most 1000 buckets, and a scatter reads at most `limit` records. Paths for that many points
+take well under a millisecond, so they are computed on the main thread; the Worker rule of
+architecture.md 3.3 is for charts drawn from raw rows by the hundred thousand, which these are not.
+
 ### 11.1 Bar, line and area (`ui-chart-bar`, `ui-chart-line`, `ui-chart-area`)
 ```html
 <ui-query id="orders" resource="orders"></ui-query>
@@ -809,3 +814,45 @@ first appears.
 - `dual` gives the lines their own scale on the right (two kinds of number, such as money and a
   count); with one line, that axis is drawn in the line's colour. `format` applies to every value, so
   leave it out when the two scales are different kinds of number.
+
+### 11.4 Scatter (`ui-chart-scatter`)
+```html
+<ui-chart-scatter query="products" x="price" y="rating" series="category" point-label="name" names="Price,Rating"></ui-chart-scatter>
+```
+- One dot per **record** (not totals), at two numeric fields; `series` colours them by a field,
+  `point-label` names each one (tooltip, data table). Records missing either number are left out.
+- It reads at most `limit` records (1000 by default) with the shared query's search and filters; when
+  there are more, a line says "Showing 1,000 of 4,210 points." `names` titles the two axes.
+- The keyboard goes from dot to dot, left to right ("P2: Price 10, Rating 3"); the pointer shows the
+  nearest dot within 24px (a finger's width). The data table has a row per dot.
+
+### 11.5 Small ones (`ui-sparkline`, `ui-gauge`)
+```html
+<ui-sparkline values="12,14,11,15,18" label="Sales, last 5 weeks" kind="area"></ui-sparkline>
+<ui-gauge value="72" low="30" high="60" optimum="100" label="Stock level"></ui-gauge>
+```
+- **`ui-sparkline`**: a word-sized trend for a sentence, a table cell or a key figure; a line (or
+  `kind="bar"`, `kind="area"`) with the last value marked, empty values as gaps. One image to
+  assistive tech: "Sales, last 5 weeks: 5 values, from 12 to 18, lowest 11, highest 18". Numbers from
+  the `values` attribute or property; sized by `--ui-sparkline-width` / `-height` (6rem × 1.5rem), the
+  line keeping its width at any size. No tooltip, legend or table: it is a glance; put a full chart
+  one click away when the numbers matter.
+- **`ui-gauge`**: one measurement on a half dial, a `meter` to assistive tech (`aria-valuenow`,
+  `-min`, `-max`, and the value as text with `format`). `low`, `high` and `optimum` work as on HTML's
+  `<meter>`: the arc is green in the best region, amber next to it, red across (`data-ui-state` good,
+  fair, poor); without them it is the primary colour. The value is kept within `min` and `max`
+  (0 and 100 by default). The dial scales with `--ui-gauge-width` (12rem).
+
+### 11.6 Heat map and funnel (`ui-heatmap`, `ui-funnel`)
+```html
+<ui-heatmap query="orders" x="createdAt:month" y="id:count" series="status"></ui-heatmap>
+<ui-funnel query="deals" x="stage" y="id:count" order="lead,qualified,proposal,won"></ui-funnel>
+```
+- **`ui-heatmap`**: the categories across, the `series` field's values down, each cell shaded by its
+  value in one hue (lighter is less; empty cells are blank), with a scale from least to most below.
+  The number is written in a cell when it fits. The keyboard and the tooltip go column by column with
+  every row's value.
+- **`ui-funnel`**: one centred bar per step, its width the step's share of the largest; each says how
+  much of the first step reached it. `order` lists the steps (the others follow, largest first). The
+  tooltip and the keyboard (which follows the steps' order) add the share of the step before; the data
+  table has both shares.
