@@ -63,6 +63,8 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-time": "../components/date/ui-date.js",
   "ui-time-range": "../components/date-range/ui-time-range.js",
   "ui-tooltip": "../components/tooltip/ui-tooltip.js",
+  "ui-tree": "../components/tree/ui-tree.js",
+  "ui-tree-select": "../components/tree/ui-tree-select.js",
   "ui-truncate": "../components/truncate/ui-truncate.js",
   "ui-url": "../components/text/ui-email.js",
   "ui-virtual-list": "../components/list/ui-virtual-list.js",

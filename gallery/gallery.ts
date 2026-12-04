@@ -13,9 +13,10 @@ import * as feedback from "./pages/feedback.ts";
 import * as navigation from "./pages/navigation.ts";
 import * as shell from "./pages/shell.ts";
 import * as importPage from "./pages/import.ts";
+import * as tree from "./pages/tree.ts";
 
 interface Page { render(frame: HTMLElement): void | Promise<void> }
-const pages: Record<string, Page> = { overview, form, inputs, select, table, import: importPage, display, feedback, navigation, shell, page: pageTemplates };
+const pages: Record<string, Page> = { overview, form, inputs, select, tree, table, import: importPage, display, feedback, navigation, shell, page: pageTemplates };
 
 const params = new URLSearchParams(location.search);
 if (params.has("check")) watchErrors();

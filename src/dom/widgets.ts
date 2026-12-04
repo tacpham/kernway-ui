@@ -2,7 +2,7 @@
  * Widget registry (roadmap F3): the schema's `"widget": "money"` names an element, `<ui-money>` by
  * default. An app adds its own with one call, without touching the core:
  *   registerWidget("tax-code", "my-tax-code");
- * Without `widget`, the type picks one: enum → radio-group (select past 5 options), boolean → checkbox, number → number,
+ * Without `widget`, the type picks one: `x-ui-options.tree` / `parentField` → tree-select, enum → radio-group (select past 5 options), boolean → checkbox, number → number,
  * format date / time / date-time / email / uri → date / time / datetime / email / url, x-ui-range → date-range (datetime-range with
  * format date-time, time-range with format time), array of a few enum values → checkbox-group (chips past 5), other arrays of strings → chips, arrays of objects → repeater, long text → textarea,
  * other strings → text.
@@ -29,8 +29,11 @@ export function widgetTag(s: UiSchema): string {
     return tag;
   }
   if (s["x-ui-range"] !== undefined) return s.format === "date-time" ? "ui-datetime-range" : s.format === "time" ? "ui-time-range" : "ui-date-range";
+  // A tree of options (written out, or a tree resource): a tree select.
+  const options = s["x-ui-options"] as { resource?: unknown; tree?: unknown; parentField?: unknown } | undefined;
+  if (options?.tree !== undefined || options?.parentField !== undefined) return "ui-tree-select";
   // Options read from a resource: a select, whatever the id's type.
-  if ((s["x-ui-options"] as { resource?: unknown } | undefined)?.resource !== undefined) return "ui-select";
+  if (options?.resource !== undefined) return "ui-select";
   if (s.enum !== undefined) return s.enum.length > 5 ? "ui-select" : "ui-radio-group";
   const type = Array.isArray(s.type) ? s.type.find((x) => x !== "null") : s.type;
   if (type === "boolean") return "ui-checkbox";
@@ -49,4 +52,4 @@ export function widgetTag(s: UiSchema): string {
 }
 
 registerWidget("badge", "ui-badge-field");
-for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "date-range", "datetime-range", "time-range", "textarea", "checkbox", "checkbox-group", "segmented", "switch", "password", "email", "url", "autocomplete", "radio-group", "select", "listbox", "repeater"]) registerWidget(name);
+for (const name of ["text", "number", "money", "percent", "date", "time", "datetime", "chips", "search", "date-range", "datetime-range", "time-range", "textarea", "checkbox", "checkbox-group", "segmented", "switch", "password", "email", "url", "autocomplete", "radio-group", "select", "listbox", "tree-select", "repeater"]) registerWidget(name);

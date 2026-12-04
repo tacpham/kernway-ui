@@ -464,7 +464,34 @@ How `<ui-import>` does it (`schema` with its `resource`, `data` a `UiDataClient`
   Without `startImport` the rows are created one by one, their errors in the same report.
 - Afterwards the resource's tables and selects read it again (`UiDataClient.invalidate`).
 
-## 6. Cross-cutting behavior
+## 6. Trees (`ui-tree`, `ui-tree-select`, wave W2)
+
+Nodes come from a tree written in the schema (`x-ui-options.tree: [{ id, label, children, disabled }]`)
+or from a **tree resource** read level by level (backend-contract.md 2): each record names its parent
+(`parentField`, default `parentId`) and may say it has children (`childrenField`, default `hasChildren`).
+
+- **Lazy:** the top level when the tree shows, a branch when it is opened, each level once. The path of
+  a chosen node is read upwards (one request per level for every chosen node at once), and the
+  levels on the way are opened side by side, so an edit form shows "Food › Dairy › Cheese" at once.
+- **Large:** rows are a virtual list (only those in view are in the page, the keyboard row always),
+  whether the list scrolls by itself or grows with the page. A level is read up to `limit` (500); a
+  cut level says so and points to the search.
+- **Search** (`searchable`): matches and their ancestors only, opened, the matched text marked. A
+  remote tree asks the server (`q` over every level), then the ancestors it does not know.
+- **One node** (`selection="single"`, `aria-selected`) or **ticks** (`selection="multi"`,
+  `aria-checked` with `mixed`). Ticks in `branch` mode (the default) keep the highest ticked nodes:
+  a ticked branch stands for all of it, loaded or not, so it goes to the server as one id; ticking
+  every child of a branch ticks the branch; unticking one node under a ticked branch keeps its
+  siblings ticked. `check: "independent"` ticks each node on its own.
+- **Keyboard** (WAI-ARIA tree): one tab stop with `aria-activedescendant`; Up/Down, Right opens or
+  goes in, Left closes or goes up, Home/End, `*` opens the siblings, letters jump, Enter/Space
+  choose (Space ticks). Disabled nodes cannot be chosen.
+- **`ui-tree-select`** is the field: a combobox like `ui-select` (`aria-haspopup="tree"`), the
+  tree with its search in a popover placed again as levels arrive (a bottom sheet on narrow or touch
+  screens). It is the default widget for `x-ui-options` with `tree` or `parentField`; an array
+  schema ticks. A `{ "$field": … }` in its `filter` makes it depend on another field as in 3.1.
+
+## 7. Cross-cutting behavior
 | Group | Requirement |
 |---|---|
 | Responsive and touch | From 320 px to 4K, mouse and touch; components size to their container; how each component changes form: `architecture.md` section 8 |

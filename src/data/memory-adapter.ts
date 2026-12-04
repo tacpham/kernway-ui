@@ -45,6 +45,8 @@ function matchOne(value: unknown, op: string, arg: unknown): boolean {
       return !(jsonEqual(value, arg) || String(value) === String(arg));
     case "in":
       return list(arg).some((x) => jsonEqual(value, x) || String(value) === String(x));
+    case "null":
+      return (value === undefined || value === null) === (arg === true || String(arg) === "true");
     case "contains":
       return String(value ?? "").toLowerCase().includes(String(arg).toLowerCase());
     case "lt":

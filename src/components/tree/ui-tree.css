@@ -1,0 +1,61 @@
+/* ui-tree: rows of the list-item pattern, laid out by the element (a virtual list) and indented by
+   their level; a twisty in front of branches, a tick box in a multi tree. */
+@layer ui.components {
+  .ui-tree { display: flex; flex-direction: column; gap: var(--ui-space-2); min-inline-size: 0; }
+  .ui-tree__search { inline-size: 100%; }
+  .ui-tree__list {
+    max-block-size: calc(var(--ui-control-height) * 12);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--ui-radius-item);
+  }
+  .ui-tree__list:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-control-focus-offset); }
+  .ui-tree__space { position: relative; min-inline-size: 100%; }
+  .ui-tree__item {
+    position: absolute;
+    inset-inline: 0;
+    gap: var(--ui-space-2);
+    padding-inline-start: calc(var(--ui-space-1) + var(--ui-tree-level, 0) * var(--ui-space-6));
+    white-space: nowrap;
+  }
+  /* The keyboard row shows only while the tree has focus. */
+  .ui-tree__list:not(:focus) .ui-tree__item[data-ui-active]:not([aria-selected="true"], :hover) { background: transparent; }
+  .ui-tree__twisty {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--ui-check-size);
+    block-size: var(--ui-control-height);
+    color: var(--ui-text-muted);
+  }
+  .ui-tree__item[aria-expanded] > .ui-tree__twisty::before { content: "▸" / ""; transition: rotate var(--ui-duration-1) var(--ui-ease); }
+  .ui-tree__item[aria-expanded]:dir(rtl) > .ui-tree__twisty::before { scale: -1 1; }
+  .ui-tree__item[aria-expanded="true"] > .ui-tree__twisty::before { rotate: 90deg; }
+  .ui-tree__item[aria-busy="true"] > .ui-tree__twisty::before { content: "…" / ""; rotate: none; }
+  .ui-tree__check {
+    flex: none;
+    position: relative;
+    inline-size: var(--ui-check-size);
+    block-size: var(--ui-check-size);
+    border: var(--ui-border-width-strong) solid currentColor;
+    border-radius: var(--ui-radius-1);
+  }
+  .ui-tree__item[aria-checked="true"] > .ui-tree__check {
+    background: var(--ui-color-primary);
+    border-color: var(--ui-color-primary);
+    box-shadow: inset 0 0 0 var(--ui-border-width-strong) var(--ui-surface);
+  }
+  .ui-tree__item[aria-checked="mixed"] > .ui-tree__check::after {
+    content: "";
+    position: absolute;
+    inset: 30% 20%;
+    background: var(--ui-color-primary);
+    border-radius: var(--ui-radius-1);
+  }
+  /* A tick box says what is ticked; the row keeps its plain colours. */
+  .ui-tree__item[aria-checked="true"] { color: inherit; background: transparent; font-weight: inherit; }
+  .ui-tree__item[aria-checked="true"]:is(:hover, [data-ui-active]) { background: color-mix(in oklab, currentColor var(--ui-state-hover), transparent); }
+  .ui-tree__label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ui-tree__label mark { color: inherit; background: var(--ui-color-primary-container); }
+  .ui-tree__status { margin: 0; padding-inline: var(--ui-space-3); color: var(--ui-text-muted); }
+}

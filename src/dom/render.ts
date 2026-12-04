@@ -50,7 +50,7 @@ export function renderNames(root: UiSchema, s: UiSchema, base: string, names: re
     const isObject = (sub.type === "object" || sub.properties !== undefined) && sub.widget === undefined && sub["x-ui-range"] === undefined;
     // Arrays: rows of objects (repeater), strings (chips) or a few choices (checkbox group); others
     // (arrays of numbers…) have no default widget yet.
-    if (sub.type === "array" && sub.widget === undefined && !["ui-chips", "ui-checkbox-group", "ui-repeater"].includes(widgetTag(sub))) continue;
+    if (sub.type === "array" && sub.widget === undefined && !["ui-chips", "ui-checkbox-group", "ui-repeater", "ui-tree-select"].includes(widgetTag(sub))) continue;
     if (isObject) {
       const group = document.createElement("fieldset");
       group.className = "ui-form__group";

@@ -1942,6 +1942,77 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/tree/ui-tree.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiTree",
+          "tagName": "ui-tree",
+          "customElement": true,
+          "description": "<ui-tree>: a tree (components.md 6), on its own (folders, categories) or inside `ui-tree-select`.",
+          "attributes": [
+            {
+              "name": "check"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "resource"
+            },
+            {
+              "name": "selection"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-tree",
+          "declaration": {
+            "name": "UiTree",
+            "module": "dist/components/tree/ui-tree.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/tree/ui-tree-select.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiTreeSelect",
+          "tagName": "ui-tree-select",
+          "customElement": true,
+          "description": "<ui-tree-select path=\"/category\">: choose in a tree, in one field (components.md 1.2). A combobox trigger like `ui-select`'s, and a `ui-tree` with a search box in a popover (a bottom sheet on narrow or touch screens).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-tree-select",
+          "declaration": {
+            "name": "UiTreeSelect",
+            "module": "dist/components/tree/ui-tree-select.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/truncate/ui-truncate.js",
       "declarations": [
         {

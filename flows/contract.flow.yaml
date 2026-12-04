@@ -21,6 +21,7 @@ data:
       - { name: list-sort-desc }
       - { name: list-sort-not-allowed }
       - { name: list-filter }
+      - { name: list-filter-null }
       - { name: list-aggregate }
       - { name: create }
       - { name: create-invalid }

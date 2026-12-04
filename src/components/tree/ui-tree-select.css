@@ -1,0 +1,7 @@
+/* ui-tree-select: the select's trigger and popover (ui-select.css); the tree inside scrolls, not the popover. */
+@layer ui.components {
+  .ui-tree-select__popup { overflow: visible; max-block-size: none; }
+  .ui-tree-select__popup:not([data-ui-sheet]) { min-inline-size: min(var(--ui-measure-field), 90vw); }
+  .ui-tree-select__popup .ui-tree__list { max-block-size: calc(var(--ui-control-height) * 8); }
+  .ui-tree-select__popup[data-ui-sheet] .ui-tree__list { max-block-size: 50dvh; }
+}

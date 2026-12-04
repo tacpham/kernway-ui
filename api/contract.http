@@ -45,6 +45,11 @@ GET {{baseUrl}}/{{resource}}?sort=name
 # @assert status == 200
 GET {{baseUrl}}/{{resource}}?filter[status]=active&filter[qty][gte]=0&q=a
 
+### list-filter-null
+# @assert status == 200
+# @assert json.items.length == 0
+GET {{baseUrl}}/{{resource}}?filter[code][null]=true
+
 ### list-aggregate
 # @assert status == 200
 # @assert json.aggregates.qty.sum >= 0

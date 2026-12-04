@@ -44,8 +44,14 @@ List parameter conventions:
   the modes its schemas use.
 - `sort`: comma-separated list of fields; a `-` prefix means descending.
 - `q`: free-text search; the backend decides which fields to search.
-- `filter[field]=v` means equals; `filter[field][op]=v` with `op` ∈ `eq, ne, lt, lte, gt, gte, in, contains`;
-  `in` takes a comma-separated list.
+- `filter[field]=v` means equals; `filter[field][op]=v` with `op` ∈ `eq, ne, lt, lte, gt, gte, in, contains, null`;
+  `in` takes a comma-separated list; `null=true` matches an empty (null or missing) value, `null=false` the rest.
+- Tree resources (`ui-tree`, `ui-tree-select`, `ui-cascader`, `ui-tree-table`): each record names its parent in
+  a field (`parentId` by default, `null` at the top) and may say whether it has children (`hasChildren`;
+  without it a node shows as a branch until opened). A level is the list endpoint itself:
+  `filter[parentId][null]=true` for the top, `filter[parentId]=5` under node 5, with `fields=id,label,parentId,hasChildren`.
+  The path of a chosen node is read upwards with `filter[id][in]=…` (one request per level, every
+  chosen node at once). `q` searches every level; the client then asks for the matches' ancestors.
 - Pickers that load their list remotely (`ui-select`, `ui-cascader`, `ui-autocomplete`…) reuse the list endpoint itself
   with `q`, `limit`, `filter` (dependent dropdowns send the parent field's value via `filter`, see
   `components.md` section 3.1) and `fields=id,label` to fetch only the needed columns.

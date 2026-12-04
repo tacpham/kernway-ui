@@ -12,6 +12,9 @@
     "component": "select"
   },
   {
+    "component": "tree"
+  },
+  {
     "component": "table"
   },
   {

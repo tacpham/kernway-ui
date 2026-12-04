@@ -3,7 +3,8 @@ export type UiId = string | number;
 export type UiRecord = Record<string, unknown>;
 
 /** `filter[field]=v` (equals) or `filter[field][op]=v`. */
-export type UiFilterOp = "eq" | "ne" | "lt" | "lte" | "gt" | "gte" | "in" | "contains";
+/** `null`: true for empty (null or missing) values, false for the rest. */
+export type UiFilterOp = "eq" | "ne" | "lt" | "lte" | "gt" | "gte" | "in" | "contains" | "null";
 export type UiFilter = Record<string, unknown | Partial<Record<UiFilterOp, unknown>>>;
 
 export interface UiListQuery {
