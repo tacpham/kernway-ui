@@ -35,8 +35,7 @@ import { effect, signal, untrack, type UiCleanup } from "../../core/signal.ts";
 import type { UiDataClient } from "../../data/client.ts";
 import { uiCommands } from "../../dom/command.ts";
 import { queryFilter, type UiQueryState, type UiQueryStore } from "../../data/query-store.ts";
-import type { UiConditionGroup } from "../../data/conditions.ts";
-import { UiWhereControl } from "./table-where-control.ts";
+import { UiToolbarExtras } from "./table-toolbar.ts";
 import { followQuery } from "./table-query.ts";
 import type { UiId, UiPage, UiRecord } from "../../data/types.ts";
 import type { UiSchema } from "../../schema/types.ts";
@@ -108,7 +107,7 @@ export class UiTable extends HTMLElement {
   #roles: string[] | null = null;
   #columnsButton!: HTMLButtonElement;
   /** The condition builder's button and panel (the panel made on first use). */
-  #where!: UiWhereControl;
+  #extras!: UiToolbarExtras;
   #exportButton!: HTMLButtonElement;
   #note!: HTMLElement;
   #rows: UiRecord[] = [];
@@ -227,7 +226,7 @@ export class UiTable extends HTMLElement {
   #showQuery(q: Query): void {
     this.#search.value = q.q;
     this.#head.querySelectorAll<HTMLInputElement>(".ui-table__filter").forEach((i) => (i.value = q.filters[i.dataset["field"] ?? ""] ?? ""));
-    this.#where.show(q.where);
+    this.#extras.where.show(q.where);
   }
 
   /** Reads the current page again. */
@@ -302,21 +301,30 @@ export class UiTable extends HTMLElement {
     this.#clear.addEventListener("click", () => {
       this.#search.value = "";
       this.#head.querySelectorAll<HTMLInputElement>(".ui-table__filter").forEach((i) => (i.value = ""));
-      this.#where.show(undefined);
-      this.#setWhere(undefined, { q: "", filters: {} });
+      this.#extras.clear();
     });
-    this.#where = new UiWhereControl(`${this.#id}-where`, {
-      locale: () => this.#locale,
-      fields: () => this.#allColumns.filter((c) => c["x-ui-filterable"]),
-      applied: () => this.#query.peek().where,
-      apply: (group) => this.#setWhere(group),
+    // Outcomes of an export or a saved view, read out without moving focus.
+    this.#note = el("span", { class: "ui-table__note" });
+    this.#note.setAttribute("role", "status");
+    this.#extras = new UiToolbarExtras(this, {
+      id: this.#id,
+      query: this.#query,
+      schema: this.#schema,
+      client: this.#client,
+      store: () => this.#stateStore,
+      columns: () => this.#allColumns,
+      layout: () => this.#layout,
+      setLayout: (l) => this.#setLayout(l),
+      shown: (q) => this.#showQuery(q),
+      settle: () => {
+        clearTimeout(this.#timer);
+        this.#typing = false;
+      },
+      note: this.#note,
     });
     this.#columnsButton = menuButton(t(locale, "ui.table.columns"), "ui-table__columns", () => this.#columnsMenu());
     this.#exportButton = menuButton(t(locale, "ui.table.export"), "ui-table__export", (b) => this.#exportMenu(b));
-    // Outcomes of an export, read out without moving focus.
-    this.#note = el("span", { class: "ui-table__note" });
-    this.#note.setAttribute("role", "status");
-    const toolbar = el("div", { class: "ui-table__toolbar" }, this.#search, this.#clear, this.#note, this.#where.button, this.#columnsButton, this.#exportButton);
+    const toolbar = el("div", { class: "ui-table__toolbar" }, this.#search, this.#clear, this.#note, ...this.#extras.buttons, this.#columnsButton, this.#exportButton);
     this.#bulk = el("div", { class: "ui-table__bulk", hidden: true });
     this.#bulk.setAttribute("role", "status");
     this.#grid = el("table", { class: "ui-table__grid", id: `${this.#id}-grid` });
@@ -348,20 +356,12 @@ export class UiTable extends HTMLElement {
     this.#sentinel = el("div", { class: "ui-table__sentinel" });
     this.#sentinel.setAttribute("aria-hidden", "true");
     scroll.append(this.#sentinel);
-    this.append(toolbar, this.#where.slot, this.#bulk, scroll, this.#status, this.#pager);
+    this.append(toolbar, ...this.#extras.slots, this.#bulk, scroll, this.#status, this.#pager);
   }
 
   /** "These rows" for the server: the selection under the query's search and filter. */
   #request(q: Query): ReturnType<UiSelection["request"]> {
     return this.#selection.request(q.q || undefined, queryFilter(q));
-  }
-
-  /** Applies built conditions (none: `undefined`), with any other change to the query. */
-  #setWhere(group: UiConditionGroup | undefined, patch: Partial<Query> = {}): void {
-    clearTimeout(this.#timer);
-    this.#typing = false;
-    const { where: _old, ...rest } = this.#query.peek();
-    this.#query.value = { ...rest, ...patch, page: 1, ...(group?.items.length ? { where: group } : {}) };
   }
 
   /** A query change; text changes wait 300 ms. Sort, filter or search go back to page 1. */
@@ -691,7 +691,7 @@ export class UiTable extends HTMLElement {
     if (!virtual) this.#roving(focused ? this.#at(focused[0], focused[1]) : null);
 
     // status, toolbar, selection bar, pager
-    const built = this.#where.update(q.where);
+    const built = this.#extras.update(q);
     const filters = Object.values(q.filters).filter((v) => v.trim()).length + (q.q.trim() ? 1 : 0) + built;
     this.#clear.hidden = filters === 0;
     this.#clear.textContent = t(locale, "ui.table.clearFilters", { count: filters });

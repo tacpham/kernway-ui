@@ -96,3 +96,79 @@ export const tableWhereTests: [string, () => Promise<void>][] = [
     },
   ],
 ];
+
+tableWhereTests.push([
+  "ui-table views: saved with a name, listed with the one in use ticked, picked back, deleted after asking",
+  async () => {
+    localStorage.removeItem("ui-table:things:views");
+    const rows = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, code: `T${i + 1}`, total: i + 1 }));
+    const table = document.createElement("ui-table") as UiTable;
+    table.setAttribute("lang", "en-US");
+    table.schema = {
+      resource: "things",
+      type: "object",
+      properties: { code: { type: "string", title: "Code", "x-ui-filterable": "text" }, total: { type: "integer", title: "Total", "x-ui-sortable": true, "x-ui-filterable": "range" } },
+      "x-ui-table": { pageSize: 50, views: true },
+    } as never;
+    table.data = new UiDataClient(new UiMemoryAdapter({ things: rows }));
+    document.getElementById("stage")?.append(table);
+    const menu = (): HTMLElement => document.querySelector<HTMLElement>("body > ui-menu")!;
+    const item = (text: string): HTMLElement => {
+      const found = [...menu().querySelectorAll<HTMLElement>("[role^=menuitem]")].find((i) => i.textContent?.includes(text));
+      if (!found) throw new Error(`no menu item "${text}" in ${menu().textContent}`);
+      return found;
+    };
+    const first = (): string | null | undefined => table.querySelector("tbody tr td")?.textContent;
+    // A menu closed less than 300 ms ago by its own button stays closed on that click: wait it out.
+    const reopen = async (): Promise<void> => {
+      await new Promise((r) => setTimeout(r, 350));
+      table.querySelector<HTMLButtonElement>(".ui-table__views")!.click();
+      await until(() => !!menu()?.matches(":popover-open"), "menu opens");
+    };
+    try {
+      await until(() => table.querySelectorAll("tbody tr").length === 30, "rows");
+      const views = table.querySelector<HTMLButtonElement>(".ui-table__views")!;
+      if (views.hidden || views.getAttribute("aria-haspopup") !== "menu") throw new Error("views button");
+      // Sort by total, descending, then save as "Biggest".
+      const head = [...table.querySelectorAll<HTMLElement>("thead th button")].find((b) => b.textContent?.includes("Total"))!;
+      head.click();
+      head.click();
+      await until(() => first() === "T30", `sorted, got ${first()}`);
+      views.click();
+      await until(() => !!menu()?.matches(":popover-open"), "menu opens");
+      if (!menu().textContent?.includes("No saved views yet")) throw new Error("empty list");
+      item("Save view as").click();
+      const form = table.querySelector<HTMLFormElement>(".ui-table__view-form")!;
+      const name = form.querySelector("input")!;
+      if (document.activeElement !== name || form.querySelector("label")?.textContent !== "View name") throw new Error("name form");
+      form.requestSubmit();
+      if (name.getAttribute("aria-invalid") !== "true") throw new Error("a name is needed");
+      name.value = "Biggest";
+      form.requestSubmit();
+      await until(() => !form.isConnected, "form closes");
+      if (table.querySelector(".ui-table__note")?.textContent !== "View “Biggest” saved.") throw new Error(`note: ${table.querySelector(".ui-table__note")?.textContent}`);
+      // Back to no sort; the view brings it back.
+      head.click();
+      await until(() => first() === "T1", `unsorted, got ${first()}`);
+      await reopen();
+      if (item("Biggest").getAttribute("aria-checked") !== "false") throw new Error("not in use now");
+      item("Biggest").click();
+      await until(() => first() === "T30", `view applied, got ${first()}`);
+      await reopen();
+      if (item("Biggest").getAttribute("aria-checked") !== "true") throw new Error("in use, ticked");
+      item("Delete view").click();
+      const ask = await (async () => {
+        await until(() => !!document.querySelector("ui-confirm dialog[open]"), "asks first");
+        return document.querySelector("ui-confirm dialog[open]")!;
+      })();
+      [...ask.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "Delete")!.click();
+      await until(() => table.querySelector(".ui-table__note")?.textContent === "View “Biggest” deleted.", "deleted");
+      if (JSON.stringify(localStorage.getItem("ui-table:things:views")) !== JSON.stringify("[]")) throw new Error(`stored: ${localStorage.getItem("ui-table:things:views")}`);
+    } finally {
+      menu()?.hidePopover?.();
+      table.remove();
+      localStorage.removeItem("ui-table:things:views");
+      localStorage.removeItem("ui-table:things:columns");
+    }
+  },
+]);

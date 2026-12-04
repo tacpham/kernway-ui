@@ -64,6 +64,11 @@ export interface UiTableSpec {
   bulkActions?: (string | UiRowAction)[];
   /** Export formats offered; default all the client can make. */
   export?: string[];
+  /**
+   * Saved views (components.md 2.10): `true` keeps them on this device (the table's state store), a
+   * resource name keeps them on the backend, shared (backend-contract.md 2.3).
+   */
+  views?: boolean | string;
   /** Keep page, size, sort, search and filters in the address (true), under a prefix (a string). */
   url?: boolean | string;
 }

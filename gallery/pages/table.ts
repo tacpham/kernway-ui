@@ -42,6 +42,7 @@ export const ordersSchema: UiSchema = {
     ],
     bulkActions: ["export", "delete"],
     url: true,
+    views: true,
     columns: [
       { field: "code", "x-ui-sortable": true, "x-ui-filterable": "text" },
       { field: "customer", "x-ui-sortable": true, "x-ui-filterable": "text" },

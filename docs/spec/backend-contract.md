@@ -104,6 +104,24 @@ Bulk actions and file exports accept **one of two** shapes:
 The second shape means "every row matching the filter at execution time, except `except`". The client never loads
 millions of ids. `filter` uses the same syntax as the list parameters, written as JSON.
 
+### 2.3 Saved views (optional)
+A table set to keep its views on the backend (`x-ui-table.views: "<resource>"`) stores them as plain
+records of that resource, through the usual list / create / update / delete (no endpoint of its own):
+
+```json
+{ "id": 7, "version": 2, "table": "orders", "name": "Paid this month", "shared": true,
+  "state": { "sort": [{ "field": "total", "desc": true }], "q": "", "filters": { "code": "A" },
+             "where": { "match": "any", "items": [{ "field": "status", "op": "eq", "value": "paid" }] },
+             "size": 50, "layout": { "hidden": ["note"], "order": [], "widths": {}, "pinned": {} } } }
+```
+
+- The client lists `GET /{resource}?filter[table]=orders&sort=name&size=200` and saves by name
+  (a name already there is updated with its `version`).
+- Which views a person sees and may change (their own, and those marked `shared`) is the server's
+  rule; `state` is stored as given. The client checks a view before using it: only sortable /
+  filterable fields, known operators, within the filter limits.
+- Without this resource, views stay on the person's device.
+
 ## 3. Errors
 
 Every error is returned as **RFC 9457 Problem Details** (`Content-Type: application/problem+json`):

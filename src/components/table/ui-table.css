@@ -20,6 +20,9 @@
     border: var(--ui-border-width) solid var(--ui-border-subtle); border-radius: var(--ui-radius-surface); background: var(--ui-surface-sunken);
   }
   .ui-where[hidden] { display: none; }
+  /* Saving a view: its name, then Save and Cancel, wrapping when narrow. */
+  .ui-table__view-form { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
+  .ui-table__view-form .ui-control { flex: 1 1 12rem; inline-size: auto; min-inline-size: 0; box-sizing: border-box; }
   .ui-where__root, .ui-where__group, .ui-where__items { display: grid; gap: var(--ui-space-2); min-inline-size: 0; }
   .ui-where__group { margin: 0; padding: var(--ui-space-2) var(--ui-space-3); border: var(--ui-border-width) solid var(--ui-border); border-radius: var(--ui-radius-control); background: var(--ui-surface); }
   .ui-where__head, .ui-where__adds, .ui-where__actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
@@ -213,7 +216,8 @@
       text-align: end;
       overflow-wrap: anywhere; /* a long email or code wraps instead of widening the card */
     }
-    .ui-table__grid tbody td[data-label]::before { content: attr(data-label); color: var(--ui-text-muted); text-align: start; }
+    /* The label keeps its words whole (a long value shrinks or wraps instead), up to half the card. */
+    .ui-table__grid tbody td[data-label]::before { content: attr(data-label); flex: none; max-inline-size: 50%; overflow-wrap: normal; color: var(--ui-text-muted); text-align: start; }
     .ui-table__grid tbody td.ui-table__select { position: absolute; inset-block-start: var(--ui-space-2); inset-inline-end: var(--ui-space-3); padding: 0; inline-size: auto; }
     .ui-table__grid tbody tr:has(.ui-table__select) td:nth-child(2) { padding-inline-end: calc(var(--ui-check-size) + var(--ui-space-3)); }
     .ui-table__grid tbody td.ui-table__actions { justify-content: flex-end; inline-size: auto; padding-block-end: 0; }

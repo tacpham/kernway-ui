@@ -323,7 +323,18 @@ Common rules for all three modes:
     (`where=…`), read back only on filterable fields, known operators, within the limits.
   - Each row's controls are named by their place ("Field 2", "Condition 2", "Remove condition 2");
     an inner group is a fieldset named "Group 2". Narrow, a row's controls wrap.
-- Save "views" (filters + columns + sort) as named, shareable views.
+- Save "views" (filters + columns + sort) as named, shareable views. Done, with
+  `x-ui-table.views`: `true` keeps them on this device (the table's state store, localStorage by
+  default), a resource name keeps them on the backend, shareable (backend-contract.md 2.3).
+  - **Views** in the toolbar opens a menu: the saved views (the one whose query matches now is
+    ticked), "Save view as…", and "Delete view "…"" for the one in use, which asks first.
+  - A view holds the search, column texts, built conditions, sort, page size and the columns
+    (shown, order, widths, pins). Saving asks for a name in a small form under the toolbar (Enter
+    saves, Escape leaves); the same name replaces that view.
+  - Picking one gives the table all of it back, page 1; a view read back is checked like an
+    address (only sortable / filterable fields, known operators, within the limits), so an old view
+    after a schema change loses what no longer applies instead of failing.
+  - What happened is said in the table's status note ("View "Paid" saved.").
 
 ## 3. Form behavior
 
