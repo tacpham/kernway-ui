@@ -14,6 +14,8 @@
  *   on this device.
  * - md (768–1023): the icon rail; the menu button opens the full sidebar over the screen.
  * - xs, sm (< 768): no sidebar; the menu button slides it in as a drawer.
+ * `nav="drawer"` (or "rail", "full") keeps one of these at every width, for screens that always give
+ * the content the whole width (a till, a kiosk); "auto", the default, follows the window.
  * Over the screen (rail opened, drawer) Escape, the backdrop or following a link closes it, and focus
  * goes back to the menu button. A "Skip to content" link comes first for keyboard users; the
  * header is the banner landmark, the screen is `main`.
@@ -30,6 +32,7 @@ const KEY = "ui-shell:folded";
 export class UiShell extends HTMLElement {
   /** Commands it answers to (`command="--toggle-nav"`, architecture.md 4.5). */
   static readonly commands = ["toggle-nav", "close-nav"];
+  static readonly observedAttributes = ["nav"];
   #nav: HTMLElement | null = null;
   #toggle: HTMLButtonElement | null = null;
   #main: HTMLElement | null = null;
@@ -43,6 +46,16 @@ export class UiShell extends HTMLElement {
   /** Whether the sidebar is shown over the screen (rail opened, or the drawer). */
   get open(): boolean {
     return this.hasAttribute("data-ui-open");
+  }
+
+  /** The mode asked for by `nav`, or null to follow the window. */
+  get #forced(): Mode | null {
+    const n = this.getAttribute("nav");
+    return n === "drawer" || n === "rail" || n === "full" ? n : null;
+  }
+
+  attributeChangedCallback(): void {
+    if (this.#nav && this.isConnected) this.#layout();
   }
 
   connectedCallback(): void {
@@ -98,13 +111,13 @@ export class UiShell extends HTMLElement {
   readonly #layout = (): void => {
     const small = matchMedia(SMALL).matches;
     const medium = matchMedia(MEDIUM).matches;
-    const mode: Mode = small ? "drawer" : medium || this.#folded ? "rail" : "full";
+    const mode: Mode = this.#forced ?? (small ? "drawer" : medium || this.#folded ? "rail" : "full");
     this.dataset["uiMode"] = mode;
     this.#show(false, false);
   };
 
   #flip(): void {
-    if (this.mode === "drawer" || matchMedia(MEDIUM).matches) {
+    if (this.#forced || this.mode === "drawer" || matchMedia(MEDIUM).matches) {
       this.#show(!this.open);
       return;
     }

@@ -531,7 +531,7 @@ Beyond width, it must also work correctly with:
 ### 8.4 Components change form according to their container
 | Component | Wide | Narrow |
 |---|---|---|
-| `ui-shell` | Full sidebar | Icon rail (`md`) → sliding drawer (`xs`, `sm`), optional bottom navigation bar |
+| `ui-shell` | Full sidebar | Icon rail (`md`) → sliding drawer (`xs`, `sm`), optional bottom navigation bar; `nav="drawer"` keeps the drawer at every width (screens that give the content the whole width) |
 | `ui-table` | Full table | Per `responsive`: `cards` (one card per row), `priority` (progressively hide columns by `priority` 1–5), `scroll` (horizontal scroll, first column pinned) |
 | `ui-form` | Multiple columns per `cols` | 1 column, labels on top |
 | `ui-dialog` | Centered box | Full screen (`xs`) |
