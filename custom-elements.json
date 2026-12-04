@@ -1045,7 +1045,7 @@
           "name": "UiFile",
           "tagName": "ui-file",
           "customElement": true,
-          "description": "<ui-file path=\"/contract\">: attach files (components.md 4.6). An object field holds one file, an array field several; each is the server's `UiFileRef` (`{ id, name, url, size, type }`, contract 13). - Choose with the button, drop on the field, or paste. `x-ui-options`: `accept` (\"image/*,.pdf\"), `maxSize` (bytes, checked here and again by the server), `maxFiles` (or the array's `maxItems`). A file outside them is listed with the reason, never sent. - Each file is sent in chunks through the adapter (data/upload.ts), with progress and Cancel; after a network drop it waits until the page is online, asks the server what it holds and sends the rest. A failed file has Retry; an upload cut off by a reload resumes (the id is kept in localStorage). While any file is on its way the form is held (`x-ui-pending`): it cannot be saved. - Subclasses (ui-image) change a file before it goes (`prepare`) and how a row looks (`decorate`).",
+          "description": "<ui-file path=\"/contract\">: attach files (components.md 8.1). An object field holds one file, an array field several; each is the server's `UiFileRef` (`{ id, name, url, size, type }`, contract 13). - Choose with the button, drop on the field, or paste. `x-ui-options`: `accept` (\"image/*,.pdf\"), `maxSize` (bytes, checked here and again by the server), `maxFiles` (or the array's `maxItems`). A file outside them is listed with the reason, never sent. - Each file is sent in chunks through the adapter (data/upload.ts), with progress and Cancel; after a network drop it waits until the page is online, asks the server what it holds and sends the rest. A failed file has Retry; an upload cut off by a reload resumes (the id is kept in localStorage). While any file is on its way the form is held (`x-ui-pending`): it cannot be saved. - Subclasses (ui-image) change a file before it goes (`prepare`) and how a row looks (`decorate`).",
           "attributes": [
             {
               "name": "hint"
@@ -1107,6 +1107,37 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/image-view/ui-gallery.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiGallery",
+          "tagName": "ui-gallery",
+          "customElement": true,
+          "description": "<ui-gallery label=\"Photos\">: pictures one at a time (components.md 8.3), from `images` (`UiImageItem[]`) or the `<img>` children it starts with. A WAI-ARIA carousel: the slides scroll sideways and snap (a swipe on touch), Previous / Next and the thumbnails below move between them, as do the arrow keys, Home and End inside it; each slide is \"2 of 5\". Activating a slide opens the full-screen viewer (ui-image-view) there; closing it comes back to the picture last seen. `ratio` sets the slides' shape (\"4/3\" by default). `ui-change` tells the index shown.",
+          "attributes": [
+            {
+              "name": "label"
+            },
+            {
+              "name": "ratio"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-gallery",
+          "declaration": {
+            "name": "UiGallery",
+            "module": "dist/components/image-view/ui-gallery.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/image/ui-image.js",
       "declarations": [
         {
@@ -1114,7 +1145,7 @@
           "name": "UiImage",
           "tagName": "ui-image",
           "customElement": true,
-          "description": "<ui-image path=\"/photo\">: attach images (components.md 4.7): ui-file with a preview in each row and an editor before sending. The editor (a modal dialog) turns the picture by quarters and crops it: a frame dragged by pointer (its corner resizes it), or moved by the arrow keys (Shift resizes); `x-ui-options.aspect` (\"1:1\", \"16:9\") keeps its shape. Then the picture is drawn at most `maxWidth` × `maxHeight` (default 2048) and sent as JPEG (`quality`, default 0.85), or PNG / WebP when it was one (they may be transparent), or as `format` says. `edit: false` skips the editor; closing it drops the file. The orientation a camera wrote (EXIF) is applied first.",
+          "description": "<ui-image path=\"/photo\">: attach images (components.md 8.2): ui-file with a preview in each row and an editor before sending. The editor (a modal dialog) turns the picture by quarters and crops it: a frame dragged by pointer (its corner resizes it), or moved by the arrow keys (Shift resizes); `x-ui-options.aspect` (\"1:1\", \"16:9\") keeps its shape. Then the picture is drawn at most `maxWidth` × `maxHeight` (default 2048) and sent as JPEG (`quality`, default 0.85), or PNG / WebP when it was one (they may be transparent), or as `format` says. `edit: false` skips the editor; closing it drops the file. The orientation a camera wrote (EXIF) is applied first.",
           "attributes": [
             {
               "name": "hint"
@@ -1135,6 +1166,37 @@
           "declaration": {
             "name": "UiImage",
             "module": "dist/components/image/ui-image.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/image-view/ui-image-view.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiImageView",
+          "tagName": "ui-image-view",
+          "customElement": true,
+          "description": "<ui-image-view src=\"…\" alt=\"…\">: a picture to look at closely (components.md 8.3). It is fitted in its box; zoom with the buttons, a double click (at that point), a pinch, Ctrl/⌘ + the wheel, or the keys + − 0 once focused; drag or the arrow keys move a zoomed picture. \"Full screen\" opens it in a modal viewer (`openViewer`), which ui-gallery uses too: Escape closes it, and with several pictures the arrow keys (unzoomed), PageUp/PageDown and Previous/Next go through them.",
+          "attributes": [
+            {
+              "name": "alt"
+            },
+            {
+              "name": "src"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-image-view",
+          "declaration": {
+            "name": "UiImageView",
+            "module": "dist/components/image-view/ui-image-view.js"
           }
         }
       ]

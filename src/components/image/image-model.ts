@@ -1,5 +1,5 @@
 /**
- * Image geometry for ui-image (components.md 4.7), DOM-free. A crop is a rectangle in fractions of
+ * Image geometry for ui-image (components.md 8.2), DOM-free. A crop is a rectangle in fractions of
  * the (turned) picture, 0…1 on each axis, so it holds whatever size the picture is shown at.
  */
 export interface UiCrop {

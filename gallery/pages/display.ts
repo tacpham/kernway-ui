@@ -8,6 +8,8 @@ import "../../src/components/progress/ui-progress.ts";
 import "../../src/components/result/ui-result.ts";
 import "../../src/components/card/ui-card.ts";
 import "../../src/components/avatar/ui-avatar.ts";
+import "../../src/components/image-view/ui-image-view.ts";
+import { UiGallery } from "../../src/components/image-view/ui-gallery.ts";
 import { UiDescriptions } from "../../src/components/descriptions/ui-descriptions.ts";
 import { UiList, type UiListItem } from "../../src/components/list/ui-list.ts";
 import { ordersSchema } from "./table.ts";
@@ -122,4 +124,30 @@ export function render(frame: HTMLElement): void {
   if (recent) recent.items = Array.from({ length: 4 }, (_, i) => order(i));
   const all = frame.querySelector<UiList>("ui-list[data-demo=all]");
   if (all) all.items = Array.from({ length: 100_000 }, (_, i) => order(i));
+
+  // Pictures (ui-gallery, ui-image-view): drawn as SVG here, so the gallery needs no image files.
+  const pics = document.createElement("h2");
+  pics.className = "gallery-subtitle";
+  pics.textContent = "Pictures (ui-gallery, ui-image-view)";
+  const gallery = new UiGallery();
+  gallery.setAttribute("label", "Shop photos");
+  gallery.images = PICTURES.map(([name, hue], i) => ({ src: picture(name, hue, 1600, 1200), thumb: picture(name, hue, 400, 300), alt: `${name} (picture ${i + 1})`, caption: `${name}: a drawn placeholder` }));
+  const out = document.createElement("output");
+  out.className = "gallery-log";
+  gallery.addEventListener("ui-change", (e) => (out.textContent = `index: ${(e as CustomEvent<{ index: number }>).detail.index}`));
+  const view = document.createElement("ui-image-view");
+  view.setAttribute("src", picture("Floor plan", 200, 1200, 800));
+  view.setAttribute("alt", "Floor plan of the shop");
+  const note = document.createElement("p");
+  note.textContent = "Double click, pinch, Ctrl + wheel or + − 0 to zoom; drag or the arrows to move. Full screen opens the viewer.";
+  frame.append(pics, gallery, out, note, view);
+}
+
+const PICTURES: [string, number][] = [["Front door", 12], ["Counter", 48], ["Shelves", 140], ["Store room", 210], ["Garden", 100]];
+
+/** A placeholder picture: a gradient, a grid to see the zoom, and its name. */
+function picture(name: string, hue: number, w: number, h: number): string {
+  const lines = Array.from({ length: 9 }, (_, i) => `<path d="M${(w * (i + 1)) / 10} 0V${h}M0 ${(h * (i + 1)) / 10}H${w}"/>`).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 70% 55%)"/><stop offset="1" stop-color="hsl(${hue + 40} 60% 30%)"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><g stroke="#fff" stroke-opacity=".25" stroke-width="${w / 400}">${lines}</g><text x="50%" y="50%" fill="#fff" font-family="sans-serif" font-size="${w / 12}" text-anchor="middle" dominant-baseline="middle">${name}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }

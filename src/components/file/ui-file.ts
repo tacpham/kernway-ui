@@ -1,5 +1,5 @@
 /**
- * <ui-file path="/contract">: attach files (components.md 4.6). An object field holds one file, an
+ * <ui-file path="/contract">: attach files (components.md 8.1). An object field holds one file, an
  * array field several; each is the server's `UiFileRef` (`{ id, name, url, size, type }`, contract 13).
  * - Choose with the button, drop on the field, or paste. `x-ui-options`: `accept` ("image/*,.pdf"),
  *   `maxSize` (bytes, checked here and again by the server), `maxFiles` (or the array's `maxItems`).

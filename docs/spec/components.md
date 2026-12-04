@@ -500,51 +500,6 @@ from UTC now (`(UTC+07:00) Asia/Ho Chi Minh`), in order of offset; the search ma
 the offset. With the full list the browser's own zone comes first. A stored name the browser lists
 under another spelling (an alias) keeps its own spelling.
 
-### 4.6 Files (`ui-file`, wave W2)
-`widget: "file"` on an object field holds one file; on an array field (items objects) several. A file
-is held as the server returns it (backend-contract.md 13): `{ "id", "name", "url", "size", "type" }`;
-the server keeps `id` and fills in the rest when it reads the record.
-
-- **Choosing:** the button (a native file dialog), a drop on the field, or a paste. `x-ui-options`:
-  `accept` (as the HTML attribute: `"image/*,.pdf"`), `maxSize` (bytes), `maxFiles` (or the array's
-  `maxItems`). A file outside them is listed with the reason and never sent; the server checks the
-  same limits from the same schema and the type by content (`422 x-ui-fileType`). One-file fields
-  replace their file.
-- **Sending** (`uploadFile` in `components/file/upload.ts`, DOM-free): the server picks the chunk size; three chunks go at once;
-  progress is the bytes the server holds. A failed chunk waits (0.5 s, doubling to 15 s), waits for
-  the page to be `online`, asks `GET /ui-uploads/{id}` what arrived and sends only the rest; a 4xx
-  answer fails at once. A failed file has Retry; Cancel stops one on its way. The `uploadId` is kept
-  in `localStorage` (keyed by name, size and date), so after a reload choosing the same file resumes.
-- **The form waits:** while a file is on its way the field holds the form (`form.hold(path)`, error
-  `x-ui-pending`): Save stays disabled and the field says why.
-- **Access:** the button is the field's control (named by the label, described by the limits); rows
-  are a list, each action named with its file ("Remove price-list.csv"); a done file links to its
-  `url`; progress is a `<progress>` named "Uploading …"; done and failed are announced politely.
-- **Without a server:** `withUploads(adapter, memoryUploads({ chunkSize, latency }))`
-  (`components/file/memory-uploads.ts`) adds uploads kept in memory to any adapter, for tests,
-  demos and prototypes.
-
-### 4.7 Images (`ui-image`, wave W2)
-`widget: "image"` is `ui-file` (4.6) for pictures: `accept` defaults to `image/*`, each row shows a
-thumbnail, and a picture is changed in the browser before it is sent, so the server stores what is
-shown and the upload is small. `x-ui-options`:
-
-| Option | Default | What it does |
-|---|---|---|
-| `maxWidth`, `maxHeight` | 2048 | the picture is drawn at most this size (never enlarged) |
-| `quality` | 0.85 | for JPEG and WebP |
-| `format` | — | `image/jpeg`, `image/png` or `image/webp`; else PNG and WebP stay (transparency), the rest become JPEG |
-| `aspect` | free | `"1:1"`, `"16:9"`…: the crop keeps this shape |
-| `edit` | `true` | `false` sends at once, with no editor |
-
-The orientation a camera wrote (EXIF) is applied first. The **editor** is a modal dialog (the top
-layer; Escape closes it and drops the file): the picture with a crop frame, outside it dimmed. The
-frame is dragged by pointer, or resized by its corner (a touch-sized handle); it is one tab stop
-where the arrow keys move it and Shift with the arrows resizes it (2 % a press), its size in pixels
-given as its value text. "Turn left" / "Turn right" turn by quarters (the crop starts again, centred).
-"Use the image" sends it; the file name takes the new type's extension. Pasting a screenshot into the
-field adds it like a chosen file.
-
 ## 5. Importing data from files (`ui-import`, wave W2)
 Symmetric with `ui-export`:
 1. The user picks a CSV/TSV/XLSX/JSON file.
@@ -631,3 +586,72 @@ or from a **tree resource** read level by level (backend-contract.md 2): each re
 | Offline | Report connection loss; forms keep their data; save operations retry automatically when back online |
 | Shortcuts | App-wide shortcut sheet, opened with `?` |
 | Accessibility | WCAG 2.2 AA for **every** component |
+
+## 8. Files and pictures
+
+### 8.1 Files (`ui-file`, wave W2)
+`widget: "file"` on an object field holds one file; on an array field (items objects) several. A file
+is held as the server returns it (backend-contract.md 13): `{ "id", "name", "url", "size", "type" }`;
+the server keeps `id` and fills in the rest when it reads the record.
+
+- **Choosing:** the button (a native file dialog), a drop on the field, or a paste. `x-ui-options`:
+  `accept` (as the HTML attribute: `"image/*,.pdf"`), `maxSize` (bytes), `maxFiles` (or the array's
+  `maxItems`). A file outside them is listed with the reason and never sent; the server checks the
+  same limits from the same schema and the type by content (`422 x-ui-fileType`). One-file fields
+  replace their file.
+- **Sending** (`uploadFile` in `components/file/upload.ts`, DOM-free): the server picks the chunk size; three chunks go at once;
+  progress is the bytes the server holds. A failed chunk waits (0.5 s, doubling to 15 s), waits for
+  the page to be `online`, asks `GET /ui-uploads/{id}` what arrived and sends only the rest; a 4xx
+  answer fails at once. A failed file has Retry; Cancel stops one on its way. The `uploadId` is kept
+  in `localStorage` (keyed by name, size and date), so after a reload choosing the same file resumes.
+- **The form waits:** while a file is on its way the field holds the form (`form.hold(path)`, error
+  `x-ui-pending`): Save stays disabled and the field says why.
+- **Access:** the button is the field's control (named by the label, described by the limits); rows
+  are a list, each action named with its file ("Remove price-list.csv"); a done file links to its
+  `url`; progress is a `<progress>` named "Uploading …"; done and failed are announced politely.
+- **Without a server:** `withUploads(adapter, memoryUploads({ chunkSize, latency }))`
+  (`components/file/memory-uploads.ts`) adds uploads kept in memory to any adapter, for tests,
+  demos and prototypes.
+
+### 8.2 Images (`ui-image`, wave W2)
+`widget: "image"` is `ui-file` (8.1) for pictures: `accept` defaults to `image/*`, each row shows a
+thumbnail, and a picture is changed in the browser before it is sent, so the server stores what is
+shown and the upload is small. `x-ui-options`:
+
+| Option | Default | What it does |
+|---|---|---|
+| `maxWidth`, `maxHeight` | 2048 | the picture is drawn at most this size (never enlarged) |
+| `quality` | 0.85 | for JPEG and WebP |
+| `format` | — | `image/jpeg`, `image/png` or `image/webp`; else PNG and WebP stay (transparency), the rest become JPEG |
+| `aspect` | free | `"1:1"`, `"16:9"`…: the crop keeps this shape |
+| `edit` | `true` | `false` sends at once, with no editor |
+
+The orientation a camera wrote (EXIF) is applied first. The **editor** is a modal dialog (the top
+layer; Escape closes it and drops the file): the picture with a crop frame, outside it dimmed. The
+frame is dragged by pointer, or resized by its corner (a touch-sized handle); it is one tab stop
+where the arrow keys move it and Shift with the arrows resizes it (2 % a press), its size in pixels
+given as its value text. "Turn left" / "Turn right" turn by quarters (the crop starts again, centred).
+"Use the image" sends it; the file name takes the new type's extension. Pasting a screenshot into the
+field adds it like a chosen file.
+
+### 8.3 Looking at pictures (`ui-image-view`, `ui-gallery`, wave W2)
+**`<ui-image-view src alt>`** shows one picture fitted in its box (`--ui-image-view-ratio`, 4/3 by
+default) for a close look. Zoom: the − / 100 % / + buttons (× √2 a press; the middle one resets), a
+double click (×2 at that point, again to go back), a pinch, Ctrl/⌘ + the wheel (the wheel alone
+still scrolls the page), or + − 0 once the box is focused. A zoomed picture is dragged, or moved by
+the arrow keys; it never shows past its edges. Up to ×8. The box is `role="img"` named by `alt`,
+its zoom as a description; "Full screen" opens the viewer. `zoom.ts` holds the arithmetic without
+the DOM.
+
+**The viewer** (`openViewer(host, items, index)`) is a modal dialog over the page: the picture in a
+ui-image-view, its caption, "2 of 5", Previous / Next; the arrow keys (unzoomed) and
+PageUp / PageDown go through the pictures, Escape or × closes it and focus goes back.
+
+**`<ui-gallery label>`** shows pictures one at a time: `images` (`{ src, thumb?, alt?, caption? }`)
+or the `<img>` it starts with (`data-src` for the large picture). It follows the WAI-ARIA carousel
+pattern: a region ("carousel") of slides ("slide", "2 of 5"), only the one shown reachable; Previous
+/ Next over its sides; thumbnails below (`aria-current` on the one shown), the arrow keys, Home and
+End anywhere in it. The slides scroll and snap, so a swipe works on touch, with no motion when the
+person asks for less. A slide opens the viewer there; closing it comes back to the picture last
+seen. `ratio` sets the slides' shape; `ui-change` gives `{ index }`; `thumb` is shown in the slides
+and the thumbnails, `src` in the viewer.

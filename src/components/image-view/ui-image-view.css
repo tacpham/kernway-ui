@@ -1,0 +1,56 @@
+/* ui-image-view: the picture fitted and centred in its box, zoomed by transform; a small bar of
+   zoom buttons. The viewer: a full-screen dialog, the picture between Previous / Next.
+   ui-gallery: a row of slides that snap, buttons over its sides, thumbnails below. */
+@layer ui.components {
+  ui-image-view { display: grid; gap: var(--ui-space-1); container-type: inline-size; }
+  .ui-image-view__box {
+    display: grid; place-items: center; overflow: hidden; touch-action: none;
+    aspect-ratio: var(--ui-image-view-ratio, 4 / 3);
+    background: var(--ui-surface-sunken); border-radius: var(--ui-radius-control);
+    cursor: zoom-in;
+  }
+  .ui-image-view__box[data-ui-zoomed="true"] { cursor: grab; }
+  .ui-image-view__img { max-inline-size: none; transform-origin: center; user-select: none; }
+  .ui-image-view__bar { display: flex; flex-wrap: wrap; gap: var(--ui-space-1); justify-content: center; font-variant-numeric: tabular-nums; }
+  .ui-image-view__dialog {
+    inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; margin: 0; padding: var(--ui-space-2);
+    box-sizing: border-box; border: 0; overflow: hidden; color: var(--ui-text); background: var(--ui-surface);
+  }
+  .ui-image-view__dialog[open] { display: grid; grid-template-rows: auto 1fr auto; gap: var(--ui-space-2); }
+  .ui-image-view__top { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-2); }
+  .ui-image-view__stage { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--ui-space-2); min-block-size: 0; }
+  .ui-image-view__stage > ui-image-view { block-size: 100%; grid-template-rows: 1fr auto; min-block-size: 0; }
+  .ui-image-view__stage .ui-image-view__box { aspect-ratio: auto; block-size: 100%; }
+  .ui-image-view__nav { font-size: var(--ui-font-size-4); }
+  .ui-image-view__nav[hidden] { display: none; }
+  .ui-image-view__caption { margin: 0; text-align: center; }
+  .ui-image-view__caption[hidden] { display: none; }
+
+  ui-gallery { display: grid; gap: var(--ui-space-2); container-type: inline-size; }
+  .ui-gallery__stage { position: relative; }
+  .ui-gallery__track {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 100%;
+    overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+    margin: 0; padding: 0; list-style: none; border-radius: var(--ui-radius-control);
+  }
+  .ui-gallery__slide { scroll-snap-align: start; display: grid; gap: var(--ui-space-1); }
+  .ui-gallery__open { display: block; padding: 0; border: 0; background: var(--ui-surface-sunken); cursor: zoom-in; }
+  .ui-gallery__img { display: block; inline-size: 100%; aspect-ratio: var(--ui-gallery-ratio, 4 / 3); object-fit: contain; }
+  .ui-gallery__caption { margin: 0; color: var(--ui-text-muted); }
+  .ui-gallery__nav {
+    position: absolute; inset-block-start: 50%; translate: 0 -50%; z-index: 1;
+    background: color-mix(in oklab, var(--ui-surface) 85%, transparent);
+  }
+  .ui-gallery__nav[data-ui-nav="prev"] { inset-inline-start: var(--ui-space-2); }
+  .ui-gallery__nav[data-ui-nav="next"] { inset-inline-end: var(--ui-space-2); }
+  .ui-gallery__nav:disabled { visibility: hidden; }
+  .ui-gallery__thumbs { display: flex; gap: var(--ui-space-1); overflow-x: auto; padding-block: var(--ui-space-1); }
+  .ui-gallery__thumbs[hidden], .ui-gallery__nav[hidden] { display: none; }
+  .ui-gallery__thumb {
+    flex: none; padding: 0; border: var(--ui-border-width) solid transparent; border-radius: var(--ui-radius-control);
+    background: none; cursor: pointer; opacity: 0.7;
+  }
+  .ui-gallery__thumb img { display: block; inline-size: var(--ui-touch-target); block-size: var(--ui-touch-target); object-fit: cover; border-radius: inherit; }
+  .ui-gallery__thumb[aria-current="true"] { border-color: var(--ui-color-primary); opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) { .ui-gallery__track { scroll-behavior: smooth; } }
+}

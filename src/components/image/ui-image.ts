@@ -1,5 +1,5 @@
 /**
- * <ui-image path="/photo">: attach images (components.md 4.7): ui-file with a preview in each row and
+ * <ui-image path="/photo">: attach images (components.md 8.2): ui-file with a preview in each row and
  * an editor before sending. The editor (a modal dialog) turns the picture by quarters and crops it:
  * a frame dragged by pointer (its corner resizes it), or moved by the arrow keys (Shift resizes);
  * `x-ui-options.aspect` ("1:1", "16:9") keeps its shape. Then the picture is drawn at most
