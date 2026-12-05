@@ -106,6 +106,8 @@ export interface UiTableSpec {
   icons?: Record<string, string>;
   /** Buttons with a sign show it alone (true: all of them; or a list of parts); the text stays their name. */
   iconOnly?: boolean | string[];
+  /** With every column's width set, stretch the grid to its frame (default: just their sum). */
+  fill?: boolean;
   /** The search box at the end of the toolbar (default: first). */
   search?: "start" | "end";
 }

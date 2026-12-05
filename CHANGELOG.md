@@ -21,7 +21,8 @@ development, and removed no sooner than the next major version.
 
 ### Wave 4 (toward 1.0)
 - `ui-table` columns: `width` is a column's starting width (fixed layout, border-box px; the person's
-  resize wins); a numeric column with `align: "start"` keeps its sort mark after the title.
+  resize wins); a numeric column with `align: "start"` keeps its sort mark after the title. With
+  every column's width set the grid is their sum (`fill: true` stretches it to the frame).
 - `ui-dialog` / `ui-drawer`: the close button's name ("Close", `ui.dialog.close`) follows a change of
   language; `close-label="text"` shows the word beside the ×. `data-ui-popup-width="anchor"` opens a
   menu hung from a button (a quick filter's) at least as wide as the button.

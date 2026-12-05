@@ -156,6 +156,10 @@
   .ui-table__grid th[data-ui-dragging] { position: relative; z-index: 3; opacity: 0.8; cursor: grabbing; }
   .ui-table__grid th[data-ui-drop] { background: color-mix(in oklab, var(--ui-color-primary) 12%, transparent); }
   .ui-table__grid[data-ui-sized] { table-layout: fixed; inline-size: max-content; min-inline-size: 100%; }
+  /* Every column sized: the grid as wide as their sum (table-head.ts applyLayout), not on cards. */
+  @container not (max-width: 36rem) {
+    .ui-table__grid[data-ui-sized][data-ui-exact] { inline-size: var(--_ui-grid-width); min-inline-size: 0; }
+  }
   .ui-table__grid[data-ui-sized] :is(th, td) { box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
   .ui-table__grid [data-ui-pin] { position: sticky; z-index: 1; background: var(--ui-surface); }
   .ui-table__grid thead [data-ui-pin] { z-index: 2; background: color-mix(in oklab, var(--ui-surface-header) var(--ui-header-fill), var(--ui-surface)); }

@@ -299,6 +299,41 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
     },
   ],
   [
+    "ui-table with every column's width: the grid is their sum, each column exactly its width (long content or a wide frame); fill stretches it",
+    async () => {
+      const memory = new UiMemoryAdapter({ items: [{ id: 1, name: "A name far longer than its column could ever show in one line", kind: "product" }, { id: 2, name: "Cake", kind: "service" }] });
+      const make = (fill: boolean): HTMLElement & { schema: UiSchema; data: UiDataClient } => {
+        const table = document.createElement("ui-table") as HTMLElement & { schema: UiSchema; data: UiDataClient };
+        table.schema = {
+          type: "object",
+          resource: "items",
+          properties: { id: { type: "integer", title: "No" }, name: { type: "string", title: "Name" }, kind: { type: "string", title: "Kind" } },
+          "x-ui-table": { rowKey: "id", selection: "multi", fill, columns: [{ field: "id", width: 80 }, { field: "name", width: 150 }, { field: "kind", width: 120 }] },
+        } as unknown as UiSchema;
+        table.data = new UiDataClient(memory);
+        table.style.inlineSize = "60rem";
+        return table;
+      };
+      const exact = make(false);
+      const filled = make(true);
+      stage().append(exact, filled);
+      try {
+        for (let i = 0; i < 100 && [exact, filled].some((t) => t.querySelectorAll("tbody tr[data-index]").length !== 2); i++) await tick(25);
+        await tick(50);
+        const heads = (t: HTMLElement): number[] => [...t.querySelectorAll<HTMLElement>("thead tr:first-child th")].map((th) => Math.round(th.getBoundingClientRect().width));
+        const grid = (t: HTMLElement): number => Math.round(t.querySelector(".ui-table__grid")!.getBoundingClientRect().width);
+        const h = heads(exact);
+        check(h.slice(1).join(",") === "80,150,120", `each column its width: ${h.join(",")}`);
+        check(grid(exact) === h.reduce((a, b) => a + b, 0) && grid(exact) < 450, `the grid their sum: ${grid(exact)} vs ${h.join("+")}`);
+        const frame = Math.round(filled.querySelector(".ui-table__scroll")!.getBoundingClientRect().width);
+        check(Math.abs(grid(filled) - frame) <= 2, `fill: the grid as wide as its frame: ${grid(filled)} vs ${frame}`);
+      } finally {
+        exact.remove();
+        filled.remove();
+      }
+    },
+  ],
+  [
     "ui-table cells: amounts at the end, a column's align (over a number's end), a column's starting width, avatar and swatch widgets; the compact pager",
     async () => {
       const memory = new UiMemoryAdapter({

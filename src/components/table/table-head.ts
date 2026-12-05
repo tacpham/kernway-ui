@@ -108,10 +108,19 @@ export function applyLayout(grid: HTMLTableElement, ctx: UiRowContext, layout: U
     (head.cells[first + i] as HTMLElement | undefined)?.style.setProperty("inline-size", w ? `${w}px` : "");
   });
   // A fixed layout gives the actions column no room of its own: as wide as its buttons.
+  let actionsWidth = 0;
   if (ctx.actions) {
-    const w = sized ? contentWidth(grid, first + ctx.columns.length) : 0;
-    (head.cells[first + ctx.columns.length] as HTMLElement | undefined)?.style.setProperty("inline-size", w ? `${w}px` : "");
+    actionsWidth = sized ? contentWidth(grid, first + ctx.columns.length) : 0;
+    (head.cells[first + ctx.columns.length] as HTMLElement | undefined)?.style.setProperty("inline-size", actionsWidth ? `${actionsWidth}px` : "");
   }
+  // Every column sized: the grid is just their sum (the rest of the row stays empty), unless
+  // `fill` stretches it to the frame; the selection box as wide as its box.
+  const exact = !ctx.spec.fill && ctx.columns.length > 0 && ctx.columns.every((c) => width(c) !== undefined);
+  const lead0 = exact && first ? contentWidth(grid, 0) : 0;
+  (first ? (head.cells[0] as HTMLElement | undefined) : undefined)?.style.setProperty("inline-size", lead0 ? `${lead0}px` : "");
+  grid.toggleAttribute("data-ui-exact", exact);
+  if (exact) grid.style.setProperty("--_ui-grid-width", `${ctx.columns.reduce((n, c) => n + width(c)!, lead0 + actionsWidth)}px`);
+  else grid.style.removeProperty("--_ui-grid-width");
   const cells = [...head.cells];
   const pins = pinOffsets(ctx.columns, layout, ctx.columns.map((_, i) => cells[first + i]?.getBoundingClientRect().width ?? 0));
   const anyStart = pins.some((p, i) => p !== null && layout.pinned[ctx.columns[i]!.field] === "start");
