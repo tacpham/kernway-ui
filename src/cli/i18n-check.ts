@@ -1,5 +1,7 @@
 // kernway-ui i18n-check: what an app's dictionaries lack.
 //   kernway-ui i18n-check --dict i18n/vi.json [--dict i18n/en.json …] [--all] [schema folder or file …]
+//   kernway-ui i18n-check --dict vi=app.vi.json --dict vi=ui.vi.json --dict en=app.en.json …
+// A `name=` before a file puts files of one language together: they are read as one dictionary.
 // For each dictionary (a JSON object of key → text): the framework's `ui.*` keys it does not have
 // (with their English text), then the text keys of the schemas (*.schema.json) it does not have.
 // A schema text counts as a key when it reads as one ("app.staff.name", "LOVE"); `--all` counts every
@@ -45,13 +47,25 @@ export function i18nCheck(args: string[], write: (line: string) => void): number
   }
   const ui = frameworkMessages();
   let missing = 0;
-  for (const path of dicts) {
-    const name = relative(process.cwd(), path) || path;
-    let dict: Record<string, unknown>;
-    try {
-      dict = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
-    } catch (e) {
-      write(`${name}: json: ${(e as Error).message}`);
+  // "vi=a.json" and "vi=b.json": one dictionary named vi; a bare path names its own.
+  const groups = new Map<string, string[]>();
+  for (const d of dicts) {
+    const m = /^([^=/\\]+)=(.+)$/.exec(d);
+    const [name, path] = m ? [m[1]!, m[2]!] : [relative(process.cwd(), d) || d, d];
+    groups.set(name, [...(groups.get(name) ?? []), path]);
+  }
+  for (const [name, paths] of groups) {
+    let dict: Record<string, unknown> = {};
+    let broken = false;
+    for (const path of paths) {
+      try {
+        dict = { ...dict, ...(JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>) };
+      } catch (e) {
+        write(`${relative(process.cwd(), path) || path}: json: ${(e as Error).message}`);
+        broken = true;
+      }
+    }
+    if (broken) {
       missing++;
       continue;
     }

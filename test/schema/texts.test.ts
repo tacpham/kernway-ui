@@ -57,6 +57,14 @@ test("i18n-check: framework and schema keys a dictionary lacks", () => {
   assert.ok(out.some((l) => l.includes("missing ui.form.save")), out.join("\n"));
   assert.ok(out.some((l) => l.includes("missing LOVE") && l.includes("/properties/list/items/properties/x/title")), out.join("\n"));
   assert.ok(!out.some((l) => l.includes("Plain help")));
+  // One language in two files: checked together.
+  const ui = Object.fromEntries(Object.keys(frameworkMessages()).map((k) => [k, "x"]));
+  const own = Object.fromEntries(Object.entries(full).filter(([k]) => !k.startsWith("ui.")));
+  writeFileSync(join(dir, "ui.json"), JSON.stringify(ui));
+  writeFileSync(join(dir, "own.json"), JSON.stringify(own));
+  out.length = 0;
+  assert.equal(i18nCheck(["--dict", `xx=${join(dir, "own.json")}`, "--dict", `xx=${join(dir, "ui.json")}`, dir], (l) => out.push(l)), 0, out.join("\n"));
+  assert.ok(out.some((l) => l.startsWith("xx: 0 framework")), out.join("\n"));
   out.length = 0;
   assert.equal(i18nCheck(["--dict", join(dir, "full.json"), "--all", dir], (l) => out.push(l)), 1);
   assert.ok(out.some((l) => l.includes("missing Plain help")));
