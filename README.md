@@ -19,6 +19,32 @@ bundler needed. It is tied to no backend: a server only has to meet
 <ui-page></ui-page>
 ```
 
+## Use it in an app
+
+Not on the npm registry yet: install it from GitHub. npm builds `dist/` on install (the `prepare`
+script; needs Node 22.18 or later).
+
+```sh
+npm install github:tacpham/kernway-ui
+```
+
+npm 11 warns that the package has an install script (`prepare`, the build); the build still runs.
+Where install scripts are turned off (`ignore-scripts`), build from a clone instead:
+
+```sh
+git clone https://github.com/tacpham/kernway-ui && (cd kernway-ui && npm install && npm run build)
+npm install ./kernway-ui
+```
+
+```js
+import "kernway-ui/loader";                                  // defines ui-* elements on first use
+import { UiDataClient, UiRestAdapter } from "kernway-ui";   // data client, adapters, schema engine
+```
+
+The styles are plain CSS files: `node_modules/kernway-ui/dist/ui.all.css` (everything), or
+`dist/ui.css` plus each component's own sheet. Or copy `dist/` into the app and serve it as static
+files: there is nothing to bundle.
+
 ## What it covers
 
 - **Forms from JSON Schema**: every standard keyword validated on the client, and the same schema
