@@ -33,9 +33,22 @@ export interface UiQueryState {
  * The contract's filter for a query: each field's text as `contains`, and the built conditions
  * beside them (all of it must hold). Every reader of a shared query sends the same filter.
  */
+function exact(text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return text;
+  }
+}
+
 export function queryFilter(state: Pick<UiQueryState, "filters" | "where"> | null | undefined): UiFilter {
   const out: UiFilter = {};
-  for (const [field, text] of Object.entries(state?.filters ?? {})) if (text.trim()) out[field] = { contains: text.trim() };
+  for (const [field, text] of Object.entries(state?.filters ?? {})) {
+    const s = text.trim();
+    // "=<json>": an exact value (a quick filter's pick), sent as filter[field]=value.
+    if (s.startsWith("=")) out[field] = exact(s.slice(1));
+    else if (s) out[field] = { contains: s };
+  }
   const built = state?.where ? conditionsToFilter(state.where) : null;
   if (!built) return out;
   // A built filter on plain fields could clash with a text one on the same field: keep both by

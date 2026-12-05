@@ -43,6 +43,7 @@ import type { UiSchema } from "../../schema/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el, uid } from "../../dom/field-element.ts";
 import { UiTableFit } from "./table-fit.ts";
+import { UiQuickFilters } from "./table-quick.ts";
 import { localeOf, localize, numberLocaleOf, t } from "../../dom/i18n.ts";
 import { localStateStore, type UiStateStore } from "../../dom/state-store.ts";
 import { gridAt, gridPosition, gridStop, rowElement, skeletonRow, windowRows, type UiRowContext } from "./table-cell.ts";
@@ -52,7 +53,7 @@ import {
   aggregateQuery, allowedActions, bulkActionList, cellText, columnsFrom, filterParam, gridMove, nextSort, routeFor, sortParam, tableSpec, UiSelection,
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
-import { countPart, moreParts, pagerParts, sizeButtons } from "../pagination/pager.ts";
+import { countPart, moreParts, compactParts, pagerParts, sizeButtons } from "../pagination/pager.ts";
 import { applyLayout, bulkBar, fitWidth, footRow, headRows, menuButton, resizeGrips, runAction, searchBox, statusParts } from "./table-head.ts";
 import { layoutToSave, readLayout, resizeColumn, shownColumns, type UiColumnLayout } from "./table-columns.ts";
 import { syncTableUrl, tableUrlQuery } from "./table-url.ts";
@@ -88,6 +89,7 @@ export class UiTable extends HTMLElement {
   #scroll!: HTMLElement;
   /** Rows per page from the table's height (`pageSize: "fit"`). */
   #fit: UiTableFit | null = null;
+  #quick!: UiQuickFilters;
   readonly #more = signal<"idle" | "loading" | "failed">("idle");
   #moreController: AbortController | null = null;
   #sentinel!: HTMLElement;
@@ -348,7 +350,17 @@ export class UiTable extends HTMLElement {
     this.#exportButton = localize(menuButton("", "ui-table__export", (b) => this.#exportMenu(b)), "ui.table.export", null, this);
     this.#refresh = localize(el("button", { type: "button", class: "ui-button ui-table__button ui-table__refresh", hidden: true }), "ui.table.refresh", null, this);
     this.#refresh.addEventListener("click", () => this.reload());
-    const toolbar = el("div", { class: "ui-table__toolbar" }, this.#refresh, this.#lead, this.#search, this.#clear, this.#note, ...this.#extras.buttons, this.#columnsButton, this.#exportButton);
+    this.#quick = new UiQuickFilters({
+      element: this,
+      schema: () => this.#schema.peek(),
+      client: () => this.#client.peek(),
+      filters: () => this.#query.peek().filters,
+      pick: (field, text) => {
+        const { [field]: _old, ...rest } = this.#query.peek().filters;
+        this.#change({ filters: text === null ? rest : { ...rest, [field]: text } }, false);
+      },
+    });
+    const toolbar = el("div", { class: "ui-table__toolbar" }, this.#refresh, this.#quick.element, this.#lead, this.#search, this.#clear, this.#note, ...this.#extras.buttons, this.#columnsButton, this.#exportButton);
     this.#bulk = el("div", { class: "ui-table__bulk", hidden: true });
     this.#bulk.setAttribute("role", "status");
     this.#grid = el("table", { class: "ui-table__grid", id: `${this.#id}-grid` });
@@ -538,8 +550,10 @@ export class UiTable extends HTMLElement {
     this.#headFor = null;
     const hidden = this.#layout.hidden;
     const filters = this.#query.peek().filters;
-    if (Object.keys(filters).some((f) => hidden.includes(f))) {
-      this.#change({ filters: Object.fromEntries(Object.entries(filters).filter(([f]) => !hidden.includes(f))) }, false);
+    // A quick filter's pick (exact) stays: its button is not a column.
+    const drop = ([f, v]: [string, string]): boolean => hidden.includes(f) && !v.startsWith("=");
+    if (Object.entries(filters).some(drop)) {
+      this.#change({ filters: Object.fromEntries(Object.entries(filters).filter((e) => !drop(e))) }, false);
     }
     this.#columnsVersion.value++;
   }
@@ -687,6 +701,7 @@ export class UiTable extends HTMLElement {
     this.#refresh.hidden = !spec.refresh;
     this.#columnsButton.hidden = spec.columnsButton === false;
     this.#exportButton.hidden = spec.export === false;
+    this.#quick.update(spec.quickFilters);
     if (spec.search === "end") this.dataset["uiSearch"] = "end";
     if (!virtual) this.#rows = page?.items ?? [];
     if (spec.edit) this.#editing ??= import("./table-edit.ts").then(({ UiTableEditing }) => new UiTableEditing(this, { grid: this.#grid, note: this.#note, schema: this.#schema, client: this.#client, resource: () => this.#resourceOf(this.#schema.peek()), rows: () => this.#rows, columns: () => this.#columns }));
@@ -805,7 +820,15 @@ export class UiTable extends HTMLElement {
     }
     const q = this.#query.peek();
     this.#pager.setAttribute("aria-label", t(locale, "ui.table.page", { page: q.page, pages: Math.max(1, Math.ceil(total / q.size)) }));
-    this.#pager.replaceChildren(...pagerParts(locale, q.page, q.size, total, (page) => this.#change({ page }, false)), this.#sizes());
+    const spec = tableSpec(this.#schema.peek() ?? {});
+    const go = (page: number): void => this.#change({ page }, false);
+    if (spec.pager === "compact") {
+      this.#pager.dataset["uiPager"] = "compact";
+      this.#pager.replaceChildren(...compactParts(locale, q.page, q.size, total, go, spec.fit ? null : (size) => this.#change({ size }, false)));
+      return;
+    }
+    delete this.#pager.dataset["uiPager"];
+    this.#pager.replaceChildren(...pagerParts(locale, q.page, q.size, total, go), this.#sizes());
   }
 
   #sizes(): HTMLElement {

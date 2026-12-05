@@ -208,4 +208,99 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
       }
     },
   ],
+  [
+    "ui-table quickFilters: a button per field (enum and resource), a pick is an exact filter, All clears it",
+    async () => {
+      const memory = new UiMemoryAdapter({
+        categories: [{ id: 1, name: "Drinks" }, { id: 2, name: "Food" }],
+        items: [{ id: 1, name: "Latte", kind: "product", categoryId: 1 }, { id: 2, name: "Cake", kind: "product", categoryId: 2 }, { id: 3, name: "Delivery", kind: "service", categoryId: 2 }],
+      });
+      const table = document.createElement("ui-table") as HTMLElement & { schema: UiSchema; data: UiDataClient };
+      table.schema = {
+        type: "object",
+        resource: "items",
+        properties: {
+          id: { type: "integer" },
+          name: { type: "string", title: "Name" },
+          kind: { type: "string", title: "Kind", enum: ["product", "service"], "x-ui-options": { labels: { product: "Product", service: "Service" } } },
+          categoryId: { type: "integer", title: "Category" },
+        },
+        "x-ui-table": { rowKey: "id", columns: [{ field: "name" }], quickFilters: [{ field: "kind", all: "All kinds" }, { field: "categoryId", resource: "categories", labelField: "name" }] },
+      } as unknown as UiSchema;
+      table.data = new UiDataClient(memory);
+      stage().append(table);
+      const names = (): string => [...table.querySelectorAll("tbody tr[data-index]")].map((r) => r.textContent?.trim()).join(",");
+      const pick = async (button: HTMLElement, label: string): Promise<void> => {
+        button.click();
+        const item = (): HTMLElement | undefined => [...document.querySelectorAll<HTMLElement>("ui-menu [role='menuitemradio']")].find((x) => x.textContent?.trim() === label);
+        for (let i = 0; i < 40 && !item(); i++) await tick(25);
+        item()!.click();
+      };
+      try {
+        for (let i = 0; i < 100 && names() !== "Latte,Cake,Delivery"; i++) await tick(25);
+        const [kind, category] = [...table.querySelectorAll<HTMLButtonElement>(".ui-table__quick-button")];
+        check(kind?.textContent === "All kinds" && category?.textContent === "All" && kind.getAttribute("aria-label") === "Kind: All kinds", `buttons: ${kind?.textContent} ${category?.textContent}`);
+        await pick(kind!, "Product");
+        for (let i = 0; i < 100 && names() !== "Latte,Cake"; i++) await tick(25);
+        check(names() === "Latte,Cake" && kind!.textContent === "Product" && kind!.hasAttribute("data-ui-picked"), `kind product: ${names()}`);
+        await pick(category!, "Food");
+        for (let i = 0; i < 100 && names() !== "Cake"; i++) await tick(25);
+        check(names() === "Cake" && category!.textContent === "Food", `and food: ${names()} ${category!.textContent}`);
+        await pick(kind!, "All kinds");
+        for (let i = 0; i < 100 && names() !== "Cake,Delivery"; i++) await tick(25);
+        check(names() === "Cake,Delivery" && kind!.textContent === "All kinds", `All clears: ${names()}`);
+      } finally {
+        table.remove();
+      }
+    },
+  ],
+  [
+    "ui-table cells: amounts at the end, a column's align, avatar and swatch widgets; the compact pager",
+    async () => {
+      const memory = new UiMemoryAdapter({
+        staff: Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: i === 0 ? "" : `Person ${i + 1}`, photo: i === 1 ? "data:image/gif;base64,R0lGODlhAQABAAAAACw=" : "", pay: 1000 + i, color: "#0f766e", fore: "#ffffff", code: `C${i}` })),
+      });
+      const table = document.createElement("ui-table") as HTMLElement & { schema: UiSchema; data: UiDataClient };
+      table.schema = {
+        type: "object",
+        resource: "staff",
+        properties: {
+          id: { type: "integer" },
+          photo: { type: "string", title: "Photo", widget: "avatar" },
+          name: { type: "string", title: "Name" },
+          pay: { type: "number", title: "Pay", widget: "money" },
+          color: { type: "string", title: "Colour" },
+          code: { type: "string", title: "Code" },
+        },
+        "x-ui-table": {
+          rowKey: "id",
+          pageSize: 10,
+          pager: "compact",
+          columns: [{ field: "photo", "x-ui-options": { nameField: "name" } }, { field: "name" }, { field: "pay" }, { field: "color", widget: "swatch", "x-ui-options": { fore: "fore", text: "Text" } }, { field: "code", align: "center" }],
+        },
+      } as unknown as UiSchema;
+      table.data = new UiDataClient(memory);
+      stage().append(table);
+      try {
+        for (let i = 0; i < 100 && table.querySelectorAll("tbody tr[data-index]").length !== 10; i++) await tick(25);
+        const row = (i: number): HTMLTableRowElement => table.querySelectorAll<HTMLTableRowElement>("tbody tr[data-index]")[i]!;
+        const align = (el: Element): string => getComputedStyle(el).textAlign;
+        const payHead = [...table.querySelectorAll("thead th")].find((th) => th.textContent?.includes("Pay"))!;
+        check(align(row(0).cells[2]!) === "end" && align(payHead) === "end", `amounts at the end: ${align(row(0).cells[2]!)} ${align(payHead)}`);
+        check(align(row(0).cells[4]!) === "center", "align center");
+        check(!!row(0).querySelector(".ui-table__person") && !!row(1).querySelector("ui-avatar[src]") && row(2).querySelector("ui-avatar")?.getAttribute("name") === "Person 3", "avatar: none, a picture, initials");
+        const chip = row(0).querySelector<HTMLElement>(".ui-table__swatch")!;
+        check(chip.textContent === "Text" && getComputedStyle(chip).backgroundColor === "rgb(15, 118, 110)" && getComputedStyle(chip).color === "rgb(255, 255, 255)", `swatch: ${getComputedStyle(chip).backgroundColor} ${getComputedStyle(chip).color}`);
+        const pager = table.querySelector<HTMLElement>(".ui-table__pager")!;
+        check(pager.dataset["uiPager"] === "compact" && pager.querySelector(".ui-pagination__range")?.textContent === "1–10 of 12" && pager.querySelectorAll(".ui-pagination__nav button").length === 2, `compact: ${pager.textContent}`);
+        const size = pager.querySelector<HTMLSelectElement>(".ui-pagination__size")!;
+        size.value = "20";
+        size.dispatchEvent(new Event("change"));
+        for (let i = 0; i < 100 && table.querySelectorAll("tbody tr[data-index]").length !== 12; i++) await tick(25);
+        check(table.querySelectorAll("tbody tr[data-index]").length === 12, "rows per page from the select");
+      } finally {
+        table.remove();
+      }
+    },
+  ],
 ];

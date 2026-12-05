@@ -213,6 +213,12 @@ Common rules for all three modes:
 - A global search field `q` for the whole table.
 - Show the number of active filters, with a "Clear filters" button.
 - Only columns with `x-ui-sortable` / `x-ui-filterable` allow sorting/filtering (matching DB-side indexes).
+- **Quick filters** on the toolbar, one value each: `"quickFilters": [{ "field": "kind", "all": "app.items.all" },
+  { "field": "categoryId", "resource": "categories", "labelField": "name", "filter": { … } }]`. A button
+  reads "All" (or the `all` text) until a value is picked from its menu (the field's `enum` with its
+  labels, or the resource's records), then that value; its name says the field ("Kind: Product"). A
+  pick is an exact filter (`filter[field]=value`), kept with the column filters (address, saved views,
+  "Clear filters"); "All" removes it. The field needs no column and counts as filterable.
 
 ### 2.4 Columns
 - Column menu ("Visible columns"): toggle each column, search columns by name, "Show all", "Reset to default".
@@ -324,7 +330,18 @@ Common rules for all three modes:
 ### 2.9 States and display
 - All states are covered: initial loading (skeleton), loading more, empty, empty due to filters (with a clear-filters
   button), error (with a retry button).
-- Sticky headers when scrolling; pinned columns stick when scrolling horizontally.
+- Sticky headers when scrolling; pinned columns stick when scrolling horizontally; the actions column
+  sticks to the end.
+- Amounts (number, integer, money, percent) sit at the end of their column, header included; a
+  column's `"align": "start" | "center" | "end"` says otherwise.
+- Cell widgets besides `badge` and `check`: `"avatar"` (the field is a picture's address,
+  `x-ui-options.nameField` names the person: initials without a picture, a person's outline without
+  either) and `"swatch"` (the field is a colour: a chip with a sample text, `x-ui-options.text`, in the
+  colour of the field named by `x-ui-options.fore`, else the ink that reads on it). Column-level
+  `x-ui-options` add to the property's.
+- `"pager": "compact"`: rows per page (a select; left out with `pageSize: "fit"`), "1–50 of 152" and
+  ‹ › together at the end, in place of the numbered pager.
+- A row's own action buttons (`inline`) are drawn in the text colour, strong, at least a control wide.
 - Three row densities: compact, normal, comfortable.
 
 ### 2.10 Table extras (wave W3)

@@ -39,6 +39,11 @@ development, and removed no sooner than the next major version.
 - Date fields and `ui-color` draw their own picker on request (`x-ui-options.picker: "drawn"`,
   `data-ui-picker="drawn"`): the day typed in the person's order or chosen in a popover; a colour
   area and hue bar.
+- `ui-table` `quickFilters` (a value per field from the toolbar, an exact filter), `align` and amounts
+  at the end (a CSS order bug kept them at the start), cell widgets `avatar` and `swatch`,
+  `pager: "compact"`; row buttons in the text colour.
+- `ui-record`: leaving drops the changes, so a hidden record no longer holds the tab
+  (`beforeunload`) and the way back asks once; `discard()`.
 - Screens with their own addresses: `<ui-record>` (one record across the screen, the way back,
   Delete, leaving unsaved asked), `<ui-resource-screen>` (list or record by the address, the list
   kept as it was), `x-ui-page.routes` (or made from `detailRoute`), `matchRoute`, `uiNavigate`;

@@ -2,6 +2,7 @@
  * The parts of ui-table that need no DOM: columns from the schema, sort cycling, the selection
  * (including "all rows matching the filter" without their ids, components.md 2.5), cell text.
  */
+import type { UiQuickFilterSpec } from "./table-quick.ts";
 import type { UiAggregate, UiAggregateOp, UiFilter, UiGroupBucket, UiId, UiRecord, UiSelectionRequest } from "../../data/types.ts";
 import { deref } from "../../schema/at.ts";
 import { formatMoney, moneyCurrency, moneyDigits } from "../money/money-format.ts";
@@ -15,6 +16,10 @@ export interface UiTableColumn {
   width?: number;
   hidden?: boolean;
   truncate?: boolean;
+  /** Where the values sit; numbers and money at the end unless said. */
+  align?: "start" | "center" | "end";
+  /** Options of the cell's widget (a swatch's text colour field, an avatar's name field). */
+  "x-ui-options"?: Record<string, unknown>;
   /** The column's total in the footer, over every row matching the filter (the server's). */
   aggregate?: UiAggregateOp;
   "x-ui-sortable"?: boolean;
@@ -75,6 +80,10 @@ export interface UiTableSpec {
   columnsButton?: boolean;
   /** false: no Filter button (no condition builder). */
   filterButton?: boolean;
+  /** "compact": rows per page, the range and ‹ › together at the end (components.md 2.9). */
+  pager?: "numbers" | "compact";
+  /** A button per field on the toolbar picking one value (table-quick.ts). */
+  quickFilters?: UiQuickFilterSpec[];
   /** In-cell editing (components.md 2.10): saved per row, or kept as drafts until "Save changes". */
   edit?: "row" | "batch";
   /**
@@ -93,6 +102,17 @@ export interface UiTableSpec {
 export interface UiResolvedColumn extends UiTableColumn {
   title: string;
   schema: UiSchema;
+}
+
+/** Whether a column holds amounts (numbers, money, percents): tabular figures at the end. */
+export function numericColumn(c: UiResolvedColumn): boolean {
+  return c.schema.type === "number" || c.schema.type === "integer" || ["money", "percent"].includes(c.widget ?? c.schema.widget ?? "");
+}
+
+/** The class of a column's cells: "ui-table__num" for amounts, and its alignment. */
+export function columnClass(c: UiResolvedColumn): string {
+  const align = c.align ?? (numericColumn(c) ? "end" : "start");
+  return [numericColumn(c) ? "ui-table__num" : "", align !== "start" ? `ui-table__align-${align}` : ""].filter(Boolean).join(" ");
 }
 
 export type { UiSortKey } from "../../data/query-store.ts";

@@ -100,7 +100,10 @@ export function tableUrlQuery(schema: UiSchema, columns: readonly UiTableColumn[
   const prefix = prefixOf(schema);
   if (prefix === null) return null;
   const has = (k: "x-ui-sortable" | "x-ui-filterable"): Set<string> => new Set(columns.filter((c) => c[k]).map((c) => c.field));
-  return readTableUrl(search, prefix, { size: tableSpec(schema).pageSize, sortable: has("x-ui-sortable"), filterable: has("x-ui-filterable"), groupable: groupable(columns) });
+  // Quick filters' fields are filterable too (their picks are kept in the address).
+  const filterable = has("x-ui-filterable");
+  for (const q of tableSpec(schema).quickFilters ?? []) filterable.add(q.field);
+  return readTableUrl(search, prefix, { size: tableSpec(schema).pageSize, sortable: has("x-ui-sortable"), filterable, groupable: groupable(columns) });
 }
 
 /** `search` with the table's query written in, or null when it keeps none in the URL. */

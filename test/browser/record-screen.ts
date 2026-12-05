@@ -76,6 +76,18 @@ export const recordScreenTests: [string, () => Promise<void>][] = [
         await answer("Leave");
         await until(() => !page().hidden && record()!.hidden === true, "back on the list");
         check(page().querySelector("tbody tr[aria-current='true']")?.textContent?.includes("Ann") === true, "the record just shown is marked");
+        const unload = new Event("beforeunload", { cancelable: true });
+        window.dispatchEvent(unload);
+        check(!unload.defaultPrevented, "after leaving, closing the tab is not held");
+        // The way back with Leave: asked once, then the list.
+        page().querySelector<HTMLAnchorElement>("tbody tr[data-index] a")!.click();
+        await until(() => location.hash === "#/t-staff/1" && input("Name")?.value === "Ann", "record 1 again, its changes dropped");
+        type(input("Name")!, "Annie");
+        record()!.querySelector<HTMLAnchorElement>(".ui-record__back")!.click();
+        await answer("Leave");
+        await until(() => !page().hidden && record()!.hidden === true, "the list after one question");
+        await tick(100);
+        check(!document.querySelector("ui-confirm dialog[open]"), "not asked twice");
         // A named preset's New: its own "new" address, then the record's once saved.
         page().querySelector<HTMLButtonElement>(".ui-page__create")!.click();
         await until(() => location.hash.startsWith("#/t-staff/new?preset=") && !!input("Name") && !record()!.hidden, "the new record's screen");

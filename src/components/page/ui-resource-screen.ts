@@ -107,7 +107,11 @@ export class UiResourceScreen extends HTMLElement {
   #showList(): void {
     const page = (this.#page ??= this.#makePage());
     const last = this.#record && !this.#record.hidden ? this.#record.recordId : null;
-    if (this.#record) this.#record.hidden = true;
+    if (this.#record) {
+      this.#record.hidden = true;
+      // Left: its changes are dropped (asked before), so nothing holds the tab.
+      this.#record.discard();
+    }
     page.hidden = false;
     if (last !== null) this.#mark(page, last);
   }

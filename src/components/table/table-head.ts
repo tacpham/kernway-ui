@@ -15,7 +15,7 @@ import { t } from "../../dom/i18n.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import type { UiRowContext } from "./table-cell.ts";
 import type { UiPage } from "../../data/types.ts";
-import { cellText, type UiRowAction } from "./table-model.ts";
+import { columnClass, cellText, type UiRowAction } from "./table-model.ts";
 import { dropIndex } from "../../dom/drop-index.ts";
 import { moveColumnTo, pinOffsets, resizeColumn, type UiColumnLayout } from "./table-columns.ts";
 
@@ -45,7 +45,7 @@ export function headRows(ctx: UiRowContext, filters: Record<string, string>, fil
     th("ui-table__select").append(all);
   }
   for (const c of columns) {
-    const cell = th(c.schema.type === "number" || c.schema.type === "integer" ? "ui-table__num" : "");
+    const cell = th(columnClass(c));
     cell.scope = "col";
     if (c["x-ui-sortable"]) {
       const b = node("button", "ui-table__sort", c.title);
@@ -384,7 +384,7 @@ export function footRow(grid: HTMLTableElement, ctx: UiRowContext, sums: UiPage[
   if (ctx.multi) cell();
   ctx.columns.forEach((c, i) => {
     const op = c.aggregate;
-    const td = cell(c.schema.type === "number" || c.schema.type === "integer" || op === "count" ? "ui-table__num" : "");
+    const td = cell(op === "count" ? "ui-table__num ui-table__align-end" : columnClass(c));
     if (!op) {
       if (i === 0) td.textContent = t(locale, "ui.table.totals");
       return;

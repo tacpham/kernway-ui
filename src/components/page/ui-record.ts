@@ -38,7 +38,8 @@ export class UiRecordElement extends HTMLElement {
   #built = false;
   #queued = false;
   #unload = (e: BeforeUnloadEvent): void => {
-    if (this.#view?.dirty) e.preventDefault();
+    // Only the record on screen holds the tab (a hidden one was left, its changes dropped).
+    if (this.isConnected && !this.hidden && this.#view?.dirty) e.preventDefault();
   };
 
   get schema(): UiSchema | null {
@@ -148,7 +149,15 @@ export class UiRecordElement extends HTMLElement {
   async leave(): Promise<boolean> {
     if (!this.dirty) return true;
     const locale = localeOf(this);
-    return uiConfirm(this, { title: t(locale, "ui.record.leaveTitle"), message: t(locale, "ui.record.leave"), confirm: t(locale, "ui.record.discard"), danger: true });
+    const ok = await uiConfirm(this, { title: t(locale, "ui.record.leaveTitle"), message: t(locale, "ui.record.leave"), confirm: t(locale, "ui.record.discard"), danger: true });
+    // Leaving drops the changes: nothing holds the tab or asks again.
+    if (ok) this.discard();
+    return ok;
+  }
+
+  /** Drops the form and its unsaved changes (the record is shown again by setting `recordId`). */
+  discard(): void {
+    this.#view?.clear();
   }
 
   #routes(): ReturnType<typeof pageRoutes> {
@@ -159,8 +168,8 @@ export class UiRecordElement extends HTMLElement {
     const routes = this.#routes();
     if (!routes) return;
     if (!done && !(await this.leave())) return;
-    // Nothing to keep now: the list's own leave check passes.
-    if (done) this.#view.clear();
+    // Nothing to keep now: the screen's own leave check passes.
+    this.#view.clear();
     uiNavigate(this, routes.list);
   }
 

@@ -3,6 +3,10 @@
 @layer ui.components {
   .ui-pagination { display: flex; flex-wrap: wrap; gap: var(--ui-space-2) var(--ui-space-4); align-items: center; justify-content: space-between; container-type: inline-size; }
   .ui-pagination[hidden] { display: none; }
+  /* Compact: size, range and two arrows together at the end. */
+  .ui-pagination[data-ui-pager="compact"] { justify-content: flex-end; }
+  .ui-pagination__size-label { display: inline-flex; gap: var(--ui-space-2); align-items: center; color: var(--ui-text-muted); }
+  .ui-pagination__size { inline-size: auto; }
   .ui-pagination__page {
     min-block-size: calc(var(--ui-control-height) * 0.8);
     min-inline-size: calc(var(--ui-control-height) * 0.8);

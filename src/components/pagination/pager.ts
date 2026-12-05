@@ -44,6 +44,32 @@ export function pagerParts(locale: string, page: number, size: number, total: nu
   ];
 }
 
+/**
+ * The compact pager, at the end of the bar: "Rows per page [50 ▾] · 1–50 of 152 · ‹ ›". `goSize`
+ * null leaves out the size (a table fitted to its height).
+ */
+export function compactParts(locale: string, page: number, size: number, total: number, go: (page: number) => void, goSize: ((size: number) => void) | null, choices: number[] = PAGE_SIZES): HTMLElement[] {
+  const pages = Math.max(1, Math.ceil(total / size));
+  const fmt = (n: number): string => new Intl.NumberFormat(locale).format(n);
+  const out: HTMLElement[] = [];
+  if (goSize) {
+    const select = el("select", { class: "ui-control ui-pagination__size" });
+    for (const n of [...new Set([...choices, size])].sort((a, b) => a - b)) select.append(el("option", { value: String(n), selected: n === size }, fmt(n)));
+    select.addEventListener("change", () => goSize(Number(select.value)));
+    out.push(el("label", { class: "ui-pagination__size-label" }, t(locale, "ui.table.pageSize"), select));
+  }
+  const from = total === 0 ? 0 : (page - 1) * size + 1;
+  out.push(el("span", { class: "ui-pagination__range" }, t(locale, "ui.table.range", { from: fmt(from), to: fmt(Math.min(total, page * size)), total: fmt(total) })));
+  const step = (p: number, key: string, text: string): HTMLButtonElement => {
+    const b = el("button", { type: "button", class: "ui-button ui-pagination__page", disabled: p < 1 || p > pages }, text);
+    b.setAttribute("aria-label", t(locale, key));
+    b.addEventListener("click", () => go(p));
+    return b;
+  };
+  out.push(el("span", { class: "ui-pagination__nav" }, step(page - 1, "ui.table.prev", "‹"), step(page + 1, "ui.table.next", "›")));
+  return out;
+}
+
 /** The bar under a list that scrolls through every row: "1,000,000 rows". */
 export function countPart(locale: string, total: number): HTMLElement {
   return el("span", { class: "ui-pagination__range" }, t(locale, "ui.table.rows", { count: new Intl.NumberFormat(locale).format(total) }));

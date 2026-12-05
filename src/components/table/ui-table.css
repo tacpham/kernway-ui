@@ -15,6 +15,10 @@
   .ui-table__toolbar { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); align-items: center; }
   /* The page's or app's own buttons (New) at the start; the search may go to the end of the row. */
   .ui-table__lead { display: contents; }
+  /* Quick filters: their buttons sit in the toolbar's row; a picked one is marked. */
+  .ui-table__quick { display: contents; }
+  .ui-table__quick-button::after { content: " ▾" / ""; }
+  .ui-table__quick-button[data-ui-picked] { border-color: var(--ui-color-primary); color: var(--ui-color-primary); }
   ui-table[data-ui-search="end"] :is(.ui-table__search, .ui-table__clear) { order: 1; }
   ui-table[data-ui-search="end"] .ui-table__search { margin-inline-start: auto; }
   /* The condition builder: rows of field / condition / value / remove that wrap when narrow; an
@@ -130,7 +134,11 @@
   .ui-table__grid[data-ui-stale] tbody { opacity: 0.55; transition: opacity var(--ui-duration-1) var(--ui-ease); }
   .ui-table__grid :is(td, th):focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: calc(var(--ui-focus-width) * -1); }
 
-  .ui-table__num { text-align: end; font-variant-numeric: tabular-nums; }
+  .ui-table__num { font-variant-numeric: tabular-nums; }
+  /* Amounts at the end (and a column's own align), over the grid's start. */
+  .ui-table__grid :is(th, td).ui-table__align-end { text-align: end; }
+  .ui-table__grid :is(th, td).ui-table__align-center { text-align: center; }
+  th.ui-table__align-center .ui-table__sort { justify-content: center; }
   /* Column layout (components.md 2.4): a grip to resize each title, fixed layout once sized, pinned
      cells sticking to their side over the cells that scroll under them. */
   .ui-table__grip {
@@ -159,11 +167,25 @@
   .ui-table__grid tbody td.ui-table__actions { background: var(--ui-surface); }
   .ui-table__grid[data-ui-sized] .ui-table__actions { overflow: visible; }
   /* A row's own action buttons: a picture (or a word) each, quiet until pointed at. */
-  .ui-table__do:not([data-ui-danger]) { --_fg: var(--ui-text-muted); }
+  .ui-table__do { min-inline-size: var(--ui-control-height); font-weight: var(--ui-weight-strong); }
+  .ui-table__do:not([data-ui-danger]) { --_fg: var(--ui-text); }
   .ui-table__do:hover:not([data-ui-danger]) { --_fg: var(--ui-color-primary); }
   /* A yes / no column shown as ✓ / ✗ (widget "check"). */
   .ui-table__mark { font-weight: var(--ui-weight-strong); color: var(--ui-color-success); }
   .ui-table__mark[data-ui-value="false"] { color: var(--ui-color-danger); }
+  /* widget "swatch": a chip of the row's colour with a sample text in its ink. */
+  .ui-table__swatch {
+    display: inline-block; min-inline-size: calc(var(--ui-control-height) * 1.5); padding: var(--ui-space-1) var(--ui-space-2);
+    border: var(--ui-border-width) solid var(--ui-border-subtle); border-radius: var(--ui-radius-control);
+    background: var(--_bg, transparent); color: var(--_fg, var(--ui-text)); text-align: center; font-weight: var(--ui-weight-strong);
+  }
+  .ui-table__swatch[data-ui-empty] { border-style: dashed; }
+  /* widget "avatar" with no picture and no name: a person's outline. */
+  .ui-table__person {
+    display: inline-grid; place-items: center; inline-size: var(--ui-control-height); block-size: var(--ui-control-height);
+    border-radius: 50%; background: var(--ui-surface-sunken); color: var(--ui-text-muted);
+  }
+  .ui-table__person::before { content: "👤" / ""; }
   .ui-table__more { --_fg: var(--ui-text-muted); padding: 0; font-size: var(--ui-font-size-4); line-height: 1; }
   .ui-table__more[aria-expanded="true"] { --_fg: var(--ui-color-primary); }
   /* Totals row (components.md 2.4): stays at the bottom of the scroll box, like the header at the top. */

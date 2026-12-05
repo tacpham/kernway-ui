@@ -1,0 +1,139 @@
+/**
+ * Quick filters (components.md 2.3): a button per field on the toolbar, "All kinds ▾" until a value is
+ * picked from its menu, then that value's name. The values are the field's `enum` (named by
+ * `x-ui-options.labels`) or a resource's records (`resource`, `labelField`, `filter`):
+ *
+ *   "x-ui-table": { "quickFilters": [
+ *     { "field": "kind", "all": "app.items.all" },
+ *     { "field": "categoryId", "resource": "categories", "labelField": "name" } ] }
+ *
+ * A pick is an exact filter on the field, kept with the column filters (`filters[field] = "=<json>"`,
+ * sent as `filter[field]=value`): it goes into the address, saved views and "Clear filters" like them.
+ */
+import type { UiDataClient, UiOption } from "../../data/client.ts";
+import { el } from "../../dom/field-element.ts";
+import { localeOf, t } from "../../dom/i18n.ts";
+import { schemaAt } from "../../schema/at.ts";
+import type { UiSchema } from "../../schema/types.ts";
+import { openMenu } from "../menu/ui-menu.ts";
+
+export interface UiQuickFilterSpec {
+  field: string;
+  /** The "all" choice's text key (default "All"). */
+  all?: string;
+  resource?: string;
+  labelField?: string;
+  filter?: Record<string, unknown>;
+}
+
+export interface UiQuickHost {
+  element: HTMLElement;
+  schema(): UiSchema | null;
+  client(): UiDataClient | null;
+  /** The column filters now. */
+  filters(): Record<string, string>;
+  /** Sets (or clears, null) the exact filter on `field`. */
+  pick(field: string, text: string | null): void;
+}
+
+/** An exact filter's text: "=" and the value as JSON. */
+export const exactText = (value: unknown): string => `=${JSON.stringify(value)}`;
+
+/** The value of an exact filter's text, or undefined when the text is not one. */
+export function exactValue(text: string | undefined): unknown {
+  if (!text?.startsWith("=")) return undefined;
+  try {
+    return JSON.parse(text.slice(1)) as unknown;
+  } catch {
+    return text.slice(1);
+  }
+}
+
+export class UiQuickFilters {
+  /** Where the buttons go (shown as part of the toolbar's row). */
+  readonly element: HTMLElement;
+  readonly #h: UiQuickHost;
+  #specs = "";
+  #buttons: { spec: UiQuickFilterSpec; button: HTMLButtonElement }[] = [];
+  /** A resource's options, read once per spec. */
+  readonly #read = new Map<string, Promise<UiOption[]>>();
+
+  constructor(host: UiQuickHost) {
+    this.#h = host;
+    this.element = el("span", { class: "ui-table__quick" });
+  }
+
+  /** After a draw: the buttons for `specs`, each showing its pick. */
+  update(specs: readonly UiQuickFilterSpec[] | undefined): void {
+    const key = JSON.stringify(specs ?? []);
+    if (key !== this.#specs) {
+      this.#specs = key;
+      this.#read.clear();
+      this.#buttons = (specs ?? []).map((spec) => {
+        const button = el("button", { type: "button", class: "ui-button ui-table__button ui-table__quick-button" });
+        button.setAttribute("aria-haspopup", "menu");
+        button.setAttribute("aria-expanded", "false");
+        button.dataset["field"] = spec.field;
+        button.addEventListener("click", () => void this.#open(spec, button));
+        return { spec, button };
+      });
+      this.element.replaceChildren(...this.#buttons.map((b) => b.button));
+    }
+    for (const { spec, button } of this.#buttons) void this.#label(spec, button);
+  }
+
+  /** The options of `spec`'s field: its enum, or the resource's records. */
+  #options(spec: UiQuickFilterSpec): Promise<UiOption[]> {
+    if (spec.resource) {
+      const client = this.#h.client();
+      if (!client) return Promise.resolve([]);
+      let read = this.#read.get(spec.field);
+      if (!read) {
+        read = client.options(spec.resource, { ...(spec.labelField ? { labelField: spec.labelField } : {}), ...(spec.filter ? { filter: spec.filter } : {}) }).catch(() => []);
+        this.#read.set(spec.field, read);
+      }
+      return read;
+    }
+    const s = this.#field(spec);
+    const labels = ((s?.["x-ui-options"] ?? {}) as { labels?: Record<string, string> }).labels ?? {};
+    return Promise.resolve((s?.enum ?? []).map((v) => ({ id: v as string, label: labels[String(v)] ?? String(v) })));
+  }
+
+  #field(spec: UiQuickFilterSpec): UiSchema | undefined {
+    const schema = this.#h.schema();
+    return schema ? schemaAt(schema, `/${spec.field}`) : undefined;
+  }
+
+  async #label(spec: UiQuickFilterSpec, button: HTMLButtonElement): Promise<void> {
+    const locale = localeOf(this.#h.element);
+    const value = exactValue(this.#h.filters()[spec.field]);
+    const all = t(locale, spec.all ?? "ui.table.quickAll");
+    let text = all;
+    if (value !== undefined) {
+      const found = (await this.#options(spec)).find((o) => String(o.id) === String(value));
+      text = found?.label ?? String(value);
+    }
+    button.textContent = text;
+    button.toggleAttribute("data-ui-picked", value !== undefined);
+    const title = this.#field(spec)?.title ?? spec.field;
+    button.setAttribute("aria-label", `${title}: ${text}`);
+  }
+
+  async #open(spec: UiQuickFilterSpec, button: HTMLButtonElement): Promise<void> {
+    const locale = localeOf(this.#h.element);
+    const options = await this.#options(spec);
+    const value = exactValue(this.#h.filters()[spec.field]);
+    openMenu({
+      anchor: button,
+      label: this.#field(spec)?.title ?? spec.field,
+      items: [
+        { name: "ui:all", label: t(locale, spec.all ?? "ui.table.quickAll"), radio: true, checked: value === undefined },
+        ...options.map((o, i) => ({ name: String(i), label: o.label, radio: true, checked: value !== undefined && String(o.id) === String(value) })),
+      ],
+      onPick: (item) => {
+        const o = item.name === "ui:all" ? undefined : options[Number(item.name)];
+        this.#h.pick(spec.field, o ? exactText(o.id) : null);
+      },
+    });
+  }
+}

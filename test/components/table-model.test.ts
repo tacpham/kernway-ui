@@ -46,6 +46,8 @@ test("sort: ascending → descending → off; Shift keeps the other keys", () =>
   assert.equal(sortParam(s), "total");
   assert.equal(sortParam(nextSort(s, "code", false)), "code", "a plain click sorts by that column alone");
   assert.deepEqual(filterParam({ code: " A1 ", name: "  " }), { code: { contains: "A1" } });
+  // A quick filter's pick: an exact value, numbers and words alike.
+  assert.deepEqual(filterParam({ categoryId: "=5", kind: '="service"' }), { categoryId: 5, kind: "service" });
 });
 
 test("selection: ids, Shift ranges, page checkbox, all matching minus exceptions", () => {

@@ -4,10 +4,11 @@
  * "…" (ui-truncate shows the whole text on hover and focus), anything else as text. An empty
  * value shows "—" titled "No value", so the cell is not mistaken for a gap and has a name.
  */
+import { inkOn, normalizeColor } from "../color/color-model.ts";
 import { badge, toneFor } from "../badge/ui-badge.ts";
 import { t } from "../../dom/i18n.ts";
 import "../truncate/ui-truncate.ts";
-import { cellText, routeFor, type UiResolvedColumn, type UiRowAction, type UiTableSpec } from "./table-model.ts";
+import { columnClass, cellText, routeFor, type UiResolvedColumn, type UiRowAction, type UiTableSpec } from "./table-model.ts";
 
 export interface UiRowContext {
   spec: UiTableSpec;
@@ -57,7 +58,7 @@ export function rowElement(ctx: UiRowContext, row: Record<string, unknown>, inde
   }
   ctx.columns.forEach((c, ci) => {
     const text = cellText(row[c.field], c, locale, [t(locale, "ui.value.yes"), t(locale, "ui.value.no")], ctx.numbers);
-    const td = cell(c.schema.type === "number" || c.schema.type === "integer" ? "ui-table__num" : "");
+    const td = cell(columnClass(c));
     td.dataset["label"] = c.title;
     td.dataset["field"] = c.field;
     fillCell(td, text, c, row, ci === 0 && spec.rowClick === "open" && spec.detailRoute ? routeFor(spec.detailRoute, row) : null, locale);
@@ -156,6 +157,10 @@ export function skeletonRow(cols: number): HTMLTableRowElement {
 }
 
 export function fillCell(td: HTMLElement, text: string, c: UiResolvedColumn, row: Record<string, unknown>, href: string | null, locale: string): void {
+  const widget = c.widget ?? c.schema.widget;
+  const own = { ...((c.schema["x-ui-options"] ?? {}) as Record<string, unknown>), ...(c["x-ui-options"] ?? {}) };
+  if (widget === "avatar") return void td.append(avatarCell(row[c.field], own, row, locale));
+  if (widget === "swatch") return void td.append(swatchCell(row[c.field], own, row, locale));
   if (href !== null) {
     const a = document.createElement("a");
     a.href = href;
@@ -187,6 +192,51 @@ export function fillCell(td: HTMLElement, text: string, c: UiResolvedColumn, row
     cut.textContent = text;
     td.append(cut);
   } else td.textContent = text;
+}
+
+/**
+ * `"widget": "avatar"`: the field is a picture's address; `x-ui-options.nameField` names the person
+ * (the initials when there is no picture). Neither: a person's outline.
+ */
+function avatarCell(value: unknown, o: Record<string, unknown>, row: Record<string, unknown>, locale: string): HTMLElement {
+  const name = typeof o["nameField"] === "string" ? String(row[o["nameField"]] ?? "") : "";
+  const src = typeof value === "string" ? value : "";
+  if (!src && !name) {
+    const none = document.createElement("span");
+    none.className = "ui-table__person";
+    none.setAttribute("role", "img");
+    none.setAttribute("aria-label", t(locale, "ui.value.none"));
+    return none;
+  }
+  if (!customElements.get("ui-avatar")) void import("../avatar/ui-avatar.ts");
+  const a = document.createElement("ui-avatar");
+  a.setAttribute("size", "small");
+  a.setAttribute("name", name);
+  if (src) a.setAttribute("src", src);
+  return a;
+}
+
+/**
+ * `"widget": "swatch"`: the field is a colour, shown as a chip with a sample text (`x-ui-options.text`,
+ * default "Aa") in the colour of `x-ui-options.fore` (a field) or the ink that reads on it.
+ */
+function swatchCell(value: unknown, o: Record<string, unknown>, row: Record<string, unknown>, locale: string): HTMLElement {
+  const code = (v: unknown): string | null => (typeof v === "string" && /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(v.trim()) ? v.trim() : null);
+  const bg = code(value);
+  const fg = typeof o["fore"] === "string" ? code(row[o["fore"]]) : null;
+  const chip = document.createElement("span");
+  chip.className = "ui-table__swatch";
+  chip.setAttribute("role", "img");
+  if (!bg) {
+    chip.dataset["uiEmpty"] = "";
+    chip.setAttribute("aria-label", t(locale, "ui.value.none"));
+    return chip;
+  }
+  chip.style.setProperty("--_bg", bg);
+  chip.style.setProperty("--_fg", fg ?? inkOn(normalizeColor(bg) ?? "#ffffff"));
+  chip.textContent = typeof o["text"] === "string" ? o["text"] : "Aa";
+  chip.setAttribute("aria-label", fg ? `${bg} / ${fg}` : bg);
+  return chip;
 }
 
 // --- the grid's own cells ------------------------------------------------------------------------

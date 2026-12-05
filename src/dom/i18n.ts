@@ -128,6 +128,7 @@ const messages: Record<string, Dict> = {
     "ui.import.downloadFailed": "Download the failed rows (CSV)",
     "ui.import.again": "Import another file",
     "ui.table.columns": "Columns",
+    "ui.table.quickAll": "All",
     "ui.table.refresh": "Refresh",
     "ui.table.newRecords": "{count} new record(s)",
     "ui.table.newShow": "Show",

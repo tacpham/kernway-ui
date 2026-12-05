@@ -1,9 +1,11 @@
 // <ui-page> templates from one schema (acceptance D3): List+Detail by default, `?template=list`
-// for the plain list. The detail form has tabs (`x-ui-tabs`); an error on a closed tab shows on it.
+// for the plain list, `?template=screen` for the list and each record at their own addresses
+// (<ui-resource-screen>, hash routes #/customers and #/customers/{id}). The detail form has tabs (`x-ui-tabs`); an error on a closed tab shows on it.
 import { UiDataClient } from "../../src/data/client.ts";
 import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
 import type { UiSchema } from "../../src/schema/types.ts";
 import { UiPage } from "../../src/components/page/ui-page.ts";
+import { UiResourceScreen } from "../../src/components/page/ui-resource-screen.ts";
 
 const first = ["Ann", "Ben", "Cara", "Dan", "Eva", "Finn", "Gail", "Hugo", "Iris", "Jack", "Kim", "Leo"];
 const last = ["Lee", "Moore", "Park", "Reed", "Shaw", "Young"];
@@ -82,8 +84,16 @@ export function render(frame: HTMLElement): void {
       log.textContent = `${c.method} /${c.resource}${c.id !== undefined ? `/${c.id}` : ""}${c.query ? ` page=${q.page ?? 1}` : ""}${q.sort ? ` sort=${q.sort}` : ""}${q.filter ? ` filter=${JSON.stringify(q.filter)}` : ""}`;
     },
   });
-  const page = new UiPage();
   const template = new URLSearchParams(location.search).get("template");
+  if (template === "screen") {
+    const screen = new UiResourceScreen();
+    screen.data = new UiDataClient(db);
+    screen.schema = { ...customersSchema, "x-ui-page": { ...(customersSchema["x-ui-page"] as object), routes: { list: "#/customers", detail: "#/customers/{id}", new: "#/customers/new" } }, "x-ui-layout": { cols: 4 } } as UiSchema;
+    if (!location.hash) history.replaceState(null, "", "#/customers");
+    frame.append(screen, log);
+    return;
+  }
+  const page = new UiPage();
   if (template === "list" || template === "list-detail") page.template = template;
   page.data = new UiDataClient(db);
   page.schema = customersSchema;

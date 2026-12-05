@@ -16,7 +16,7 @@ import type { UiFilter, UiGroup, UiListQuery, UiPage, UiRecord } from "../../dat
 import { localeOf, t } from "../../dom/i18n.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { rowElement, type UiRowContext } from "./table-cell.ts";
-import { aggregateQuery, cellText, columnsFrom, tableSpec } from "./table-model.ts";
+import { columnClass, aggregateQuery, cellText, columnsFrom, tableSpec } from "./table-model.ts";
 
 type Key = string | number | boolean | null;
 
@@ -153,7 +153,7 @@ export class UiTableGroups {
       const open = this.#open.get(key);
       const [, cell] = line("ui-table__group");
       ctx.columns.forEach((c, i) => {
-        const td = cell(c.schema.type === "number" || c.schema.type === "integer" ? "ui-table__num" : "");
+        const td = cell(columnClass(c));
         if (i === 0) {
           // The toggle takes the selection column too (a group is not selected).
           if (ctx.multi) td.colSpan = 2;
