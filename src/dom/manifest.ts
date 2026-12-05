@@ -80,6 +80,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-password": "../components/password/ui-password.js",
   "ui-percent": "../components/percent/ui-percent.js",
   "ui-phone": "../components/phone/ui-phone.js",
+  "ui-photo": "../components/photo/ui-photo.js",
   "ui-pivot": "../components/pivot/ui-pivot.js",
   "ui-playground": "../components/playground/ui-playground.js",
   "ui-popover": "../components/popover/ui-popover.js",
@@ -133,5 +134,6 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-virtual-list": "../components/list/ui-virtual-list.js",
   "ui-watermark": "../components/watermark/ui-watermark.js",
   "ui-week": "../components/period/ui-period.js",
+  "ui-week-hours": "../components/week-hours/ui-week-hours.js",
   "ui-year": "../components/period/ui-period.js",
 };

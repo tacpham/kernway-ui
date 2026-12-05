@@ -15,6 +15,13 @@
   @container (min-width: 72rem) {
     .ui-form__fields, .ui-form__group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
+  /* x-ui-layout.aside: a column of its own beside the fields from 48rem of room, above them below. */
+  .ui-form__split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-6); align-items: start; }
+  .ui-form__aside { display: grid; gap: var(--ui-space-4); min-inline-size: 0; }
+  .ui-form__main { min-inline-size: 0; container-type: inline-size; }
+  @container (min-width: 48rem) {
+    .ui-form__split { grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr); }
+  }
   /* Columns declared by the schema (x-ui-layout.cols, form-columns.ts) win over the steps above. */
   .ui-form[data-ui-cols] :is(.ui-form__fields, .ui-form__group) { grid-template-columns: repeat(var(--ui-form-cols), minmax(0, 1fr)); }
   /* A checkbox or switch has no label above it: start it level with its neighbours' controls. */

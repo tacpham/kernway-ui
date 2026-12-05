@@ -224,7 +224,7 @@ export class UiPage extends HTMLElement {
 
   #heading(): void {
     const page = (this.#schema?.["x-ui-page"] ?? {}) as { toolbar?: string; title?: boolean };
-    this.#title.textContent = this.#schema?.title ?? "";
+    this.#title.textContent = t(localeOf(this), this.#schema?.title ?? "");
     this.#title.classList.toggle("ui-visually-hidden", page.title === false);
     const creates = this.#createButtons();
     this.#add.hidden = !this.#may("create") || creates.length > 0;

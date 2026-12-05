@@ -8,6 +8,9 @@
  * - Focus goes back to where it was when the dialog closes.
  * - The texts come from the caller; the button labels default to `ui.confirm.ok` / `ui.confirm.cancel`
  *   in the locale of `host`.
+ *
+ * `uiReveal(host, { title, message, value })` shows a value once (a new password, a key) in the same
+ * kind of dialog: the value selected in a read-only box, Copy, and Close.
  */
 import { el, uid } from "../../dom/field-element.ts";
 import { localeOf, t } from "../../dom/i18n.ts";
@@ -66,6 +69,53 @@ export class UiConfirm extends HTMLElement {
 }
 
 if (!customElements.get("ui-confirm")) customElements.define("ui-confirm", UiConfirm);
+
+export interface UiRevealOptions {
+  title: string;
+  message?: string;
+  /** What is shown once, to be copied. */
+  value: string;
+}
+
+/** Shows `opts.value` once with Copy and Close; resolves when it is closed. */
+export function uiReveal(host: Element, opts: UiRevealOptions): Promise<void> {
+  const locale = localeOf(host);
+  const id = uid("ui-reveal");
+  const back = document.activeElement as HTMLElement | null;
+  const title = el("h2", { class: "ui-confirm__title", id: `${id}-title` }, opts.title);
+  const message = el("p", { class: "ui-confirm__message", id: `${id}-message`, hidden: !opts.message }, opts.message ?? "");
+  const value = el("input", { class: "ui-control ui-confirm__value", type: "text", readOnly: true, value: opts.value, spellcheck: false });
+  value.setAttribute("aria-labelledby", title.id);
+  const status = el("span", { class: "ui-confirm__status" });
+  status.setAttribute("role", "status");
+  const copy = el("button", { type: "button", class: "ui-button ui-form__button" }, t(locale, "ui.reveal.copy"));
+  const close = el("button", { type: "button", class: "ui-button ui-form__button", "data-ui-primary": "" }, t(locale, "ui.reveal.close"));
+  const dialog = el("dialog", { class: "ui-surface ui-confirm__dialog" }, title, message, value, el("div", { class: "ui-confirm__actions" }, status, copy, close));
+  dialog.setAttribute("aria-labelledby", title.id);
+  if (opts.message) dialog.setAttribute("aria-describedby", message.id);
+  const box = new UiConfirm();
+  box.classList.add("ui-confirm");
+  box.append(dialog);
+  document.body.append(box);
+  copy.addEventListener("click", () => {
+    void navigator.clipboard?.writeText(opts.value).then(
+      () => (status.textContent = t(locale, "ui.reveal.copied")),
+      () => value.select(),
+    );
+  });
+  close.addEventListener("click", () => dialog.close());
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => {
+      // Nothing of the value stays in the page.
+      box.remove();
+      back?.focus();
+      resolve();
+    });
+    dialog.showModal();
+    value.select();
+    value.focus();
+  });
+}
 
 /** Asks `opts` in the locale of `host`; one dialog element is shared by the page. */
 export function uiConfirm(host: Element, opts: UiConfirmOptions): Promise<boolean> {

@@ -31,7 +31,7 @@ import { localeOf, t } from "../../dom/i18n.ts";
 import { clearDraft, draftOffer, loadDraft, saveDraft } from "../../form/drafts.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import "../alert/ui-alert.ts";
-import { renderFields } from "../../dom/render.ts";
+import { renderFields, renderNames } from "../../dom/render.ts";
 import { uiAutoload } from "../../dom/loader.ts";
 import { stepsOf } from "../../schema/steps.ts";
 import { UiFormWizard } from "./form-wizard.ts";
@@ -273,7 +273,10 @@ export class UiFormElement extends HTMLElement {
     const locale = localeOf(this);
     const body = el("form", { class: "ui-form__body", noValidate: true });
     const wizard = (this.#wizard = stepsOf(this.#schema) ? new UiFormWizard(this.#schema, this.#form, locale) : null);
-    const fields = wizard ? [wizard.bar, ...wizard.panels] : [el("div", { class: "ui-form__fields" }, renderFields(this.#schema))];
+    // `x-ui-layout.aside`: these fields in a column of their own beside the others (a photo, colours).
+    const aside = ((this.#schema["x-ui-layout"] as { aside?: string[] } | undefined)?.aside ?? []).filter((n) => this.#schema!.properties?.[n] !== undefined);
+    const main = wizard ? [wizard.bar, ...wizard.panels] : [el("div", { class: "ui-form__fields" }, renderFields(this.#schema, this.#schema, "", new Set(aside)))];
+    const fields = aside.length && !wizard ? [el("div", { class: "ui-form__split" }, el("div", { class: "ui-form__aside" }, renderNames(this.#schema, this.#schema, "", aside)), el("div", { class: "ui-form__main" }, ...main))] : main;
     const save = el("button", { type: "submit", class: "ui-button ui-form__button", value: "save" }, t(locale, "ui.form.save"));
     save.dataset["uiPrimary"] = "";
     const reset = el("button", { type: "button", class: "ui-button ui-form__button" }, t(locale, "ui.form.reset"));
@@ -284,13 +287,16 @@ export class UiFormElement extends HTMLElement {
       ? el("div", { class: "ui-form__actions" }, wizard.back, wizard.next, save, reset, this.#status)
       : el("div", { class: "ui-form__actions" }, save, reset, this.#status);
     body.append(...fields, actions);
+    // Group and tab titles may be text keys of the app's (addMessages).
+    for (const legend of body.querySelectorAll<HTMLElement>(".ui-form__legend")) legend.textContent = t(locale, legend.textContent ?? "");
+    for (const tab of body.querySelectorAll<HTMLElement>("[data-ui-tab]")) tab.dataset["uiTab"] = t(locale, tab.dataset["uiTab"] ?? "");
     this.replaceChildren(body);
     this.#generated = true;
     // Widgets the form does not bring itself (color, rich text, file…) load as their fields appear.
     this.#cleanups.push(uiAutoload(body));
     // Columns declared by the schema (`x-ui-layout.cols`), else the stylesheet's.
     const cols = (this.#schema["x-ui-layout"] as { cols?: UiFormCols } | undefined)?.cols;
-    if (cols !== undefined) this.#cleanups.push(followColumns(this, cols));
+    if (cols !== undefined) this.#cleanups.push(followColumns(this, cols, body.querySelector<HTMLElement>(".ui-form__main") ?? this));
     if (wizard) this.#cleanups.push(wizard.watch(save));
     this.#cleanups.push(
       effect(() => {

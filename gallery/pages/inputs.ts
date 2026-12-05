@@ -242,6 +242,9 @@ export function render(frame: HTMLElement): void {
       score: { title: "Your rating", type: "number", widget: "rating", maximum: 5, "x-ui-options": { half: true }, description: "Arrows step by half a star; click the value again to clear it." },
       brand: { title: "Brand colour", type: "string", widget: "color", pattern: "^#[0-9a-f]{6}$", description: "Type #0f766e, rgb(…), hsl(…) or a name like teal." },
       accent: { title: "Accent (drawn picker)", type: "string", widget: "color", "x-ui-options": { picker: "drawn" }, description: "The swatch opens a drawn area and hue bar instead of the system's dialog." },
+      photo: { title: "Photo", type: "string", widget: "photo", "x-ui-options": { nameField: "name", store: "data-url", size: 128 }, description: "Initials until a picture is chosen, pasted or dropped." },
+      name: { title: "Name", type: "string", default: "Ann Lee" },
+      hours: { title: "Working hours", type: "array", widget: "week-hours", "x-ui-options": { reference: [1, 2, 3, 4, 5].map((day) => ({ day, enabled: true, start: "09:00", end: "18:00" })) }, description: "Days that differ from business hours (Mon–Fri 09:00–18:00) are outlined." },
       signature: { title: "Signature", type: "string", widget: "signature", description: "Draw with a finger, pen or mouse, or type your name." },
       comment: {
         title: "Comment",

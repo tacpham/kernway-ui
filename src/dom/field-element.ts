@@ -147,14 +147,16 @@ export abstract class UiFieldElement extends HTMLElement {
 
   #label(field: UiField): void {
     const s = field.schema;
-    const text = this.getAttribute("label") ?? s?.title ?? labelFromPath(this.path);
+    // A title or hint may be a text key of the app's (addMessages): written in the page's language.
+    const text = t(this.locale, this.getAttribute("label") ?? s?.title ?? labelFromPath(this.path));
     this.labelEl.replaceChildren(text + this.labelSuffix(field));
     if (field.required.peek()) {
       const mark = el("span", { class: "ui-field__required", title: t(this.locale, "ui.field.required") }, "*");
       mark.setAttribute("aria-hidden", "true");
       this.labelEl.append(" ", mark);
     }
-    const hint = this.getAttribute("hint") ?? s?.description;
+    const raw = this.getAttribute("hint") ?? s?.description;
+    const hint = raw === undefined || raw === null ? raw : t(this.locale, raw);
     this.hintEl.hidden = !hint;
     this.hintEl.textContent = hint ?? "";
   }

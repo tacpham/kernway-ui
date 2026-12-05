@@ -4,6 +4,7 @@
  * "…" (ui-truncate shows the whole text on hover and focus), anything else as text. An empty
  * value shows "—" titled "No value", so the cell is not mistaken for a gap and has a name.
  */
+import { safeUrl } from "../../dom/safe-url.ts";
 import { inkOn, normalizeColor } from "../color/color-model.ts";
 import { badge, toneFor } from "../badge/ui-badge.ts";
 import { t } from "../../dom/i18n.ts";
@@ -200,7 +201,8 @@ export function fillCell(td: HTMLElement, text: string, c: UiResolvedColumn, row
  */
 function avatarCell(value: unknown, o: Record<string, unknown>, row: Record<string, unknown>, locale: string): HTMLElement {
   const name = typeof o["nameField"] === "string" ? String(row[o["nameField"]] ?? "") : "";
-  const src = typeof value === "string" ? value : "";
+  // From the record: only a picture's address (web, blob or data:image) reaches the img.
+  const src = typeof value === "string" && value ? (safeUrl(value, true) ?? "") : "";
   if (!src && !name) {
     const none = document.createElement("span");
     none.className = "ui-table__person";

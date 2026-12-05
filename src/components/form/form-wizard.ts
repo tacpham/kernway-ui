@@ -34,7 +34,7 @@ export class UiFormWizard {
     this.#form = form;
     const steps = stepsOf(schema) ?? [];
     const names = stepFields(schema);
-    this.#titles = steps.map((s) => s.title);
+    this.#titles = steps.map((s) => t(locale, s.title));
     this.#paths = names.map((list) => list.map((n) => `/${escapeToken(n)}`));
     this.bar = document.createElement("ui-steps") as HTMLElement & { steps: UiStep[] };
     this.bar.setAttribute("clickable", "");
@@ -45,7 +45,7 @@ export class UiFormWizard {
     });
     this.panels = names.map((list, i) => {
       const panel = el("section", { class: "ui-form__fields ui-form__step" });
-      panel.setAttribute("aria-label", steps[i]?.title ?? "");
+      panel.setAttribute("aria-label", this.#titles[i] ?? "");
       panel.append(renderNames(schema, schema, "", list));
       return panel;
     });

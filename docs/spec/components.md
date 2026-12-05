@@ -58,6 +58,7 @@ are part of 1.0.
 | `ui-calendar` | Calendar shown inline on the page (no popup) | W2 |
 | `ui-timezone` | Time zone picker | W2 |
 | `ui-duration` | Enter a duration (2 hours 30 minutes) | W2 |
+| `ui-week-hours` | Working hours over a week (`widget: "week-hours"`): a row per day, Monday to Sunday, with a switch and start/end times; the value `[{ day: 1–7, enabled, start: "HH:MM", end: "HH:MM" }]`. "Same as Monday" copies Monday to every day; `x-ui-options.reference` (an array like the value, or `{ "$field": "/path" }`) adds "Same as business hours" (`referenceLabel`, a text key) and outlines in the danger colour each day that differs; a day that ends before it starts is invalid; `start` / `end` fill days not in the value (09:00, 17:00) | W3 |
 | `ui-recurrence` | Recurrence: daily/weekly/monthly, per the RRULE standard | W3 |
 
 ### 1.4 Files, media, editing
@@ -132,6 +133,7 @@ and can export PNG/SVG.
 | Component | Wave |
 |---|---|
 | `ui-dialog`, `ui-drawer`, `ui-popover`, `ui-confirm` | W1 |
+| `uiReveal(host, { title, message, value })`: a value shown once (a new password, a key), selected in a read-only box, with Copy and Close; nothing of it stays in the page once closed | W3 |
 | `ui-menu` (`⋯` button, dropdown menu, context menu, submenus) | W1 |
 | `ui-toast` (with an Undo button), `ui-alert`, `ui-banner` | W1 |
 | `ui-spinner`, `ui-skeleton`, `ui-loading-overlay` | W1 |
@@ -522,6 +524,8 @@ declared; everything else calls a function by name.
 | Child table in a form | Order line items: inline-editable `ui-table`, totals computed automatically |
 | Nested objects | Address, contact info: reuse a child schema |
 | Wizard (multi-step) | `ui-steps`; per-step validation; going back loses no data; conditional steps. Schema: `"x-ui-steps": [{ "title": "Company", "fields": ["company", "taxId"], "visibleWhen": { "$field": "/kind", "eq": "company" } }]`; properties no step names go into the first step, and the first step is always taken. A skipped step's fields are hidden: not required, not validated, not sent (client and server alike) |
+| Side column | `"x-ui-layout": { "aside": ["photo", "foreColor", "color"] }`: these fields in a column of their own (14–18rem) beside the others when the form is 48rem wide or more, above them when narrower; the form's columns are counted on the rest |
+| Text keys | A field's `title` and `description`, a group's, a tab's or a step's title, a column's title and the schema's title go through `t()`: an app's key (`addMessages`) is written in the page's language, any other text is shown as it is |
 | Layout | Column count by the form's width: `"x-ui-layout": { "cols": { "xs": 1, "md": 2, "xl": 4 } }` (from each width up, in rem: xs 0, sm 30, md 40, lg 56, xl 72, xxl 90) or `"cols": 4` (the default steps 1 / 2 from 40rem / 3 from 72rem / 4 from 90rem, up to the number); long fields still span the row. A property with `"x-ui-form": false` gets no field (kept for the table: a column's labels, a server field) |
 
 ### 3.4 Form lifecycle
@@ -558,6 +562,10 @@ preset values as JSON. `matchRoute(schema, url)` → `{ view: "list" | "detail" 
   (columns from `x-ui-layout`); saves through the client, refusals on their fields, someone else's
   change as in a pane. A new record, once saved, takes its own address in place of the new one
   (history replaced); `"afterSave": "list"` goes back to the list instead. After Delete: the list.
+- `x-ui-page.recordActions`: a saved record's own buttons in its head (ui-record and the ui-page
+  pane), written like row actions (`name`, `label` as a text key, `icon`, `confirm`, `danger`). One
+  pressed (after asking, with `confirm`) sends `ui-record-action` `{ name, id, record }`; the app does
+  it and may show its result once with `uiReveal` ("Get new password").
   `leave()` asks (ui-confirm) when there are unsaved changes; the tab's closing is asked by the
   browser (`beforeunload`).
 - `<ui-resource-screen>` (`data`, `schema`) is the router for one resource: the list address shows the
@@ -824,6 +832,14 @@ the server keeps `id` and fills in the rest when it reads the record.
 - **Without a server:** `withUploads(adapter, memoryUploads({ chunkSize, latency }))`
   (`components/file/memory-uploads.ts`) adds uploads kept in memory to any adapter, for tests,
   demos and prototypes.
+
+### 8.2a One picture (`ui-photo`, wave W3)
+`widget: "photo"`: a person's or a thing's single picture, for a record's side column. A round
+preview shows the picture, else the initials of `x-ui-options.nameField`, else a person's outline;
+"Choose picture" (or a paste or a drop) takes a file, its centre square drawn at `size` × `size`
+(default 256), and "Remove" clears it. `store: "upload"` (the default when the adapter has uploads)
+sends it as in 8.1 and keeps its address, the form waiting meanwhile; `store: "data-url"` keeps the
+picture itself as a `data:image/…` address (small pictures only). `quality` for JPEG (0.9).
 
 ### 8.2 Images (`ui-image`, wave W2)
 `widget: "image"` is `ui-file` (8.1) for pictures: `accept` defaults to `image/*`, each row shows a

@@ -1,0 +1,16 @@
+/* ui-photo: a round preview (picture, initials or a person's outline) with its two buttons beside or
+   under it. */
+@layer ui.components {
+  .ui-photo__box { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); align-items: center; }
+  .ui-photo__preview {
+    --_size: calc(var(--ui-control-height) * 2.5);
+    display: inline-grid; place-items: center; flex: none; inline-size: var(--_size); block-size: var(--_size);
+    overflow: hidden; border-radius: 50%; background: var(--ui-color-primary-container); color: var(--ui-color-on-primary-container);
+    font-size: calc(var(--_size) * 0.38); font-weight: var(--ui-weight-strong); line-height: 1;
+  }
+  .ui-photo__preview[data-ui-kind="none"] { background: var(--ui-surface-sunken); color: var(--ui-text-muted); }
+  .ui-photo__preview[data-ui-kind="none"]::before { content: "👤" / ""; }
+  .ui-photo__img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .ui-photo__buttons { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+  .ui-photo__remove[hidden] { display: none; }
+}

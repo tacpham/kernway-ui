@@ -19,20 +19,22 @@ interface UiTab {
 /**
  * The fields of `schema`. With `x-ui-tabs` they go into a <ui-tabs>, one panel per tab, in the
  * tab's order; properties no tab names go into the first panel. (`x-ui-steps` at the top is
- * drawn by <ui-form> as a wizard; deeper down its fields are drawn in place.)
+ * drawn by <ui-form> as a wizard; deeper down its fields are drawn in place.) Names in `skip` are left
+ * out (ui-form draws `x-ui-layout.aside` beside the rest).
  */
-export function renderFields(root: UiSchema, schema: UiSchema = root, base = ""): DocumentFragment {
+export function renderFields(root: UiSchema, schema: UiSchema = root, base = "", skip: ReadonlySet<string> = new Set()): DocumentFragment {
   const s = deref(root, schema) ?? schema;
   const tabs = s["x-ui-tabs"] as UiTab[] | undefined;
-  if (!Array.isArray(tabs) || tabs.length === 0) return renderNames(root, s, base, Object.keys(s.properties ?? {}));
+  const all = Object.keys(s.properties ?? {}).filter((n) => !skip.has(n));
+  if (!Array.isArray(tabs) || tabs.length === 0) return renderNames(root, s, base, all);
   const named = new Set(tabs.flatMap((t) => t.fields));
-  const rest = Object.keys(s.properties ?? {}).filter((n) => !named.has(n));
+  const rest = all.filter((n) => !named.has(n));
   const host = document.createElement("ui-tabs");
   tabs.forEach((tab, i) => {
     const panel = document.createElement("section");
     panel.dataset["uiTab"] = tab.title;
     panel.className = "ui-form__fields";
-    panel.append(renderNames(root, s, base, i === 0 ? [...tab.fields, ...rest] : tab.fields));
+    panel.append(renderNames(root, s, base, (i === 0 ? [...tab.fields, ...rest] : tab.fields).filter((n) => !skip.has(n))));
     host.append(panel);
   });
   const out = document.createDocumentFragment();
@@ -53,7 +55,7 @@ export function renderNames(root: UiSchema, s: UiSchema, base: string, names: re
     const isObject = (sub.type === "object" || sub.properties !== undefined) && sub.widget === undefined && sub["x-ui-range"] === undefined;
     // Arrays: rows of objects (repeater), strings (chips) or a few choices (checkbox group); others
     // (arrays of numbers…) have no default widget yet.
-    if (sub.type === "array" && sub.widget === undefined && !["ui-chips", "ui-checkbox-group", "ui-repeater", "ui-tree-select", "ui-transfer", "ui-file", "ui-image"].includes(widgetTag(sub))) continue;
+    if (sub.type === "array" && sub.widget === undefined && !["ui-chips", "ui-checkbox-group", "ui-repeater", "ui-tree-select", "ui-transfer", "ui-file", "ui-image", "ui-week-hours"].includes(widgetTag(sub))) continue;
     if (isObject) {
       const group = document.createElement("fieldset");
       group.className = "ui-form__group";

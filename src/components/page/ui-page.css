@@ -27,7 +27,10 @@
   .ui-page__detail-title { margin: 0; font-size: var(--ui-font-size-4); }
   .ui-page__back { padding-inline: var(--ui-space-3); }
   /* A New button of a list (x-ui-page.create) with its picture before the words. */
-  .ui-page__create[data-ui-icon]::before { content: attr(data-ui-icon) / ""; margin-inline-end: var(--ui-space-1); }
+  .ui-page__record-actions { display: inline-flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-inline-start: auto; }
+  .ui-page__record-actions[hidden] { display: none; }
+  .ui-page__record-actions:not([hidden]) + .ui-page__delete { margin-inline-start: 0; }
+  :is(.ui-page__create, .ui-page__record-action)[data-ui-icon]::before { content: attr(data-ui-icon) / ""; margin-inline-end: var(--ui-space-1); }
   .ui-page__back::before { content: "← " / ""; }
   .ui-page__back:dir(rtl)::before { content: "→ " / ""; }
   .ui-page__notice {

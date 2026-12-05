@@ -4,6 +4,9 @@
  * client. A new record starts from the schema's defaults (with a preset over them, or a copy of
  * another record: not its key, version or read-only fields). Someone else's change to the record is
  * handled by page-live.ts; a refused save shows on its fields (the form does that).
+ * `x-ui-page.recordActions` (like row actions: name, label, icon, confirm, danger) are buttons in the
+ * head of a saved record; one pressed (and confirmed, with `confirm`) sends `ui-record-action`
+ * { name, id, record } for the app to do it (and show a result once with `uiReveal`).
  */
 import type { UiDataClient } from "../../data/client.ts";
 import type { UiId, UiRecord } from "../../data/types.ts";
@@ -13,7 +16,7 @@ import { el, uid } from "../../dom/field-element.ts";
 import { localeOf, localize, numberLocaleOf, t } from "../../dom/i18n.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import { UiFormElement } from "../form/ui-form.ts";
-import { cellText, columnsFrom } from "../table/table-model.ts";
+import { cellText, columnsFrom, type UiRowAction } from "../table/table-model.ts";
 import { defaultsOf } from "../form/defaults.ts";
 import { followRecord, newer, type UiLiveRecord } from "./page-live.ts";
 
@@ -50,6 +53,8 @@ export class UiRecordView {
   readonly notice: HTMLElement;
   readonly body: HTMLElement;
   readonly remove: HTMLButtonElement;
+  /** The record's own action buttons (`x-ui-page.recordActions`). */
+  readonly actions: HTMLElement;
   readonly #h: UiRecordViewHost;
   #form: UiFormElement | null = null;
   #record: UiRecord | null = null;
@@ -67,7 +72,8 @@ export class UiRecordView {
     this.remove.addEventListener("click", () => {
       if (this.#record) void this.delete(this.#record, true);
     });
-    this.element = el("section", { class: `ui-surface ${className}` }, el("div", { class: `${className}-head` }, host.back, this.title, this.remove), this.notice, this.body);
+    this.actions = el("span", { class: "ui-page__record-actions", hidden: true });
+    this.element = el("section", { class: `ui-surface ${className}` }, el("div", { class: `${className}-head` }, host.back, this.title, this.actions, this.remove), this.notice, this.body);
     this.element.setAttribute("aria-labelledby", this.title.id);
   }
 
@@ -174,6 +180,7 @@ export class UiRecordView {
       current = saved;
       this.#record = saved;
       this.remove.hidden = !host.may("delete");
+      this.#drawActions();
       form.value = saved;
       this.title.textContent = this.label(saved);
       this.notice.hidden = true;
@@ -183,9 +190,37 @@ export class UiRecordView {
     this.#form = form;
     this.#record = record["id"] === undefined ? null : record;
     this.remove.hidden = this.#record === null || !host.may("delete");
+    this.#drawActions();
     this.title.textContent = record["id"] === undefined ? t(localeOf(host.element), "ui.page.newRecord") : this.label(record);
     this.body.replaceChildren(form);
     form.querySelector<HTMLElement>("input:not([readonly]), textarea, [role='combobox']")?.focus();
+  }
+
+  /** The record's own buttons: shown for a saved record only. */
+  #drawActions(): void {
+    const host = this.#h;
+    const list = (((host.schema()?.["x-ui-page"] ?? {}) as { recordActions?: UiRowAction[] }).recordActions ?? []).filter((a) => a.type !== "separator" && a.name);
+    const locale = localeOf(host.element);
+    this.actions.replaceChildren(
+      ...list.map((a) => {
+        const label = a.label ? t(locale, a.label) : a.name!;
+        const b = el("button", { type: "button", class: "ui-button ui-form__button ui-page__record-action" }, label);
+        if (a.icon) b.dataset["uiIcon"] = a.icon;
+        if (a.danger) b.dataset["uiDanger"] = "";
+        b.addEventListener("click", () => void this.#run(a, label));
+        return b;
+      }),
+    );
+    this.actions.hidden = this.#record === null || list.length === 0;
+  }
+
+  async #run(action: UiRowAction, label: string): Promise<void> {
+    const record = this.#record;
+    if (!record) return;
+    const at = this.#h.element;
+    const locale = localeOf(at);
+    if (action.confirm && !(await uiConfirm(at, { title: t(locale, "ui.table.confirm", { action: label, row: this.label(record) }), ...(action.danger ? { danger: true } : {}), confirm: label }))) return;
+    at.dispatchEvent(new CustomEvent("ui-record-action", { bubbles: true, detail: { name: action.name, id: record["id"], record } }));
   }
 
   /**

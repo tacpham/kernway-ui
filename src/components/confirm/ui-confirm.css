@@ -8,5 +8,8 @@
   .ui-confirm__dialog::backdrop { background: var(--ui-backdrop); }
   .ui-confirm__title { margin: 0 0 var(--ui-space-2); font-size: var(--ui-font-size-4); }
   .ui-confirm__message { margin: 0 0 var(--ui-space-4); color: var(--ui-text-muted); }
+  /* uiReveal: the value once, in figures that are told apart (0 / O, 1 / l). */
+  .ui-confirm__value { inline-size: 100%; box-sizing: border-box; margin-block-end: var(--ui-space-4); font-family: var(--ui-font-family-mono); font-size: var(--ui-font-size-4); }
+  .ui-confirm__status { margin-inline-end: auto; align-self: center; color: var(--ui-text-muted); }
   .ui-confirm__actions { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); justify-content: flex-end; }
 }

@@ -3104,6 +3104,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/photo/ui-photo.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiPhoto",
+          "tagName": "ui-photo",
+          "customElement": true,
+          "description": "<ui-photo path=\"/photo\">: one picture of a person or a thing, round (components.md 8.2), for a record's side column. The preview shows the picture, else the initials of the field named by `x-ui-options.nameField` (as ui-avatar draws them), else a person's outline. \"Choose picture\" takes a file (or a paste or a drop); its centre square is drawn at `size` × `size` pixels (default 256) and becomes the value: - `store: \"upload\"` (default when the data client has uploads): sent like ui-file's (contract 13), the value is the file's address; the form waits for it; - `store: \"data-url\"`: the picture itself, as a data: address (small pictures only). \"Remove\" clears it.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-photo",
+          "declaration": {
+            "name": "UiPhoto",
+            "module": "dist/components/photo/ui-photo.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/pivot/ui-pivot.js",
       "declarations": [
         {
@@ -4544,6 +4578,40 @@
           "declaration": {
             "name": "UiWatermark",
             "module": "dist/components/watermark/ui-watermark.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/week-hours/ui-week-hours.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiWeekHours",
+          "tagName": "ui-week-hours",
+          "customElement": true,
+          "description": "<ui-week-hours path=\"/schedule\">: working hours over a week (components.md 1.3). A row per day, Monday to Sunday: a switch (open that day) and the times it starts and ends. The value is an array `[{ day: 1–7, enabled, start: \"HH:MM\", end: \"HH:MM\" }]` (week-hours-model.ts).",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-week-hours",
+          "declaration": {
+            "name": "UiWeekHours",
+            "module": "dist/components/week-hours/ui-week-hours.js"
           }
         }
       ]

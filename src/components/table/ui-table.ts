@@ -136,7 +136,8 @@ export class UiTable extends HTMLElement {
     return this.#schema.peek();
   }
   set schema(s: UiSchema | null) {
-    this.#allColumns = s ? columnsFrom(s) : [];
+    // Column titles may be text keys of the app's (addMessages).
+    this.#allColumns = s ? columnsFrom(s).map((c) => ({ ...c, title: t(this.#locale, c.title) })) : [];
     this.#layout = readLayout(this.#allColumns, s ? this.#stateStore.get(this.#columnsKey(s)) : undefined);
     this.#applyColumns();
     if (s) this.#mode.value = tableSpec(s).mode;

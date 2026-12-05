@@ -1,0 +1,22 @@
+/* ui-week-hours: a row per day (switch and name, start – end, a note), wrapping in a narrow container;
+   a day that differs from the reference is outlined in the danger colour. */
+@layer ui.components {
+  .ui-week-hours { display: grid; gap: var(--ui-space-2); container-type: inline-size; }
+  .ui-week-hours__days { display: grid; gap: var(--ui-space-1); }
+  .ui-week-hours__row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2);
+    padding: var(--ui-space-1) var(--ui-space-2);
+    border: var(--ui-border-width) solid transparent; border-radius: var(--ui-radius-control);
+  }
+  .ui-week-hours__row[data-ui-differs] { border-color: var(--ui-color-danger); }
+  .ui-week-hours__open { display: inline-flex; align-items: center; gap: var(--ui-space-2); flex: 0 0 auto; min-inline-size: 10rem; cursor: pointer; }
+  .ui-week-hours__time { inline-size: auto; min-inline-size: 7rem; flex: 0 1 8rem; }
+  .ui-week-hours__time:disabled { opacity: 0.6; }
+  .ui-week-hours__note { flex: 1 1 100%; color: var(--ui-color-danger); font-size: var(--ui-font-size-1); }
+  .ui-week-hours__note:empty { display: none; }
+  .ui-week-hours__buttons { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); }
+  .ui-week-hours__buttons [hidden] { display: none; }
+  @container (min-width: 36rem) {
+    .ui-week-hours__note { flex: 1 1 auto; }
+  }
+}

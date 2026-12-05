@@ -28,15 +28,15 @@ export function columnsAt(cols: UiFormCols, rem: number): number {
   return n;
 }
 
-/** Follows `form`'s width: `--ui-form-cols` and `data-ui-cols` on it. Returns the stop. */
-export function followColumns(form: HTMLElement, cols: UiFormCols): () => void {
+/** Follows the width of `measure` (the form, or its fields beside an aside): `--ui-form-cols` and `data-ui-cols` on `form`. Returns the stop. */
+export function followColumns(form: HTMLElement, cols: UiFormCols, measure: HTMLElement = form): () => void {
   const observer = new ResizeObserver(([entry]) => {
     const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const n = columnsAt(cols, (entry?.contentRect.width ?? form.clientWidth) / root);
+    const n = columnsAt(cols, (entry?.contentRect.width ?? measure.clientWidth) / root);
     form.style.setProperty("--ui-form-cols", String(n));
     form.dataset["uiCols"] = String(n);
   });
-  observer.observe(form);
+  observer.observe(measure);
   return () => {
     observer.disconnect();
     form.style.removeProperty("--ui-form-cols");

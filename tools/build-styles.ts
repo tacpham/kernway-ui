@@ -12,6 +12,7 @@ const ALSO: Record<string, string | string[]> = {
   "shell/ui-nav-menu": "shell/ui-shell.css",
   "page/ui-record": "page/ui-page.css",
   "table/ui-table": "pagination/ui-pagination.css",
+  "week-hours/ui-week-hours": "switch/ui-switch.css",
   "page/ui-resource-screen": "page/ui-page.css",
   "shell/ui-bottom-nav": "shell/ui-shell.css",
   "list/ui-virtual-list": "list/ui-list.css",
