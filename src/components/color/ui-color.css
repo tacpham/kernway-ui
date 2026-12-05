@@ -14,7 +14,11 @@
   .ui-color__picker::-webkit-color-swatch { border: 0; border-radius: var(--ui-radius-control); }
   .ui-color__code { flex: 1 1 8rem; min-inline-size: 7.5rem; font-variant-numeric: tabular-nums; }
   button.ui-color__picker { background: var(--ui-color-value); }
-  .ui-color__popup { overflow: visible; max-block-size: none; inline-size: min(18rem, 90vw); display: grid; gap: var(--ui-space-3); padding: var(--ui-space-3); }
+  /* Laid out only while open: a display here would show the closed popover too. */
+  .ui-color__popup { overflow: visible; max-block-size: none; inline-size: min(18rem, 90vw); gap: var(--ui-space-3); padding: var(--ui-space-3); }
+  .ui-color__popup:popover-open { display: grid; }
+  /* picker: false — the palette only. */
+  .ui-color__row[hidden] { display: none; }
   .ui-color__popup[data-ui-sheet] { inline-size: auto; }
   .ui-color__area, .ui-color__hue { position: relative; border-radius: var(--ui-radius-control); touch-action: none; cursor: crosshair; }
   .ui-color__area {

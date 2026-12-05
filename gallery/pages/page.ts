@@ -77,7 +77,8 @@ export function render(frame: HTMLElement): void {
   const log = document.createElement("p");
   log.className = "gallery-log";
   log.setAttribute("aria-label", "Last request");
-  const db = new UiMemoryAdapter({ customers }, {
+  const regions = ["North", "South", "East", "West"].map((name) => ({ id: name.toLowerCase(), name }));
+  const db = new UiMemoryAdapter({ customers: customers.map((c) => ({ ...c, regionId: ["north", "south", "east", "west"][c.id % 4] })), regions }, {
     latency: 250,
     onRequest: (c) => {
       const q = c.query ?? {};
@@ -88,7 +89,21 @@ export function render(frame: HTMLElement): void {
   if (template === "screen") {
     const screen = new UiResourceScreen();
     screen.data = new UiDataClient(db);
-    screen.schema = { ...customersSchema, "x-ui-page": { ...(customersSchema["x-ui-page"] as object), routes: { list: "#/customers", detail: "#/customers/{id}", new: "#/customers/new" } }, "x-ui-layout": { cols: 4 } } as UiSchema;
+    // Widgets loaded when their field first appears (a record's address opened directly must show them too).
+    const extra = {
+      photo: { title: "Photo", type: "string", widget: "photo", "x-ui-options": { nameField: "name", store: "data-url" } },
+      colour: { title: "Colour", type: "string", widget: "color", "x-ui-options": { picker: false, palette: ["#0f766e", "#b91c1c", "#1d4ed8", "#a16207"] } },
+      mobile: { title: "Mobile", type: "string", widget: "phone", "x-ui-options": { country: "US" } },
+      regionId: { title: "Region", type: "string", "x-ui-options": { resource: "regions", labelField: "name" } },
+      hours: { title: "Opening hours", type: "array", widget: "week-hours" },
+    };
+    screen.schema = {
+      ...customersSchema,
+      properties: { ...customersSchema.properties, ...extra },
+      "x-ui-tabs": [...(customersSchema["x-ui-tabs"] as { title: string; fields: string[] }[]), { title: "Profile", fields: ["colour", "mobile", "regionId", "hours"] }],
+      "x-ui-page": { ...(customersSchema["x-ui-page"] as object), routes: { list: "#/customers", detail: "#/customers/{id}", new: "#/customers/new" } },
+      "x-ui-layout": { cols: 4, aside: ["photo"] },
+    } as UiSchema;
     if (!location.hash) history.replaceState(null, "", "#/customers");
     frame.append(screen, log);
     return;

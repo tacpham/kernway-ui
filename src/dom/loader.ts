@@ -7,8 +7,8 @@
  *   await uiLoad("ui-table");           // one tag, before using it from code
  *
  * Tags come from the generated manifest (tools/manifest.ts); an app adds its own with `uiTags`.
- * A module that fails to load is reported once with `ui-load-error` { tag, error } on the document
- * and tried again the next time the tag appears.
+ * A module that fails to load is reported once in the console and with `ui-load-error` { tag, error }
+ * on the document, and tried again the next time the tag appears.
  */
 import { UI_ELEMENTS } from "./manifest.ts";
 
@@ -39,6 +39,8 @@ export function uiLoad(tag: string): Promise<void> {
     .then(() => undefined)
     .catch((error: unknown) => {
       loading.delete(tag);
+      // Said in the console too: a failed load otherwise leaves only an empty box.
+      console.warn(`UI1206: <${tag}> could not be loaded from ${String(url)}`, error);
       document.dispatchEvent(new CustomEvent("ui-load-error", { detail: { tag, error } }));
       throw error;
     });

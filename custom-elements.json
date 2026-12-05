@@ -1238,7 +1238,7 @@
           "name": "UiColor",
           "tagName": "ui-color",
           "customElement": true,
-          "description": "<ui-color path=\"/brand\">: choose a colour (components.md 9.6), stored as `#rrggbb`. Three ways at once: the platform's colour picker (a native `<input type=\"color\">`), the code typed (`#0f766e`, `rgb(…)`, `hsl(…)` or a CSS name, taken when it is one), and a palette of swatches (`x-ui-options.palette`: codes, or `{ value, label }`). Where the browser has the EyeDropper, a button picks a colour from the screen. With `x-ui-options.picker: \"drawn\"` (or `data-ui-picker` on an ancestor) the swatch opens a drawn picker instead of the system's (color-picker.ts).",
+          "description": "<ui-color path=\"/brand\">: choose a colour (components.md 9.6), stored as `#rrggbb`. Three ways at once: the platform's colour picker (a native `<input type=\"color\">`), the code typed (`#0f766e`, `rgb(…)`, `hsl(…)` or a CSS name, taken when it is one), and a palette of swatches (`x-ui-options.palette`: codes, or `{ value, label }`). Where the browser has the EyeDropper, a button picks a colour from the screen. With `x-ui-options.picker: \"drawn\"` (or `data-ui-picker` on an ancestor) the swatch opens a drawn picker instead of the system's (color-picker.ts); `picker: false` leaves only the palette (no picker, no code box).",
           "attributes": [
             {
               "name": "hint"

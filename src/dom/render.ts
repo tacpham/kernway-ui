@@ -68,6 +68,8 @@ export function renderNames(root: UiSchema, s: UiSchema, base: string, names: re
     }
     const field = document.createElement(widgetTag(sub));
     field.setAttribute("path", path);
+    // `"x-ui-span": "full"`: the field takes the whole row of the form's columns.
+    if (sub["x-ui-span"] === "full") field.dataset["uiSpan"] = "full";
     out.append(field);
   }
   return out;

@@ -39,6 +39,8 @@ export const recordExtrasTests: [string, () => Promise<void>][] = [
           name: { type: "string", title: "test.staff.name" },
           photo: { type: "string", title: "Photo", widget: "photo", "x-ui-options": { nameField: "name", store: "data-url", size: 32 } },
           hours: { type: "array", title: "test.staff.hours", widget: "week-hours", "x-ui-options": { reference: business } },
+          colour: { type: "string", title: "Colour", widget: "color", "x-ui-options": { picker: false, palette: ["#0f766e", "#b91c1c"] } },
+          accent: { type: "string", title: "Accent", widget: "color", "x-ui-options": { picker: "drawn" } },
         },
       } as unknown as UiSchema;
       record.data = new UiDataClient(memory);
@@ -49,6 +51,13 @@ export const recordExtrasTests: [string, () => Promise<void>][] = [
         const aside = record.querySelector(".ui-form__aside")!;
         check(!!aside.querySelector("ui-photo") && !record.querySelector(".ui-form__main ui-photo"), "the photo in the aside only");
         check([...record.querySelectorAll(".ui-field__label")].some((l) => l.textContent?.startsWith("Full name")), "a title as a text key");
+        // Colours: the palette only; a drawn picker stays closed until asked.
+        await until(() => !!record.querySelector(".ui-color__popup"), "the drawn picker");
+        const colour = [...record.querySelectorAll("ui-color")].find((c) => c.textContent?.includes("Colour"))!;
+        check(colour.querySelector<HTMLElement>(".ui-color__row")!.hidden && colour.querySelector(".ui-color__swatches")?.getAttribute("aria-labelledby") !== null, "picker false: the palette only");
+        const popup = record.querySelector<HTMLElement>(".ui-color__popup")!;
+        check(!popup.matches(":popover-open") && getComputedStyle(popup).display === "none", `a closed drawn picker is hidden: ${getComputedStyle(popup).display}`);
+        check(getComputedStyle(record.querySelector("ui-week-hours")!).gridColumnStart === "1" || record.querySelector(".ui-form__main")!.clientWidth < 640, "week hours span the row");
         const preview = record.querySelector<HTMLElement>(".ui-photo__preview")!;
         check(preview.dataset["uiKind"] === "initials" && preview.textContent === "AL", `initials: ${preview.textContent}`);
         // A picture chosen: drawn small and kept as a data: address.

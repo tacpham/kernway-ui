@@ -4,7 +4,8 @@
  * `rgb(…)`, `hsl(…)` or a CSS name, taken when it is one), and a palette of swatches
  * (`x-ui-options.palette`: codes, or `{ value, label }`). Where the browser has the EyeDropper, a
  * button picks a colour from the screen. With `x-ui-options.picker: "drawn"` (or `data-ui-picker`
- * on an ancestor) the swatch opens a drawn picker instead of the system's (color-picker.ts).
+ * on an ancestor) the swatch opens a drawn picker instead of the system's (color-picker.ts);
+ * `picker: false` leaves only the palette (no picker, no code box).
  */
 import type { UiCleanup } from "../../core/signal.ts";
 import { el, UiFieldElement } from "../../dom/field-element.ts";
@@ -32,6 +33,7 @@ export class UiColor extends UiFieldElement {
   protected input!: HTMLInputElement;
   #picker!: HTMLInputElement;
   #swatches!: HTMLElement;
+  #row!: HTMLElement;
   #drop: HTMLButtonElement | null = null;
   #drawn: UiColorPicker | null = null;
   #locked = false;
@@ -52,7 +54,7 @@ export class UiColor extends UiFieldElement {
       else if (!this.input.value.trim()) this.commit(undefined);
     });
     this.input.addEventListener("blur", () => this.show(this.field?.value.peek()));
-    const row = el("div", { class: "ui-color__row" }, this.#picker, this.input);
+    const row = (this.#row = el("div", { class: "ui-color__row" }, this.#picker, this.input));
     if ("EyeDropper" in window) {
       this.#drop = el("button", { class: "ui-button ui-color__drop", type: "button", "data-ui-quiet": "" }, "⌖");
       this.#drop.addEventListener("click", () => {
@@ -67,6 +69,11 @@ export class UiColor extends UiFieldElement {
   }
 
   protected override bound(form: UiForm, field: UiField): UiCleanup[] {
+    // The palette only: the swatches are the control.
+    const only = (field.schema?.["x-ui-options"] as { picker?: unknown } | undefined)?.picker === false;
+    this.#row.hidden = only;
+    if (only) this.#swatches.setAttribute("aria-labelledby", this.labelEl.id);
+    if (only) return super.bound(form, field);
     if (!this.#drawn && wantsDrawn(this, field.schema?.["x-ui-options"])) {
       const drawn = new UiColorPicker({
         element: this,
@@ -102,7 +109,7 @@ export class UiColor extends UiFieldElement {
     this.#picker.setAttribute("aria-label", t(locale, "ui.color.picker"));
     this.#drop?.setAttribute("aria-label", t(locale, "ui.color.drop"));
     if (this.#drop) this.#drop.title = t(locale, "ui.color.drop");
-    this.#swatches.setAttribute("aria-label", t(locale, "ui.color.palette"));
+    if (!this.#swatches.hasAttribute("aria-labelledby")) this.#swatches.setAttribute("aria-label", t(locale, "ui.color.palette"));
     this.#swatches.replaceChildren(
       ...palette.flatMap((s) => {
         const hex = normalizeColor(s.value);

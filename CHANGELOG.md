@@ -41,6 +41,10 @@ development, and removed no sooner than the next major version.
   area and hue bar.
 - `x-ui-table.titleField`; a row is named and linked by its first column that is not a picture (an
   avatar first made the address its name and dropped the link); avatar cells are decorative.
+- `ui-color`: a closed drawn picker no longer shows (its display opened it); `picker: false` keeps the
+  palette only. `ui-week-hours` and `"x-ui-span": "full"` take a form's whole row. A widget module that
+  fails to load is said in the console (UI1206). The gallery's screen opens a record by its address
+  with lazily loaded widgets.
 - Quick filters on a boolean field without an enum offer Yes and No. Quick filter `default` (picked when the address has no query), `x-ui-table.refreshIcon`,
   `x-ui-page.create[].variant`.
 - `ui-photo` (one picture: preview, initials, upload or a data address), `ui-week-hours` (hours per
