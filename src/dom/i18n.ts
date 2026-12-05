@@ -948,7 +948,8 @@ export function errorText(locale: string, error: { code: string; params?: Record
   const format = error.params?.["format"];
   // A format may have its own text (`ui.error.format.email`), else the generic one.
   const key = error.code === "format" && typeof format === "string" && known(`ui.error.format.${format}`) ? `ui.error.format.${format}` : `ui.error.${error.code}`;
-  return t(locale, known(key) ? key : "ui.error.unknown", error.params ?? {});
+  // An app's code that is a text key of its own ("app.sale.short") is its text.
+  return t(locale, known(key) ? key : known(error.code) ? error.code : "ui.error.unknown", error.params ?? {});
 }
 
 let relabelling: (() => void) | undefined;

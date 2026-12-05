@@ -8,7 +8,7 @@ import { effect, untrack, type UiCleanup, type UiReadonlySignal } from "../core/
 import type { UiField, UiForm } from "../form/form.ts";
 import { parsePointer } from "../schema/pointer.ts";
 import { consume } from "./context.ts";
-import { dateLocaleOf, errorText, localeOf, numberLocaleOf, t } from "./i18n.ts";
+import { dateLocaleOf, errorText, localeOf, numberLocaleOf, onLocaleChange, t } from "./i18n.ts";
 
 let ids = 0;
 /** A document-unique id for wiring labels, hints and errors. */
@@ -173,6 +173,13 @@ export abstract class UiFieldElement extends HTMLElement {
   #effects(field: UiField): UiCleanup[] {
     const c = this.control;
     return [
+      // A field laid out by hand is not drawn again on a change of language: it writes its texts again.
+      onLocaleChange(() => {
+        this.#label(field);
+        const error = field.shownError.peek();
+        this.errorEl.textContent = error ? errorText(this.locale, error) : "";
+        this.show(field.value.peek());
+      }),
       effect(() => {
         const value = field.value.value;
         untrack(() => this.show(value));

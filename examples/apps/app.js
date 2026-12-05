@@ -43,6 +43,15 @@ texts();
 const screens = new Map();
 async function screenOf(app) {
   if (screens.has(app.name)) return screens.get(app.name);
+  // A screen written by hand (`screen` in apps.json): its module draws it.
+  if (app.screen) {
+    const el = document.createElement("section");
+    el.className = "app-screen";
+    screens.set(app.name, el);
+    main.append(el);
+    await (await import(`./${app.screen}`)).default(el, { data: ctx.data });
+    return el;
+  }
   const schema = await (await fetch(app.schema)).json();
   // One record (`record` in apps.json), its own addresses (a detail route), or a list with its records beside it.
   const tag = app.record !== undefined ? "ui-record" : schema["x-ui-table"]?.detailRoute ? "ui-resource-screen" : "ui-page";

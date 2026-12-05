@@ -14,13 +14,14 @@ npm run apps        # builds the framework, then serves http://127.0.0.1:4300/
 | R3 | Employees | A form in tabs; the manager list narrowed by the department; the work address following the home one (`x-ui-default`); pay fields hidden or read-only by role (`x-ui-roles`: pick a role at the top) |
 | R4 | Products | Filters on several columns; rows selected across pages; bulk actions run by the server |
 | R8 | Addresses | Region → district → area: each list narrowed by the one before and emptied when it changes; an address opened shows its names at once |
+| R6 | Quick sale | A screen written by hand (`screens/quick-sale.js`, `screen` in `apps.json`): its own layout and rules, its form state given to `<ui-number>` and `<ui-money>` through `<ui-context>.form`; the sale saved as an order, checked by the server with the orders schema |
 | R7 | Transactions | A million rows in virtual mode (made by rule in `ledger.ts`, nothing stored); a row opened under itself; quick filters; the header box selects every matching row; an export too large for the browser made by the server as a job (progress, cancel, download) with the framework's own CSV and XLSX writers |
 | R5 | Settings | One record, no list; a form in titled groups; a second language the app adds (`locales/fr.json`, `loadLocale`) switched live with `<ui-locale-switch>` |
 
 What each part is:
 
-- `apps.json`: the menu, and the schema of each app. `app.js` builds every screen from it: it
-  holds no code for any one screen.
+- `apps.json`: the menu, and the schema of each app (or `screen`, a module drawing a screen written by
+  hand). `app.js` builds every screen from it: it holds no code for any one screen.
 - `functions.js`: the named functions the schemas call. The pages load it as the registry of
   `<ui-context>`, and the backend loads it too, so a computed value is the same on both sides.
 - `backend.ts`: list, read, create, update and delete over records in memory (`seed.ts`), following

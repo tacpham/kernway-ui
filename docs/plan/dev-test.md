@@ -56,7 +56,7 @@ The mock's `GET /__stats` returns `{ requests, routes: { "GET /ui-conformance-it
 | RS1–RS3 responsive | `gallery-smoke` runs each page at 7 widths via the `?width=` parameter (components size to their container, so the gallery frame is enough); `ui-shell` follows the viewport, so resize the Chrome window | |
 | V8 screenshot comparison | `reins_screenshot` in `gallery-smoke` + TS image comparison script | |
 | T1, A2, A8 speed, memory leaks | Chrome DevTools / `reins_eval` measuring `PerformanceObserver`, heap | `reins_eval` needs human approval (risk level 3) or a permission for `127.0.0.1` in Reins' `policy.toml` |
-| R1–R14 reference app | `flows/reference-apps.flow.yaml`: each app of `examples/apps` (R1–R5, R7, R8 so far) at 375 and 1440 px; the backend in `test/examples/apps.test.ts` | R1–R5, R7, R8 |
+| R1–R14 reference app | `flows/reference-apps.flow.yaml`: each app of `examples/apps` (R1–R8 so far) at 375 and 1440 px; the backend in `test/examples/apps.test.ts` | R1–R8 |
 
 Supporting tools while coding:
 

@@ -25,6 +25,15 @@ development, and removed no sooner than the next major version.
   request before cancelled (`UiAdapter.validate`, `POST /{resource}/validate`; `UiDataClient.check`);
   the error shows under the field and holds Save back until the value changes (`UiForm.setChecked`).
   The example backend answers it.
+- `<ui-context>.form`: a screen written by hand gives its own form state (`createForm`, a schema or
+  none, its own `validate`) to the widgets it lays out; they bind, validate and show errors as in a
+  generated form (roadmap F5). An error code that is a text key of the app's (`app.sale.short`)
+  shows that text, without a `ui.error.*` key for it.
+- A field laid out by hand writes its label, error and value again when the language changes or
+  `addMessages` runs (a generated form is drawn again anyway).
+- Reference app R6 Quick sale (`examples/apps/screens/quick-sale.js`): a product grid, a cart, cash or
+  card, paid and change, saved as an order the server checks with the orders schema; no schema of
+  its own. `apps.json` entries with `screen` load a module that draws the screen.
 - `ui-table` virtual mode: the header checkbox selects (and clears) every matching row, named
   "Select all matching rows"; it was always off there. An export of all matching rows but some
   knows its count from the total and goes to the server job without reading pages first, and says

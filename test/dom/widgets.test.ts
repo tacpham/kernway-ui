@@ -50,6 +50,8 @@ test("i18n: messages with params, fallback to English, then to a generic text", 
   assert.equal(errorText("en", { code: "minLength", params: { minLength: 2 } }), "Enter at least 2 characters.");
   assert.equal(errorText("de", { code: "required" }), "This field is required.", "missing in a locale: English");
   assert.equal(errorText("en", { code: "phone" }), "This value is not valid.");
+  addMessages("en", { "app.test.short": "Less than {total}." });
+  assert.equal(errorText("en", { code: "app.test.short", params: { total: 9 } }), "Less than 9.", "an app's code that is a text key");
   assert.equal(errorText("en", { code: "format", params: { format: "email" } }), "Enter an email address, like name@example.com.");
   assert.equal(errorText("en", { code: "format", params: { format: "uuid" } }), "Enter a valid uuid.", "a format without its own text");
   assert.equal(t("en", "ui.error.type", { type: ["string", "null"] }), "Enter a valid string, null.");

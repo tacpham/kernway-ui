@@ -25,6 +25,11 @@
     "schema": "schemas/transactions.schema.json"
   },
   {
+    "name": "sale",
+    "title": "Quick sale",
+    "screen": "screens/quick-sale.js"
+  },
+  {
     "name": "addresses",
     "title": "Addresses",
     "schema": "schemas/addresses.schema.json"

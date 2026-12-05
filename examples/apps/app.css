@@ -7,3 +7,23 @@ body { margin: 0; font-family: system-ui, sans-serif; background: var(--ui-surfa
 ui-locale-switch { margin-inline-start: auto; }
 .app-role { display: flex; gap: 0.5rem; align-items: center; }
 .app-main { padding: 1rem; max-inline-size: 90rem; margin-inline: auto; }
+
+/* R6 Quick sale: the hand-written screen's own layout. */
+.sale { display: grid; gap: var(--ui-space-4); grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); }
+@container (max-width: 48rem) { .sale { grid-template-columns: 1fr; } }
+.app-main { container-type: inline-size; }
+.sale__grid { display: grid; gap: var(--ui-space-2); grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); margin-block-start: var(--ui-space-3); }
+.sale__product { display: grid; gap: var(--ui-space-1); min-block-size: 4.5rem; padding: var(--ui-space-2); text-align: start; border: var(--ui-border-width) solid var(--ui-border-subtle); border-radius: var(--ui-radius-control); background: var(--ui-surface-raised); color: inherit; font: inherit; cursor: pointer; }
+.sale__product:hover { border-color: var(--ui-color-primary); }
+.sale__search, .sale__select { inline-size: 100%; min-block-size: 2.75rem; font: inherit; }
+.sale__cart { display: grid; gap: var(--ui-space-3); align-content: start; }
+.sale__lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ui-space-2); }
+.sale__line { display: grid; grid-template-columns: 1fr 6rem auto auto; gap: var(--ui-space-2); align-items: end; }
+.sale__line .ui-field__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.sale__price { font-variant-numeric: tabular-nums; }
+.sale__payment { display: flex; gap: var(--ui-space-2); border: 0; padding: 0; margin: 0; }
+.sale__pay[aria-pressed="true"] { background: var(--ui-color-primary); color: var(--ui-color-on-primary, #fff); }
+.sale__totals { display: grid; grid-template-columns: 1fr auto; margin: 0; font-size: 1.125rem; }
+.sale__totals dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sale__charge { min-block-size: 3rem; }
+.sale__error { color: var(--ui-color-danger); margin: 0; }

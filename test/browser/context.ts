@@ -8,6 +8,10 @@ import type { UiContext } from "../../src/components/context/ui-context.ts";
 import type { UiResourceScreen } from "../../src/components/page/ui-resource-screen.ts";
 import { UiDataClient } from "../../src/data/client.ts";
 import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
+import { createForm } from "../../src/form/form.ts";
+import { addMessages } from "../../src/dom/i18n.ts";
+import "../../src/components/number/ui-number.ts";
+import "../../src/components/text/ui-text.ts";
 import type { UiSchema } from "../../src/schema/types.ts";
 
 const tick = (ms = 0): Promise<void> => new Promise((r) => setTimeout(r, ms));
@@ -23,6 +27,41 @@ const check = (ok: boolean, what: string): void => {
 };
 
 export const contextTests: [string, () => Promise<void>][] = [
+  [
+    "ui-context form (F5): a page written by hand gives its own form state, no schema, to the fields it lays out",
+    async () => {
+      const ctx = document.createElement("ui-context") as UiContext;
+      const form = createForm({ value: { qty: 1, note: "" }, validate: (d) => ((d as { qty: number }).qty > 5 ? [{ path: "/qty", code: "app.tooMany" }] : []) });
+      ctx.form = form;
+      ctx.innerHTML = `<div class="own-layout"><ui-number path="/qty" label="Quantity"></ui-number><ui-text path="/note" label="Note"></ui-text></div>`;
+      document.getElementById("stage")?.append(ctx);
+      try {
+        const qty = (): HTMLInputElement => ctx.querySelector<HTMLInputElement>("ui-number input")!;
+        await until(() => qty()?.value === "1", "the field shows the form's value");
+        check(ctx.querySelector("ui-number label")?.textContent?.trim() === "Quantity", "the page's label");
+        qty().value = "8";
+        qty().dispatchEvent(new Event("input", { bubbles: true }));
+        check(form.get("/qty") === 8, `typed into the form: ${String(form.get("/qty"))}`);
+        form.touch("/qty");
+        await until(() => qty().getAttribute("aria-invalid") === "true", "the page's own check, shown on the field");
+        addMessages("en", { "app.tooMany": "Too many." });
+        addMessages("fr", { "app.tooMany": "Trop.", "app.qty": "Quantité" });
+        addMessages("en", { "app.qty": "Quantity" });
+        ctx.querySelector("ui-number")!.setAttribute("label", "app.qty");
+        await until(() => ctx.querySelector("ui-number .ui-field__error")?.textContent === "Too many.", "the app's code is its text");
+        ctx.lang = "fr";
+        await until(() => ctx.querySelector("ui-number label")?.textContent?.trim() === "Quantité" && ctx.querySelector("ui-number .ui-field__error")?.textContent === "Trop.", "a field laid out by hand follows the language", );
+        ctx.removeAttribute("lang");
+        form.set("/qty", 2);
+        await until(() => qty().value === "2" && qty().getAttribute("aria-invalid") !== "true", "a value set in code reaches the field");
+        const other = createForm({ value: { qty: 4 } });
+        ctx.form = other;
+        await until(() => qty().value === "4", "another form replaces it");
+      } finally {
+        ctx.remove();
+      }
+    },
+  ],
   [
     "ui-context: data, registry (x-ui-compute) and roles (x-ui-roles) reach a resource screen's record",
     async () => {

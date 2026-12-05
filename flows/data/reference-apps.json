@@ -25,6 +25,11 @@
     "shows": "TX-0000001"
   },
   {
+    "app": "sale",
+    "proves": "R6",
+    "shows": "Quick sale"
+  },
+  {
     "app": "addresses",
     "proves": "R8",
     "shows": "Main 1"

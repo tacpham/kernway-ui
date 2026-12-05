@@ -11,17 +11,23 @@
  * - `registry`: the named functions schemas call (`x-ui-compute`, `x-ui-validate`, `{ "fn": … }`),
  *   for every `ui-form` inside that was given none (the forms of `ui-page` and `ui-record` too).
  * - `roles`: the person's roles, for `x-ui-roles`; changing them hides and locks fields at once.
+ * - `form`: a form state of the page's own (`createForm`, with or without a schema) for the fields
+ *   inside: a screen written by hand (roadmap F5) lays out `<ui-number path="/qty">` and the like
+ *   where it wants, and they bind, validate and show errors as in a generated form. Another form
+ *   set later replaces it for them.
  * - Another `<ui-context>` further down overrides what it sets for its branch.
  */
 import { computed, signal } from "../../core/signal.ts";
 import type { UiDataClient } from "../../data/client.ts";
 import { provide } from "../../dom/context.ts";
+import type { UiForm } from "../../form/form.ts";
 import type { UiRegistry } from "../../schema/types.ts";
 
 export class UiContext extends HTMLElement {
   readonly #data = signal<UiDataClient | null>(null);
   readonly #registry = signal<UiRegistry | null>(null);
   readonly #roles = signal<readonly string[] | null>(null);
+  readonly #form = signal<UiForm | null>(null);
   readonly #given = new Set<string>();
 
   #give(key: string, value: () => unknown): void {
@@ -52,6 +58,14 @@ export class UiContext extends HTMLElement {
   set roles(r: readonly string[]) {
     this.#roles.value = [...r];
     this.#give("roles", () => this.#roles.value);
+  }
+
+  get form(): UiForm | null {
+    return this.#form.peek();
+  }
+  set form(f: UiForm) {
+    this.#form.value = f;
+    this.#give("form", () => this.#form.value);
   }
 }
 
