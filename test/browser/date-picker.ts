@@ -81,6 +81,17 @@ export const datePickerTests: [string, () => Promise<void>][] = [
         sheet.querySelector<HTMLElement>(`[data-ui-day="${later}"]:not([data-ui-outside])`)!.click();
         const ends = [...stay.querySelectorAll<HTMLInputElement>(".ui-date-range__input")].map((i) => i.value);
         check(!!(value("stay") as { from?: string } | undefined)?.from && ends[0] !== "" && ends[1] !== "" && !sheet.matches(":popover-open"), `range: ${JSON.stringify(value("stay"))} ${ends}`);
+        // On touch, in Vietnamese: a sheet whose seven columns fill it, the day names short enough ("T2").
+        form.lang = "vi";
+        form.setAttribute("data-ui-input", "touch");
+        await new Promise((r) => setTimeout(r, 20));
+        day.querySelector<HTMLButtonElement>(".ui-date__open")!.click();
+        const names = [...popup.querySelectorAll("thead th")].map((th) => th.textContent);
+        check(names.includes("T2") && names.includes("CN"), `day names: ${names.join(" ")}`);
+        const sheetWidth = popup.querySelector(".ui-calendar__box")!.getBoundingClientRect().width;
+        const grid = popup.querySelector(".ui-calendar__grid")!.getBoundingClientRect().width;
+        check(popup.hasAttribute("data-ui-sheet") && grid >= sheetWidth - 1, `grid fills the sheet: ${grid} of ${sheetWidth}`);
+        key(document.activeElement!, "Escape");
       } finally {
         form.remove();
       }

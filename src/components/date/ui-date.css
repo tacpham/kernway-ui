@@ -12,7 +12,9 @@
   .ui-date__popup { overflow: auto; max-block-size: none; inline-size: auto; min-inline-size: min(18rem, 90vw); padding: var(--ui-space-3); }
   .ui-date__popup .ui-calendar__box { inline-size: auto; }
   /* On touch the days are full-size targets. */
-  .ui-date__popup[data-ui-sheet] .ui-calendar__box { inline-size: 100%; }
-  .ui-date__popup[data-ui-sheet] .ui-calendar__grid { inline-size: 100%; }
+  /* The months fill the sheet up to a comfortable width, centred; the seven columns share it. */
+  .ui-date__popup[data-ui-sheet] .ui-calendar__box { inline-size: 100%; max-inline-size: 32rem; margin-inline: auto; }
+  .ui-date__popup[data-ui-sheet] .ui-calendar__month { flex: 1 1 0; min-inline-size: 0; }
+  .ui-date__popup[data-ui-sheet] .ui-calendar__grid { inline-size: 100%; table-layout: fixed; }
   .ui-date__popup[data-ui-sheet] .ui-calendar__day { inline-size: auto; block-size: max(var(--ui-control-height), var(--ui-touch-target)); }
 }

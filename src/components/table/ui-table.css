@@ -150,6 +150,11 @@
   th.ui-table__num .ui-table__sort { flex-direction: row-reverse; }
   .ui-table__select, .ui-table__actions { inline-size: 1%; }
   .ui-table__actions { text-align: end; white-space: nowrap; }
+  /* The row's buttons stay in sight at the end when the columns scroll sideways. */
+  .ui-table__grid :is(thead th, tbody td).ui-table__actions { position: sticky; inset-inline-end: 0; z-index: 1; }
+  .ui-table__grid thead th.ui-table__actions { z-index: 2; }
+  .ui-table__grid tbody td.ui-table__actions { background: var(--ui-surface); }
+  .ui-table__grid[data-ui-sized] .ui-table__actions { overflow: visible; }
   /* A row's own action buttons: a picture (or a word) each, quiet until pointed at. */
   .ui-table__do:not([data-ui-danger]) { --_fg: var(--ui-text-muted); }
   .ui-table__do:hover:not([data-ui-danger]) { --_fg: var(--ui-color-primary); }
@@ -269,7 +274,7 @@
     .ui-table__grid tbody td[data-label]::before { content: attr(data-label); flex: none; max-inline-size: 50%; overflow-wrap: normal; color: var(--ui-text-muted); text-align: start; }
     .ui-table__grid tbody td.ui-table__select { position: absolute; inset-block-start: var(--ui-space-2); inset-inline-end: var(--ui-space-3); padding: 0; inline-size: auto; }
     .ui-table__grid tbody tr:has(.ui-table__select) td:nth-child(2) { padding-inline-end: calc(var(--ui-check-size) + var(--ui-space-3)); }
-    .ui-table__grid tbody td.ui-table__actions { justify-content: flex-end; inline-size: auto; padding-block-end: 0; }
+    .ui-table__grid tbody td.ui-table__actions { position: static; flex-wrap: wrap; justify-content: flex-end; inline-size: auto; padding-block-end: 0; background: none; }
     .ui-table__grid tfoot, .ui-table__grid tfoot tr { display: block; }
     .ui-table__grid tfoot td { position: static; display: flex; justify-content: space-between; gap: var(--ui-space-3); padding: var(--ui-space-1) var(--ui-space-3); border: 0; text-align: end; }
     .ui-table__grid tfoot td:empty { display: none; }

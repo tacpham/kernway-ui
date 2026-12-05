@@ -104,6 +104,11 @@ export function applyLayout(grid: HTMLTableElement, ctx: UiRowContext, layout: U
     const w = layout.widths[c.field];
     (head.cells[first + i] as HTMLElement | undefined)?.style.setProperty("inline-size", w ? `${w}px` : "");
   });
+  // A fixed layout gives the actions column no room of its own: as wide as its buttons.
+  if (ctx.actions) {
+    const w = sized ? contentWidth(grid, first + ctx.columns.length) : 0;
+    (head.cells[first + ctx.columns.length] as HTMLElement | undefined)?.style.setProperty("inline-size", w ? `${w}px` : "");
+  }
   const cells = [...head.cells];
   const pins = pinOffsets(ctx.columns, layout, ctx.columns.map((_, i) => cells[first + i]?.getBoundingClientRect().width ?? 0));
   const anyStart = pins.some((p, i) => p !== null && layout.pinned[ctx.columns[i]!.field] === "start");
@@ -138,7 +143,11 @@ export function applyLayout(grid: HTMLTableElement, ctx: UiRowContext, layout: U
 
 /** The content width of column `i` (of the shown ones): what "fit" makes it. */
 export function fitWidth(grid: HTMLTableElement, ctx: UiRowContext, i: number): number {
-  const at = firstColumn(ctx) + i;
+  return contentWidth(grid, firstColumn(ctx) + i);
+}
+
+/** The widest content of cell `at` over the rows, with the cell's padding. */
+function contentWidth(grid: HTMLTableElement, at: number): number {
   let w = 0;
   for (const row of grid.rows) {
     const cell = row.cells[at];

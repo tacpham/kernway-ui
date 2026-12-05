@@ -39,6 +39,10 @@ development, and removed no sooner than the next major version.
 - Date fields and `ui-color` draw their own picker on request (`x-ui-options.picker: "drawn"`,
   `data-ui-picker="drawn"`): the day typed in the person's order or chosen in a popover; a colour
   area and hue bar.
+- The drawn date picker's sheet: the months fill it (up to 32rem, centred) in seven equal columns;
+  calendars use the narrow day names where the short ones are long ("T2" rather than "Thứ 2").
+- `ui-table`: the actions column sticks to the end when the columns scroll sideways, and keeps the
+  width of its buttons in a sized (fixed) layout; in cards the buttons wrap.
 - `ui-form` loads the modules of the widgets its schema uses that it does not bring itself; a `ui-*`
   tag nobody defines is reported once (`UI1205`).
 

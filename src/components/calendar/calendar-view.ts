@@ -29,6 +29,20 @@ export interface UiCalendarHost {
   choose(value: UiDayRange): void;
 }
 
+/**
+ * The column titles' day names: the short ones ("Mon"), or the narrow ones where the short ones are
+ * long ("Th 2" → "T2") and the narrow ones still tell the days apart (not "S", "S").
+ */
+function weekdayNames(locale: string): (day: Date) => string {
+  const short = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
+  const narrow = new Intl.DateTimeFormat(locale, { weekday: "narrow", timeZone: "UTC" });
+  const week = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2026, 0, 4 + i, 12)));
+  const long = week.some((d) => [...short.format(d)].length > 3);
+  const distinct = new Set(week.map((d) => narrow.format(d))).size === 7;
+  const f = long && distinct ? narrow : short;
+  return (d) => f.format(d);
+}
+
 export class UiCalendarView {
   readonly box: HTMLElement;
   readonly #h: UiCalendarHost;
@@ -161,7 +175,7 @@ export class UiCalendarView {
     const had = this.#months.contains(document.activeElement);
     const ws = weekStartOf(locale);
     const monthName = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" });
-    const dayName = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
+    const dayName = weekdayNames(locale);
     const longName = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" });
     const num = new Intl.NumberFormat(locale);
     const weeks = this.#h.weekNumbers();
@@ -179,7 +193,7 @@ export class UiCalendarView {
       if (weeks) head.append(el("th", { scope: "col", class: "ui-calendar__week", abbr: t(locale, "ui.calendar.week") }, t(locale, "ui.calendar.wk")));
       for (const d of rows[0]!) {
         const at = new Date(`${d}T12:00:00Z`);
-        head.append(el("th", { scope: "col", abbr: longName.format(at) }, dayName.format(at)));
+        head.append(el("th", { scope: "col", abbr: longName.format(at) }, dayName(at)));
       }
       const body = el("tbody");
       for (const week of rows) {

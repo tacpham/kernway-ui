@@ -106,6 +106,8 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
         const [dup, edit] = [...page.querySelectorAll<HTMLButtonElement>("tbody .ui-table__do")];
         check(dup?.getAttribute("aria-label") === "Duplicate, Visit" && dup.title === "Duplicate", `inline label: ${dup?.getAttribute("aria-label")}`);
         check(!!page.querySelector("tbody .ui-table__more"), "the rest stay in the ⋯ menu");
+        const acts = page.querySelector<HTMLElement>("tbody td.ui-table__actions")!;
+        check(page.querySelector(".ui-table__grid")!.getBoundingClientRect().width < 576 || getComputedStyle(acts).position === "sticky", "the actions stay in sight at the end");
         dup!.focus();
         dup!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
         check(document.activeElement === edit, "→ goes to the next button of the cell");
