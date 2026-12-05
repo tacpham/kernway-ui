@@ -1,7 +1,33 @@
 [
-  { "name": "contacts", "title": "Contacts", "schema": "schemas/contacts.schema.json" },
-  { "name": "orders", "title": "Orders", "schema": "schemas/orders.schema.json" },
-  { "name": "employees", "title": "Employees", "schema": "schemas/employees.schema.json" },
-  { "name": "products", "title": "Products", "schema": "schemas/products.schema.json" },
-  { "name": "settings", "title": "Settings", "schema": "schemas/settings.schema.json", "record": 1 }
+  {
+    "name": "contacts",
+    "title": "Contacts",
+    "schema": "schemas/contacts.schema.json"
+  },
+  {
+    "name": "orders",
+    "title": "Orders",
+    "schema": "schemas/orders.schema.json"
+  },
+  {
+    "name": "employees",
+    "title": "Employees",
+    "schema": "schemas/employees.schema.json"
+  },
+  {
+    "name": "products",
+    "title": "Products",
+    "schema": "schemas/products.schema.json"
+  },
+  {
+    "name": "addresses",
+    "title": "Addresses",
+    "schema": "schemas/addresses.schema.json"
+  },
+  {
+    "name": "settings",
+    "title": "Settings",
+    "schema": "schemas/settings.schema.json",
+    "record": 1
+  }
 ]

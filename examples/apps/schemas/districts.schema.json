@@ -1,0 +1,12 @@
+{
+  "$comment": "Districts: the options of an address's districts (no screen of its own).",
+  "type": "object",
+  "title": "Districts",
+  "resource": "districts",
+  "required": ["name"],
+  "properties": {
+    "id": { "type": "integer", "readOnly": true },
+    "name": { "title": "Name", "type": "string", "minLength": 2, "maxLength": 80 },
+    "regionId": { "title": "Region", "type": "integer" }
+  }
+}

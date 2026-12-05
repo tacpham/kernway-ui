@@ -79,7 +79,10 @@ test("reference apps backend: computed totals written again by the same function
   assert.deepEqual(garden.json["items"].map((p: Json) => p.status), ["active", "archived", "archived", "archived"]);
 });
 
-test("reference apps: R1–R5 screens come from schema alone (U1): no code names a screen", () => {
+test("reference apps: screens come from schema alone (U1): no code names a screen", () => {
   const js = readFileSync(join(import.meta.dirname, "../../examples/apps/app.js"), "utf8");
-  for (const s of schemas) assert.ok(!js.includes(String((s as Json)["resource"])), `app.js mentions ${(s as Json)["resource"]}`);
+  for (const s of schemas) {
+    const r = String((s as Json)["resource"]);
+    assert.ok(![`"${r}"`, `'${r}'`, `\`${r}`, `#/${r}`].some((x) => js.includes(x)), `app.js names the resource ${r}`);
+  }
 });

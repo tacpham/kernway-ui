@@ -47,6 +47,15 @@ export function seed(): Record<string, UiRecord[]> {
       status: ["draft", "confirmed", "shipped"][i % 3]!, lines, total: lines.reduce((n, l) => n + l.total, 0),
     };
   });
+  // Region → district → area (R8): 3 regions, 3 districts each, 4 areas each.
+  const regions = ["North", "Central", "South"].map((label, i) => ({ id: i + 1, version: 1, name: `${label} Region` }));
+  const districts = regions.flatMap((r) => [1, 2, 3].map((n) => ({ id: (r.id - 1) * 3 + n, version: 1, name: `${r.name.split(" ")[0]} District ${n}`, regionId: r.id })));
+  const areas = districts.flatMap((d) => [1, 2, 3, 4].map((n) => ({ id: (d.id - 1) * 4 + n, version: 1, name: `${d.name} Area ${String.fromCharCode(64 + n)}`, districtId: d.id })));
+  const addresses = Array.from({ length: 8 }, (_, i) => {
+    const area = areas[(i * 7) % areas.length]!;
+    const district = districts[area.districtId - 1]!;
+    return { id: i + 1, version: 1, name: `${["Main", "Warehouse", "Shop", "Depot"][i % 4]} ${Math.floor(i / 4) + 1}`, regionId: district.regionId, districtId: district.id, areaId: area.id, street: `${i * 3 + 2} Harbor Road` };
+  });
   const settings = [{ id: 1, version: 1, companyName: "Example Trading", email: "office@example.com", currency: "USD", timezone: "America/New_York", weekStart: "monday", orderPrefix: "SO-", lowStock: 10, confirmLarge: false }];
-  return { contacts, products, departments, employees, orders, settings };
+  return { contacts, products, departments, employees, orders, settings, regions, districts, areas, addresses };
 }

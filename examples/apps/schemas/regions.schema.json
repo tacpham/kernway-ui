@@ -1,0 +1,11 @@
+{
+  "$comment": "Regions: the options of an address's regions (no screen of its own).",
+  "type": "object",
+  "title": "Regions",
+  "resource": "regions",
+  "required": ["name"],
+  "properties": {
+    "id": { "type": "integer", "readOnly": true },
+    "name": { "title": "Name", "type": "string", "minLength": 2, "maxLength": 80 }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$comment": "R8 Shipping addresses: region → district → area, each list narrowed by the one before and emptied when it changes; an address opened shows its names at once.",
+  "type": "object",
+  "title": "Shipping addresses",
+  "resource": "addresses",
+  "required": ["name", "regionId", "districtId", "areaId", "street"],
+  "x-ui-table": {
+    "pageSize": 10,
+    "detailRoute": "#/addresses/{id}",
+    "titleField": "name",
+    "columns": [{ "field": "name", "x-ui-sortable": true }, { "field": "regionId" }, { "field": "districtId" }, { "field": "areaId" }, { "field": "street" }]
+  },
+  "x-ui-layout": { "cols": 3 },
+  "properties": {
+    "id": { "type": "integer", "readOnly": true, "x-ui-form": false },
+    "name": { "title": "Name", "type": "string", "minLength": 2, "maxLength": 80, "x-ui-span": "full" },
+    "regionId": { "title": "Region", "type": "integer", "x-ui-options": { "resource": "regions", "labelField": "name" } },
+    "districtId": { "title": "District", "type": "integer", "x-ui-options": { "resource": "districts", "labelField": "name", "filter": { "regionId": { "$field": "/regionId" } } } },
+    "areaId": { "title": "Area", "type": "integer", "x-ui-options": { "resource": "areas", "labelField": "name", "filter": { "districtId": { "$field": "/districtId" } } } },
+    "street": { "title": "Street and number", "type": "string", "maxLength": 120, "x-ui-span": "full" }
+  }
+}
