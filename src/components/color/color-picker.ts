@@ -1,7 +1,7 @@
 /**
  * ui-color's drawn picker (components.md 9.6), for screens where the system's colour dialog does not
  * fit: asked for like the drawn date picker (`x-ui-options.picker: "drawn"`, or `data-ui-picker` on
- * an ancestor). The swatch button opens a popover (a bottom sheet on narrow or touch screens) with
+ * an ancestor). The swatch button opens a popover (a bottom sheet on narrow screens) with
  * an area of saturation (across) and brightness (up) and a hue bar under it.
  *
  * Both are sliders for the keyboard: on the area ← → change the saturation and ↑ ↓ the brightness,

@@ -1,7 +1,7 @@
 /**
  * <ui-cascader path="/ward">: a choice down a hierarchy in one field (components.md 1.2):
  * Province › District › Ward, each level read when the one above is chosen. A combobox trigger
- * showing the chosen path, and a popover of columns, one per level (on narrow or touch screens a
+ * showing the chosen path, and a popover of columns, one per level (on narrow screens a
  * bottom sheet showing one level at a time, with Back).
  *
  * Levels: `x-ui-options: { levels: [{ resource, title }, { resource, parentField, title }, …] }`
@@ -20,7 +20,7 @@ import type { UiFilter, UiId } from "../../data/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el, labelFromPath, uid, UiFieldElement } from "../../dom/field-element.ts";
 import { t } from "../../dom/i18n.ts";
-import { placeBelow } from "../../dom/popup.ts";
+import { placeBelow, wantsSheet } from "../../dom/popup.ts";
 import type { UiField, UiForm } from "../../form/form.ts";
 import { schemaAt } from "../../schema/at.ts";
 import { jsonEqual } from "../../schema/condition.ts";
@@ -382,7 +382,7 @@ export class UiCascader extends UiFieldElement {
 
   #place(): void {
     if (!this.#open) return;
-    const sheet = innerWidth < 480 || matchMedia("(pointer: coarse)").matches || !!this.closest('[data-ui-input="touch"]');
+    const sheet = wantsSheet(this);
     this.#popup.toggleAttribute("data-ui-sheet", sheet);
     const s = this.#popup.style;
     if (sheet) {

@@ -3,7 +3,7 @@
  * period, or on an object field with `x-ui-range` a range of them (period-model.ts: one period is
  * its ISO code, a range is stored half-open as dates).
  *
- * A combobox opens a popover (a bottom sheet on narrow or touch screens) holding a page of periods:
+ * A combobox opens a popover (a bottom sheet on narrow screens) holding a page of periods:
  * the months or quarters of a year, 12 years, or the weeks of a month. It is a WAI-ARIA grid with one
  * tab stop: arrows move, PageUp/PageDown change the page, Home/End go to the row's ends, Enter or
  * Space chooses; a range takes two choices (either order) and shows the periods between. Escape
@@ -11,7 +11,7 @@
  */
 import { el, UiFieldElement } from "../../dom/field-element.ts";
 import { t } from "../../dom/i18n.ts";
-import { placeBelow } from "../../dom/popup.ts";
+import { placeBelow, wantsSheet } from "../../dom/popup.ts";
 import { today } from "../date-range/range-model.ts";
 import { dayNumber, dayString } from "../calendar/calendar-model.ts";
 import {
@@ -306,7 +306,7 @@ abstract class UiPeriod extends UiFieldElement {
 
   #place(): void {
     if (!this.#open) return;
-    const sheet = innerWidth < 480 || matchMedia("(pointer: coarse)").matches || !!this.closest('[data-ui-input="touch"]');
+    const sheet = wantsSheet(this);
     this.#popup.toggleAttribute("data-ui-sheet", sheet);
     const s = this.#popup.style;
     if (sheet) {

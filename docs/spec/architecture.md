@@ -527,6 +527,10 @@ Beyond width, it must also work correctly with:
   - the field being edited always stays in the visible area (via `visualViewport`);
   - bottom sheets are not covered by the keyboard.
 - Notches, phone navigation bars: use `env(safe-area-inset-*)` and `dvh` units.
+- Popups (pickers, selects, menus, popovers) are bottom sheets on a narrow window only (under
+  480 px), never because of touch alone: a wide touch screen keeps them by their field, with touch-size
+  targets. `data-ui-popup` on an ancestor decides instead (`wantsSheet`): `"sheet"` always, `"anchored"` never,
+  a number (`"640"`) the window width in px under which popups are sheets.
 
 ### 8.4 Components change form according to their container
 | Component | Wide | Narrow |

@@ -26,6 +26,38 @@ const check = (ok: boolean, what: string): void => {
 
 export const datePickerTests: [string, () => Promise<void>][] = [
   [
+    "a field with no path stands alone (a date on a toolbar): value in and out, ui-change for the person's changes only",
+    async () => {
+      const box = document.createElement("div");
+      box.lang = "en-US";
+      box.dataset["uiPicker"] = "drawn";
+      box.innerHTML = `<ui-date label="Day"></ui-date><ui-number label="Count"></ui-number>`;
+      document.getElementById("stage")?.append(box);
+      try {
+        const day = box.querySelector("ui-date") as HTMLElement & { value: unknown };
+        const count = box.querySelector("ui-number") as HTMLElement & { value: unknown };
+        const events: unknown[] = [];
+        box.addEventListener("ui-change", (e) => events.push((e as CustomEvent<{ value: unknown }>).detail.value));
+        day.value = "2027-03-05";
+        count.value = 4;
+        await new Promise((r) => setTimeout(r, 20));
+        const input = day.querySelector<HTMLInputElement>(".ui-date__input")!;
+        check(input.value === "03/05/2027", `shown: ${input.value}`);
+        check(count.querySelector("input")!.value === "4", "number shown");
+        check(events.length === 0, `no event for a value set in code: ${JSON.stringify(events)}`);
+        check(day.querySelector("label")?.textContent?.trim() === "Day", "its label");
+        type(input, "04/06/2027");
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+        check(day.value === "2027-04-06", `read back: ${String(day.value)}`);
+        check(events.at(-1) === "2027-04-06", `ui-change: ${JSON.stringify(events)}`);
+        type(count.querySelector("input")!, "7");
+        check(count.value === 7 && events.at(-1) === 7, `number: ${JSON.stringify(events)}`);
+      } finally {
+        box.remove();
+      }
+    },
+  ],
+  [
     "date picker: typed in the locale's order, chosen in the popover by keyboard, a time typed, a range of two days",
     async () => {
       const form = new UiFormElement();
@@ -83,14 +115,29 @@ export const datePickerTests: [string, () => Promise<void>][] = [
         sheet.querySelector<HTMLElement>(`[data-ui-day="${later}"]:not([data-ui-outside])`)!.click();
         const ends = [...stay.querySelectorAll<HTMLInputElement>(".ui-date-range__input")].map((i) => i.value);
         check(!!(value("stay") as { from?: string } | undefined)?.from && ends[0] !== "" && ends[1] !== "" && !sheet.matches(":popover-open"), `range: ${JSON.stringify(value("stay"))} ${ends}`);
-        // On touch, in Vietnamese: a sheet whose seven columns fill it, the day names short enough ("T2").
+        // Touch on a wide window: still by its field (touch only makes targets bigger).
         form.lang = "vi";
         form.setAttribute("data-ui-input", "touch");
         await new Promise((r) => setTimeout(r, 20));
         // The fields were drawn again in the new language: found again.
         const dayVi = form.querySelector<HTMLElement>("ui-date:not(:last-of-type), ui-date")!;
         const popupVi = dayVi.querySelector<HTMLElement>(".ui-date__popup")!;
-        dayVi.querySelector<HTMLButtonElement>(".ui-date__open")!.click();
+        const openVi = dayVi.querySelector<HTMLButtonElement>(".ui-date__open")!;
+        openVi.click();
+        if (innerWidth >= 480) {
+          const p = popupVi.getBoundingClientRect();
+          const f = dayVi.querySelector(".ui-date__input")!.getBoundingClientRect();
+          check(!popupVi.hasAttribute("data-ui-sheet") && p.width < innerWidth - 40 && Math.abs(p.left - f.left) < 2, `touch alone: anchored by the field (${Math.round(p.left)}/${Math.round(f.left)}, ${Math.round(p.width)} of ${innerWidth})`);
+        }
+        key(document.activeElement!, "Escape");
+        // A width of the app's own: a sheet under it.
+        form.setAttribute("data-ui-popup", String(innerWidth + 1));
+        openVi.click();
+        check(popupVi.hasAttribute("data-ui-sheet"), "a sheet under the app's width");
+        key(document.activeElement!, "Escape");
+        // A sheet asked for (data-ui-popup), in Vietnamese: its seven columns fill it, the day names short enough ("T2").
+        form.setAttribute("data-ui-popup", "sheet");
+        openVi.click();
         const names = [...popupVi.querySelectorAll("thead th")].map((th) => th.textContent);
         check(names.includes("T2") && names.includes("CN"), `day names: ${names.join(" ")}`);
         const sheetWidth = popupVi.querySelector(".ui-calendar__box")!.getBoundingClientRect().width;

@@ -9,7 +9,9 @@
   .ui-date__box > .ui-date__time { flex: 0 1 5.5rem; min-inline-size: 5.5rem; }
   .ui-date__open { inline-size: var(--ui-control-height); padding: 0; flex: none; }
   .ui-date__open::before { content: "📅" / ""; }
-  .ui-date__popup { overflow: auto; max-block-size: none; inline-size: auto; min-inline-size: min(18rem, 90vw); padding: var(--ui-space-3); }
+  /* Two classes: wins over the list popup's height whatever order the stylesheets load in; a calendar
+     shows whole unless the app sets --ui-calendar-popup-block-size. */
+  .ui-select__popup.ui-date__popup { overflow: auto; max-block-size: var(--ui-calendar-popup-block-size, none); inline-size: auto; min-inline-size: min(18rem, 90vw); padding: var(--ui-space-3); }
   .ui-date__popup .ui-calendar__box { inline-size: auto; }
   /* On touch the days are full-size targets. */
   /* The months fill the sheet up to a comfortable width, centred; the seven columns share it. */

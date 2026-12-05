@@ -11,7 +11,7 @@
  * - `show()`, `hide()`, `toggle()`; events `ui-open`, `ui-close`.
  */
 import { el, uid } from "../../dom/field-element.ts";
-import { placeBeside } from "../../dom/popup.ts";
+import { placeBeside, wantsSheet } from "../../dom/popup.ts";
 
 const FOCUSABLE = "[autofocus], input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])";
 
@@ -78,7 +78,7 @@ export class UiPopover extends HTMLElement {
       this.dispatchEvent(new CustomEvent("ui-close", { bubbles: true }));
       return;
     }
-    const sheet = innerWidth < 480;
+    const sheet = wantsSheet(this);
     this.toggleAttribute("data-ui-sheet", sheet);
     if (!sheet && this.#invoker) placeBeside(this, this.#invoker);
     else {

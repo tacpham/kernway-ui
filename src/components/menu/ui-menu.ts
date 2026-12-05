@@ -14,6 +14,7 @@
  * - Below `anchor` (above when there is no room), its inline-start edge on the anchor's; on a narrow
  *   screen a bottom sheet.
  */
+import { wantsSheet } from "../../dom/popup.ts";
 import { el, uid } from "../../dom/field-element.ts";
 
 export interface UiMenuItem {
@@ -168,7 +169,7 @@ export class UiMenu extends HTMLElement {
   #place(): void {
     const opts = this.#opts;
     if (!opts) return;
-    const sheet = innerWidth < 480;
+    const sheet = wantsSheet(this);
     this.toggleAttribute("data-ui-sheet", sheet);
     const s = this.style;
     if (sheet) {

@@ -1,7 +1,7 @@
 /**
  * <ui-select path="/district">: choose one value. Not the native <select> (roadmap F4): a combobox
  * button and a listbox in a popover (the top layer, so no overflow clips it), with a search box,
- * full keyboard use, and a bottom sheet on narrow or touch screens.
+ * full keyboard use, and a bottom sheet on narrow screens.
  *
  * Options come from the schema:
  *   - `enum` (labels from `x-ui-options.labels`), or
@@ -27,7 +27,7 @@ import type { UiFieldRef } from "../../schema/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el, labelFromPath, uid, UiFieldElement } from "../../dom/field-element.ts";
 import { t, labelText } from "../../dom/i18n.ts";
-import { placeBelow } from "../../dom/popup.ts";
+import { placeBelow, wantsSheet } from "../../dom/popup.ts";
 
 export interface UiOptionsSpec {
   resource?: string;
@@ -350,9 +350,9 @@ export class UiSelect extends UiFieldElement {
     if (this.#open) this.#popup.hidePopover();
   }
 
-  /** Below the trigger (above when there is no room); a bottom sheet on narrow or touch screens. */
+  /** Below the trigger (above when there is no room); a bottom sheet on narrow screens. */
   #place(): void {
-    const sheet = innerWidth < 480 || matchMedia("(pointer: coarse)").matches || !!this.closest('[data-ui-input="touch"]');
+    const sheet = wantsSheet(this);
     this.#popup.toggleAttribute("data-ui-sheet", sheet);
     const s = this.#popup.style;
     if (sheet) {

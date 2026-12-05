@@ -20,6 +20,15 @@ development, and removed no sooner than the next major version.
 ## Unreleased
 
 ### Wave 4 (toward 1.0)
+- Popups are bottom sheets on a narrow window only: a touch screen (coarse pointer,
+  `data-ui-input="touch"`) keeps them by their field and only makes targets bigger.
+  `data-ui-popup` on an ancestor decides for a branch or an app: `"sheet"`, `"anchored"`, or the width
+  in px under which popups are sheets (`wantsSheet`, used by every picker, select, menu and popover).
+- Popup heights are the app's to set: `--ui-popup-block-size` (lists, 20rem), `--ui-popup-sheet-block-size`
+  (70dvh), `--ui-calendar-popup-block-size` (none). A calendar is no longer cut to the list height
+  when the select's stylesheet loads after the date's.
+- A field with no `path` stands alone (a date on a toolbar): its own value (`value`), `ui-change`
+  { value } on each change the person makes, no `ui-form` needed.
 - Checks while typing (C7): an `x-ui-unique` field, or one with `x-ui-asyncValidate` (the registry's
   rule, which may return a promise, or without `fn` the server), is checked once per pause, the
   request before cancelled (`UiAdapter.validate`, `POST /{resource}/validate`; `UiDataClient.check`);

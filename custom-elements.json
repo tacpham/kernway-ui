@@ -682,7 +682,7 @@
           "name": "UiCascader",
           "tagName": "ui-cascader",
           "customElement": true,
-          "description": "<ui-cascader path=\"/ward\">: a choice down a hierarchy in one field (components.md 1.2): Province › District › Ward, each level read when the one above is chosen. A combobox trigger showing the chosen path, and a popover of columns, one per level (on narrow or touch screens a bottom sheet showing one level at a time, with Back).",
+          "description": "<ui-cascader path=\"/ward\">: a choice down a hierarchy in one field (components.md 1.2): Province › District › Ward, each level read when the one above is chosen. A combobox trigger showing the chosen path, and a popover of columns, one per level (on narrow screens a bottom sheet showing one level at a time, with Back).",
           "attributes": [
             {
               "name": "hint"
@@ -3843,7 +3843,7 @@
           "name": "UiSelect",
           "tagName": "ui-select",
           "customElement": true,
-          "description": "<ui-select path=\"/district\">: choose one value. Not the native <select> (roadmap F4): a combobox button and a listbox in a popover (the top layer, so no overflow clips it), with a search box, full keyboard use, and a bottom sheet on narrow or touch screens.",
+          "description": "<ui-select path=\"/district\">: choose one value. Not the native <select> (roadmap F4): a combobox button and a listbox in a popover (the top layer, so no overflow clips it), with a search box, full keyboard use, and a bottom sheet on narrow screens.",
           "attributes": [
             {
               "name": "hint"
@@ -4529,7 +4529,7 @@
           "name": "UiTreeSelect",
           "tagName": "ui-tree-select",
           "customElement": true,
-          "description": "<ui-tree-select path=\"/category\">: choose in a tree, in one field (components.md 1.2). A combobox trigger like `ui-select`'s, and a `ui-tree` with a search box in a popover (a bottom sheet on narrow or touch screens).",
+          "description": "<ui-tree-select path=\"/category\">: choose in a tree, in one field (components.md 1.2). A combobox trigger like `ui-select`'s, and a `ui-tree` with a search box in a popover (a bottom sheet on narrow screens).",
           "attributes": [
             {
               "name": "hint"

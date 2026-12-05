@@ -26,14 +26,15 @@
     inset: auto;
     margin: 0;
     padding: var(--ui-space-1);
-    max-block-size: 20rem;
+    /* An app sets how tall a list popup grows, and a sheet (--ui-popup-sheet-block-size). */
+    max-block-size: var(--ui-popup-block-size, 20rem);
     overflow: auto;
   }
   .ui-select__popup[data-ui-sheet] {
     inset-inline: 0;
     inset-block-end: 0;
     inline-size: auto;
-    max-block-size: 70dvh;
+    max-block-size: var(--ui-popup-sheet-block-size, 70dvh);
     padding-block-end: max(var(--ui-space-2), env(safe-area-inset-bottom));
     border-end-start-radius: 0;
     border-end-end-radius: 0;

@@ -1,7 +1,7 @@
 /**
  * <ui-tree-select path="/category">: choose in a tree, in one field (components.md 1.2). A combobox
  * trigger like `ui-select`'s, and a `ui-tree` with a search box in a popover (a bottom sheet on
- * narrow or touch screens).
+ * narrow screens).
  *
  * Options: `x-ui-options: { tree: [{ id, label, children }] }`, or a tree resource
  * `{ resource, parentField, childrenField, labelField, filter }` read level by level
@@ -18,7 +18,7 @@ import type { UiId } from "../../data/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el, labelFromPath, UiFieldElement } from "../../dom/field-element.ts";
 import { t } from "../../dom/i18n.ts";
-import { placeBelow } from "../../dom/popup.ts";
+import { placeBelow, wantsSheet } from "../../dom/popup.ts";
 import type { UiField, UiForm } from "../../form/form.ts";
 import { schemaAt } from "../../schema/at.ts";
 import { getAt } from "../../schema/pointer.ts";
@@ -218,7 +218,7 @@ export class UiTreeSelect extends UiFieldElement {
 
   #place(): void {
     if (!this.#open) return;
-    const sheet = innerWidth < 480 || matchMedia("(pointer: coarse)").matches || !!this.closest('[data-ui-input="touch"]');
+    const sheet = wantsSheet(this);
     this.#popup.toggleAttribute("data-ui-sheet", sheet);
     if (!sheet) placeBelow(this.#popup, this.trigger, innerHeight);
     else this.#popup.style.insetBlockStart = this.#popup.style.insetInlineStart = this.#popup.style.inlineSize = "";

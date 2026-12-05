@@ -604,7 +604,7 @@ preset values as JSON. `matchRoute(schema, url)` → `{ view: "list" | "detail" 
   `data-ui-picker="drawn"` on an ancestor (`<html>`; `"calendar"` is read the same); `"picker":
   "native"` keeps the browser's on one field. The day is typed in the person's order (`dd/mm/yyyy` for `vi` or `en-GB`, any marks
   between the numbers, two-digit years are 20xx) or chosen in the months of `ui-calendar` in a
-  popover: a bottom sheet with full-size days on narrow or touch screens, two months for a range
+  popover: a bottom sheet with full-size days on narrow screens, two months for a range
   when there is room. ↓ in the box opens it, Enter chooses, Escape closes, focus comes back to the
   box. A date-time adds a typed time (`14:30`, `930`). Text that is not a day stays as typed and the
   field says so.
@@ -669,7 +669,7 @@ On an object field with `x-ui-range` it chooses a range of periods, stored like 
 half-open dates, so the server filters a range of months the way it filters a range of days.
 January to March 2026 is `{ "from": "2026-01-01", "to": "2026-04-01" }`.
 
-The field is a combobox opening a popover (a bottom sheet on narrow or touch screens) with one page
+The field is a combobox opening a popover (a bottom sheet on narrow screens) with one page
 of periods: the months (4×3) or quarters of a year, 12 years, or the weeks of a month (each week on
 the page of its Thursday's month, shown with its days). The page is a WAI-ARIA grid with one tab
 stop: arrows move and turn the page at its edges, PageUp/PageDown turn it, Home/End go to the row's
@@ -749,11 +749,11 @@ or from a **tree resource** read level by level (backend-contract.md 2): each re
   goes in, Left closes or goes up, Home/End, `*` opens the siblings, letters jump, Enter/Space
   choose (Space ticks). Disabled nodes cannot be chosen.
 - **`ui-tree-select`** is the field: a combobox like `ui-select` (`aria-haspopup="tree"`), the
-  tree with its search in a popover placed again as levels arrive (a bottom sheet on narrow or touch
+  tree with its search in a popover placed again as levels arrive (a bottom sheet on narrow
   screens). It is the default widget for `x-ui-options` with `tree` or `parentField`; an array
   schema ticks. A `{ "$field": … }` in its `filter` makes it depend on another field as in 3.1.
 - **`ui-cascader`** chooses down a hierarchy in one field: a popover of columns, one per level (a
-  bottom sheet with one level at a time and Back on narrow or touch screens). Its levels are a tree
+  bottom sheet with one level at a time and Back on narrow screens). Its levels are a tree
   as above, or one resource per level: `x-ui-options.levels: [{ resource, title },
   { resource, parentField, title }, …]` (provinces › districts › wards, the default widget when
   `levels` is given); each level is read when the one above is chosen, and the value's path is read

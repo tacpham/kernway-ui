@@ -7,7 +7,7 @@
  *
  * What it adds to a date field: a text box where the day is typed in the person's order
  * ("05/12/2026", read with any marks between the numbers), and a button that opens the months
- * (calendar-view.ts) in a popover, a bottom sheet on narrow or touch screens. Alt+↓ (or ↓) in the box
+ * (calendar-view.ts) in a popover, a bottom sheet on narrow screens. Alt+↓ (or ↓) in the box
  * opens it too; choosing a day closes it and gives focus back to the box; Escape closes it.
  */
 import { el, uid } from "../../dom/field-element.ts";

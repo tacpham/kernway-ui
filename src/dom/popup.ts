@@ -57,12 +57,23 @@ export function wantsDrawn(element: Element, options: unknown): boolean {
 }
 
 /**
- * A field's popover (a drawn picker): a bottom sheet on narrow or touch screens (`data-ui-sheet`,
+ * Whether a popup opened from `host` is a bottom sheet: on a narrow window (under 480 px) only. A
+ * touch screen alone does not make one (a wide touch screen keeps the popup by its field; touch makes
+ * the targets bigger, density.css). `data-ui-popup` on an ancestor decides instead, for a branch or a
+ * whole app: `"sheet"` always, `"anchored"` never, a number the width in px under which it is one.
+ */
+export function wantsSheet(host: Element): boolean {
+  const own = host.closest("[data-ui-popup]")?.getAttribute("data-ui-popup");
+  return own === "sheet" || (own !== "anchored" && innerWidth < (Number(own) || 480));
+}
+
+/**
+ * A field's popover (a drawn picker): a bottom sheet on narrow screens (`wantsSheet`, `data-ui-sheet`,
  * styled by the select's popup), else below `anchor` (above when there is more room), kept inside
  * the window. `host` gives the writing direction and the touch mode.
  */
 export function placePopover(popup: HTMLElement, anchor: Element, host: Element): void {
-  const sheet = innerWidth < 480 || matchMedia("(pointer: coarse)").matches || !!host.closest('[data-ui-input="touch"]');
+  const sheet = wantsSheet(host);
   popup.toggleAttribute("data-ui-sheet", sheet);
   const s = popup.style;
   if (sheet) {

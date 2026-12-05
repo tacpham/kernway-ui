@@ -3,9 +3,12 @@
  * to the field at its `path`, and draws the shared field frame (label, required mark, hint, error).
  * State is shown through ARIA and native attributes only (`aria-invalid`, `required`, `readonly`,
  * `hidden`), never state classes. A subclass builds its control and moves the value in and out.
+ *
+ * Without a `path` a field stands alone (a date on a toolbar): it keeps its value in a form of its
+ * own, read and set as `value`, and sends `ui-change` { value } when the person changes it.
  */
-import { effect, untrack, type UiCleanup, type UiReadonlySignal } from "../core/signal.ts";
-import type { UiField, UiForm } from "../form/form.ts";
+import { effect, signal, untrack, type UiCleanup, type UiReadonlySignal } from "../core/signal.ts";
+import { createForm, type UiField, type UiForm } from "../form/form.ts";
 import { parsePointer } from "../schema/pointer.ts";
 import { consume } from "./context.ts";
 import { dateLocaleOf, errorText, localeOf, numberLocaleOf, onLocaleChange, t } from "./i18n.ts";
@@ -42,6 +45,9 @@ export abstract class UiFieldElement extends HTMLElement {
   readonly #cleanups: UiCleanup[] = [];
   #stopWaiting: UiCleanup = () => {};
   #built = false;
+  /** A field with no `path`: its own form, its value at "/value". */
+  #own: UiForm | null = null;
+  #quiet = false;
   protected labelEl!: HTMLElement;
   protected hintEl!: HTMLElement;
   protected errorEl!: HTMLElement;
@@ -62,6 +68,33 @@ export abstract class UiFieldElement extends HTMLElement {
     this.setAttribute("path", v);
   }
 
+  /** The value: the form's at `path`, or a field standing alone its own. */
+  get value(): unknown {
+    return this.#own ? this.#own.get("/value") : this.field?.value.peek();
+  }
+  set value(v: unknown) {
+    if (this.hasAttribute("path")) {
+      this.field?.set(v);
+      return;
+    }
+    this.#quiet = true;
+    (this.#own ??= createForm({ value: { value: v } })).reset({ value: v });
+    this.#quiet = false;
+  }
+
+  #find(): UiCleanup {
+    if (this.hasAttribute("path")) return consume<UiForm>(this, "form", (form) => this.#bind(form));
+    const form = (this.#own ??= createForm({ value: {} }));
+    this.#bind(signal(form));
+    let first = true;
+    // Every change of the value but the first reading and `value =` in code is the person's.
+    return effect(() => {
+      const value = form.field("/value").value.value;
+      if (!first && !this.#quiet) this.dispatchEvent(new CustomEvent("ui-change", { bubbles: true, detail: { value } }));
+      first = false;
+    });
+  }
+
   connectedCallback(): void {
     if (!this.#built) {
       this.classList.add("ui-field");
@@ -75,7 +108,7 @@ export abstract class UiFieldElement extends HTMLElement {
         if (!this.contains(e.relatedTarget as Node | null)) this.field?.touch();
       });
     }
-    this.#stopWaiting = consume<UiForm>(this, "form", (form) => this.#bind(form));
+    this.#stopWaiting = this.#find();
   }
 
   disconnectedCallback(): void {
@@ -89,7 +122,7 @@ export abstract class UiFieldElement extends HTMLElement {
     if (name === "path" && before !== after) {
       this.#stopWaiting();
       this.#unbind();
-      this.#stopWaiting = consume<UiForm>(this, "form", (form) => this.#bind(form));
+      this.#stopWaiting = this.#find();
       return;
     }
     if (this.field) this.#label(this.field);
@@ -128,7 +161,7 @@ export abstract class UiFieldElement extends HTMLElement {
     this.#cleanups.push(
       effect(() => {
         const form = formSignal.value;
-        const field = untrack(() => form.field(this.path));
+        const field = untrack(() => form.field(this.#own ? "/value" : this.path));
         this.field = field;
         this.form = form;
         const stops = [...this.#effects(field), ...untrack(() => this.bound(form, field))];

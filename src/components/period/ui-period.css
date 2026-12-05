@@ -1,6 +1,6 @@
 /* ui-month, ui-quarter, ui-year, ui-week: the trigger is the select's; the popover holds a page of
    periods as a grid of targets. State comes from ARIA (selected, disabled, current) and a range from
-   data-ui-range. The popover's sheet mode (narrow or touch) is the select's. */
+   data-ui-range. The popover's sheet mode (narrow) is the select's. */
 @layer ui.components {
   .ui-period__popup { overflow: visible; max-block-size: none; min-inline-size: min(18rem, 90vw); padding: var(--ui-space-2); }
   .ui-period__head { display: flex; align-items: center; gap: var(--ui-space-2); margin-block-end: var(--ui-space-2); }
