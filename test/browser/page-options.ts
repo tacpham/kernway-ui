@@ -266,7 +266,7 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
         "x-ui-table": {
           rowKey: "id", refresh: true, columns: [{ field: "name" }],
           quickFilters: [{ field: "kind", label: true }],
-          toolbar: ["refresh", "columns", "quick", "search"],
+          toolbar: ["refresh", "columns", "lead", "quick", "search"],
           icons: { refresh: "⟳", columns: "⊞" },
           iconOnly: ["columns"],
         },
@@ -277,8 +277,13 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
       try {
         for (let i = 0; i < 100 && !table.querySelector("tbody tr[data-index]"); i++) await tick(25);
         const bar = table.querySelector<HTMLElement>(".ui-table__toolbar")!;
+        // The app's own element in the lead takes the lead's place.
+        const own = document.createElement("button");
+        own.className = "app-own";
+        own.textContent = "Day";
+        bar.querySelector(".ui-table__lead")!.append(own);
         const x = (sel: string): number => bar.querySelector(sel)!.getBoundingClientRect().left;
-        const order = [".ui-table__refresh", ".ui-table__columns", ".ui-table__quick-button", ".ui-table__search", ".ui-table__export"].map(x);
+        const order = [".ui-table__refresh", ".ui-table__columns", ".app-own", ".ui-table__quick-button", ".ui-table__search", ".ui-table__export"].map(x);
         check(order.every((v, i) => i === 0 || v > order[i - 1]!), `order on screen: ${order.map(Math.round).join(" < ")}`);
         const columns = bar.querySelector<HTMLElement>(".ui-table__columns")!;
         check(columns.dataset["uiIcon"] === "⊞" && columns.hasAttribute("data-ui-icon-only") && columns.textContent === "Columns", `columns: ${columns.textContent}`);

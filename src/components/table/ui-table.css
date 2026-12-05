@@ -4,7 +4,8 @@
   .ui-table__button[data-ui-icon]::before { content: attr(data-ui-icon) / ""; margin-inline-end: var(--ui-space-1); }
   .ui-table__button[data-ui-icon-only] { font-size: 0; min-inline-size: var(--ui-control-height); }
   .ui-table__button[data-ui-icon-only]::before { font-size: var(--ui-font-size-3); margin: 0; }
-  .ui-table__quick > * { order: inherit; }
+  /* Parts shown as contents (quick, lead): their children take the part's place in the order. */
+  :is(.ui-table__quick, .ui-table__lead) > * { order: inherit; }
   .ui-table {
     display: flex;
     flex-direction: column;
