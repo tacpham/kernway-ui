@@ -47,6 +47,7 @@ import { recordExtrasTests } from "./record-extras.ts";
 import { referenceMapTests } from "./reference-map.ts";
 import { localeTests } from "./locale-switch.ts";
 import { contextTests } from "./context.ts";
+import { overlayTests } from "./overlays.ts";
 import { bulkTests } from "./bulk.ts";
 import { tableSelectionTests } from "./table-selection.ts";
 import { tableTotalsTests } from "./table-totals.ts";
@@ -55,7 +56,7 @@ import { tableVirtualTests } from "./table-virtual.ts";
 import { touchTests } from "./touch.ts";
 
 type Case = [name: string, fn: () => Promise<void>];
-const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests, ...tableColumnTests, ...tableExpandTests, ...tableTotalsTests, ...tableSelectionTests, ...tableExportJobTests, ...tablePrintTests, ...importTests, ...treeTests, ...transferTests, ...calendarTests, ...fileTests, ...imageViewTests, ...shapedTests, ...pickedTests, ...layoutExtraTests, ...playgroundTests, ...chartTests, ...recurrenceTests, ...schedulerTests, ...kanbanTests, ...richTextTests, ...tableWhereTests, ...tableEditTests, ...tableGroupTests, ...pivotTests, ...codeTests, ...signatureTests, ...cameraTests, ...mentionTests, ...paletteTests, ...liveTests, ...devtoolsTests, ...ganttTests, ...tourTests, ...shellTests, ...dashboardTests, ...designerTests, ...partsTests, ...pageOptionTests, ...datePickerTests, ...recordScreenTests, ...recordExtrasTests, ...referenceMapTests, ...localeTests, ...contextTests, ...bulkTests];
+const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests, ...tableColumnTests, ...tableExpandTests, ...tableTotalsTests, ...tableSelectionTests, ...tableExportJobTests, ...tablePrintTests, ...importTests, ...treeTests, ...transferTests, ...calendarTests, ...fileTests, ...imageViewTests, ...shapedTests, ...pickedTests, ...layoutExtraTests, ...playgroundTests, ...chartTests, ...recurrenceTests, ...schedulerTests, ...kanbanTests, ...richTextTests, ...tableWhereTests, ...tableEditTests, ...tableGroupTests, ...pivotTests, ...codeTests, ...signatureTests, ...cameraTests, ...mentionTests, ...paletteTests, ...liveTests, ...devtoolsTests, ...ganttTests, ...tourTests, ...shellTests, ...dashboardTests, ...designerTests, ...partsTests, ...pageOptionTests, ...datePickerTests, ...recordScreenTests, ...recordExtrasTests, ...referenceMapTests, ...localeTests, ...contextTests, ...bulkTests, ...overlayTests];
 
 // `?only=text`: the tests whose name contains it.
 const only = new URLSearchParams(location.search).get("only");

@@ -28,6 +28,9 @@
   }
   .ui-dialog__heading { flex: 1; margin: 0; font-size: var(--ui-font-size-4); font-weight: var(--ui-weight-strong); }
   .ui-dialog__close { flex: none; font-size: var(--ui-font-size-4); }
+  /* The word beside the × only when asked (close-label="text"). */
+  .ui-dialog__close-text { font-size: var(--ui-font-size-3); margin-inline-start: var(--ui-space-1); }
+  :not([close-label="text"]) > .ui-dialog__box .ui-dialog__close-text { display: none; }
   .ui-dialog__body { flex: 1 1 auto; min-block-size: 0; padding: var(--ui-space-2) var(--ui-space-6) var(--ui-space-6); overflow: auto; }
   .ui-dialog__footer {
     display: flex;

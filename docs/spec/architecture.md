@@ -531,6 +531,8 @@ Beyond width, it must also work correctly with:
   480 px), never because of touch alone: a wide touch screen keeps them by their field, with touch-size
   targets. `data-ui-popup` on an ancestor decides instead (`wantsSheet`): `"sheet"` always, `"anchored"` never,
   a number (`"640"`) the window width in px under which popups are sheets.
+  `data-ui-popup-width="anchor"` (on a button or above it) opens a menu at least as wide as the button
+  it hangs from (a select's list already matches its field).
 
 ### 8.4 Components change form according to their container
 | Component | Wide | Narrow |

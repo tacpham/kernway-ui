@@ -20,6 +20,9 @@ development, and removed no sooner than the next major version.
 ## Unreleased
 
 ### Wave 4 (toward 1.0)
+- `ui-dialog` / `ui-drawer`: the close button's name ("Close", `ui.dialog.close`) follows a change of
+  language; `close-label="text"` shows the word beside the ×. `data-ui-popup-width="anchor"` opens a
+  menu hung from a button (a quick filter's) at least as wide as the button.
 - `ui-table` toolbar as the schema sets it: `toolbar` (the parts' order), `icons` (a sign before any
   button's text; `refreshIcon` is `icons.refresh`), `iconOnly` (the sign alone, the text kept as the
   name). A quick filter with `label` shows its field's name in `.ui-table__quick-label` before the value.

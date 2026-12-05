@@ -172,6 +172,10 @@ export class UiMenu extends HTMLElement {
     const sheet = wantsSheet(this);
     this.toggleAttribute("data-ui-sheet", sheet);
     const s = this.style;
+    // data-ui-popup-width="anchor" (on the button or above it): at least as wide as the button.
+    const wide = !sheet && !opts.at && !!opts.anchor.closest('[data-ui-popup-width="anchor"]');
+    s.minInlineSize = wide ? `${opts.anchor.getBoundingClientRect().width}px` : "";
+    s.boxSizing = wide ? "border-box" : "";
     if (sheet) {
       s.insetBlockStart = s.insetInlineStart = "";
       return;

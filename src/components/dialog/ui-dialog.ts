@@ -13,11 +13,13 @@
  *   close. Behind it the page is inert (the platform's modal dialog).
  * - `size` small | medium (default) | large; on a narrow screen a dialog fills it.
  * - ui-drawer slides in from a side: `side` end (default), start or bottom.
+ * - The close button is named "Close" in the page's language (`ui.dialog.close`, following a change
+ *   of language); `close-label="text"` shows that word beside the ×, for the app to style.
  * - Events: `ui-open`, `ui-close` { value }.
  * - Commands: `<button commandfor="edit" command="--open">` opens it, `--close` closes it.
  */
 import { el, uid } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localize } from "../../dom/i18n.ts";
 import { uiCommands } from "../../dom/command.ts";
 
 const FOCUSABLE = "[autofocus], input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])";
@@ -57,7 +59,12 @@ export class UiDialog extends HTMLElement {
     footer.hidden = footer.childElementCount === 0;
     const body = el("div", { class: "ui-dialog__body" }, ...this.childNodes);
     this.#heading = el("h2", { class: "ui-dialog__heading", id: `${this.#id}-heading` });
-    this.#close = el("button", { type: "button", class: "ui-button ui-dialog__close", "data-ui-quiet": "" }, "×");
+    // The × is a sign; the name is the word, also shown with close-label="text" (hidden from the name twice).
+    const sign = el("span", { class: "ui-dialog__close-sign" }, "×");
+    const word = localize(el("span", { class: "ui-dialog__close-text" }), "ui.dialog.close", null, this);
+    sign.setAttribute("aria-hidden", "true");
+    word.setAttribute("aria-hidden", "true");
+    this.#close = localize(el("button", { type: "button", class: "ui-button ui-dialog__close", "data-ui-quiet": "" }, sign, word), "ui.dialog.close", "aria-label", this);
     this.#close.addEventListener("click", () => this.close());
     const header = el("div", { class: "ui-dialog__header" }, this.#heading, this.#close);
     const box = (this.box = el("dialog", { class: `ui-surface ui-dialog__box ui-${this.kind}__box` }, header, body, footer));
@@ -83,7 +90,6 @@ export class UiDialog extends HTMLElement {
   attributeChangedCallback(): void {
     if (!this.#heading || !this.#close) return;
     this.#heading.textContent = this.getAttribute("heading") ?? "";
-    this.#close.setAttribute("aria-label", t(localeOf(this), "ui.dialog.close"));
   }
 
   /** Opens it as a modal; resolves (like `closed`) with the close value. */
