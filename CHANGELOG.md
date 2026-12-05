@@ -39,6 +39,12 @@ development, and removed no sooner than the next major version.
 - Date fields and `ui-color` draw their own picker on request (`x-ui-options.picker: "drawn"`,
   `data-ui-picker="drawn"`): the day typed in the person's order or chosen in a popover; a colour
   area and hue bar.
+- Screens with their own addresses: `<ui-record>` (one record across the screen, the way back,
+  Delete, leaving unsaved asked), `<ui-resource-screen>` (list or record by the address, the list
+  kept as it was), `x-ui-page.routes` (or made from `detailRoute`), `matchRoute`, `uiNavigate`;
+  ui-page "list" goes to those addresses. ui-page's pane and ui-record share `UiRecordView`.
+- `x-ui-layout.cols` sets a form's columns by its width; `"x-ui-form": false` keeps a property out
+  of the form. A table fitted to its height inside ui-page gets the height passed down.
 - `ui-table` `columnsButton: false`, `filterButton: false`, `export: false` leave out those buttons;
   `ui-page` `x-ui-page.create` may list New buttons, each with its preset values.
 - `ui-table` `pageSize: "fit"`: as many rows per page as the table's height holds, measured again

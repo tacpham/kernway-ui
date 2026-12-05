@@ -42,6 +42,7 @@ import { designerTests } from "./designer.ts";
 import { partsTests } from "./parts.ts";
 import { pageOptionTests } from "./page-options.ts";
 import { datePickerTests } from "./date-picker.ts";
+import { recordScreenTests } from "./record-screen.ts";
 import { tableSelectionTests } from "./table-selection.ts";
 import { tableTotalsTests } from "./table-totals.ts";
 import { tableSizeTests } from "./table-size.ts";
@@ -49,7 +50,7 @@ import { tableVirtualTests } from "./table-virtual.ts";
 import { touchTests } from "./touch.ts";
 
 type Case = [name: string, fn: () => Promise<void>];
-const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests, ...tableColumnTests, ...tableExpandTests, ...tableTotalsTests, ...tableSelectionTests, ...tableExportJobTests, ...tablePrintTests, ...importTests, ...treeTests, ...transferTests, ...calendarTests, ...fileTests, ...imageViewTests, ...shapedTests, ...pickedTests, ...layoutExtraTests, ...playgroundTests, ...chartTests, ...recurrenceTests, ...schedulerTests, ...kanbanTests, ...richTextTests, ...tableWhereTests, ...tableEditTests, ...tableGroupTests, ...pivotTests, ...codeTests, ...signatureTests, ...cameraTests, ...mentionTests, ...paletteTests, ...liveTests, ...devtoolsTests, ...ganttTests, ...tourTests, ...shellTests, ...dashboardTests, ...designerTests, ...partsTests, ...pageOptionTests, ...datePickerTests];
+const cases: Case[] = [...screenTests, ...navMenuTests, ...customWidgetTests, ...touchTests, ...tableSizeTests, ...tableVirtualTests, ...tableColumnTests, ...tableExpandTests, ...tableTotalsTests, ...tableSelectionTests, ...tableExportJobTests, ...tablePrintTests, ...importTests, ...treeTests, ...transferTests, ...calendarTests, ...fileTests, ...imageViewTests, ...shapedTests, ...pickedTests, ...layoutExtraTests, ...playgroundTests, ...chartTests, ...recurrenceTests, ...schedulerTests, ...kanbanTests, ...richTextTests, ...tableWhereTests, ...tableEditTests, ...tableGroupTests, ...pivotTests, ...codeTests, ...signatureTests, ...cameraTests, ...mentionTests, ...paletteTests, ...liveTests, ...devtoolsTests, ...ganttTests, ...tourTests, ...shellTests, ...dashboardTests, ...designerTests, ...partsTests, ...pageOptionTests, ...datePickerTests, ...recordScreenTests];
 
 const results = document.getElementById("results") as HTMLElement;
 const summary = document.getElementById("summary") as HTMLElement;

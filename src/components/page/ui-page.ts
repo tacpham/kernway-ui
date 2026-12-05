@@ -29,16 +29,13 @@
  */
 import type { UiDataClient } from "../../data/client.ts";
 import type { UiId, UiRecord } from "../../data/types.ts";
-import { UiProblem } from "../../core/problem.ts";
-import { uiConfirm } from "../confirm/ui-confirm.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { el, uid } from "../../dom/field-element.ts";
-import { localeOf, numberLocaleOf, localize, t } from "../../dom/i18n.ts";
-import { UiFormElement } from "../form/ui-form.ts";
+import { localeOf, localize, t } from "../../dom/i18n.ts";
+import { uiNavigate } from "../../dom/navigate.ts";
 import { UiTable } from "../table/ui-table.ts";
-import { cellText, columnsFrom } from "../table/table-model.ts";
-import { defaultsOf } from "../form/defaults.ts";
-import { followRecord, newer, type UiLiveRecord } from "./page-live.ts";
+import { UiRecordView, type UiOpenOptions } from "./record-view.ts";
+import { detailUrl, newUrl, pageRoutes } from "./routes.ts";
 
 type Template = "list" | "list-detail";
 
@@ -50,19 +47,12 @@ export class UiPage extends HTMLElement {
   #table = new UiTable();
   #title!: HTMLElement;
   #detail!: HTMLElement;
-  #detailTitle!: HTMLElement;
-  #detailBody!: HTMLElement;
-  #notice!: HTMLElement;
+  #view!: UiRecordView;
   #message!: HTMLElement;
-  #remove!: HTMLButtonElement;
   #add!: HTMLButtonElement;
   #head!: HTMLElement;
-  #record: UiRecord | null = null;
-  #form: UiFormElement | null = null;
   #open: { id: UiId | null } | null = null;
-  #request = 0;
   #built = false;
-  #stopLive: () => void = () => {};
   /** The New buttons of `x-ui-page.create` given as a list. */
   #creates: HTMLButtonElement[] = [];
 
@@ -121,25 +111,44 @@ export class UiPage extends HTMLElement {
     this.#table.addEventListener("ui-row-action", (e) => {
       const { name, id, row } = (e as CustomEvent<{ name?: string; id: UiId; row: UiRecord }>).detail;
       if (name === "delete") {
-        if (this.#may("delete")) void this.#delete(row, false);
-      }
-      else if ((name === "open" || name === "edit") && this.template === "list-detail") void this.open(id);
-      else if (name === "duplicate" && this.#may("create")) void this.open(null, { copy: id });
+        if (this.#may("delete")) void this.#view.delete(row, false);
+      } else if (name === "open" || name === "edit") {
+        if (this.template === "list-detail") void this.open(id);
+        else this.#go(id);
+      } else if (name === "duplicate" && this.#may("create")) void this.open(null, { copy: id });
     });
     const list = el("div", { class: "ui-page__list" }, this.#table);
 
-    this.#detailTitle = el("h3", { class: "ui-page__detail-title", id: `${this.#id}-detail` });
     const back = localize(el("button", { type: "button", class: "ui-button ui-page__back", "data-ui-quiet": "" }), "ui.page.back", null, this);
     back.addEventListener("click", () => this.close());
-    this.#notice = el("div", { class: "ui-page__notice", hidden: true });
-    this.#notice.setAttribute("role", "alert");
-    this.#detailBody = el("div", { class: "ui-page__detail-body" });
-    this.#remove = localize(el("button", { type: "button", class: "ui-page__delete", hidden: true }), "ui.action.delete", null, this);
-    this.#remove.addEventListener("click", () => {
-      if (this.#record) void this.#delete(this.#record, true);
-    });
-    this.#detail = el("section", { class: "ui-surface ui-page__detail", hidden: true }, el("div", { class: "ui-page__detail-head" }, back, this.#detailTitle, this.#remove), this.#notice, this.#detailBody);
-    this.#detail.setAttribute("aria-labelledby", this.#detailTitle.id);
+    this.#view = new UiRecordView(
+      {
+        element: this,
+        schema: () => this.#schema,
+        data: () => this.#data,
+        may: (what) => this.#may(what),
+        back,
+        say: (text, tone) => {
+          this.#message.textContent = text;
+          if (tone) this.#message.dataset["uiTone"] = tone;
+          else delete this.#message.dataset["uiTone"];
+        },
+        saved: (record) => {
+          if (this.#open) this.#open.id = record["id"] as UiId;
+          this.#table.current = record["id"] as UiId;
+        },
+        deleted: (id) => {
+          if (this.#open && this.#open.id !== null && String(this.#open.id) === String(id)) {
+            this.#close(false);
+            this.#table.querySelector<HTMLElement>("[tabindex='0']")?.focus();
+          }
+          this.dispatchEvent(new CustomEvent("ui-page-delete", { bubbles: true, detail: { id } }));
+        },
+      },
+      "ui-page__detail",
+    );
+    this.#detail = this.#view.element;
+    this.#detail.hidden = true;
     this.#detail.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !e.defaultPrevented) this.close();
     });
@@ -154,55 +163,42 @@ export class UiPage extends HTMLElement {
    * already open has unsaved changes. Resolves to whether it opened. `copy`: a new record filled from
    * record `copy` (Duplicate).
    */
-  async open(id: UiId | null, options: { copy?: UiId; preset?: UiRecord } = {}): Promise<boolean> {
+  async open(id: UiId | null, options: UiOpenOptions = {}): Promise<boolean> {
     if (this.template !== "list-detail") {
-      const detail = { ...(options.copy !== undefined ? { copy: options.copy } : {}), ...(options.preset ? { preset: options.preset } : {}) };
-      if (id === null) this.dispatchEvent(new CustomEvent("ui-page-new", { bubbles: true, ...(Object.keys(detail).length ? { detail } : {}) }));
-      return false;
-    }
-    const locale = localeOf(this);
-    if (this.#open && this.#form?.form.dirty.peek() && !(this.#open.id !== null && id !== null && String(this.#open.id) === String(id))) {
-      this.#notice.textContent = t(locale, "ui.page.unsaved");
-      delete this.#notice.dataset["uiLive"];
-      this.#notice.hidden = false;
-      this.#form.querySelector<HTMLElement>("[data-ui-primary]")?.focus();
-      return false;
-    }
-    const schema = this.#schema;
-    const data = this.#data;
-    const resource = (schema as Record<string, unknown> | null)?.["resource"] as string | undefined;
-    if (!schema || !data || !resource) return false;
-    const request = ++this.#request;
-    this.#open = { id };
-    this.#notice.hidden = true;
-    this.#table.current = id;
-    this.#detail.hidden = false;
-    this.#record = null;
-    this.#remove.hidden = true;
-    this.#message.textContent = "";
-    this.toggleAttribute("data-ui-open", true);
-    this.#detailTitle.textContent = id === null ? t(locale, "ui.page.newRecord") : t(locale, "ui.page.loading");
-    this.#detailBody.replaceChildren(el("p", { class: "ui-page__loading" }, t(locale, "ui.page.loading")));
-    this.dispatchEvent(new CustomEvent("ui-page-open", { bubbles: true, detail: { id } }));
-
-    let record = { ...((defaultsOf(schema) ?? {}) as UiRecord), ...(id === null ? options.preset : undefined) };
-    const read = id ?? options.copy ?? null;
-    if (read !== null) {
-      try {
-        record = await data.get(resource, read);
-        if (id === null) record = copyOf(schema, record);
-      } catch {
-        if (request !== this.#request) return false;
-        const retry = el("button", { type: "button", class: "ui-button ui-form__button" }, t(locale, "ui.table.retry"));
-        retry.addEventListener("click", () => void this.open(id, options));
-        this.#detailTitle.textContent = t(locale, "ui.page.failed");
-        this.#detailBody.replaceChildren(retry);
+      if (id !== null) {
+        this.#go(id);
         return false;
       }
+      const detail = { ...(options.copy !== undefined ? { copy: options.copy } : {}), ...(options.preset ? { preset: options.preset } : {}) };
+      const asked = new CustomEvent("ui-page-new", { bubbles: true, cancelable: true, ...(Object.keys(detail).length ? { detail } : {}) });
+      // Not answered by the app: the new record's own address, when the schema has routes.
+      const routes = this.#schema ? pageRoutes(this.#schema) : null;
+      if (this.dispatchEvent(asked) && routes) uiNavigate(this, newUrl(routes, options));
+      return false;
     }
-    if (request !== this.#request) return false;
-    this.#show(record);
-    return true;
+    if (this.#open && this.#view.dirty && !(this.#open.id !== null && id !== null && String(this.#open.id) === String(id))) {
+      const notice = this.#view.notice;
+      notice.textContent = t(localeOf(this), "ui.page.unsaved");
+      delete notice.dataset["uiLive"];
+      notice.hidden = false;
+      this.#view.form?.querySelector<HTMLElement>("[data-ui-primary]")?.focus();
+      return false;
+    }
+    if (!this.#schema || !this.#data) return false;
+    this.#open = { id };
+    this.#table.current = id;
+    this.#detail.hidden = false;
+    this.#message.textContent = "";
+    this.toggleAttribute("data-ui-open", true);
+    const shown = this.#view.open(id, options);
+    this.dispatchEvent(new CustomEvent("ui-page-open", { bubbles: true, detail: { id } }));
+    return shown;
+  }
+
+  /** To record `id`'s own address (template "list" with routes). */
+  #go(id: UiId): void {
+    const routes = this.#schema ? pageRoutes(this.#schema) : null;
+    if (routes) uiNavigate(this, detailUrl(routes, id));
   }
 
   /** Closes the detail pane (no unsaved-changes check: call `open` for that). */
@@ -214,12 +210,8 @@ export class UiPage extends HTMLElement {
     if (!this.#built || !this.#open) return;
     const id = this.#open.id;
     this.#open = null;
-    this.#request++;
-    this.#stopLive();
-    this.#form = null;
-    this.#record = null;
+    this.#view.clear();
     this.#detail.hidden = true;
-    this.#detailBody.replaceChildren();
     this.toggleAttribute("data-ui-open", false);
     this.#table.current = null;
     if (announce) {
@@ -228,105 +220,6 @@ export class UiPage extends HTMLElement {
       const row = [...this.#table.querySelectorAll<HTMLElement>("tbody tr")].find((r) => r.querySelector("a")?.getAttribute("href")?.endsWith(`/${String(id)}`));
       (row?.querySelector<HTMLElement>("a, input") ?? this.#table.querySelector<HTMLElement>("[tabindex='0']"))?.focus();
     }
-  }
-
-  #show(record: UiRecord): void {
-    const schema = this.#schema as UiSchema;
-    const data = this.#data as UiDataClient;
-    const resource = (schema as Record<string, unknown>)["resource"] as string;
-    const form = new UiFormElement();
-    form.data = data;
-    form.schema = schema;
-    form.value = record;
-    let current = record;
-    const live: UiLiveRecord = {
-      client: data,
-      resource,
-      schema,
-      locale: () => localeOf(this),
-      current: () => current,
-      draft: () => form.form.value.peek() as UiRecord,
-      dirty: () => form.form.dirty.peek(),
-      take: (r) => {
-        current = this.#record = r;
-        form.value = r;
-        this.#detailTitle.textContent = this.#label(r);
-      },
-      keep: (version) => (current = { ...current, version }),
-      notice: this.#notice,
-      say: (text) => (this.#message.textContent = text),
-    };
-    this.#stopLive();
-    this.#stopLive = followRecord(live);
-    form.save = async (draft) => {
-      try {
-        return await data.save(resource, { ...(draft as UiRecord), ...(current["id"] !== undefined ? { id: current["id"], version: current["version"] } : {}) });
-      } catch (err) {
-        if (err instanceof UiProblem && err.status === 409 && current["id"] !== undefined) void newer(live);
-        throw err;
-      }
-    };
-    form.addEventListener("ui-submit", (e) => {
-      const saved = (e as CustomEvent<{ result: UiRecord }>).detail.result;
-      if (!saved) return;
-      current = saved;
-      this.#record = saved;
-      this.#remove.hidden = !this.#may("delete");
-      form.value = saved;
-      if (this.#open) this.#open.id = saved["id"] as UiId;
-      this.#table.current = saved["id"] as UiId;
-      this.#detailTitle.textContent = this.#label(saved);
-      this.#notice.hidden = true;
-    });
-    form.addEventListener("input", () => (this.#notice.hidden ||= this.#notice.dataset["uiLive"] === undefined));
-    this.#form = form;
-    this.#record = record["id"] === undefined ? null : record;
-    this.#remove.hidden = this.#record === null || !this.#may("delete");
-    this.#detailTitle.textContent = record["id"] === undefined ? t(localeOf(this), "ui.page.newRecord") : this.#label(record);
-    this.#detailBody.replaceChildren(form);
-    form.querySelector<HTMLElement>("input:not([readonly]), textarea, [role='combobox']")?.focus();
-  }
-
-  /**
-   * Deletes `record` (with its version, so a record someone else changed is not lost). `ask`: confirm
-   * here (the table already asked for a row action with `confirm`). The pane closes if it showed it;
-   * the table re-reads through the client.
-   */
-  async #delete(record: UiRecord, ask: boolean): Promise<void> {
-    const data = this.#data;
-    const resource = (this.#schema as Record<string, unknown> | null)?.["resource"] as string | undefined;
-    const id = record["id"] as UiId | undefined;
-    if (!data || !resource || id === undefined) return;
-    const locale = localeOf(this);
-    const name = this.#label(record);
-    const label = t(locale, "ui.action.delete");
-    if (ask && !(await uiConfirm(this, { title: t(locale, "ui.table.confirm", { action: label, row: name }), message: t(locale, "ui.confirm.irreversible"), confirm: label, danger: true }))) return;
-    try {
-      await data.remove(resource, id, record["version"] as number);
-    } catch (err) {
-      const reason = err instanceof UiProblem && err.status === 409 ? t(locale, "ui.page.conflict") : err instanceof Error ? err.message : String(err);
-      this.#message.textContent = t(locale, "ui.page.deleteFailed", { row: name, reason });
-      this.#message.dataset["uiTone"] = "danger";
-      return;
-    }
-    if (this.#open && this.#open.id !== null && String(this.#open.id) === String(id)) {
-      // The deleted record's form has nothing left to save.
-      this.#form = null;
-      this.#close(false);
-      this.#table.querySelector<HTMLElement>("[tabindex='0']")?.focus();
-    }
-    this.#message.textContent = t(locale, "ui.page.deleted", { row: name });
-    delete this.#message.dataset["uiTone"];
-    this.dispatchEvent(new CustomEvent("ui-page-delete", { bubbles: true, detail: { id } }));
-  }
-
-  /** A record's name: its first filled column, as the table shows it (a new record may have no code yet). */
-  #label(record: UiRecord): string {
-    for (const c of columnsFrom(this.#schema as UiSchema).slice(0, 3)) {
-      const text = cellText(record[c.field], c, localeOf(this), undefined, numberLocaleOf(this));
-      if (text) return text;
-    }
-    return String(record["id"] ?? "");
   }
 
   #heading(): void {
@@ -367,10 +260,3 @@ export class UiPage extends HTMLElement {
 }
 
 if (!customElements.get("ui-page")) customElements.define("ui-page", UiPage);
-
-/** A new record from `record`: without its key, version and read-only fields (the server sets them). */
-function copyOf(schema: UiSchema, record: UiRecord): UiRecord {
-  const rowKey = ((schema["x-ui-table"] ?? {}) as { rowKey?: string }).rowKey ?? "id";
-  const props = (schema.properties ?? {}) as Record<string, { readOnly?: boolean }>;
-  return Object.fromEntries(Object.entries(record).filter(([k]) => k !== rowKey && k !== "id" && k !== "version" && !props[k]?.readOnly));
-}

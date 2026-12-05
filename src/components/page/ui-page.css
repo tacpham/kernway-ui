@@ -74,4 +74,21 @@
   }
   .ui-page__delete:hover { border-color: var(--ui-color-danger); }
   .ui-page__delete[hidden] { display: none; }
+
+  /* A table fitted to its height (pageSize "fit"): the page passes the height down to it. */
+  .ui-page:has(ui-table[data-ui-fit]) { block-size: 100%; min-block-size: 0; }
+  .ui-page:has(ui-table[data-ui-fit]) .ui-page__body { flex: 1 1 0; min-block-size: 0; }
+  .ui-page:has(ui-table[data-ui-fit]) .ui-page__list { display: flex; flex-direction: column; align-self: stretch; min-block-size: 0; }
+  .ui-page__list > ui-table[data-ui-fit] { flex: 1 1 0; }
+
+  /* ui-record: one record on a screen of its own, the form across it. */
+  .ui-record { display: flex; flex-direction: column; gap: var(--ui-space-4); container-type: inline-size; min-inline-size: 0; color: var(--ui-text); font-family: var(--ui-font-family); }
+  .ui-record__view { display: flex; flex-direction: column; gap: var(--ui-space-4); min-inline-size: 0; padding: var(--ui-space-4); }
+  .ui-record__view-head { display: flex; flex-wrap: wrap; gap: var(--ui-space-2) var(--ui-space-3); align-items: center; }
+  .ui-record__view-title { margin: 0; font-size: var(--ui-font-size-4); }
+  .ui-record__back { text-decoration: none; }
+  .ui-record__back[hidden] { display: none; }
+  /* ui-resource-screen: the list or a record, the other kept out of sight. */
+  .ui-resource-screen { display: block; min-inline-size: 0; }
+  .ui-resource-screen > [hidden] { display: none; }
 }

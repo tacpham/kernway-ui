@@ -505,7 +505,7 @@ declared; everything else calls a function by name.
 | Child table in a form | Order line items: inline-editable `ui-table`, totals computed automatically |
 | Nested objects | Address, contact info: reuse a child schema |
 | Wizard (multi-step) | `ui-steps`; per-step validation; going back loses no data; conditional steps. Schema: `"x-ui-steps": [{ "title": "Company", "fields": ["company", "taxId"], "visibleWhen": { "$field": "/kind", "eq": "company" } }]`; properties no step names go into the first step, and the first step is always taken. A skipped step's fields are hidden: not required, not validated, not sent (client and server alike) |
-| Layout | Column count by screen size, fields spanning several columns, labels aligned left/top |
+| Layout | Column count by the form's width: `"x-ui-layout": { "cols": { "xs": 1, "md": 2, "xl": 4 } }` (from each width up, in rem: xs 0, sm 30, md 40, lg 56, xl 72, xxl 90) or `"cols": 4` (the default steps 1 / 2 from 40rem / 3 from 72rem / 4 from 90rem, up to the number); long fields still span the row. A property with `"x-ui-form": false` gets no field (kept for the table: a column's labels, a server field) |
 
 ### 3.4 Form lifecycle
 - Tracks dirty, touched, errors; the Save button is enabled only when dirty and valid.
@@ -519,6 +519,38 @@ declared; everything else calls a function by name.
   - 422: attached to individual fields.
   - 409: show a "your version / latest version" comparison with `ui-diff`.
 - Shortcuts: Ctrl/Cmd + S to save, Esc to close a form dialog.
+
+### 3.5 Screens with their own addresses (`ui-record`, `ui-resource-screen`)
+A list screen and a record screen, each at its own address (a record can be linked, reloaded, opened
+in a new tab). The addresses are declared once:
+
+```json
+"x-ui-page": { "template": "list", "routes": { "list": "#/staff", "detail": "#/staff/{id}", "new": "#/staff/new" } }
+```
+Left out, they are made from `x-ui-table.detailRoute` (`#/staff/{id}` → list `#/staff`, new
+`#/staff/new`). A route starting with `#` is matched against the hash, any other against the path. The
+new address may carry `?copy=<id>` (Duplicate) or `?preset=<name>` (`x-ui-page.create[].name`) or the
+preset values as JSON. `matchRoute(schema, url)` → `{ view: "list" | "detail" | "new", id, copy, preset }`,
+`detailUrl`, `newUrl` (`components/page/routes.js`) serve an app with its own router.
+
+- `ui-page` with template "list" and routes: a row's link, Open/Edit, New (each New of a list) and
+  Duplicate go to those addresses (`ui-page-new` is sent first and may be answered by the app,
+  `preventDefault`).
+- `<ui-record>` (`recordId`, `copy`, `preset`, `data`, `schema`): the way back to the list, the record's
+  name ("New record"), Delete (asked; left out with `delete: false`), the form across the screen
+  (columns from `x-ui-layout`); saves through the client, refusals on their fields, someone else's
+  change as in a pane. A new record, once saved, takes its own address in place of the new one
+  (history replaced); `"afterSave": "list"` goes back to the list instead. After Delete: the list.
+  `leave()` asks (ui-confirm) when there are unsaved changes; the tab's closing is asked by the
+  browser (`beforeunload`).
+- `<ui-resource-screen>` (`data`, `schema`) is the router for one resource: the list address shows the
+  `ui-page`, the others a `ui-record`. The list is kept while a record is shown, so coming back finds
+  its page, sort, search and scroll, with the record just shown marked and focused. An address
+  change while a record has unsaved changes (a link, Back, `uiNavigate`) is asked first; staying puts
+  the record's address back. Hash routes follow `hashchange`, path routes `popstate`.
+- `uiNavigate(from, url, { replace })` (`kernway-ui/dom`) is how components move: a cancelable
+  `ui-navigate` { url, replace } bubbles first, so an app's own router may take it; otherwise the
+  hash or the history changes and `hashchange` / `popstate` follows.
 
 ## 4. Date and time
 

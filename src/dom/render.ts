@@ -1,6 +1,7 @@
 /**
  * The renderer: a data schema → field elements. Objects become a group (`fieldset` + `legend`);
- * arrays of objects become a repeater; every other property becomes its widget.
+ * arrays of objects become a repeater; every other property becomes its widget, unless it has
+ * `"x-ui-form": false` (a property for the table only).
  * Elements are created by tag only: whatever defines the tag (the loader, an import, the app)
  * brings its behaviour.
  */
@@ -46,6 +47,8 @@ export function renderNames(root: UiSchema, s: UiSchema, base: string, names: re
     const raw = s.properties?.[name];
     if (raw === undefined) continue;
     const sub = deref(root, raw) ?? raw;
+    // Kept for the table only (a column's labels, a server field): no field in the form.
+    if (sub["x-ui-form"] === false) continue;
     const path = `${base}/${escapeToken(name)}`;
     const isObject = (sub.type === "object" || sub.properties !== undefined) && sub.widget === undefined && sub["x-ui-range"] === undefined;
     // Arrays: rows of objects (repeater), strings (chips) or a few choices (checkbox group); others

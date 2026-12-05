@@ -32,7 +32,7 @@ const CORE = [
 export const UI_KEYWORDS = [
   "x-ui-visibleWhen", "x-ui-readonlyWhen", "x-ui-requiredWhen", "x-ui-validate", "x-ui-asyncValidate", "x-ui-unique", "x-ui-range",
   "x-ui-default", "x-ui-compute", "x-ui-options", "x-ui-roles", "x-ui-timezone", "x-ui-disabledDates", "x-ui-sortable",
-  "x-ui-filterable", "x-ui-table", "x-ui-layout", "x-ui-tabs", "x-ui-steps", "x-ui-page", "resource",
+  "x-ui-filterable", "x-ui-table", "x-ui-layout", "x-ui-tabs", "x-ui-steps", "x-ui-page", "x-ui-form", "resource",
 ];
 
 const TYPES = ["string", "number", "integer", "boolean", "object", "array", "null"];

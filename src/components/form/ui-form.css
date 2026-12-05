@@ -15,6 +15,8 @@
   @container (min-width: 72rem) {
     .ui-form__fields, .ui-form__group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
+  /* Columns declared by the schema (x-ui-layout.cols, form-columns.ts) win over the steps above. */
+  .ui-form[data-ui-cols] :is(.ui-form__fields, .ui-form__group) { grid-template-columns: repeat(var(--ui-form-cols), minmax(0, 1fr)); }
   /* A checkbox or switch has no label above it: start it level with its neighbours' controls. */
   .ui-form__fields > :where(ui-checkbox, ui-switch) { padding-block-start: calc(var(--ui-label-size) * var(--ui-line-height) + var(--ui-space-1)); }
   .ui-form__group {

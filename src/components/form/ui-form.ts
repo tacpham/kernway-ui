@@ -20,6 +20,7 @@
  *   form offers to restore them, and warns when the record changed on the server since. Saving,
  *   Reset or Discard drops the draft.
  */
+import { followColumns, type UiFormCols } from "./form-columns.ts";
 import { computed, effect, signal, untrack, type UiCleanup } from "../../core/signal.ts";
 import { createForm, type UiForm } from "../../form/form.ts";
 import type { UiError, UiRegistry, UiSchema } from "../../schema/types.ts";
@@ -287,6 +288,9 @@ export class UiFormElement extends HTMLElement {
     this.#generated = true;
     // Widgets the form does not bring itself (color, rich text, file…) load as their fields appear.
     this.#cleanups.push(uiAutoload(body));
+    // Columns declared by the schema (`x-ui-layout.cols`), else the stylesheet's.
+    const cols = (this.#schema["x-ui-layout"] as { cols?: UiFormCols } | undefined)?.cols;
+    if (cols !== undefined) this.#cleanups.push(followColumns(this, cols));
     if (wizard) this.#cleanups.push(wizard.watch(save));
     this.#cleanups.push(
       effect(() => {

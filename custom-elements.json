@@ -3385,6 +3385,30 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/page/ui-record.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiRecordElement",
+          "tagName": "ui-record",
+          "customElement": true,
+          "description": "<ui-record>: one record on a screen of its own, with its own address (components.md 3.5), the other half of `ui-page` with template \"list\":",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-record",
+          "declaration": {
+            "name": "UiRecordElement",
+            "module": "dist/components/page/ui-record.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/recurrence/ui-recurrence.js",
       "declarations": [
         {
@@ -3441,6 +3465,30 @@
           "declaration": {
             "name": "UiRepeater",
             "module": "dist/components/repeater/ui-repeater.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/components/page/ui-resource-screen.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiResourceScreen",
+          "tagName": "ui-resource-screen",
+          "customElement": true,
+          "description": "<ui-resource-screen>: a resource's screens by address (components.md 3.5), so an app needs no router of its own for them:",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-resource-screen",
+          "declaration": {
+            "name": "UiResourceScreen",
+            "module": "dist/components/page/ui-resource-screen.js"
           }
         }
       ]
