@@ -99,6 +99,9 @@ export class UiRestAdapter implements UiAdapter {
   startExport(resource: string, request: UiExportRequest, opts: UiCallOptions = {}): Promise<{ jobId: string }> {
     return this.#call("POST", `/${resource}/export`, request, opts.signal) as Promise<{ jobId: string }>;
   }
+  validate(resource: string, request: { fields: string[]; data: unknown; id?: UiId }, opts: UiCallOptions = {}): Promise<{ errors: UiError[] }> {
+    return this.#call("POST", `/${resource}/validate`, request, opts.signal) as Promise<{ errors: UiError[] }>;
+  }
   action(resource: string, name: string, selection: UiSelectionRequest, opts: UiCallOptions = {}): Promise<UiActionResult> {
     return this.#call("POST", `/${resource}/actions/${encodeURIComponent(name)}`, selection, opts.signal) as Promise<UiActionResult>;
   }

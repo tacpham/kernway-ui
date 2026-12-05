@@ -52,6 +52,7 @@ export class UiAppBackend {
     if (!resource || !schema) return problem(404, `no resource "${resource ?? ""}"`);
     const method = req.method.toUpperCase();
     try {
+      if (id === "validate" && method === "POST") return await this.#validateCall(resource, schema, req.body, req.roles ?? []);
       if (id === "actions" && sub && method === "POST") return { status: 200, body: await this.#db.action(resource, sub, req.body as UiSelectionRequest) };
       if (!id) {
         if (method === "GET") return { status: 200, body: await this.#db.list(resource, readListParams(url.searchParams)) };
@@ -72,8 +73,24 @@ export class UiAppBackend {
     }
   }
 
+  /** Early checks while typing (contract 11): the errors a save would give, of the fields asked. */
+  async #validateCall(resource: string, schema: UiSchema, body: unknown, roles: string[]): Promise<UiAppResponse> {
+    const b = (body ?? {}) as { fields?: string[]; data?: unknown; id?: string };
+    const stored = b.id === undefined ? undefined : await this.#db.get(resource, b.id);
+    const { errors } = await this.#check(resource, schema, b.data, roles, stored);
+    const fields = b.fields ?? [];
+    return { status: 200, body: { errors: errors.filter((e) => !fields.length || fields.some((f) => e.path === f || e.path.startsWith(`${f}/`))) } };
+  }
+
   /** A create or an update: only what the caller may write, computed fields again, the schema's rules. */
   async #write(resource: string, schema: UiSchema, body: unknown, roles: string[], stored?: UiRecord): Promise<UiAppResponse> {
+    const { written, errors } = await this.#check(resource, schema, body, roles, stored);
+    if (errors.length) return problem(422, "Validation failed", errors);
+    if (!stored) return { status: 201, body: await this.#db.create(resource, written) };
+    return { status: 200, body: await this.#db.update(resource, stored["id"] as string, written, Number((body as UiRecord)["version"])) };
+  }
+
+  async #check(resource: string, schema: UiSchema, body: unknown, roles: string[], stored?: UiRecord): Promise<{ written: UiRecord; errors: UiError[] }> {
     const given = body !== null && typeof body === "object" ? (body as UiRecord) : {};
     const props = schema.properties ?? {};
     const data: UiRecord = {};
@@ -92,8 +109,6 @@ export class UiAppBackend {
       const same = await this.#db.list(resource, { filter: { [k]: written[k] as string }, limit: 2 });
       if (same.items.some((r) => String(r["id"]) !== String(stored?.["id"]))) errors.push({ path: `/${k}`, code: "x-ui-unique" });
     }
-    if (errors.length) return problem(422, "Validation failed", errors);
-    if (!stored) return { status: 201, body: await this.#db.create(resource, written) };
-    return { status: 200, body: await this.#db.update(resource, stored["id"] as string, written, Number(given["version"])) };
+    return { written, errors };
   }
 }

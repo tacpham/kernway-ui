@@ -35,6 +35,7 @@ import { renderFields, renderNames } from "../../dom/render.ts";
 import { uiAutoload } from "../../dom/loader.ts";
 import { stepsOf } from "../../schema/steps.ts";
 import { UiFormWizard } from "./form-wizard.ts";
+import { followChecks } from "./form-checks.ts";
 import "../text/ui-text.ts";
 import "../number/ui-number.ts";
 import "../money/ui-money.ts";
@@ -73,6 +74,8 @@ export class UiFormElement extends HTMLElement {
   /** Set on the element itself: a `<ui-context>` above does not replace them. */
   #own = { registry: false, roles: false };
   #fromContext: UiCleanup[] = [];
+  /** The data client of the nearest `<ui-context>` (or form) above, when none was given. */
+  #ctxData: UiDataClient | null = null;
   #connecting = false;
   #generated = false;
   #cleanups: UiCleanup[] = [];
@@ -145,6 +148,7 @@ export class UiFormElement extends HTMLElement {
   /** Registry and roles from the nearest `<ui-context>`, for what the element was not given. */
   #context(): void {
     this.#fromContext.push(
+      consume<UiDataClient | null>(this, "data", (d) => (this.#ctxData = d.peek())),
       consume<UiRegistry | null>(this, "registry", (r) => this.#fromContext.push(effect(() => {
         const next = r.value;
         if (this.#own.registry || !next || next === this.#registry) return;
@@ -367,6 +371,8 @@ export class UiFormElement extends HTMLElement {
     const cols = (this.#schema["x-ui-layout"] as { cols?: UiFormCols } | undefined)?.cols;
     if (cols !== undefined) this.#cleanups.push(followColumns(this, cols, body.querySelector<HTMLElement>(".ui-form__main") ?? this));
     if (wizard) this.#cleanups.push(wizard.watch(save));
+    // A code already used, and other checks away from the draft, while the person types.
+    this.#cleanups.push(...followChecks(this.form, this.#schema, this.#registry, () => this.#data.peek() ?? this.#ctxData));
     this.#cleanups.push(
       effect(() => {
         const form = this.#form.value;

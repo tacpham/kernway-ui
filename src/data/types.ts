@@ -1,4 +1,5 @@
 // The data side of the backend contract (backend-contract.md 2, 6), as TypeScript.
+import type { UiError } from "../schema/types.ts";
 export type UiId = string | number;
 export type UiRecord = Record<string, unknown>;
 
@@ -136,6 +137,11 @@ export interface UiAdapter {
    * how many were done and which failed, or a job when the server runs it in the background.
    */
   action?(resource: string, name: string, selection: UiSelectionRequest, opts?: UiCallOptions): Promise<UiActionResult>;
+  /**
+   * Optional: early checks on the server (backend-contract.md 11, `POST /{resource}/validate`): the
+   * errors of `fields` in `data`, `id` the record being edited. The server re-checks on save anyway.
+   */
+  validate?(resource: string, request: { fields: string[]; data: unknown; id?: UiId }, opts?: UiCallOptions): Promise<{ errors: UiError[] }>;
   /** Optional: chunked uploads (backend-contract.md 13); `ui-file` and `ui-image` need them. */
   startUpload?(file: UiUploadFile, opts?: UiCallOptions): Promise<UiUploadStart>;
   putChunk?(uploadId: string, index: number, bytes: Blob, opts?: UiCallOptions): Promise<void>;

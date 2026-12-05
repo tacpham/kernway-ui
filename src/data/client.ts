@@ -16,6 +16,7 @@
  */
 import { signal, type UiSignal, type UiReadonlySignal } from "../core/signal.ts";
 import type { UiActionResult, UiAdapter, UiId, UiListQuery, UiPage, UiRecord, UiSelectionRequest } from "./types.ts";
+import type { UiError } from "../schema/types.ts";
 
 interface Entry {
   promise: Promise<UiPage>;
@@ -237,6 +238,12 @@ export class UiDataClient {
     await this.adapter.remove(resource, id, version);
     this.#own.set(`${resource}:${String(id)}`, Infinity);
     this.#changed(resource);
+  }
+
+  /** Early checks of some fields on the server (backend-contract.md 11); none when the adapter has none. */
+  async check(resource: string, request: { fields: string[]; data: unknown; id?: UiId }, signal?: AbortSignal): Promise<UiError[]> {
+    if (!this.adapter.validate) return [];
+    return (await this.adapter.validate(resource, request, signal ? { signal } : {})).errors ?? [];
   }
 
   /**

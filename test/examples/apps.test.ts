@@ -49,6 +49,10 @@ test("reference apps backend: list with paging, sort and filter; 422 with the sc
   const ok = await call({ method: "PUT", url: `/contacts/${made.json["id"]}`, body: { ...made.json, name: "Renamed" } });
   assert.equal(ok.json["version"], 2);
   assert.equal((await call({ method: "GET", url: "/nothing" })).status, 404);
+  const early = await call({ method: "POST", url: "/contacts/validate", body: { fields: ["/code"], data: { code: "C-002", name: "X" }, id: 1 } });
+  assert.deepEqual(early.json["errors"], [{ path: "/code", code: "x-ui-unique" }], "only the fields asked; another record's code");
+  const own = await call({ method: "POST", url: "/contacts/validate", body: { fields: ["/code"], data: { code: "C-002" }, id: 2 } });
+  assert.deepEqual(own.json["errors"], [], "the record's own code");
 });
 
 test("reference apps backend: computed totals written again by the same functions; roles keep what they may not change; bulk actions", async () => {

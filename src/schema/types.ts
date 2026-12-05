@@ -65,7 +65,8 @@ export interface UiSchema {
   "x-ui-requiredWhen"?: UiCondition;
   /** A named rule, or a rule over several fields whose errors go to `fields`. */
   "x-ui-validate"?: string | { fn: string; fields?: UiPointer[] };
-  "x-ui-asyncValidate"?: { fn: string; debounce?: number };
+  /** A check while typing: the registry's rule `fn` (it may return a promise), or without it the server. */
+  "x-ui-asyncValidate"?: { fn?: string; debounce?: number };
   "x-ui-unique"?: boolean;
   "x-ui-range"?: UiRange;
   /** Days that cannot be chosen: the name of a `registry.dates` function. */

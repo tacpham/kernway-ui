@@ -283,9 +283,9 @@ class Checker {
     }
     const a = s["x-ui-asyncValidate"];
     if (a !== undefined) {
-      if (!isObject(a)) this.add(`${path}/x-ui-asyncValidate`, "fn-name", "x-ui-asyncValidate is { \"fn\": name, \"debounce\": ms }");
+      if (!isObject(a)) this.add(`${path}/x-ui-asyncValidate`, "fn-name", "x-ui-asyncValidate is { \"fn\"?: name, \"debounce\"?: ms } (no fn: the server checks)");
       else {
-        this.named(`${path}/x-ui-asyncValidate/fn`, "rules", a["fn"]);
+        if (a["fn"] !== undefined) this.named(`${path}/x-ui-asyncValidate/fn`, "rules", a["fn"]);
         if (a["debounce"] !== undefined && !(Number.isInteger(a["debounce"]) && (a["debounce"] as number) >= 0)) this.add(`${path}/x-ui-asyncValidate/debounce`, "count", "debounce is milliseconds ≥ 0");
       }
     }

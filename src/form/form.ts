@@ -90,6 +90,8 @@ export class UiForm {
   readonly #touched = signal<ReadonlySet<string>>(new Set());
   readonly #all = signal(false);
   readonly #server = signal<readonly UiError[]>([]);
+  /** Errors of checks that ran away from the draft (a code already used), by path. */
+  readonly #checks = signal<readonly UiError[]>([]);
   readonly #submitting = signal(false);
   readonly #holds = signal<readonly UiError[]>([]);
   readonly #fields = new Map<string, UiField>();
@@ -133,7 +135,7 @@ export class UiForm {
       const holds = this.#holds.value;
       return holds.length ? [...all, ...holds] : all;
     });
-    this.errors = computed(() => [...this.clientErrors.value, ...this.#server.value]);
+    this.errors = computed(() => [...this.clientErrors.value, ...this.#server.value, ...this.#checks.value]);
     this.valid = computed(() => this.errors.value.length === 0);
     this.dirty = computed(() => !jsonEqual(this.#draft.value, this.#initial.value));
     this.submitting = computed(() => this.#submitting.value);
@@ -155,7 +157,19 @@ export class UiForm {
       if (server.some((e) => within(e.path, path) || within(path, e.path))) {
         this.#server.value = server.filter((e) => !within(e.path, path) && !within(path, e.path));
       }
+      if (untrack(() => this.#checks.value).some((e) => within(e.path, path))) this.#checks.value = this.#checks.peek().filter((e) => !within(e.path, path));
       this.#syncKeys(path);
+    });
+  }
+
+  /**
+   * The outcome of a check of `path` made elsewhere (`x-ui-unique`, `x-ui-asyncValidate`): its errors
+   * replace the earlier ones of that path and show at once; a change of the value drops them.
+   */
+  setChecked(path: string, errors: readonly UiError[]): void {
+    batch(() => {
+      this.#checks.value = [...this.#checks.peek().filter((e) => e.path !== path), ...errors.map((e) => ({ ...e, path }))];
+      if (errors.length) this.touch(path);
     });
   }
 
@@ -294,6 +308,7 @@ export class UiForm {
       this.#touched.value = new Set();
       this.#all.value = false;
       this.#server.value = [];
+      this.#checks.value = [];
       for (const [path, a] of this.#arrays) {
         const v = getAt(value, path);
         a.keys.value = (Array.isArray(v) ? v : []).map(() => this.#nextKey++);

@@ -512,7 +512,7 @@ between move the ticked rows. Side by side from 36rem of container width, one ab
 | Default value from another field | `"x-ui-default": { "$field": "/billingAddress" }` | Follows the other field while it is empty or holds that field's last value, and until it is edited by hand |
 | Computed value | `"x-ui-compute": { "fn": "lineTotal", "deps": ["/lines/*/qty", "/lines/*/price"] }` | `registry.computes.lineTotal(qty, price)`, written again on every change; the field is read-only. `*` is the field's own row (in `/lines/3/total`, `/lines/*/qty` is `/lines/3/qty`); `deps: ["/lines"]` gives a whole array (an order's total) |
 | Multi-field validation | `"x-ui-validate": { "fn": "dateOrder", "fields": ["/from", "/to"] }` | Errors are attached to the specified field |
-| Server-side validation | `"x-ui-asyncValidate": { "fn": "uniqueCode", "debounce": 400 }` | E.g. unique code; contract section 11 |
+| Server-side validation | `"x-ui-asyncValidate": { "fn": "uniqueCode", "debounce": 400 }` | While typing: the registry's rule (it may return a promise), or without `fn` the server (contract section 11); an `x-ui-unique` field is asked the server the same way. One request per pause (default 400 ms), the one before cancelled; none for an empty value or the record's own; the error shows at once, holds Save back and goes when the value changes |
 | Show/hide a whole group or tab | `x-ui-visibleWhen` placed on the group/tab in the UI schema | |
 | By role | `"x-ui-roles": { "hidden": ["staff"], "readonly": ["manager"] }` | Applies when every one of the person's roles is listed; roles come from `<ui-context>` (or `ui-form.roles`). Hidden: no field and not validated, its value sent back unchanged (backend-contract.md 8) |
 

@@ -20,6 +20,11 @@ development, and removed no sooner than the next major version.
 ## Unreleased
 
 ### Wave 4 (toward 1.0)
+- Checks while typing (C7): an `x-ui-unique` field, or one with `x-ui-asyncValidate` (the registry's
+  rule, which may return a promise, or without `fn` the server), is checked once per pause, the
+  request before cancelled (`UiAdapter.validate`, `POST /{resource}/validate`; `UiDataClient.check`);
+  the error shows under the field and holds Save back until the value changes (`UiForm.setChecked`).
+  The example backend answers it.
 - Reference apps R1–R5 (`examples/apps`, `npm run apps`): Contacts, Orders with lines, Employees
   with roles, Products with bulk actions, Settings; each screen from its schema alone, served with an
   example backend that checks writes with the same schemas and computes with the same functions.
