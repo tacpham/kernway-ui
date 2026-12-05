@@ -1,0 +1,16 @@
+/* Cell widgets of ui-table (table-cell.ts) beyond text: a colour chip, a person without a picture. */
+@layer ui.components {
+  /* widget "swatch": a chip of the row's colour with a sample text in its ink. */
+  .ui-table__swatch {
+    display: inline-block; min-inline-size: calc(var(--ui-control-height) * 1.5); padding: var(--ui-space-1) var(--ui-space-2);
+    border: var(--ui-border-width) solid var(--ui-border-subtle); border-radius: var(--ui-radius-control);
+    background: var(--_bg, transparent); color: var(--_fg, var(--ui-text)); text-align: center; font-weight: var(--ui-weight-strong);
+  }
+  .ui-table__swatch[data-ui-empty] { border-style: dashed; }
+  /* widget "avatar" with no picture and no name: a person's outline. */
+  .ui-table__person {
+    display: inline-grid; place-items: center; inline-size: var(--ui-control-height); block-size: var(--ui-control-height);
+    border-radius: 50%; background: var(--ui-surface-sunken); color: var(--ui-text-muted);
+  }
+  .ui-table__person::before { content: "👤" / ""; }
+}

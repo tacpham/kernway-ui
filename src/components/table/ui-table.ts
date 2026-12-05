@@ -53,7 +53,7 @@ import {
   aggregateQuery, allowedActions, bulkActionList, cellText, columnsFrom, filterParam, gridMove, nextSort, routeFor, sortParam, tableSpec, titleColumn, UiSelection,
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
-import { countPart, moreParts, compactParts, pagerParts, sizeButtons } from "../pagination/pager.ts";
+import { countPart, drawPager, moreParts, sizeButtons } from "../pagination/pager.ts";
 import { applyLayout, bulkBar, fitWidth, footRow, headRows, menuButton, resizeGrips, runAction, searchBox, statusParts } from "./table-head.ts";
 import { layoutToSave, readLayout, resizeColumn, shownColumns, type UiColumnLayout } from "./table-columns.ts";
 import { syncTableUrl, tableUrlQuery } from "./table-url.ts";
@@ -136,8 +136,7 @@ export class UiTable extends HTMLElement {
     return this.#schema.peek();
   }
   set schema(s: UiSchema | null) {
-    // Column titles may be text keys of the app's (addMessages).
-    this.#allColumns = s ? columnsFrom(s).map((c) => ({ ...c, title: t(this.#locale, c.title) })) : [];
+    this.#allColumns = this.#columnsOf(s);
     this.#layout = readLayout(this.#allColumns, s ? this.#stateStore.get(this.#columnsKey(s)) : undefined);
     this.#applyColumns();
     if (s) this.#mode.value = tableSpec(s).mode;
@@ -277,11 +276,8 @@ export class UiTable extends HTMLElement {
       onLocaleChange(() => {
         if (textsStamp(this) === this.#drawnIn) return;
         this.#drawnIn = textsStamp(this);
-        const s = this.#schema.peek();
-        this.#allColumns = s ? columnsFrom(s).map((c) => ({ ...c, title: t(this.#locale, c.title) })) : [];
-        this.#columns = shownColumns(this.#allColumns, this.#layout);
-        this.#headFor = null;
-        this.#columnsVersion.value++;
+        this.#allColumns = this.#columnsOf(this.#schema.peek());
+        this.#applyColumns();
       }),
       this.#extras.listen(),
       effect(() => this.#load()),
@@ -321,6 +317,11 @@ export class UiTable extends HTMLElement {
   }
 
   #drawnIn = "";
+
+  /** The schema's columns, their titles written through `t()` (an app's text keys). */
+  #columnsOf(s: UiSchema | null): UiResolvedColumn[] {
+    return s ? columnsFrom(s).map((c) => ({ ...c, title: t(this.#locale, c.title) })) : [];
+  }
 
   get #locale(): string {
     return localeOf(this);
@@ -839,14 +840,8 @@ export class UiTable extends HTMLElement {
     const q = this.#query.peek();
     this.#pager.setAttribute("aria-label", t(locale, "ui.table.page", { page: q.page, pages: Math.max(1, Math.ceil(total / q.size)) }));
     const spec = tableSpec(this.#schema.peek() ?? {});
-    const go = (page: number): void => this.#change({ page }, false);
-    if (spec.pager === "compact") {
-      this.#pager.dataset["uiPager"] = "compact";
-      this.#pager.replaceChildren(...compactParts(locale, q.page, q.size, total, go, spec.fit ? null : (size) => this.#change({ size }, false)));
-      return;
-    }
-    delete this.#pager.dataset["uiPager"];
-    this.#pager.replaceChildren(...pagerParts(locale, q.page, q.size, total, go), this.#sizes());
+    const size = (size: number): void => this.#change({ size }, false);
+    drawPager(this.#pager, locale, spec.pager === "compact", q.page, q.size, total, (page) => this.#change({ page }, false), spec.pager === "compact" && spec.fit ? null : size);
   }
 
   #sizes(): HTMLElement {

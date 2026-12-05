@@ -71,6 +71,16 @@ export function compactParts(locale: string, page: number, size: number, total: 
 }
 
 /** The bar under a list that scrolls through every row: "1,000,000 rows". */
+/**
+ * A page bar's content in `bar`: numbered pages with page sizes, or (`compact`) the size select, the
+ * range and ‹ › together (`goSize` null: no size select).
+ */
+export function drawPager(bar: HTMLElement, locale: string, compact: boolean, page: number, size: number, total: number, go: (page: number) => void, goSize: ((size: number) => void) | null): void {
+  if (compact) bar.dataset["uiPager"] = "compact";
+  else delete bar.dataset["uiPager"];
+  bar.replaceChildren(...(compact ? compactParts(locale, page, size, total, go, goSize) : [...pagerParts(locale, page, size, total, go), sizeButtons(locale, size, goSize ?? (() => {}))]));
+}
+
 export function countPart(locale: string, total: number): HTMLElement {
   return el("span", { class: "ui-pagination__range" }, t(locale, "ui.table.rows", { count: new Intl.NumberFormat(locale).format(total) }));
 }

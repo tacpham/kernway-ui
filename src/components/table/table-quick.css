@@ -1,0 +1,6 @@
+/* Quick filters (table-quick.ts): menu buttons in the toolbar row, the picked ones in the primary colour. */
+@layer ui.components {
+  .ui-table__quick { display: contents; }
+  .ui-table__quick-button::after { content: " ▾" / ""; }
+  .ui-table__quick-button[data-ui-picked] { border-color: var(--ui-color-primary); color: var(--ui-color-primary); }
+}
