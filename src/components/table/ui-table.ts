@@ -35,7 +35,7 @@ import { effect, signal, untrack, type UiCleanup } from "../../core/signal.ts";
 import type { UiDataClient } from "../../data/client.ts";
 import { uiCommands } from "../../dom/command.ts";
 import { queryFilter, type UiQueryState, type UiQueryStore } from "../../data/query-store.ts";
-import { UiToolbarExtras } from "./table-toolbar.ts";
+import { toolbarLook, UiToolbarExtras } from "./table-toolbar.ts";
 import { groupQuery, UiTableGroups } from "./table-group.ts";
 import { followQuery } from "./table-query.ts";
 import type { UiId, UiPage, UiRecord } from "../../data/types.ts";
@@ -717,8 +717,7 @@ export class UiTable extends HTMLElement {
     const actions = this.#actions().length > 0;
     const virtual = this.#mode.peek() === "virtual";
     this.#refresh.hidden = !spec.refresh;
-    if (spec.refreshIcon) this.#refresh.dataset["uiIcon"] = spec.refreshIcon;
-    else delete this.#refresh.dataset["uiIcon"];
+    toolbarLook(this.#refresh.parentElement!, spec);
     this.#columnsButton.hidden = spec.columnsButton === false;
     this.#exportButton.hidden = spec.export === false;
     this.#quick.update(spec.quickFilters);

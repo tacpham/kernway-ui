@@ -7,6 +7,10 @@
  *     { "field": "kind", "all": "app.items.all" },
  *     { "field": "categoryId", "resource": "categories", "labelField": "name" } ] }
  *
+ * `label`: the button shows the field's name too (`true`: its title; a text: that, a key of the app's),
+ * in `.ui-table__quick-label` before the value in `.ui-table__quick-value`, for the app to lay out
+ * (beside it by default; above it, notched into an outline, as the app's style wants).
+ *
  * `default` is picked when the table opens with nothing in its address. A pick is an exact filter on the field, kept with the column filters (`filters[field] = "=<json>"`,
  * sent as `filter[field]=value`): it goes into the address, saved views and "Clear filters" like them.
  */
@@ -21,6 +25,8 @@ export interface UiQuickFilterSpec {
   field: string;
   /** The "all" choice's text key (default "All"). */
   all?: string;
+  /** The field's name on the button: true for its title, or a text (key). */
+  label?: boolean | string;
   /** The value picked when the table opens with nothing in its address (All removes it). */
   default?: unknown;
   resource?: string;
@@ -125,10 +131,11 @@ export class UiQuickFilters {
       const found = (await this.#options(spec)).find((o) => String(o.id) === String(value));
       text = found?.label ?? String(value);
     }
-    button.textContent = text;
-    button.toggleAttribute("data-ui-picked", value !== undefined);
     // The field's title may be an app's text key, as everywhere else.
-    const title = t(locale, this.#field(spec)?.title ?? spec.field);
+    const title = t(locale, typeof spec.label === "string" ? spec.label : this.#field(spec)?.title ?? spec.field);
+    if (spec.label) button.replaceChildren(el("span", { class: "ui-table__quick-label" }, title), el("span", { class: "ui-table__quick-value" }, text));
+    else button.textContent = text;
+    button.toggleAttribute("data-ui-picked", value !== undefined);
     button.setAttribute("aria-label", `${title}: ${text}`);
   }
 

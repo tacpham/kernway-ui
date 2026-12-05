@@ -2,5 +2,8 @@
 @layer ui.components {
   .ui-table__quick { display: contents; }
   .ui-table__quick-button::after { content: " ▾" / ""; }
+  /* With its field's name (label): the name muted before the value; an app may set them apart. */
+  .ui-table__quick-label { color: var(--ui-text-muted); margin-inline-end: var(--ui-space-1); }
+  .ui-table__quick-label::after { content: ":"; }
   .ui-table__quick-button[data-ui-picked] { border-color: var(--ui-color-primary); color: var(--ui-color-primary); }
 }

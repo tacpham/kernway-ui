@@ -1,7 +1,10 @@
 /* ui-table: toolbar, selection bar, grid, pager. Below 36rem of container each row is a card. */
 @layer ui.components {
-  /* A sign before a toolbar button's text (refreshIcon). */
+  /* A sign before a toolbar button's text (icons); alone, the text kept as its name but not shown. */
   .ui-table__button[data-ui-icon]::before { content: attr(data-ui-icon) / ""; margin-inline-end: var(--ui-space-1); }
+  .ui-table__button[data-ui-icon-only] { font-size: 0; min-inline-size: var(--ui-control-height); }
+  .ui-table__button[data-ui-icon-only]::before { font-size: var(--ui-font-size-3); margin: 0; }
+  .ui-table__quick > * { order: inherit; }
   .ui-table {
     display: flex;
     flex-direction: column;

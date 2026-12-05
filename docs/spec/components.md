@@ -219,7 +219,9 @@ Common rules for all three modes:
 - **Quick filters** on the toolbar, one value each: `"quickFilters": [{ "field": "kind", "all": "app.items.all" },
   { "field": "categoryId", "resource": "categories", "labelField": "name", "filter": { … } }]`. A button
   reads "All" (or the `all` text) until a value is picked from its menu (the field's `enum` with its
-  labels, Yes and No for a boolean, or the resource's records), then that value; its name says the field ("Kind: Product"). A
+  labels, Yes and No for a boolean, or the resource's records), then that value; its name says the field ("Kind: Product"). `"label": true`
+  (or a text key) shows the field's name on the button too, in `.ui-table__quick-label` before the value
+  in `.ui-table__quick-value`, for the app's style to lay out (beside it, or notched into an outline). A
   pick is an exact filter (`filter[field]=value`), kept with the column filters (address, saved views,
   "Clear filters"); "All" removes it. The field needs no column and counts as filterable. `"default": true`
   picks that value when the table opens with nothing in its address (a shared query or a saved view
@@ -288,6 +290,10 @@ Common rules for all three modes:
   rest (no `⋯` when every action is inline). ← / → move between the buttons of the cell; a right
   click or the menu key still lists every action. `ui-page` answers `duplicate` with a new record
   filled from the row (not its key, version or read-only fields).
+- Toolbar look, all the app's: `"toolbar": ["refresh", "columns", "lead", "quick", "search"]` puts those parts
+  first in that order (parts: refresh, quick, lead, search, clear, note, filter, group, views, columns,
+  export; the rest follow); `"icons": { "columns": "⊞", "export": "⤓" }` a sign before a button's text;
+  `"iconOnly": true` (or a list of parts) the sign alone, the text kept as the button's name.
 - Toolbar: `"refresh": true` adds Refresh (`"refreshIcon": "⟳"`: a sign before its text), which reads the current page again from the server (the
   client's cached reads of the resource are dropped, as `table.reload()` does); `"search": "end"`
   puts the search box at the end of the row. `table.lead` is the start of the toolbar, for a page's

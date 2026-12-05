@@ -255,6 +255,45 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
     },
   ],
   [
+    "ui-table toolbar as the schema sets it: parts in order, signs, signs alone (text kept as the name); a quick filter with its field's name",
+    async () => {
+      const memory = new UiMemoryAdapter({ items: [{ id: 1, name: "Latte", kind: "product" }, { id: 2, name: "Delivery", kind: "service" }] });
+      const table = document.createElement("ui-table") as HTMLElement & { schema: UiSchema; data: UiDataClient };
+      table.schema = {
+        type: "object",
+        resource: "items",
+        properties: { id: { type: "integer" }, name: { type: "string", title: "Name" }, kind: { type: "string", title: "Kind", enum: ["product", "service"] } },
+        "x-ui-table": {
+          rowKey: "id", refresh: true, columns: [{ field: "name" }],
+          quickFilters: [{ field: "kind", label: true }],
+          toolbar: ["refresh", "columns", "quick", "search"],
+          icons: { refresh: "⟳", columns: "⊞" },
+          iconOnly: ["columns"],
+        },
+      } as unknown as UiSchema;
+      table.data = new UiDataClient(memory);
+      table.style.inlineSize = "60rem";
+      stage().append(table);
+      try {
+        for (let i = 0; i < 100 && !table.querySelector("tbody tr[data-index]"); i++) await tick(25);
+        const bar = table.querySelector<HTMLElement>(".ui-table__toolbar")!;
+        const x = (sel: string): number => bar.querySelector(sel)!.getBoundingClientRect().left;
+        const order = [".ui-table__refresh", ".ui-table__columns", ".ui-table__quick-button", ".ui-table__search", ".ui-table__export"].map(x);
+        check(order.every((v, i) => i === 0 || v > order[i - 1]!), `order on screen: ${order.map(Math.round).join(" < ")}`);
+        const columns = bar.querySelector<HTMLElement>(".ui-table__columns")!;
+        check(columns.dataset["uiIcon"] === "⊞" && columns.hasAttribute("data-ui-icon-only") && columns.textContent === "Columns", `columns: ${columns.textContent}`);
+        check(columns.getBoundingClientRect().width < 60, `the sign alone: ${columns.getBoundingClientRect().width}px`);
+        const refresh = bar.querySelector<HTMLElement>(".ui-table__refresh")!;
+        check(refresh.dataset["uiIcon"] === "⟳" && !refresh.hasAttribute("data-ui-icon-only"), "refresh keeps its text");
+        const quick = bar.querySelector<HTMLElement>(".ui-table__quick-button")!;
+        check(quick.querySelector(".ui-table__quick-label")?.textContent === "Kind" && quick.querySelector(".ui-table__quick-value")?.textContent === "All", `quick: ${quick.innerHTML}`);
+        check(quick.getAttribute("aria-label") === "Kind: All", `quick name: ${quick.getAttribute("aria-label")}`);
+      } finally {
+        table.remove();
+      }
+    },
+  ],
+  [
     "ui-table cells: amounts at the end, a column's align, avatar and swatch widgets; the compact pager",
     async () => {
       const memory = new UiMemoryAdapter({

@@ -189,3 +189,34 @@ export class UiToolbarExtras {
     w.shown(q);
   }
 }
+
+/** The parts of a table's toolbar, by the names `x-ui-table.toolbar` and `icons` use. */
+const PARTS = {
+  refresh: ".ui-table__refresh", quick: ".ui-table__quick", lead: ".ui-table__lead", search: ".ui-table__search",
+  clear: ".ui-table__clear", note: ".ui-table__note", filter: ".ui-table__where", group: ".ui-table__group-by",
+  views: ".ui-table__views", columns: ".ui-table__columns", export: ".ui-table__export",
+} as const;
+export type UiToolbarPart = keyof typeof PARTS;
+
+/**
+ * The toolbar as the schema sets it (components.md 2.10), all optional:
+ * - `toolbar`: the parts in this order (`["refresh", "columns", "lead", "quick", "search"]`); parts not
+ *   named follow, in their own order. (`search: "end"` still puts the search last.)
+ * - `icons`: a sign before a button's text, by part (`{ "columns": "⊞" }`; `refreshIcon` is `icons.refresh`).
+ * - `iconOnly`: those buttons show their sign alone (true: every one with a sign; or a list of parts);
+ *   their text stays their accessible name.
+ */
+export function toolbarLook(toolbar: HTMLElement, spec: { toolbar?: string[]; icons?: Record<string, string>; refreshIcon?: string; iconOnly?: boolean | string[] }): void {
+  const icons: Record<string, string | undefined> = { refresh: spec.refreshIcon, ...spec.icons };
+  for (const [name, selector] of Object.entries(PARTS)) {
+    const part = toolbar.querySelector<HTMLElement>(selector);
+    if (!part) continue;
+    const at = spec.toolbar?.indexOf(name) ?? -1;
+    part.style.order = at < 0 ? "" : String(at - (spec.toolbar?.length ?? 0));
+    const icon = icons[name];
+    if (icon) part.dataset["uiIcon"] = icon;
+    else delete part.dataset["uiIcon"];
+    const only = !!icon && (spec.iconOnly === true || (Array.isArray(spec.iconOnly) && spec.iconOnly.includes(name)));
+    part.toggleAttribute("data-ui-icon-only", only);
+  }
+}

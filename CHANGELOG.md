@@ -20,6 +20,9 @@ development, and removed no sooner than the next major version.
 ## Unreleased
 
 ### Wave 4 (toward 1.0)
+- `ui-table` toolbar as the schema sets it: `toolbar` (the parts' order), `icons` (a sign before any
+  button's text; `refreshIcon` is `icons.refresh`), `iconOnly` (the sign alone, the text kept as the
+  name). A quick filter with `label` shows its field's name in `.ui-table__quick-label` before the value.
 - Popups are bottom sheets on a narrow window only: a touch screen (coarse pointer,
   `data-ui-input="touch"`) keeps them by their field and only makes targets bigger.
   `data-ui-popup` on an ancestor decides for a branch or an app: `"sheet"`, `"anchored"`, or the width

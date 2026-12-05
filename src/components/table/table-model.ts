@@ -98,8 +98,14 @@ export interface UiTableSpec {
   refresh?: boolean;
   /** The field that names a row and carries its link (default: the first column that is not a picture). */
   titleField?: string;
-  /** A sign before the Refresh button's text ("⟳"). */
+  /** A sign before the Refresh button's text ("⟳"); `icons.refresh` too. */
   refreshIcon?: string;
+  /** The toolbar's parts in this order; the others follow (table-toolbar.ts `toolbarLook`). */
+  toolbar?: string[];
+  /** A sign before a toolbar button's text, by part: refresh, filter, group, views, columns, export, clear. */
+  icons?: Record<string, string>;
+  /** Buttons with a sign show it alone (true: all of them; or a list of parts); the text stays their name. */
+  iconOnly?: boolean | string[];
   /** The search box at the end of the toolbar (default: first). */
   search?: "start" | "end";
 }
