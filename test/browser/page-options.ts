@@ -327,7 +327,7 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
         check(!first.cells[0]!.querySelector("a") && first.querySelector("td[data-field='name'] a")?.textContent === "On", "the name cell is the link");
         check(first.querySelector(".ui-table__person")?.getAttribute("aria-hidden") === "true", "no picture: decorative");
         const quick = page.querySelector<HTMLButtonElement>(".ui-table__quick-button")!;
-        check(quick.hasAttribute("data-ui-picked"), "the button shows the pick");
+        check(quick.hasAttribute("data-ui-picked") && quick.textContent === "Yes", `a yes/no field without an enum: ${quick.textContent}`);
         check(page.querySelector<HTMLElement>(".ui-table__refresh")!.dataset["uiIcon"] === "⟳", "refresh icon");
         check(!page.querySelector(".ui-page__create")!.hasAttribute("data-ui-primary"), "a secondary New");
         quick.click();

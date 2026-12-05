@@ -103,7 +103,12 @@ export class UiQuickFilters {
     }
     const s = this.#field(spec);
     const labels = ((s?.["x-ui-options"] ?? {}) as { labels?: Record<string, string> }).labels ?? {};
-    return Promise.resolve((s?.enum ?? []).map((v) => ({ id: v as string, label: labels[String(v)] ?? String(v) })));
+    // A yes/no field without an enum: Yes and No.
+    const type = Array.isArray(s?.type) ? s.type.find((x) => x !== "null") : s?.type;
+    const locale = localeOf(this.#h.element);
+    const values = s?.enum ?? (type === "boolean" ? [true, false] : []);
+    const named = (v: unknown): string => labels[String(v)] ?? (typeof v === "boolean" ? t(locale, v ? "ui.value.yes" : "ui.value.no") : String(v));
+    return Promise.resolve(values.map((v) => ({ id: v as string, label: named(v) })));
   }
 
   #field(spec: UiQuickFilterSpec): UiSchema | undefined {

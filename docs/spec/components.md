@@ -218,7 +218,7 @@ Common rules for all three modes:
 - **Quick filters** on the toolbar, one value each: `"quickFilters": [{ "field": "kind", "all": "app.items.all" },
   { "field": "categoryId", "resource": "categories", "labelField": "name", "filter": { … } }]`. A button
   reads "All" (or the `all` text) until a value is picked from its menu (the field's `enum` with its
-  labels, or the resource's records), then that value; its name says the field ("Kind: Product"). A
+  labels, Yes and No for a boolean, or the resource's records), then that value; its name says the field ("Kind: Product"). A
   pick is an exact filter (`filter[field]=value`), kept with the column filters (address, saved views,
   "Clear filters"); "All" removes it. The field needs no column and counts as filterable. `"default": true`
   picks that value when the table opens with nothing in its address (a shared query or a saved view
