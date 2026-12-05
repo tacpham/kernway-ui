@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>kernway-ui reference apps</title>
   <script type="importmap">
-    { "imports": { "kernway-ui": "/dist/index.js", "kernway-ui/loader": "/dist/dom/loader.js" } }
+    { "imports": { "kernway-ui": "/dist/index.js", "kernway-ui/loader": "/dist/dom/loader.js", "kernway-ui/dom": "/dist/dom/index.js" } }
   </script>
   <link rel="stylesheet" href="/dist/ui.all.css">
   <link rel="stylesheet" href="app.css">
@@ -13,13 +13,14 @@
 </head>
 <body>
   <header class="app-head">
-    <strong>Reference apps</strong>
+    <strong data-text="Reference apps">Reference apps</strong>
     <nav class="app-nav" aria-label="Apps"></nav>
-    <label class="app-role">Role
+    <ui-locale-switch locales="en,fr"></ui-locale-switch>
+    <label class="app-role"><span data-text="Role">Role</span>
       <select>
-        <option value="">Admin (no roles)</option>
-        <option value="manager">Manager</option>
-        <option value="staff">Staff</option>
+        <option value="" data-text="Admin (no roles)">Admin (no roles)</option>
+        <option value="manager" data-text="Manager">Manager</option>
+        <option value="staff" data-text="Staff">Staff</option>
       </select>
     </label>
   </header>

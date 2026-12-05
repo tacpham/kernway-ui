@@ -14,7 +14,7 @@ npm run apps        # builds the framework, then serves http://127.0.0.1:4300/
 | R3 | Employees | A form in tabs; the manager list narrowed by the department; the work address following the home one (`x-ui-default`); pay fields hidden or read-only by role (`x-ui-roles`: pick a role at the top) |
 | R4 | Products | Filters on several columns; rows selected across pages; bulk actions run by the server |
 | R8 | Addresses | Region → district → area: each list narrowed by the one before and emptied when it changes; an address opened shows its names at once |
-| R5 | Settings | One record, no list; a form in titled groups |
+| R5 | Settings | One record, no list; a form in titled groups; a second language the app adds (`locales/fr.json`, `loadLocale`) switched live with `<ui-locale-switch>` |
 
 What each part is:
 

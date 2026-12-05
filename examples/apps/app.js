@@ -3,10 +3,13 @@
 // menu. No screen has code of its own (roadmap U1).
 import { uiAutoload, uiLoad } from "kernway-ui/loader";
 import { UiDataClient, UiRestAdapter } from "kernway-ui";
+import { loadLocale, onLocaleChange, t } from "kernway-ui/dom";
 import { functions } from "./functions.js";
 
 uiAutoload();
-await Promise.all(["ui-context", "ui-page", "ui-record", "ui-resource-screen"].map((tag) => uiLoad(tag)));
+await Promise.all(["ui-context", "ui-page", "ui-record", "ui-resource-screen", "ui-locale-switch"].map((tag) => uiLoad(tag)));
+// A second language the app adds (the framework ships English): its texts and the schemas' are keys.
+await loadLocale("fr", "locales/fr.json");
 
 const apps = await (await fetch("apps.json")).json();
 const ctx = document.querySelector("ui-context");
@@ -26,9 +29,16 @@ role.addEventListener("change", () => {
 for (const app of apps) {
   const a = document.createElement("a");
   a.href = `#/${app.name}`;
-  a.textContent = app.title;
+  a.dataset["text"] = app.title;
   nav.append(a);
 }
+// The page's own texts follow the language too (the screens write theirs again by themselves).
+const texts = () => {
+  const lang = document.documentElement.lang || "en";
+  for (const el of document.querySelectorAll("[data-text]")) el.firstChild ? (el.firstChild.textContent = t(lang, el.dataset["text"])) : (el.textContent = t(lang, el.dataset["text"]));
+};
+onLocaleChange(texts);
+texts();
 
 const screens = new Map();
 async function screenOf(app) {

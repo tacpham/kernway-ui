@@ -26,7 +26,7 @@ development, and removed no sooner than the next major version.
   the error shows under the field and holds Save back until the value changes (`UiForm.setChecked`).
   The example backend answers it.
 - Reference apps R1–R5 and R8 (`examples/apps`, `npm run apps`): Contacts, Orders with lines, Employees
-  with roles, Products with bulk actions, Settings, Addresses (region → district → area); each screen from its schema alone, served with an
+  with roles, Products with bulk actions, Settings, Addresses (region → district → area), and a French dictionary of the app's own switched live; each screen from its schema alone, served with an
   example backend that checks writes with the same schemas and computes with the same functions.
 - `ui-table` reference columns (`x-ui-options.resource`) show the record's name, read in one request
   per resource; a record is no longer named by its key when another field can name it; `hidden`
