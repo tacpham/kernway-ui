@@ -37,6 +37,8 @@ export interface UiOptionsQuery {
   limit?: number;
   /** The record field shown as the label (default "label", then "name"). */
   labelField?: string;
+  /** The order, as the list's `sort` ("position", "-createdAt"; default the label). */
+  sort?: string;
   signal?: AbortSignal;
 }
 
@@ -154,7 +156,7 @@ export class UiDataClient {
   /** Options for a select: `{ id, label }`, only the two fields asked for. */
   async options(resource: string, q: UiOptionsQuery = {}): Promise<UiOption[]> {
     const field = q.labelField ?? "label";
-    const query: UiListQuery = { limit: q.limit ?? 100, fields: ["id", field], sort: field };
+    const query: UiListQuery = { limit: q.limit ?? 100, fields: ["id", field], sort: q.sort ?? field };
     if (q.filter) query.filter = q.filter;
     if (q.q) query.q = q.q;
     const page = await this.list(resource, query, q.signal ? { signal: q.signal } : {});

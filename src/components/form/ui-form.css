@@ -34,6 +34,8 @@
     grid-template-columns: repeat(auto-fill, minmax(max(12rem, calc((100% - (var(--_cols) - 1) * var(--_gap)) / var(--_cols))), 1fr));
   }
   .ui-form__panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-4); }
+  /* A panel counts its columns on its own width: a narrow one gets 1, as a narrow form does. */
+  .ui-form__panels > * { container-type: inline-size; }
   @container (min-width: 48rem) {
     .ui-form__panels { grid-template-columns: var(--_panels); }
   }

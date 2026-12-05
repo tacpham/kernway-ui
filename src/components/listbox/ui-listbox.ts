@@ -115,7 +115,7 @@ export class UiListbox extends UiFieldElement {
     this.#draw(this.field?.value.peek());
     try {
       const filter = resolveFilter(spec.filter, this.form?.value.peek());
-      const opts = await data.options(spec.resource, { filter, signal: load.signal, ...(spec.labelField ? { labelField: spec.labelField } : {}) });
+      const opts = await data.options(spec.resource, { filter, signal: load.signal, ...(spec.labelField ? { labelField: spec.labelField } : {}), ...(spec.sort ? { sort: spec.sort } : {}) });
       if (load.signal.aborted) return;
       this.#state = "idle";
       this.#remote.value = opts;

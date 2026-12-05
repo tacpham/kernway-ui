@@ -15,6 +15,7 @@
  * - There is a row for every record and only for them: none is added, removed or moved by hand.
  * - A record with no key shows the default of `additionalProperties` as a placeholder; the value keeps
  *   no key until it is typed (a server reads a missing key as the default).
+ * - `sort`: the records' order, as a list's `sort` ("position", "-createdAt"); default their name.
  * - Keys of records that are gone (deleted, or out of the filter) stay in the value, not drawn.
  * - `cols`: at most that many per row (default 3), fewer when the room is short.
  */
@@ -33,6 +34,7 @@ interface UiReferenceMapOptions {
   resource?: string;
   filter?: Record<string, unknown>;
   labelField?: string;
+  sort?: string;
   value?: UiSchema;
   cols?: number;
 }
@@ -87,7 +89,7 @@ export class UiReferenceMap extends UiFieldElement {
     this.#cells.setAttribute("aria-busy", "true");
     let records: UiOption[];
     try {
-      records = await data.options(o.resource, { filter: resolveFilter(o.filter, form.value.peek()), signal: load.signal, ...(o.labelField ? { labelField: o.labelField } : {}) });
+      records = await data.options(o.resource, { filter: resolveFilter(o.filter, form.value.peek()), signal: load.signal, ...(o.labelField ? { labelField: o.labelField } : {}), ...(o.sort ? { sort: o.sort } : {}) });
     } catch {
       if (load.signal.aborted) return;
       this.#cells.removeAttribute("aria-busy");

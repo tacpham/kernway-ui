@@ -27,6 +27,10 @@ development, and removed no sooner than the next major version.
 - Groups in a tab (`x-ui-tabs[].groups`): blocks with their own `cols`, framed when titled, inner
   groups side by side by `width`; checked by `kernway-ui lint`, their titles listed by `i18n-check`.
   The schema texts lister moved to `src/cli/schema-texts.ts` (only the CLI uses it).
+- Options in the server's order: `x-ui-options.sort` ("position", "-createdAt") for `ui-select`,
+  `ui-listbox`, `ui-autocomplete` and `ui-reference-map` (`UiOptionsQuery.sort`; default the label).
+- `"x-ui-label": false`, and the only field of a titled group: the label is read, not shown. Panels of
+  a group count their columns on their own width.
 - `ui-gantt`: tasks with an outline (summary bars), milestones, finish-to-start links with conflicts
   marked, day/week/month scales, rescheduling by drag or keys, saved through the data client.
 - `ui-tour`: a step-by-step guide that lights its target; remembered as seen.

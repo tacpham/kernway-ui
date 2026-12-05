@@ -142,7 +142,7 @@ export class UiAutocomplete extends UiFieldElement {
     this.#draw();
     try {
       const filter = resolveFilter(spec.filter, this.form?.value.peek());
-      const opts = await data.options(spec.resource as string, { q, filter, limit: spec.limit ?? 8, signal: load.signal, ...(spec.labelField ? { labelField: spec.labelField } : {}) });
+      const opts = await data.options(spec.resource as string, { q, filter, limit: spec.limit ?? 8, signal: load.signal, ...(spec.labelField ? { labelField: spec.labelField } : {}), ...(spec.sort ? { sort: spec.sort } : {}) });
       if (load.signal.aborted) return;
       this.#items.value = matchSuggestions(opts.map((o) => o.label), "", spec.limit ?? 8);
     } catch {

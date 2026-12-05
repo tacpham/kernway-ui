@@ -89,7 +89,13 @@ export function renderGroup(root: UiSchema, s: UiSchema, base: string, g: UiFiel
     box.append(legend);
   }
   const names = (g.fields ?? []).filter((n) => !skip.has(n));
-  if (names.length) box.append(fieldsGrid(root, s, base, names, g.cols));
+  if (names.length) {
+    const grid = fieldsGrid(root, s, base, names, g.cols);
+    // The only field of a titled group: its legend names it, the field's label is only read.
+    const only = grid.children.length === 1 && g.title && !g.groups?.length ? (grid.firstElementChild as HTMLElement) : null;
+    if (only?.hasAttribute("path")) only.dataset["uiLabel"] = "hidden";
+    box.append(grid);
+  }
   if (g.groups?.length) {
     const panels = document.createElement("div");
     panels.className = "ui-form__panels";
@@ -128,6 +134,8 @@ export function renderNames(root: UiSchema, s: UiSchema, base: string, names: re
     field.setAttribute("path", path);
     // `"x-ui-span": "full"`: the field takes the whole row of the form's columns.
     if (sub["x-ui-span"] === "full") field.dataset["uiSpan"] = "full";
+    // `"x-ui-label": false`: the label is read, not shown (a group's legend says it already).
+    if (sub["x-ui-label"] === false) field.dataset["uiLabel"] = "hidden";
     out.append(field);
   }
   return out;

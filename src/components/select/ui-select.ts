@@ -33,6 +33,8 @@ export interface UiOptionsSpec {
   resource?: string;
   filter?: Record<string, unknown>;
   labelField?: string;
+  /** The options' order from the server (`sort` of the list: "position", "-createdAt"); default the label. */
+  sort?: string;
   labels?: Record<string, string>;
   onParentChange?: "clear" | "keep-if-valid";
   /** `enum` options by another field's value: the ones listed under it (components.md 3.1). */
@@ -236,7 +238,7 @@ export class UiSelect extends UiFieldElement {
     this.#state.value = "loading";
     try {
       const filter = resolveFilter(spec.filter, this.form?.value.peek());
-      const opts = await data.options(spec.resource, { filter, signal: load.signal, ...(spec.labelField ? { labelField: spec.labelField } : {}) });
+      const opts = await data.options(spec.resource, { filter, signal: load.signal, ...(spec.labelField ? { labelField: spec.labelField } : {}), ...(spec.sort ? { sort: spec.sort } : {}) });
       if (load.signal.aborted) return [];
       this.#options.value = opts;
       this.#state.value = "idle";

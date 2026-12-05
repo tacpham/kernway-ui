@@ -17,8 +17,9 @@
   }
 }
 @layer ui.shared {
-  /* Read by screen readers, not shown (a column header for icon buttons). */
-  .ui-visually-hidden {
+  /* Read by screen readers, not shown (a column header for icon buttons; a field's label that its
+     group's legend already says: `"x-ui-label": false`, or the only field of a titled group). */
+  .ui-visually-hidden, .ui-field[data-ui-label="hidden"] > .ui-field__label {
     position: absolute;
     inline-size: var(--ui-border-width);
     block-size: var(--ui-border-width);

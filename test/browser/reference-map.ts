@@ -49,9 +49,10 @@ export const referenceMapTests: [string, () => Promise<void>][] = [
             title: "Services",
             additionalProperties: { type: "number", minimum: 0, maximum: 100, default: 0 },
             widget: "reference-map",
-            "x-ui-options": { resource: "departments", filter: { type: "service" }, labelField: "name", value: { widget: "percent" }, cols: 3 },
+            "x-ui-options": { resource: "departments", filter: { type: "service" }, labelField: "name", sort: "-id", value: { widget: "percent" }, cols: 3 },
           },
           products: { type: "number", title: "Products", widget: "percent" },
+          extra: { type: "number", title: "Extra", widget: "percent" },
         },
         "x-ui-tabs": [
           {
@@ -59,7 +60,7 @@ export const referenceMapTests: [string, () => Promise<void>][] = [
             groups: [
               { cols: 4, fields: ["payType", "rule", "basePay", "method"] },
               { cols: 3, fields: ["check", "cash"] },
-              { title: "Commission", groups: [{ title: "By service", fields: ["services"], width: 2 }, { fields: ["products"], width: 1 }] },
+              { title: "Commission", groups: [{ title: "By service", fields: ["services"], width: 2 }, { fields: ["products", "extra"], width: 1 }] },
             ],
           },
         ],
@@ -82,10 +83,21 @@ export const referenceMapTests: [string, () => Promise<void>][] = [
         const [wide, narrow] = [...panels.children].map((p) => (p as HTMLElement).getBoundingClientRect().width);
         check(Math.abs(wide! / narrow! - 2) < 0.2, `panels two thirds and one third: ${wide} / ${narrow}`);
 
+        // A narrow panel counts its own columns: its fields one under another.
+        const side = panels.children[1]!.querySelector<HTMLElement>(".ui-form__fields")!;
+        check(columns(side) === 1, `a narrow panel has 1 column: ${getComputedStyle(side).gridTemplateColumns}`);
+        // The only field of a titled group: its label is read, not shown (the legend says it).
+        const map = form.querySelector<HTMLElement>("ui-reference-map")!;
+        const mapLabel = map.querySelector<HTMLElement>(":scope > .ui-field__label")!;
+        check(map.dataset["uiLabel"] === "hidden" && mapLabel.getBoundingClientRect().height <= 1 && mapLabel.textContent === "Services", "the only field of a titled group: label not shown, still there");
+        check(!form.querySelector('ui-percent[path="/products"]')!.hasAttribute("data-ui-label"), "fields of a group without a title keep their label");
+
+        // sort "-id": the records in the order asked for, not by name.
         const cells = [...form.querySelectorAll<HTMLElement>("ui-reference-map ui-percent")];
-        check(cells.map((c) => c.querySelector(".ui-field__label")?.textContent).join() === "Hair,Nails", "labelled with the records' names, filtered");
-        check(cells.map((c) => c.getAttribute("path")).join() === "/services/1,/services/2", "a field per record id");
-        const [hair, nails] = cells.map((c) => c.querySelector("input")!);
+        check(cells.map((c) => c.querySelector(".ui-field__label")?.textContent).join() === "Nails,Hair", "labelled with the records' names, filtered, in the sort's order");
+        check(getComputedStyle(cells[0]!.querySelector(".ui-field__label")!).position !== "absolute", "the record fields keep their labels");
+        check(cells.map((c) => c.getAttribute("path")).join() === "/services/2,/services/1", "a field per record id");
+        const [nails, hair] = cells.map((c) => c.querySelector("input")!);
         check(hair!.value.startsWith("12") && nails!.value === "" && nails!.placeholder === "0", `a value shown, a missing one shows the default: ${hair!.value} / ${nails!.value} (${nails!.placeholder})`);
         nails!.value = "7";
         nails!.dispatchEvent(new Event("input", { bubbles: true }));
@@ -94,7 +106,7 @@ export const referenceMapTests: [string, () => Promise<void>][] = [
         nails!.value = "140";
         nails!.dispatchEvent(new Event("input", { bubbles: true }));
         form.form.touchAll();
-        await until(() => cells[1]!.querySelector(".ui-field__error")?.textContent !== "", "the value's own rules (maximum 100)");
+        await until(() => cells[0]!.querySelector(".ui-field__error")?.textContent !== "", "the value's own rules (maximum 100)");
         const basePay = form.querySelector("ui-money input") as HTMLInputElement;
         check(basePay.readOnly, "base pay is readonly for a commission pay type");
       } finally {
