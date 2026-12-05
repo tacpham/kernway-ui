@@ -65,6 +65,9 @@ test("i18n-check: framework and schema keys a dictionary lacks", () => {
   out.length = 0;
   assert.equal(i18nCheck(["--dict", `xx=${join(dir, "own.json")}`, "--dict", `xx=${join(dir, "ui.json")}`, dir], (l) => out.push(l)), 0, out.join("\n"));
   assert.ok(out.some((l) => l.startsWith("xx: 0 framework")), out.join("\n"));
+  // English: the framework's own texts count.
+  out.length = 0;
+  assert.equal(i18nCheck(["--dict", `en=${join(dir, "own.json")}`, dir], (l) => out.push(l)), 0, out.join("\n"));
   out.length = 0;
   assert.equal(i18nCheck(["--dict", join(dir, "full.json"), "--all", dir], (l) => out.push(l)), 1);
   assert.ok(out.some((l) => l.includes("missing Plain help")));

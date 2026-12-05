@@ -2,6 +2,7 @@
 //   kernway-ui i18n-check --dict i18n/vi.json [--dict i18n/en.json …] [--all] [schema folder or file …]
 //   kernway-ui i18n-check --dict vi=app.vi.json --dict vi=ui.vi.json --dict en=app.en.json …
 // A `name=` before a file puts files of one language together: they are read as one dictionary.
+// Named `en` (or `en-…`), the framework's own English counts: only the schemas' keys are asked for.
 // For each dictionary (a JSON object of key → text): the framework's `ui.*` keys it does not have
 // (with their English text), then the text keys of the schemas (*.schema.json) it does not have.
 // A schema text counts as a key when it reads as one ("app.staff.name", "LOVE"); `--all` counts every
@@ -70,7 +71,9 @@ export function i18nCheck(args: string[], write: (line: string) => void): number
       continue;
     }
     const has = (k: string): boolean => typeof dict[k] === "string";
-    const lackUi = Object.keys(ui).filter((k) => !has(k));
+    // The framework ships English: an English dictionary need not repeat its keys.
+    const english = /^en(-|$)/i.test(name);
+    const lackUi = english ? [] : Object.keys(ui).filter((k) => !has(k));
     const lackOwn = [...keys.keys()].filter((k) => !has(k));
     for (const k of lackUi) write(`${name}: missing ${k} (${JSON.stringify(ui[k])})`);
     for (const k of lackOwn) write(`${name}: missing ${k} (${keys.get(k)})`);
