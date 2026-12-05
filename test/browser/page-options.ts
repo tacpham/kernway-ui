@@ -299,7 +299,7 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
     },
   ],
   [
-    "ui-table cells: amounts at the end, a column's align, avatar and swatch widgets; the compact pager",
+    "ui-table cells: amounts at the end, a column's align (over a number's end), a column's starting width, avatar and swatch widgets; the compact pager",
     async () => {
       const memory = new UiMemoryAdapter({
         staff: Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: i === 0 ? "" : `Person ${i + 1}`, photo: i === 1 ? "data:image/gif;base64,R0lGODlhAQABAAAAACw=" : "", pay: 1000 + i, color: "#0f766e", fore: "#ffffff", code: `C${i}` })),
@@ -320,7 +320,7 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
           rowKey: "id",
           pageSize: 10,
           pager: "compact",
-          columns: [{ field: "photo", "x-ui-options": { nameField: "name" } }, { field: "name" }, { field: "pay" }, { field: "color", widget: "swatch", "x-ui-options": { fore: "fore", text: "Text" } }, { field: "code", align: "center" }],
+          columns: [{ field: "photo", "x-ui-options": { nameField: "name" } }, { field: "name" }, { field: "pay" }, { field: "color", widget: "swatch", "x-ui-options": { fore: "fore", text: "Text" } }, { field: "code", align: "center" }, { field: "id", title: "Ticket", width: 200, align: "start", "x-ui-sortable": true }],
         },
       } as unknown as UiSchema;
       table.data = new UiDataClient(memory);
@@ -332,6 +332,14 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
         const payHead = [...table.querySelectorAll("thead th")].find((th) => th.textContent?.includes("Pay"))!;
         check(align(row(0).cells[2]!) === "end" && align(payHead) === "end", `amounts at the end: ${align(row(0).cells[2]!)} ${align(payHead)}`);
         check(align(row(0).cells[4]!) === "center", "align center");
+        const idHead = [...table.querySelectorAll<HTMLElement>("thead th")].find((th) => th.textContent?.includes("Ticket"))!;
+        const sort = idHead.querySelector<HTMLElement>(".ui-table__sort")!;
+        const mark = sort.querySelector<HTMLElement>(".ui-table__sort-mark")!;
+        const range = document.createRange();
+        range.selectNodeContents(sort.firstChild!);
+        const textLeft = range.getBoundingClientRect().left;
+        check(align(row(0).cells[5]!) === "start" && align(idHead) === "start" && textLeft - idHead.getBoundingClientRect().left < 30 && mark.getBoundingClientRect().left > textLeft, `a number at the start when asked, its sort mark after the title: ${align(row(0).cells[5]!)} ${align(idHead)} title ${textLeft - idHead.getBoundingClientRect().left}px in, mark ${mark.getBoundingClientRect().left}`);
+        check(Math.round(idHead.getBoundingClientRect().width) === 200, `starting width: ${idHead.getBoundingClientRect().width}`);
         check(!!row(0).querySelector(".ui-table__person") && !!row(1).querySelector("ui-avatar[src]") && row(2).querySelector("ui-avatar")?.getAttribute("name") === "Person 3", "avatar: none, a picture, initials");
         const chip = row(0).querySelector<HTMLElement>(".ui-table__swatch")!;
         check(chip.textContent === "Text" && getComputedStyle(chip).backgroundColor === "rgb(15, 118, 110)" && getComputedStyle(chip).color === "rgb(255, 255, 255)", `swatch: ${getComputedStyle(chip).backgroundColor} ${getComputedStyle(chip).color}`);

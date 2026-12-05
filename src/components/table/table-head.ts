@@ -15,7 +15,7 @@ import { t } from "../../dom/i18n.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import type { UiRowContext } from "./table-cell.ts";
 import type { UiId, UiPage } from "../../data/types.ts";
-import { columnClass, cellText, type UiRowAction, type UiSelection } from "./table-model.ts";
+import { columnClass, cellText, type UiRowAction, type UiSelection, type UiTableColumn } from "./table-model.ts";
 import { dropIndex } from "../../dom/drop-index.ts";
 import { moveColumnTo, pinOffsets, resizeColumn, type UiColumnLayout } from "./table-columns.ts";
 
@@ -99,10 +99,12 @@ export function applyLayout(grid: HTMLTableElement, ctx: UiRowContext, layout: U
   const head = grid.tHead?.rows[0];
   if (!head) return;
   const first = firstColumn(ctx);
-  const sized = Object.keys(layout.widths).length > 0;
+  // The person's width, else the schema's starting one (columns[].width).
+  const width = (c: UiTableColumn): number | undefined => layout.widths[c.field] ?? (c.width && c.width > 0 ? c.width : undefined);
+  const sized = ctx.columns.some((c) => width(c) !== undefined);
   grid.toggleAttribute("data-ui-sized", sized);
   ctx.columns.forEach((c, i) => {
-    const w = layout.widths[c.field];
+    const w = width(c);
     (head.cells[first + i] as HTMLElement | undefined)?.style.setProperty("inline-size", w ? `${w}px` : "");
   });
   // A fixed layout gives the actions column no room of its own: as wide as its buttons.

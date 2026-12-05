@@ -347,7 +347,8 @@ Common rules for all three modes:
   comes from `x-ui-table.titleField`, else the first column that is not a picture (avatar, swatch,
   image…). A picture cell is decorative: the row is named by that column.
 - Amounts (number, integer, money, percent) sit at the end of their column, header included; a
-  column's `"align": "start" | "center" | "end"` says otherwise.
+  column's `"align": "start" | "center" | "end"` says otherwise (title included). A column's `"width"`
+  (px, border-box) is its starting width: the grid takes fixed layout, the person's resize wins.
 - Cell widgets besides `badge` and `check`: `"avatar"` (the field is a picture's address,
   `x-ui-options.nameField` names the person: initials without a picture, a person's outline without
   either) and `"swatch"` (the field is a colour: a chip with a sample text, `x-ui-options.text`, in the

@@ -161,7 +161,7 @@
   .ui-table__grid thead [data-ui-pin] { z-index: 2; background: color-mix(in oklab, var(--ui-surface-header) var(--ui-header-fill), var(--ui-surface)); }
   .ui-table__grid [data-ui-pin="start"] { box-shadow: inset calc(var(--ui-border-width) * -1) 0 0 var(--ui-border-subtle); }
   .ui-table__grid [data-ui-pin="end"] { box-shadow: inset var(--ui-border-width) 0 0 var(--ui-border-subtle); }
-  th.ui-table__num .ui-table__sort { flex-direction: row-reverse; }
+  th.ui-table__align-end .ui-table__sort { flex-direction: row-reverse; }
   .ui-table__select, .ui-table__actions { inline-size: 1%; }
   .ui-table__actions { text-align: end; white-space: nowrap; }
   /* The row's buttons stay in sight at the end when the columns scroll sideways. */
@@ -260,7 +260,7 @@
       border-radius: var(--ui-radius-control);
     }
     .ui-table__grid thead th.ui-table__select { display: flex; align-items: center; inline-size: auto; padding-inline-end: var(--ui-space-1); }
-    .ui-table__grid thead th.ui-table__num .ui-table__sort { flex-direction: row; }
+    .ui-table__grid thead th.ui-table__align-end .ui-table__sort { flex-direction: row; }
     .ui-table__grid thead [aria-sort="ascending"] .ui-table__sort,
     .ui-table__grid thead [aria-sort="descending"] .ui-table__sort { border-color: var(--ui-color-primary); }
     .ui-table__grid thead th:not(:has(button, input)) { display: none; }
