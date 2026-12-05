@@ -2,7 +2,7 @@
  * The parts of ui-table that need no DOM: columns from the schema, sort cycling, the selection
  * (including "all rows matching the filter" without their ids, components.md 2.5), cell text.
  */
-import { labelText } from "../../dom/i18n.ts";
+import { labelText, t } from "../../dom/i18n.ts";
 import type { UiQuickFilterSpec } from "./table-quick.ts";
 import type { UiAggregate, UiAggregateOp, UiFilter, UiGroupBucket, UiId, UiRecord, UiSelectionRequest } from "../../data/types.ts";
 import { deref } from "../../schema/at.ts";
@@ -149,6 +149,9 @@ export function tableSpec(schema: UiSchema): Required<Pick<UiTableSpec, "mode" |
 }
 
 /** The columns: `x-ui-table.columns` when given, else every non-object property; titles from the schema. */
+/** The columns of `schema` (none without one), their titles written through `t()` (an app's text keys). */
+export const titledColumns = (schema: UiSchema | null, locale: string): UiResolvedColumn[] => (schema ? columnsFrom(schema).map((c) => ({ ...c, title: t(locale, c.title) })) : []);
+
 export function columnsFrom(schema: UiSchema): UiResolvedColumn[] {
   const root = deref(schema, schema) ?? schema;
   const props = root.properties ?? {};

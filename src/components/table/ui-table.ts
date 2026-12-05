@@ -50,7 +50,7 @@ import { gridAt, gridPosition, gridStop, rowElement, skeletonRow, windowRows, ty
 import type { UiTableVirtual } from "./table-virtual.ts";
 import type { UiRowExpander } from "./table-expand.ts";
 import {
-  aggregateQuery, allowedActions, bulkActionList, cellText, columnsFrom, filterParam, gridMove, nextSort, routeFor, sortParam, tableSpec, titleColumn, UiSelection,
+  aggregateQuery, allowedActions, bulkActionList, cellText, filterParam, gridMove, nextSort, routeFor, sortParam, tableSpec, titleColumn, titledColumns, UiSelection,
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
 import { countPart, drawPager, moreParts, sizeButtons } from "../pagination/pager.ts";
@@ -269,21 +269,15 @@ export class UiTable extends HTMLElement {
     );
     this.#observer.observe(this.#sentinel);
     if (!this.#client.peek()) this.#stopData = consume<UiDataClient>(this, "data", (d) => (this.#client.value = d.peek()));
-    this.#drawnIn = textsStamp(this);
-    // A schema set before the table was on the page wrote its titles in no page's language: again now.
-    if (this.#schema.peek() && this.#titlesIn !== this.#drawnIn) {
+    // Titles not in the page's language (set detached, or a new language): again, rows redrawn.
+    const retitle = (): void => {
+      if (textsStamp(this) === this.#titlesIn) return;
       this.#allColumns = this.#columnsOf(this.#schema.peek());
       this.#applyColumns();
-    }
+    };
+    retitle();
     this.#cleanups.push(
-      // Another language: column titles from the schema again, every row and label drawn again (the
-      // query, page, selection and drafts stay).
-      onLocaleChange(() => {
-        if (textsStamp(this) === this.#drawnIn) return;
-        this.#drawnIn = textsStamp(this);
-        this.#allColumns = this.#columnsOf(this.#schema.peek());
-        this.#applyColumns();
-      }),
+      onLocaleChange(retitle),
       this.#extras.listen(),
       effect(() => this.#load()),
       effect(() => {
@@ -321,14 +315,13 @@ export class UiTable extends HTMLElement {
     clearTimeout(this.#timer);
   }
 
-  #drawnIn = "";
-  /** The language (and messages) the column titles were written in. */
+  /** textsStamp of the column titles. */
   #titlesIn = "";
 
   /** The schema's columns, their titles written through `t()` (an app's text keys). */
   #columnsOf(s: UiSchema | null): UiResolvedColumn[] {
     this.#titlesIn = textsStamp(this);
-    return s ? columnsFrom(s).map((c) => ({ ...c, title: t(this.#locale, c.title) })) : [];
+    return titledColumns(s, this.#locale);
   }
 
   get #locale(): string {
