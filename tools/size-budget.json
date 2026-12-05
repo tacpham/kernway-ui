@@ -1,5 +1,5 @@
 {
-  "$comment": "gzip byte budgets (docs/spec/architecture.md 3.4, roadmap V9). A group sums every matching file; perFile checks each one. A component's styles (.css.js) have their own 3 KB. Core is what every page loads (architecture.md 3.4: reactive + form + data client + renderer): the adapters (an app loads the one it uses) and the server-side helpers (list-params, group) are budgeted on their own. ui-table.js states its own budget (architecture.md 3.4, a heavy component): 9 KB; its optional parts (editing, views, the condition builder, export, grouping) are modules of their own, under the usual 8 KB each.",
+  "$comment": "gzip byte budgets (docs/spec/architecture.md 3.4, roadmap V9). A group sums every matching file; perFile checks each one. A component's styles (.css.js) have their own 3 KB. Core is what every page loads (architecture.md 3.4: reactive + form + data client + renderer): the adapters (an app loads the one it uses), the server-side helpers (list-params, group), the schema linter (designer, playground, CLI) and tree data (tree components) are budgeted on their own. ui-table.js states its own budget (architecture.md 3.4, a heavy component): 9 KB; its optional parts (editing, views, the condition builder, export, grouping) are modules of their own, under the usual 8 KB each.",
   "groups": [
     {
       "name": "loader",
@@ -24,7 +24,9 @@
         "dist/data/rest-adapter.js",
         "dist/data/map-adapter.js",
         "dist/data/list-params.js",
-        "dist/data/group.js"
+        "dist/data/group.js",
+        "dist/schema/check.js",
+        "dist/data/tree.js"
       ]
     },
     {
@@ -35,6 +37,14 @@
         "dist/data/map-adapter.js",
         "dist/data/list-params.js",
         "dist/data/group.js"
+      ],
+      "max": 8192
+    },
+    {
+      "name": "schema linter and tree data (loaded by the tools and components that use them)",
+      "prefix": [
+        "dist/schema/check.js",
+        "dist/data/tree.js"
       ],
       "max": 8192
     },

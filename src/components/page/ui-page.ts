@@ -27,14 +27,15 @@
  * page-live.ts: an untouched form takes it, unsaved changes are kept and compared with it.
  * Events: `ui-page-open` { id } (null for a new record), `ui-page-close`, `ui-page-delete` { id }.
  */
+import { consume } from "../../dom/context.ts";
 import type { UiDataClient } from "../../data/client.ts";
-import type { UiId, UiRecord } from "../../data/types.ts";
+import type { UiId, UiRecord, UiSelectionRequest } from "../../data/types.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { el, uid } from "../../dom/field-element.ts";
 import { localeOf, localize, t, onLocaleChange } from "../../dom/i18n.ts";
 import { uiNavigate } from "../../dom/navigate.ts";
 import { UiTable } from "../table/ui-table.ts";
-import { UiRecordView, type UiOpenOptions } from "./record-view.ts";
+import { resourceOf, UiRecordView, type UiOpenOptions } from "./record-view.ts";
 import { detailUrl, newUrl, pageRoutes } from "./routes.ts";
 
 type Template = "list" | "list-detail";
@@ -43,6 +44,7 @@ export class UiPage extends HTMLElement {
   readonly #id = uid("ui-page");
   #schema: UiSchema | null = null;
   #data: UiDataClient | null = null;
+  #stopData: () => void = () => {};
   #template: Template | null = null;
   #table = new UiTable();
   #title!: HTMLElement;
@@ -51,6 +53,7 @@ export class UiPage extends HTMLElement {
   #stopLocale: () => void = () => {};
 
   disconnectedCallback(): void {
+    this.#stopData();
     this.#stopLocale();
   }
   #message!: HTMLElement;
@@ -94,6 +97,8 @@ export class UiPage extends HTMLElement {
   }
 
   connectedCallback(): void {
+    // No client given: the nearest <ui-context>'s.
+    if (!this.#data) this.#stopData = consume<UiDataClient | null>(this, "data", (d) => this.#data || !d.peek() || (this.data = d.peek()));
     // Another language: the title, the New buttons and the open record's name and buttons again.
     this.#stopLocale = onLocaleChange(() => {
       if (!this.#built) return;
@@ -127,6 +132,11 @@ export class UiPage extends HTMLElement {
         if (this.template === "list-detail") void this.open(id);
         else this.#go(id);
       } else if (name === "duplicate" && this.#may("create")) void this.open(null, { copy: id });
+    });
+    // A bulk action the app did not take (preventDefault) goes to the server: POST /{resource}/actions/{name}.
+    this.#table.addEventListener("ui-bulk-action", (e) => {
+      const { name, request } = (e as CustomEvent<{ name: string; request: UiSelectionRequest }>).detail;
+      if (name !== "export" && (name !== "delete" || this.#may("delete"))) queueMicrotask(() => e.defaultPrevented || void this.#bulk(name, request));
     });
     const list = el("div", { class: "ui-page__list" }, this.#table);
 
@@ -266,6 +276,26 @@ export class UiPage extends HTMLElement {
   }
 
   /** Whether the schema allows adding (`create`) or removing (`delete`) records: yes unless `false`. */
+  async #bulk(name: string, selection: UiSelectionRequest): Promise<void> {
+    const resource = resourceOf(this.#schema);
+    if (!resource || !this.#data) return;
+    const locale = localeOf(this);
+    const say = (text: string, tone?: string): void => {
+      this.#message.textContent = text;
+      if (tone) this.#message.dataset["uiTone"] = tone;
+      else delete this.#message.dataset["uiTone"];
+    };
+    try {
+      const r = await this.#data.action(resource, name, selection);
+      if (!r) return;
+      this.#table.clearSelection();
+      const failed = r.failed?.length ?? 0;
+      say(r.jobId ? t(locale, "ui.page.bulkStarted") : t(locale, failed ? "ui.page.bulkPartly" : "ui.page.bulkDone", { done: r.done, failed }), failed ? "danger" : undefined);
+    } catch (e) {
+      say(t(locale, "ui.page.bulkFailed", { reason: e instanceof Error ? e.message : String(e) }), "danger");
+    }
+  }
+
   #may(what: "create" | "delete"): boolean {
     return (this.#schema?.["x-ui-page"] as { create?: unknown; delete?: unknown } | undefined)?.[what] !== false;
   }

@@ -20,6 +20,18 @@ development, and removed no sooner than the next major version.
 ## Unreleased
 
 ### Wave 4 (toward 1.0)
+- Fields the form writes by itself: `x-ui-compute` (`registry.computes`, deps may name the field's
+  own row with `*`: `/lines/*/qty`; computed fields are read-only, written again until stable) and
+  `x-ui-default` (follows another field until edited by hand). `x-ui-roles` hides or locks a field
+  when every one of the person's roles is listed (`UiFormOptions.roles`, `form.roles`); a hidden field
+  is not validated and its value is sent back as read. Lint checks the shape of `x-ui-roles`.
+- `<ui-context>`: `data`, `registry` and `roles` for every screen below it; `ui-form` takes registry
+  and roles from it, `ui-page`, `ui-record` and `ui-resource-screen` their data client.
+- Bulk actions reach the server: `UiAdapter.action` (`POST /{resource}/actions/{name}` with the
+  selection), `UiDataClient.action`, `UiMemoryAdapter`'s `actions` (`delete` built in); `ui-page`
+  runs a selection bar button the app does not take (`preventDefault` on `ui-bulk-action`) and says
+  the outcome. `ui-bulk-action` and `ui-row-action` are cancelable.
+- The schema linter and tree data are budgeted on their own, not as core every page loads.
 - `ui-table` given its schema before it is on the page (a screen built, then attached): column titles
   are written again in the page's language when it connects, not left as the app's raw keys; quick
   filters' names (button label, menu) go through `t()` too.

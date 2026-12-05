@@ -5,7 +5,7 @@
 import { UiProblem } from "../core/problem.ts";
 import type { UiError } from "../schema/types.ts";
 import { releaseWatcher, type UiReleaseOptions } from "./release.ts";
-import type { UiAdapter, UiCallOptions, UiExportRequest, UiFileRef, UiFilter, UiId, UiImportRequest, UiJob, UiListQuery, UiPage, UiRecord, UiUploadFile, UiUploadStart } from "./types.ts";
+import type { UiActionResult, UiAdapter, UiCallOptions, UiExportRequest, UiSelectionRequest, UiFileRef, UiFilter, UiId, UiImportRequest, UiJob, UiListQuery, UiPage, UiRecord, UiUploadFile, UiUploadStart } from "./types.ts";
 
 export interface UiRestOptions {
   baseUrl: string;
@@ -98,6 +98,9 @@ export class UiRestAdapter implements UiAdapter {
   }
   startExport(resource: string, request: UiExportRequest, opts: UiCallOptions = {}): Promise<{ jobId: string }> {
     return this.#call("POST", `/${resource}/export`, request, opts.signal) as Promise<{ jobId: string }>;
+  }
+  action(resource: string, name: string, selection: UiSelectionRequest, opts: UiCallOptions = {}): Promise<UiActionResult> {
+    return this.#call("POST", `/${resource}/actions/${encodeURIComponent(name)}`, selection, opts.signal) as Promise<UiActionResult>;
   }
   startImport(resource: string, request: UiImportRequest, opts: UiCallOptions = {}): Promise<{ jobId: string }> {
     return this.#call("POST", `/${resource}/import`, request, opts.signal) as Promise<{ jobId: string }>;

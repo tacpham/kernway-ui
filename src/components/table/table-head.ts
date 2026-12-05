@@ -447,5 +447,5 @@ export function searchBox(locale: string, grid: string, value: string, typed: (t
  */
 export async function runAction(table: HTMLElement, locale: string, action: UiRowAction, label: string, what: string, event: string, detail: Record<string, unknown>): Promise<void> {
   if (action.confirm && !(await uiConfirm(table, { title: t(locale, "ui.table.confirm", { action: label, row: what }), message: t(locale, "ui.confirm.irreversible"), confirm: label, ...(action.danger ? { danger: true } : {}) }))) return;
-  table.dispatchEvent(new CustomEvent(event, { bubbles: true, detail: { name: action.name, ...detail } }));
+  table.dispatchEvent(new CustomEvent(event, { bubbles: true, cancelable: true, detail: { name: action.name, ...detail } }));
 }

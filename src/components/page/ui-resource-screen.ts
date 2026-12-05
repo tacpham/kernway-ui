@@ -11,6 +11,7 @@
  * asked first; "Stay" puts the record's address back.
  * Hash routes follow `hashchange`; path routes follow `popstate` (and `uiNavigate`).
  */
+import { consume } from "../../dom/context.ts";
 import type { UiDataClient } from "../../data/client.ts";
 import type { UiId } from "../../data/types.ts";
 import type { UiSchema } from "../../schema/types.ts";
@@ -22,6 +23,7 @@ import { matchRoute, pageRoutes, type UiRouteMatch } from "./routes.ts";
 export class UiResourceScreen extends HTMLElement {
   #schema: UiSchema | null = null;
   #data: UiDataClient | null = null;
+  #stopData: () => void = () => {};
   #page: UiPage | null = null;
   #record: UiRecordElement | null = null;
   /** The address shown, put back when leaving is refused. */
@@ -64,6 +66,8 @@ export class UiResourceScreen extends HTMLElement {
   }
 
   connectedCallback(): void {
+    // No client given: the nearest <ui-context>'s.
+    if (!this.#data) this.#stopData = consume<UiDataClient | null>(this, "data", (d) => this.#data || !d.peek() || (this.data = d.peek()));
     this.classList.add("ui-resource-screen");
     this.addEventListener("click", this.#link);
     addEventListener("hashchange", this.#follow);
@@ -72,6 +76,7 @@ export class UiResourceScreen extends HTMLElement {
   }
 
   disconnectedCallback(): void {
+    this.#stopData();
     removeEventListener("hashchange", this.#follow);
     removeEventListener("popstate", this.#follow);
   }

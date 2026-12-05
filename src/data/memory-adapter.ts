@@ -5,7 +5,7 @@
  */
 import { UiProblem } from "../core/problem.ts";
 import { jsonEqual } from "../schema/condition.ts";
-import type { UiAdapter, UiAggregate, UiCallOptions, UiFilter, UiId, UiListQuery, UiPage, UiRecord } from "./types.ts";
+import type { UiActionResult, UiAdapter, UiAggregate, UiCallOptions, UiFilter, UiId, UiListQuery, UiPage, UiRecord, UiSelectionRequest } from "./types.ts";
 import { groupRows } from "./group.ts";
 
 export interface UiMemoryOptions {
@@ -13,6 +13,11 @@ export interface UiMemoryOptions {
   latency?: number;
   /** Called on every request, as it would go over the wire (for request logs in demos and tests). */
   onRequest?: (call: { method: string; resource: string; id?: UiId; query?: UiListQuery; signal?: AbortSignal }) => void;
+  /**
+   * Bulk actions by name (`delete` is built in): the record after the action, or nothing to leave it;
+   * a throw fails that row only.
+   */
+  actions?: Record<string, (record: UiRecord) => UiRecord | void>;
 }
 
 const copy = <T>(v: T): T => structuredClone(v);
@@ -102,11 +107,7 @@ export class UiMemoryAdapter implements UiAdapter {
   async list(resource: string, query: UiListQuery = {}, opts: UiCallOptions = {}): Promise<UiPage> {
     this.#opts.onRequest?.({ method: "GET", resource, query, ...(opts.signal ? { signal: opts.signal } : {}) });
     await wait(this.#opts.latency ?? 0, opts.signal);
-    let rows = this.#table(resource).filter((r) => matches(r, query.filter));
-    if (query.q) {
-      const q = query.q.toLowerCase();
-      rows = rows.filter((r) => Object.values(r).some((v) => typeof v === "string" && v.toLowerCase().includes(q)));
-    }
+    let rows = this.#matching(resource, query);
     const keys = (query.sort ?? "").split(",").filter(Boolean).map((k) => (k.startsWith("-") ? { f: k.slice(1), d: -1 } : { f: k, d: 1 }));
     rows = [...rows].sort((a, b) => {
       for (const { f, d } of keys) {
@@ -130,6 +131,35 @@ export class UiMemoryAdapter implements UiAdapter {
     const fields = query.fields;
     page.items = page.items.map((r) => (fields ? Object.fromEntries(fields.filter((f) => f in r).map((f) => [f, copy(r[f])])) : copy(r)));
     return page;
+  }
+
+  #matching(resource: string, query: { q?: string; filter?: UiFilter }): UiRecord[] {
+    const rows = this.#table(resource).filter((r) => matches(r, query.filter));
+    const q = query.q?.toLowerCase();
+    return q ? rows.filter((r) => Object.values(r).some((v) => typeof v === "string" && v.toLowerCase().includes(q))) : rows;
+  }
+
+  async action(resource: string, name: string, selection: UiSelectionRequest, opts: UiCallOptions = {}): Promise<UiActionResult> {
+    this.#opts.onRequest?.({ method: "POST", resource, ...(opts.signal ? { signal: opts.signal } : {}) });
+    await wait(this.#opts.latency ?? 0, opts.signal);
+    const fn = this.#opts.actions?.[name];
+    if (name !== "delete" && !fn) throw new UiProblem(404, [], `no action "${name}" on ${resource}`);
+    const has = (ids: UiId[], r: UiRecord): boolean => ids.some((id) => String(id) === String(r["id"]));
+    const picked = "ids" in selection ? this.#table(resource).filter((r) => has(selection.ids, r)) : this.#matching(resource, selection).filter((r) => !has(selection.except, r));
+    const table = this.#table(resource);
+    const out: UiActionResult = { done: 0, failed: [] };
+    for (const r of picked) {
+      try {
+        if (fn) {
+          const next = fn(copy(r));
+          if (next) table[table.indexOf(r)] = { ...next, id: r["id"], version: Number(r["version"] ?? 0) + 1 };
+        } else table.splice(table.indexOf(r), 1);
+        out.done++;
+      } catch (error) {
+        out.failed!.push({ id: r["id"] as UiId, error: error instanceof Error ? error.message : error });
+      }
+    }
+    return out;
   }
 
   async get(resource: string, id: UiId, opts: UiCallOptions = {}): Promise<UiRecord> {

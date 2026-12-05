@@ -12,6 +12,8 @@
     line-height: var(--ui-line-height);
     color: var(--ui-text);
   }
+  /* Elements that only hand things down (data, roles) take no box of their own. */
+  :where(ui-context) { display: contents; }
   @media (prefers-reduced-motion: reduce) {
     :where(.ui-field, .ui-form) :where(*) { transition-duration: 0s; }
   }

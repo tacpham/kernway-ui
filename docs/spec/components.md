@@ -509,12 +509,12 @@ between move the ticked rows. Side by side from 36rem of container width, one ab
 | Show/hide | `"x-ui-visibleWhen": { "$field": "/type", "eq": "company" }` | Hidden fields are not sent to the server and not validated |
 | Read-only | `"x-ui-readonlyWhen": {...}` | |
 | Conditionally required | `"x-ui-requiredWhen": {...}` | The server re-checks the same rule |
-| Default value from another field | `"x-ui-default": { "$field": "/billingAddress" }` | Applied only while the child field has not been edited by hand |
-| Computed value | `"x-ui-compute": { "fn": "lineTotal", "deps": ["/qty", "/price"] }` | Function registered by name |
+| Default value from another field | `"x-ui-default": { "$field": "/billingAddress" }` | Follows the other field while it is empty or holds that field's last value, and until it is edited by hand |
+| Computed value | `"x-ui-compute": { "fn": "lineTotal", "deps": ["/lines/*/qty", "/lines/*/price"] }` | `registry.computes.lineTotal(qty, price)`, written again on every change; the field is read-only. `*` is the field's own row (in `/lines/3/total`, `/lines/*/qty` is `/lines/3/qty`); `deps: ["/lines"]` gives a whole array (an order's total) |
 | Multi-field validation | `"x-ui-validate": { "fn": "dateOrder", "fields": ["/from", "/to"] }` | Errors are attached to the specified field |
 | Server-side validation | `"x-ui-asyncValidate": { "fn": "uniqueCode", "debounce": 400 }` | E.g. unique code; contract section 11 |
 | Show/hide a whole group or tab | `x-ui-visibleWhen` placed on the group/tab in the UI schema | |
-| By role | `"x-ui-roles": { "hidden": ["staff"], "readonly": ["manager"] }` | |
+| By role | `"x-ui-roles": { "hidden": ["staff"], "readonly": ["manager"] }` | Applies when every one of the person's roles is listed; roles come from `<ui-context>` (or `ui-form.roles`). Hidden: no field and not validated, its value sent back unchanged (backend-contract.md 8) |
 
 Comparisons allowed in `*When`: `eq`, `ne`, `in`, `notIn`, `empty`, `notEmpty`, `gt`, `gte`, `lt`,
 `lte`. Each `*When` has only **one** comparison, on **one** reference. To combine several conditions,

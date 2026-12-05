@@ -1321,6 +1321,30 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/context/ui-context.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiContext",
+          "tagName": "ui-context",
+          "customElement": true,
+          "description": "<ui-context>: what an app gives every screen below it once (architecture.md 4.3), instead of setting it on each element. It shows its children as they are.",
+          "attributes": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-context",
+          "declaration": {
+            "name": "UiContext",
+            "module": "dist/components/context/ui-context.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/dashboard/ui-dashboard.js",
       "declarations": [
         {

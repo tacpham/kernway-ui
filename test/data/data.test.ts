@@ -182,3 +182,36 @@ test("client: bounded caches drop the least recently used reads and labels", asy
   await client.label("people", 1);
   assert.equal(requests, 2, "a dropped one is asked for");
 });
+
+test("bulk actions: by ids or by filter less exceptions; delete built in, others by name; a throw fails one row; REST posts the selection", async () => {
+  const memory = new UiMemoryAdapter(
+    { people: people.map((p) => ({ ...p, version: 1 })) },
+    {
+      actions: {
+        archive: (r) => {
+          if (r["name"] === "Carl") throw new Error("locked");
+          return { ...r, archived: true };
+        },
+      },
+    },
+  );
+  const client = new UiDataClient(memory);
+  const before = await client.list("people", { page: 1, size: 10 });
+  const r = await client.action("people", "archive", { all: true, filter: { city: "Zürich" }, except: [] });
+  assert.deepEqual(r, { done: 1, failed: [{ id: 3, error: "locked" }] });
+  const ana = await memory.get("people", 1);
+  assert.equal(ana["archived"], true);
+  assert.equal(ana["version"], 2, "a changed row has a new version");
+  const after = await client.list("people", { page: 1, size: 10 });
+  assert.notEqual(after, before, "the resource is read again");
+  assert.deepEqual(await client.action("people", "delete", { ids: [2, 4] }), { done: 2, failed: [] });
+  assert.deepEqual((await memory.list("people", {})).items.map((p) => p["id"]), [1, 3]);
+  await assert.rejects(client.action("people", "nope", { ids: [1] }), (e: unknown) => e instanceof UiProblem && e.status === 404);
+
+  const calls: { url: string; init: RequestInit }[] = [];
+  const api = new UiRestAdapter({ baseUrl: "/api", fetch: async (url, init) => (calls.push({ url: String(url), init: init ?? {} }), new Response('{"done":3}', { status: 200 })) });
+  assert.deepEqual(await api.action("people", "archive", { ids: [1, 2, 3] }), { done: 3 });
+  assert.equal(calls[0]?.url, "/api/people/actions/archive");
+  assert.equal(calls[0]?.init.method, "POST");
+  assert.equal(calls[0]?.init.body, '{"ids":[1,2,3]}');
+});

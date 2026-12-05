@@ -221,6 +221,13 @@ The app passes the current list of roles into `ui-context` (`{ roles: ["manager"
 columns, and actions are hidden or read-only for which roles. This is only user experience: **the backend must still return 403/422**
 when a request exceeds permissions, even if the client has hidden it.
 
+The schema says it with `"x-ui-roles": { "hidden": ["staff"], "readonly": ["staff", "manager"] }` on a
+property (or an object holding several). It applies to a person when **every** one of their roles is
+listed (a role not listed grants the field; a person with no roles gets every field). A field hidden
+for the person is not validated on the client; its value is sent back as it was read, unchanged. A
+server that keeps a field from a role leaves it out of that role's reads and, on a write without
+it, keeps the stored value.
+
 ## 9. Data export and long-running jobs
 
 | Request | Response |

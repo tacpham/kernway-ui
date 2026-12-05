@@ -16,6 +16,7 @@
  * is asked first (`leave()`).
  * Events: `ui-record-open` { id }, `ui-record-save` { record, created }, `ui-record-delete` { id }.
  */
+import { consume } from "../../dom/context.ts";
 import type { UiDataClient } from "../../data/client.ts";
 import type { UiId, UiRecord } from "../../data/types.ts";
 import type { UiSchema } from "../../schema/types.ts";
@@ -29,6 +30,7 @@ import { detailUrl, pageRoutes } from "./routes.ts";
 export class UiRecordElement extends HTMLElement {
   #schema: UiSchema | null = null;
   #data: UiDataClient | null = null;
+  #stopData: () => void = () => {};
   #id: UiId | null = null;
   #copy: UiId | undefined;
   #preset: UiRecord | undefined;
@@ -97,6 +99,8 @@ export class UiRecordElement extends HTMLElement {
   }
 
   connectedCallback(): void {
+    // No client given: the nearest <ui-context>'s.
+    if (!this.#data) this.#stopData = consume<UiDataClient | null>(this, "data", (d) => this.#data || !d.peek() || (this.data = d.peek()));
     addEventListener("beforeunload", this.#unload);
     this.#stopLocale = onLocaleChange(() => this.#view?.relabel());
     if (this.#built) return;
@@ -141,6 +145,7 @@ export class UiRecordElement extends HTMLElement {
   }
 
   disconnectedCallback(): void {
+    this.#stopData();
     removeEventListener("beforeunload", this.#unload);
     this.#stopLocale();
   }

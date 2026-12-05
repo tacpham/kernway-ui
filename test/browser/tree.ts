@@ -117,12 +117,14 @@ export const treeTests: [string, () => Promise<void>][] = [
         if (item("North")!.getAttribute("aria-checked") !== "mixed" || item("North 1")!.getAttribute("aria-checked") !== "mixed") throw new Error("mixed");
         // A search asks the server for every level, then the ancestors of the matches it does not know.
         calls.length = 0;
+        // The rows drawn are those in sight: the whole tree in the window, wherever earlier tests left the page.
+        tree.scrollIntoView({ block: "center" });
         const search = tree.querySelector<HTMLInputElement>(".ui-tree__search")!;
         search.value = "South 2.15";
         search.dispatchEvent(new Event("input"));
         await until(() => !!item("South 2.150"), "the matches with their ancestors");
         const shown = [...list.querySelectorAll("[role=treeitem]")].map((r) => r.textContent);
-        if (shown.slice(0, 3).join() !== "South,South 2,South 2.150" || shown.length !== 12) throw new Error(`search rows: ${shown.join()}`);
+        if (shown.slice(0, 3).join() !== "South,South 2,South 2.150" || shown.length !== 12) throw new Error(`search rows (${shown.length}): ${shown.slice(-6).join()}`);
         if (!list.querySelector("mark") || calls[0] !== '"South 2.15"' || calls.length !== 2) throw new Error(`search calls: ${calls.join(" ")}`);
       } finally {
         tree.remove();

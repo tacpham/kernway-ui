@@ -24,7 +24,7 @@ import { followColumns, type UiFormCols } from "./form-columns.ts";
 import { computed, effect, signal, untrack, type UiCleanup } from "../../core/signal.ts";
 import { createForm, type UiForm } from "../../form/form.ts";
 import type { UiError, UiRegistry, UiSchema } from "../../schema/types.ts";
-import { provide } from "../../dom/context.ts";
+import { consume, provide } from "../../dom/context.ts";
 import { uiCommands } from "../../dom/command.ts";
 import { el } from "../../dom/field-element.ts";
 import { onLocaleChange, localeOf, t, textsStamp } from "../../dom/i18n.ts";
@@ -69,6 +69,11 @@ export class UiFormElement extends HTMLElement {
   #schema: UiSchema | undefined;
   #value: unknown;
   #registry: UiRegistry = {};
+  #roles: readonly string[] = [];
+  /** Set on the element itself: a `<ui-context>` above does not replace them. */
+  #own = { registry: false, roles: false };
+  #fromContext: UiCleanup[] = [];
+  #connecting = false;
   #generated = false;
   #cleanups: UiCleanup[] = [];
   #stopLocale: () => void = () => {};
@@ -122,8 +127,37 @@ export class UiFormElement extends HTMLElement {
     return this.#registry;
   }
   set registry(r: UiRegistry) {
+    this.#own.registry = true;
     this.#registry = r;
     this.#rebuild();
+  }
+
+  /** The person's roles (`x-ui-roles`); default those of the nearest `<ui-context>`. */
+  get roles(): readonly string[] {
+    return this.#roles;
+  }
+  set roles(r: readonly string[]) {
+    this.#own.roles = true;
+    this.#roles = r;
+    this.form.roles = r;
+  }
+
+  /** Registry and roles from the nearest `<ui-context>`, for what the element was not given. */
+  #context(): void {
+    this.#fromContext.push(
+      consume<UiRegistry | null>(this, "registry", (r) => this.#fromContext.push(effect(() => {
+        const next = r.value;
+        if (this.#own.registry || !next || next === this.#registry) return;
+        this.#registry = next;
+        untrack(() => this.#rebuild());
+      }))),
+      consume<readonly string[] | null>(this, "roles", (r) => this.#fromContext.push(effect(() => {
+        const next = r.value ?? [];
+        if (this.#own.roles) return;
+        this.#roles = next;
+        untrack(() => (this.form.roles = next));
+      }))),
+    );
   }
 
   connectedCallback(): void {
@@ -134,6 +168,9 @@ export class UiFormElement extends HTMLElement {
     addEventListener("pagehide", this.#flushDraft);
     // Another language: the fields are drawn again from the schema; the form's state is kept.
     this.#stopLocale = onLocaleChange(() => this.#relocalize());
+    this.#connecting = true;
+    this.#context();
+    this.#connecting = false;
     this.#render();
     this.#offerDraft();
   }
@@ -146,6 +183,7 @@ export class UiFormElement extends HTMLElement {
     this.#stopLocale();
     this.#flushDraft();
     this.#cleanups.splice(0).forEach((c) => c());
+    this.#fromContext.splice(0).forEach((c) => c());
   }
 
   /**
@@ -262,9 +300,9 @@ export class UiFormElement extends HTMLElement {
 
   #rebuild(): void {
     // A form given no record is a new one: it starts from the schema's defaults (not dirty).
-    const opts = { registry: this.#registry, value: this.#value ?? this.form.value.peek() ?? defaultsOf(this.#schema) };
+    const opts = { registry: this.#registry, roles: this.#roles, value: this.#value ?? this.form.value.peek() ?? defaultsOf(this.#schema) };
     this.#form.value = createForm(this.#schema ? { ...opts, schema: this.#schema } : opts);
-    if (this.isConnected) this.#render();
+    if (this.isConnected && !this.#connecting) this.#render();
   }
 
   /**

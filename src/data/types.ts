@@ -131,6 +131,11 @@ export interface UiAdapter {
   startImport?(resource: string, request: UiImportRequest, opts?: UiCallOptions): Promise<{ jobId: string }>;
   job?(jobId: string, opts?: UiCallOptions): Promise<UiJob>;
   cancelJob?(jobId: string): Promise<void>;
+  /**
+   * Optional: a bulk action on the selected rows (backend-contract.md 1, `POST /{resource}/actions/{name}`):
+   * how many were done and which failed, or a job when the server runs it in the background.
+   */
+  action?(resource: string, name: string, selection: UiSelectionRequest, opts?: UiCallOptions): Promise<UiActionResult>;
   /** Optional: chunked uploads (backend-contract.md 13); `ui-file` and `ui-image` need them. */
   startUpload?(file: UiUploadFile, opts?: UiCallOptions): Promise<UiUploadStart>;
   putChunk?(uploadId: string, index: number, bytes: Blob, opts?: UiCallOptions): Promise<void>;

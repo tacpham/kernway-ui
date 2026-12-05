@@ -15,7 +15,7 @@
  *   the person. The echo of this client's own writes (same id, version not newer) is ignored.
  */
 import { signal, type UiSignal, type UiReadonlySignal } from "../core/signal.ts";
-import type { UiAdapter, UiId, UiListQuery, UiPage, UiRecord } from "./types.ts";
+import type { UiActionResult, UiAdapter, UiId, UiListQuery, UiPage, UiRecord, UiSelectionRequest } from "./types.ts";
 
 interface Entry {
   promise: Promise<UiPage>;
@@ -237,6 +237,19 @@ export class UiDataClient {
     await this.adapter.remove(resource, id, version);
     this.#own.set(`${resource}:${String(id)}`, Infinity);
     this.#changed(resource);
+  }
+
+  /**
+   * A bulk action on the selected rows (`POST /{resource}/actions/{name}`); the resource is read
+   * again afterwards, whatever the outcome. Null when the adapter has no actions.
+   */
+  async action(resource: string, name: string, selection: UiSelectionRequest): Promise<UiActionResult | null> {
+    if (!this.adapter.action) return null;
+    try {
+      return await this.adapter.action(resource, name, selection);
+    } finally {
+      this.#changed(resource);
+    }
   }
 
   /**

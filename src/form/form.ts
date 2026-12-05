@@ -19,6 +19,7 @@ import { evaluate, jsonEqual } from "../schema/condition.ts";
 import { escapeToken, getAt, parsePointer, setAt } from "../schema/pointer.ts";
 import type { UiError, UiRegistry, UiSchema } from "../schema/types.ts";
 import { validate as validateSchema } from "../schema/validate.ts";
+import { derive, derivedFields } from "./derive.ts";
 
 export interface UiFormOptions {
   /** The data schema; without one the form still tracks values, dirty and touched (F5). */
@@ -29,6 +30,8 @@ export interface UiFormOptions {
   registry?: UiRegistry;
   /** Extra checks (or the only ones, without a schema): errors of the whole draft. */
   validate?: (draft: unknown) => UiError[];
+  /** The person's roles, for `x-ui-roles` (default none: no field is hidden or locked by role). */
+  roles?: readonly string[];
 }
 
 export interface UiField {
@@ -91,6 +94,10 @@ export class UiForm {
   readonly #holds = signal<readonly UiError[]>([]);
   readonly #fields = new Map<string, UiField>();
   readonly #arrays = new Map<string, { field: UiArrayField; keys: UiSignal<readonly number[]> }>();
+  readonly #roles: UiSignal<readonly string[]>;
+  readonly #derived: ReturnType<typeof derivedFields>;
+  /** Paths the person set: an `x-ui-default` no longer follows its source there. */
+  #byHand = new Set<string>();
   #nextKey = 0;
 
   /** The draft being edited. */
@@ -111,14 +118,18 @@ export class UiForm {
     this.schema = opts.schema;
     this.registry = opts.registry ?? {};
     this.#extra = opts.validate;
-    this.#draft = signal(opts.value);
-    this.#initial = signal(opts.value);
+    this.#roles = signal(opts.roles ?? []);
+    this.#derived = this.schema ? derivedFields(this.schema) : [];
+    const value = this.#derive(undefined, opts.value);
+    this.#draft = signal(value);
+    this.#initial = signal(value);
     this.value = computed(() => this.#draft.value);
     this.initial = computed(() => this.#initial.value);
     this.clientErrors = computed(() => {
       const draft = this.#draft.value;
       const out = this.schema ? validateSchema(this.schema, draft ?? {}, this.registry) : [];
-      const all = this.#extra ? [...out, ...this.#extra(draft)] : out;
+      const mine = this.#roles.value.length ? out.filter((e) => !this.#byRole(e.path, "hidden")) : out;
+      const all = this.#extra ? [...mine, ...this.#extra(draft)] : mine;
       const holds = this.#holds.value;
       return holds.length ? [...all, ...holds] : all;
     });
@@ -138,7 +149,8 @@ export class UiForm {
     parsePointer(path);
     batch(() => {
       const draft = untrack(() => this.#draft.value);
-      this.#draft.value = setAt(draft ?? (/^\/(0|[1-9]\d*)(\/|$)/.test(path) ? [] : {}), path, value);
+      this.#byHand.add(path);
+      this.#draft.value = this.#derive(draft, setAt(draft ?? (/^\/(0|[1-9]\d*)(\/|$)/.test(path) ? [] : {}), path, value));
       const server = untrack(() => this.#server.value);
       if (server.some((e) => within(e.path, path) || within(path, e.path))) {
         this.#server.value = server.filter((e) => !within(e.path, path) && !within(path, e.path));
@@ -264,8 +276,18 @@ export class UiForm {
     return out;
   }
 
+  /** The person's roles (`x-ui-roles`): fields hidden or read-only for them follow at once. */
+  get roles(): readonly string[] {
+    return this.#roles.peek();
+  }
+  set roles(r: readonly string[]) {
+    this.#roles.value = [...r];
+  }
+
   /** Starts over from `value` (default: the current initial record): clean, untouched, no server errors. */
   reset(value: unknown = untrack(() => this.#initial.value)): void {
+    this.#byHand = new Set();
+    value = this.#derive(undefined, value);
     batch(() => {
       this.#initial.value = value;
       this.#draft.value = value;
@@ -331,7 +353,28 @@ export class UiForm {
       const cond = schemaAt(this.schema, at)?.["x-ui-visibleWhen"];
       if (cond !== undefined && !evaluate(cond, root, this.registry)) return false;
     }
-    return true;
+    return !this.#byRole(path, "hidden");
+  }
+
+  /**
+   * `x-ui-roles` on the field or a parent: true when every one of the person's roles is listed under
+   * `kind` (a person with a role not listed sees and edits it; with no roles, nothing applies).
+   */
+  #byRole(path: string, kind: "hidden" | "readonly"): boolean {
+    const mine = this.#roles.value;
+    if (!this.schema || !mine.length) return false;
+    const tokens = parsePointer(path);
+    for (let i = 1; i <= tokens.length; i++) {
+      const r = schemaAt(this.schema, tokens.slice(0, i).map((t) => `/${escapeToken(t)}`).join(""))?.["x-ui-roles"] as Partial<Record<string, string[]>> | undefined;
+      const listed = r?.[kind];
+      if (listed && mine.every((m) => listed.includes(m))) return true;
+    }
+    return false;
+  }
+
+  /** The draft with computed values and followed defaults written (derive.ts). */
+  #derive(prev: unknown, next: unknown): unknown {
+    return this.#derived.length ? derive(this.#derived, this.registry, prev, next, (p) => this.#byHand.has(p)) : next;
   }
 
   #required(path: string, sub: UiSchema | undefined): boolean {
@@ -349,11 +392,11 @@ export class UiForm {
     const tokens = parsePointer(path);
     for (let i = 1; i <= tokens.length; i++) {
       const s = schemaAt(this.schema, tokens.slice(0, i).map((t) => `/${escapeToken(t)}`).join(""));
-      if (s?.readOnly === true) return true;
+      if (s?.readOnly === true || s?.["x-ui-compute"] !== undefined) return true;
       const when = s?.["x-ui-readonlyWhen"];
       if (when !== undefined && evaluate(when, this.#draft.value, this.registry)) return true;
     }
-    return false;
+    return this.#byRole(path, "hidden") || this.#byRole(path, "readonly");
   }
 
   /** Paths of present values whose field is hidden (a hidden field's children are not visited). */

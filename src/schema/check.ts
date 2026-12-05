@@ -62,7 +62,8 @@ function fieldAt(root: UiSchema, pointer: string): boolean {
     s = deref(root, s);
     if (!s) return false;
     if (s.properties && Object.hasOwn(s.properties, t)) s = s.properties[t];
-    else if (s.items && /^(0|[1-9]\d*)$/.test(t)) s = s.items;
+    // `*`: the same row as the field that refers to it (x-ui-compute, x-ui-default).
+    else if (s.items && /^(0|[1-9]\d*|\*)$/.test(t)) s = s.items;
     else return false;
   }
   return true;
@@ -305,6 +306,11 @@ class Checker {
       }
     }
     for (const k of ["x-ui-default", "x-ui-options"]) if (s[k] !== undefined) this.refsIn(`${path}/${k}`, s[k]);
+    const roles = s["x-ui-roles"];
+    if (roles !== undefined) {
+      const lists = isObject(roles) && Object.entries(roles).every(([k, v]) => (k === "hidden" || k === "readonly") && Array.isArray(v) && v.every((x) => typeof x === "string"));
+      if (!lists) this.add(`${path}/x-ui-roles`, "roles", 'x-ui-roles is { "hidden"?: [role, …], "readonly"?: [role, …] }');
+    }
     const c = s["x-ui-compute"];
     if (c !== undefined) {
       if (!isObject(c)) this.add(`${path}/x-ui-compute`, "fn-name", "x-ui-compute is { \"fn\": name, \"deps\": [...] }");
