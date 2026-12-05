@@ -86,3 +86,49 @@ test("reference apps: screens come from schema alone (U1): no code names a scree
     assert.ok(![`"${r}"`, `'${r}'`, `\`${r}`, `#/${r}`].some((x) => js.includes(x)), `app.js names the resource ${r}`);
   }
 });
+
+test("reference app R7: a log made by rule read by offset with its exact total, filtered, sorted by date; an export as a job (progress, file, cancel)", async () => {
+  const b = new UiAppBackend(schemas, seed(), functions, { transactions: 20_000 });
+  const get = async (url: string): Promise<Json> => (await b.handle({ method: "GET", url })).body as Json;
+  const tail = await get("/transactions?offset=19990&limit=50");
+  assert.equal(tail["total"], 20_000);
+  assert.deepEqual(tail["items"].map((r: Json) => r["id"]).slice(0, 2), [19_991, 19_992]);
+  assert.equal((await get("/transactions?offset=0&limit=1&sort=-date"))["items"][0]["id"], 20_000);
+  assert.equal((await b.handle({ method: "GET", url: "/transactions?sort=amount" })).status, 400, "no order the log cannot give");
+  const refunds = await get("/transactions?offset=0&limit=500&filter[type]=refund");
+  assert.ok(refunds["total"] > 1000 && refunds["total"] < 20_000);
+  assert.ok(refunds["items"].every((r: Json) => r["type"] === "refund" && r["amount"] < 0));
+  assert.equal((await get("/transactions/7"))["ref"], "TX-0000007");
+  const t = schemas.find((s) => (s as Json)["resource"] === "transactions")!;
+  for (const r of refunds["items"].slice(0, 20)) assert.deepEqual(validate(t, r), [], "rows meet their schema");
+  assert.equal((await b.handle({ method: "PUT", url: "/transactions/7", body: {} })).status, 405);
+
+  const start = await b.handle({ method: "POST", url: "/transactions/export", body: { format: "csv", columns: ["ref", "type", "amount"], selection: { all: true, filter: { type: "refund" }, except: [2] } } });
+  assert.equal(start.status, 202);
+  const jobId = (start.body as Json)["jobId"] as string;
+  let job: Json = {};
+  for (let i = 0; i < 200 && job["status"] !== "done"; i++) {
+    job = await get(`/ui-jobs/${jobId}`);
+    await new Promise((r) => setTimeout(r, 10));
+  }
+  assert.equal(job["status"], "done");
+  assert.equal(job["result"]["url"], `/ui-jobs/${jobId}/file`);
+  const file = (await b.handle({ method: "GET", url: `/ui-jobs/${jobId}/file` })).file!;
+  const lines = new TextDecoder("utf-8", { ignoreBOM: true }).decode(file.bytes).trimEnd().split(/\r?\n/);
+  assert.equal(lines[0], "﻿Reference,Type,Amount");
+  assert.equal(lines.length - 1, refunds["total"] - (refunds["items"].some((r: Json) => r["id"] === 2) ? 1 : 0));
+
+  const xlsx = await b.handle({ method: "POST", url: "/transactions/export", body: { format: "xlsx", columns: ["ref"], selection: { ids: [1, 2, 3] } } });
+  const xid = (xlsx.body as Json)["jobId"] as string;
+  for (let i = 0; i < 200 && (await get(`/ui-jobs/${xid}`))["status"] !== "done"; i++) await new Promise((r) => setTimeout(r, 10));
+  const bytes = (await b.handle({ method: "GET", url: `/ui-jobs/${xid}/file` })).file!.bytes;
+  assert.deepEqual([...bytes.slice(0, 2)], [0x50, 0x4b], "a zip (XLSX)");
+
+  const big = new UiAppBackend(schemas, seed(), functions, { transactions: 200_000 });
+  const long = await big.handle({ method: "POST", url: "/transactions/export", body: { format: "csv", columns: ["ref"], selection: { all: true, except: [] } } });
+  const lid = (long.body as Json)["jobId"] as string;
+  assert.equal((await big.handle({ method: "DELETE", url: `/ui-jobs/${lid}` })).status, 204);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(((await big.handle({ method: "GET", url: `/ui-jobs/${lid}` })).body as Json)["status"], "cancelled", "and it stays so");
+  assert.equal((await b.handle({ method: "GET", url: "/ui-jobs/nope" })).status, 404);
+});

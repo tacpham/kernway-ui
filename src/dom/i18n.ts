@@ -488,6 +488,7 @@ const messages: Record<string, Dict> = {
     "ui.table.more": "Load more",
     "ui.table.end": "All rows are shown.",
     "ui.table.selectAll": "Select all rows on this page",
+    "ui.table.selectAllMatching": "Select all matching rows",
     "ui.table.selectRow": "Select row {row}",
     "ui.table.selected": "{count} selected",
     "ui.table.selectMatching": "Select all {total} matching rows",

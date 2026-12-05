@@ -14,6 +14,7 @@ npm run apps        # builds the framework, then serves http://127.0.0.1:4300/
 | R3 | Employees | A form in tabs; the manager list narrowed by the department; the work address following the home one (`x-ui-default`); pay fields hidden or read-only by role (`x-ui-roles`: pick a role at the top) |
 | R4 | Products | Filters on several columns; rows selected across pages; bulk actions run by the server |
 | R8 | Addresses | Region → district → area: each list narrowed by the one before and emptied when it changes; an address opened shows its names at once |
+| R7 | Transactions | A million rows in virtual mode (made by rule in `ledger.ts`, nothing stored); a row opened under itself; quick filters; the header box selects every matching row; an export too large for the browser made by the server as a job (progress, cancel, download) with the framework's own CSV and XLSX writers |
 | R5 | Settings | One record, no list; a form in titled groups; a second language the app adds (`locales/fr.json`, `loadLocale`) switched live with `<ui-locale-switch>` |
 
 What each part is:
@@ -26,6 +27,9 @@ What each part is:
   `docs/spec/backend-contract.md`. A write keeps only the schema's fields, takes no client value for a
   read-only or computed field, keeps what the caller's roles (header `x-ui-roles`) may not change,
   and is checked with `validate` plus `x-ui-unique` (422 with the errors).
+- `ledger.ts`: R7's read-only log of a million rows, made from each row's position; list by offset
+  with its exact total, a filter (its rows kept for the next pages), and export jobs
+  (`/ui-jobs/{id}`, its file under `/ui-jobs/{id}/file`).
 - `server.ts`: the pages, `dist/` and the backend under `/api` on one port.
 
 Tests: `test/examples/apps.test.ts` (the backend, the schemas' size and lint),

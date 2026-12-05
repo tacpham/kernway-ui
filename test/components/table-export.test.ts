@@ -60,4 +60,10 @@ test("gatherRows reads every matching row, or just the selected ones, and stops 
   assert.equal(allBut.length, 21);
   await assert.rejects(gatherRows(list, {}, null, key, { chunk: 5, limit: 10 }), UiExportTooLarge);
   await assert.rejects(gatherRows(list, {}, null, key, { total: 23, limit: 10 }), UiExportTooLarge);
+  // All matching but some, too many: known from the total, before any read, and counted without them.
+  let reads = 0;
+  const counted = (q: Parameters<typeof a.list>[1]) => (reads++, a.list("r", q));
+  await assert.rejects(gatherRows(counted, {}, { all: true, except: [1, 2] }, key, { total: 23, limit: 10 }), (e: unknown) => e instanceof UiExportTooLarge && e.count === 21);
+  assert.equal(reads, 0);
+  assert.equal((await gatherRows(counted, {}, { all: true, except: [1, 2] }, key, { total: 23, limit: 30, chunk: 10 })).length, 21, "few enough: read");
 });

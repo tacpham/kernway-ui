@@ -12,6 +12,45 @@ const until = async (ok: () => boolean, what: string, state: () => string = () =
 
 export const tableVirtualTests: [string, () => Promise<void>][] = [
   [
+    "ui-table virtual: the header box selects every matching row (named so), and a bulk export asks for all of them",
+    async () => {
+      const total = 1_000_000;
+      const adapter: UiAdapter = {
+        list: async (_r, q) => {
+          const offset = q.offset ?? 0;
+          return { items: Array.from({ length: Math.min(q.limit ?? 100, total - offset) }, (_, k) => ({ id: offset + k + 1, code: `R${offset + k + 1}` })), total };
+        },
+        get: () => Promise.reject(new Error("no")),
+        create: () => Promise.reject(new Error("no")),
+        update: () => Promise.reject(new Error("no")),
+        remove: () => Promise.reject(new Error("no")),
+      };
+      const table = document.createElement("ui-table") as UiTable;
+      table.schema = { resource: "rows", type: "object", properties: { code: { type: "string", title: "Code" } }, "x-ui-table": { mode: "virtual", selection: "multi", bulkActions: ["export"] } } as never;
+      table.data = new UiDataClient(adapter);
+      table.style.inlineSize = "48rem";
+      document.getElementById("stage")?.append(table);
+      try {
+        await until(() => table.querySelectorAll("tbody tr[data-index]").length > 0, "the first rows");
+        const box = table.querySelector<HTMLInputElement>("thead [data-ui-action='select-page']")!;
+        await until(() => !box.disabled, "the header box on");
+        if (box.getAttribute("aria-label") !== "Select all matching rows") throw new Error(`label ${box.getAttribute("aria-label")}`);
+        box.click();
+        await until(() => box.checked && /1,000,000/.test(table.querySelector(".ui-table__count")?.textContent ?? ""), "all matching selected", () => table.querySelector(".ui-table__count")?.textContent ?? "no count");
+        const req = table.selection.request();
+        if (!("all" in req) || req.except.length) throw new Error(`request ${JSON.stringify(req)}`);
+        table.querySelector<HTMLInputElement>("tbody tr[data-index] input[type=checkbox]")!.click();
+        await until(() => box.indeterminate, "one row left out: some");
+        box.click();
+        await until(() => box.checked && !box.indeterminate, "all again");
+        box.click();
+        await until(() => !box.checked && !table.querySelector(".ui-table__count"), "none");
+      } finally {
+        table.remove();
+      }
+    },
+  ],
+  [
     "ui-table virtual: a million rows, small DOM, any row by the scrollbar",
     async () => {
       const total = 1_000_000;

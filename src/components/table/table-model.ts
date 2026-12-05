@@ -237,14 +237,19 @@ export class UiSelection {
     this.#anchor = index;
   }
 
-  /** The header checkbox: "all" / "some" / "none" of the rows shown. */
-  pageState(rowIds: readonly UiId[]): "all" | "some" | "none" {
+  /**
+   * The header checkbox: "all" / "some" / "none" of the rows shown; with no rows given (virtual mode,
+   * where no page is shown whole), of every matching row.
+   */
+  pageState(rowIds?: readonly UiId[]): "all" | "some" | "none" {
+    if (!rowIds) return this.all && !this.except.size ? "all" : this.all || this.ids.size ? "some" : "none";
     const n = rowIds.filter((id) => this.has(id)).length;
     return n === 0 ? "none" : n === rowIds.length ? "all" : "some";
   }
 
-  /** Header checkbox: selects the rows shown, or clears them when all are. */
-  togglePage(rowIds: readonly UiId[]): void {
+  /** Header checkbox: selects the rows shown, or clears them when all are; with none given, every matching row. */
+  togglePage(rowIds?: readonly UiId[]): void {
+    if (!rowIds) return this.pageState() === "all" ? this.clear() : this.selectAllMatching();
     const on = this.pageState(rowIds) !== "all";
     for (const id of rowIds) this.set(id, on);
   }

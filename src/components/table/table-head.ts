@@ -14,8 +14,8 @@
 import { t } from "../../dom/i18n.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import type { UiRowContext } from "./table-cell.ts";
-import type { UiPage } from "../../data/types.ts";
-import { columnClass, cellText, type UiRowAction } from "./table-model.ts";
+import type { UiId, UiPage } from "../../data/types.ts";
+import { columnClass, cellText, type UiRowAction, type UiSelection } from "./table-model.ts";
 import { dropIndex } from "../../dom/drop-index.ts";
 import { moveColumnTo, pinOffsets, resizeColumn, type UiColumnLayout } from "./table-columns.ts";
 
@@ -40,7 +40,8 @@ export function headRows(ctx: UiRowContext, filters: Record<string, string>, fil
   if (ctx.multi) {
     const all = node("input", "ui-table__check");
     all.type = "checkbox";
-    all.setAttribute("aria-label", t(locale, "ui.table.selectAll"));
+    // Virtual mode shows no whole page: the box stands for every matching row.
+    all.setAttribute("aria-label", t(locale, ctx.spec.mode === "virtual" ? "ui.table.selectAllMatching" : "ui.table.selectAll"));
     all.dataset["uiAction"] = "select-page";
     th("ui-table__select").append(all);
   }
@@ -301,6 +302,19 @@ export interface UiBulkBar {
   answer(): void;
   selectMatching(): void;
   clear(): void;
+}
+
+/**
+ * The header checkbox's state: of the rows shown, or with no rows given (virtual mode, which shows no
+ * whole page) of every matching row; off until the rows are ready.
+ */
+export function headCheck(head: HTMLElement, selection: UiSelection, ready: boolean, rows: readonly UiId[] | undefined, total: number): void {
+  const all = head.querySelector<HTMLInputElement>("[data-ui-action='select-page']");
+  if (!all) return;
+  all.disabled = !ready || !(rows?.length ?? total);
+  const ps = selection.pageState(rows);
+  all.checked = ps === "all";
+  all.indeterminate = ps === "some";
 }
 
 /** The selection bar's content: its question if any, the count, then the bulk actions. */

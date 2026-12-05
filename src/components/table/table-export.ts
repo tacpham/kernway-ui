@@ -51,7 +51,8 @@ export function toJson(rows: readonly UiRecord[], columns: readonly UiResolvedCo
 
 /**
  * Every row a selection (or the whole query, `selection` null) covers, read page by page through
- * `list`. Throws `UiExportTooLarge` past `limit` rows, before reading them.
+ * `list`. Throws `UiExportTooLarge` past `limit` rows, before reading them; `total` is the query's
+ * row count, when known (a selection by ids does not use it).
  */
 export async function gatherRows(
   list: (q: UiListQuery) => Promise<UiPage>,
@@ -65,7 +66,9 @@ export async function gatherRows(
   const wanted = selection && "ids" in selection ? new Set(selection.ids.map(String)) : null;
   const except = selection && "except" in selection ? new Set(selection.except.map(String)) : null;
   if (wanted && wanted.size > limit) throw new UiExportTooLarge(wanted.size, limit);
-  if (!wanted && opts.total !== undefined && opts.total - (except?.size ?? 0) > limit) throw new UiExportTooLarge(opts.total, limit);
+  // All matching rows (but some): their count is known before reading any.
+  const known = opts.total === undefined ? undefined : opts.total - (except?.size ?? 0);
+  if (!wanted && known !== undefined && known > limit) throw new UiExportTooLarge(known, limit);
   const out: UiRecord[] = [];
   for (let offset = 0; ; offset += chunk) {
     const page = await list({ ...base, offset, limit: chunk });

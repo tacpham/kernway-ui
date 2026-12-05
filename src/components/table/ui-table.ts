@@ -54,7 +54,7 @@ import {
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
 import { countPart, drawPager, moreParts, sizeButtons } from "../pagination/pager.ts";
-import { applyLayout, bulkBar, fitWidth, footRow, headRows, menuButton, resizeGrips, runAction, searchBox, statusParts } from "./table-head.ts";
+import { applyLayout, bulkBar, fitWidth, footRow, headCheck, headRows, menuButton, resizeGrips, runAction, searchBox, statusParts } from "./table-head.ts";
 import { layoutToSave, readLayout, resizeColumn, shownColumns, type UiColumnLayout } from "./table-columns.ts";
 import { syncTableUrl, tableUrlQuery } from "./table-url.ts";
 import { inlineKey } from "../../dom/direction.ts";
@@ -732,15 +732,9 @@ export class UiTable extends HTMLElement {
     // header: built once per schema, then only its state changes (focus and references survive)
     if (this.#headFor !== schema) this.#buildHead(schema);
     const headCount = this.#head.rows.length;
-    const all = this.#head.querySelector<HTMLInputElement>("[data-ui-action='select-page']");
     // Rows on screen while the next page loads are stale: no acting on them until it arrives.
     this.#body.inert = state === "loading";
-    if (all) {
-      all.disabled = state !== "ready" || ids.length === 0;
-      const ps = this.#selection.pageState(ids);
-      all.checked = ps === "all";
-      all.indeterminate = ps === "some";
-    }
+    headCheck(this.#head, this.#selection, state === "ready", virtual ? undefined : ids, total);
     for (const b of this.#head.querySelectorAll<HTMLElement>("[data-ui-action='sort']")) {
       const key = q.sort.findIndex((k) => k.field === b.dataset["field"]);
       const dir = q.sort[key];
@@ -882,7 +876,7 @@ export class UiTable extends HTMLElement {
       this.#change({ sort: nextSort(this.#query.peek().sort, field, e.shiftKey) }, false);
       return;
     }
-    if (action === "select-page") return this.#select(() => this.#selection.togglePage(ids));
+    if (action === "select-page") return this.#select(() => this.#selection.togglePage(this.#virtual ? undefined : ids));
     const tr = target.closest<HTMLElement>("tbody tr");
     const index = Number(tr?.dataset["index"] ?? -1);
     if (index < 0) return;

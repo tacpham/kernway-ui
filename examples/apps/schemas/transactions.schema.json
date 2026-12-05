@@ -1,0 +1,36 @@
+{
+  "$comment": "R7 Transaction log: a million rows in virtual mode, a row opened under itself, all rows matching the filter selected, an export too large for the browser made by the server as a job.",
+  "type": "object",
+  "title": "Transactions",
+  "resource": "transactions",
+  "x-ui-page": { "create": false, "delete": false },
+  "x-ui-table": {
+    "mode": "virtual",
+    "selection": "multi",
+    "rowClick": "expand",
+    "expand": { "type": "record", "fields": ["ref", "date", "account", "type", "status", "amount", "note"] },
+    "bulkActions": ["export"],
+    "export": ["csv", "xlsx"],
+    "columnsButton": false,
+    "filterButton": false,
+    "quickFilters": [{ "field": "type", "all": "All types" }, { "field": "status", "all": "All statuses" }],
+    "columns": [
+      { "field": "ref" },
+      { "field": "date", "x-ui-sortable": true },
+      { "field": "account" },
+      { "field": "type" },
+      { "field": "status" },
+      { "field": "amount" }
+    ]
+  },
+  "properties": {
+    "id": { "type": "integer", "readOnly": true },
+    "ref": { "title": "Reference", "type": "string", "readOnly": true },
+    "date": { "title": "Date", "type": "string", "format": "date-time", "readOnly": true },
+    "account": { "title": "Account", "type": "string", "readOnly": true },
+    "type": { "title": "Type", "type": "string", "enum": ["payment", "refund", "transfer", "fee"], "x-ui-options": { "labels": { "payment": "Payment", "refund": "Refund", "transfer": "Transfer", "fee": "Fee" } }, "readOnly": true },
+    "status": { "title": "Status", "type": "string", "enum": ["posted", "pending", "failed"], "x-ui-options": { "labels": { "posted": "Posted", "pending": "Pending", "failed": "Failed" } }, "readOnly": true },
+    "amount": { "title": "Amount", "type": "number", "widget": "money", "x-ui-options": { "currency": "USD" }, "readOnly": true },
+    "note": { "title": "Note", "type": "string", "readOnly": true }
+  }
+}

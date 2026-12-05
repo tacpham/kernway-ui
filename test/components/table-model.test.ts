@@ -166,3 +166,21 @@ test("titleColumn: titleField, else the first column that is not a picture", asy
   assert.equal(titleColumn(cols, { titleField: "code" })?.field, "code");
   assert.equal(titleColumn(cols.slice(0, 1), {})?.field, "photo");
 });
+
+test("selection with no page (virtual mode): the header box stands for every matching row", () => {
+  const sel = new UiSelection();
+  assert.equal(sel.pageState(), "none");
+  sel.set(5, true);
+  assert.equal(sel.pageState(), "some", "a row picked by hand");
+  sel.togglePage();
+  assert.equal(sel.all, true);
+  assert.equal(sel.pageState(), "all");
+  assert.deepEqual(sel.request("x", { type: "refund" }), { all: true, q: "x", filter: { type: "refund" }, except: [] });
+  sel.set(9, false);
+  assert.equal(sel.pageState(), "some", "all but one");
+  sel.togglePage();
+  assert.equal(sel.pageState(), "all", "some → all again");
+  sel.togglePage();
+  assert.equal(sel.pageState(), "none");
+  assert.equal(sel.count(1_000_000), 0);
+});

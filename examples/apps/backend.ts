@@ -8,10 +8,11 @@
 import { UiProblem } from "../../src/core/problem.ts";
 import { readListParams, UiListParamError } from "../../src/data/list-params.ts";
 import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
-import type { UiRecord, UiSelectionRequest } from "../../src/data/types.ts";
+import type { UiExportRequest, UiRecord, UiSelectionRequest } from "../../src/data/types.ts";
 import { derive, derivedFields } from "../../src/form/derive.ts";
 import type { UiError, UiRegistry, UiSchema } from "../../src/schema/types.ts";
 import { validate } from "../../src/schema/validate.ts";
+import { UiLedger } from "./ledger.ts";
 
 export interface UiAppRequest {
   method: string;
@@ -25,6 +26,8 @@ export interface UiAppRequest {
 export interface UiAppResponse {
   status: number;
   body?: unknown;
+  /** A file to send as it is (an export's download). */
+  file?: { type: string; name: string; bytes: Uint8Array };
 }
 
 export interface UiAppFunctions extends UiRegistry {
@@ -38,9 +41,12 @@ export class UiAppBackend {
   readonly #schemas = new Map<string, UiSchema>();
   readonly #db: UiMemoryAdapter;
   readonly #fns: UiAppFunctions;
+  /** Read-only resources made by rule (R7's log), by name: `ledgers` gives their sizes. */
+  readonly #ledgers = new Map<string, UiLedger>();
 
-  constructor(schemas: UiSchema[], seed: Record<string, UiRecord[]>, fns: UiAppFunctions = {}) {
+  constructor(schemas: UiSchema[], seed: Record<string, UiRecord[]>, fns: UiAppFunctions = {}, ledgers: Record<string, number> = {}) {
     for (const s of schemas) this.#schemas.set(String((s as Record<string, unknown>)["resource"]), s);
+    for (const [name, size] of Object.entries(ledgers)) this.#ledgers.set(name, new UiLedger(this.#schemas.get(name)!, size));
     this.#fns = fns;
     this.#db = new UiMemoryAdapter(structuredClone(seed), fns.actions ? { actions: fns.actions } : {});
   }
@@ -48,6 +54,9 @@ export class UiAppBackend {
   async handle(req: UiAppRequest): Promise<UiAppResponse> {
     const url = new URL(req.url, "http://app");
     const [resource, id, sub, name] = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+    if (resource === "ui-jobs" && id) return this.#jobCall(req.method.toUpperCase(), id, sub);
+    const ledger = resource ? this.#ledgers.get(resource) : undefined;
+    if (ledger) return this.#ledgerCall(ledger, req.method.toUpperCase(), url, id, sub, req.body);
     const schema = resource ? this.#schemas.get(resource) : undefined;
     if (!resource || !schema) return problem(404, `no resource "${resource ?? ""}"`);
     const method = req.method.toUpperCase();
@@ -66,6 +75,38 @@ export class UiAppBackend {
         }
       }
       return problem(405, `${method} is not allowed here`);
+    } catch (e) {
+      if (e instanceof UiProblem) return problem(e.status, e.message, e.errors);
+      if (e instanceof UiListParamError) return problem(400, e.message);
+      throw e;
+    }
+  }
+
+  /** A log made by rule: read only, and exports. */
+  #ledgerCall(ledger: UiLedger, method: string, url: URL, id?: string, sub?: string, body?: unknown): UiAppResponse {
+    return this.#guard(() => {
+      if (method === "GET" && !id) return { status: 200, body: ledger.list(readListParams(url.searchParams)) };
+      if (method === "GET" && id && !sub) return { status: 200, body: ledger.get(id) };
+      if (method === "POST" && id === "export") return { status: 202, body: ledger.startExport(body as UiExportRequest) };
+      return problem(405, `${method} is not allowed on a log`);
+    });
+  }
+
+  /** Jobs (contract 9): their state, a cancel, the file when done. */
+  #jobCall(method: string, jobId: string, sub?: string): UiAppResponse {
+    const ledger = [...this.#ledgers.values()].find((l) => l.has(jobId));
+    if (!ledger) return problem(404, `no job ${jobId}`);
+    return this.#guard(() => {
+      if (method === "GET" && sub === "file") return { status: 200, file: ledger.file(jobId) };
+      if (method === "GET" && !sub) return { status: 200, body: ledger.job(jobId) };
+      if (method === "DELETE" && !sub) return (ledger.cancel(jobId), { status: 204 });
+      return problem(405, `${method} is not allowed on a job`);
+    });
+  }
+
+  #guard(fn: () => UiAppResponse): UiAppResponse {
+    try {
+      return fn();
     } catch (e) {
       if (e instanceof UiProblem) return problem(e.status, e.message, e.errors);
       if (e instanceof UiListParamError) return problem(400, e.message);

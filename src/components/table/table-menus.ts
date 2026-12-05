@@ -171,7 +171,7 @@ export async function runExport(host: UiExportHost, format: UiExportFormat, scop
     const rows =
       scope === "page"
         ? host.rows
-        : await gatherRows((q) => host.client.list(host.resource, q), host.base, scope === "selected" ? host.selection : null, host.key, host.total !== undefined && scope === "all" ? { total: host.total } : {});
+        : await gatherRows((q) => host.client.list(host.resource, q), host.base, scope === "selected" ? host.selection : null, host.key, host.total !== undefined ? { total: host.total } : {});
     const yesNo: [string, string] = [t(locale, "ui.value.yes"), t(locale, "ui.value.no")];
     if (format === "clipboard") {
       await navigator.clipboard.writeText(toDelimited(rows, host.columns, "\t", yesNo));

@@ -25,8 +25,12 @@ development, and removed no sooner than the next major version.
   request before cancelled (`UiAdapter.validate`, `POST /{resource}/validate`; `UiDataClient.check`);
   the error shows under the field and holds Save back until the value changes (`UiForm.setChecked`).
   The example backend answers it.
-- Reference apps R1–R5 and R8 (`examples/apps`, `npm run apps`): Contacts, Orders with lines, Employees
-  with roles, Products with bulk actions, Settings, Addresses (region → district → area), and a French dictionary of the app's own switched live; each screen from its schema alone, served with an
+- `ui-table` virtual mode: the header checkbox selects (and clears) every matching row, named
+  "Select all matching rows"; it was always off there. An export of all matching rows but some
+  knows its count from the total and goes to the server job without reading pages first, and says
+  how many rows it holds.
+- Reference apps R1–R5, R7 and R8 (`examples/apps`, `npm run apps`): Contacts, Orders with lines, Employees
+  with roles, Products with bulk actions, Settings, Transactions (a million rows, virtual, export jobs), Addresses (region → district → area), and a French dictionary of the app's own switched live; each screen from its schema alone, served with an
   example backend that checks writes with the same schemas and computes with the same functions.
 - `ui-table` reference columns (`x-ui-options.resource`) show the record's name, read in one request
   per resource; a record is no longer named by its key when another field can name it; `hidden`

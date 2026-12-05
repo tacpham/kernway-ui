@@ -20,6 +20,11 @@
     "shows": "TOO-101"
   },
   {
+    "app": "transactions",
+    "proves": "R7",
+    "shows": "TX-0000001"
+  },
+  {
     "app": "addresses",
     "proves": "R8",
     "shows": "Main 1"

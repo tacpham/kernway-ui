@@ -42,5 +42,22 @@
   "ui.error.maxLength": "Saisissez au plus {maxLength} caractères.",
   "ui.error.pattern": "Le format n’est pas valide.",
   "ui.error.format": "Saisissez un {format} valide.",
-  "ui.error.minimum": "Saisissez {minimum} ou plus."
+  "ui.error.minimum": "Saisissez {minimum} ou plus.",
+  "Transactions": "Transactions",
+  "Reference": "Référence",
+  "Date": "Date",
+  "Account": "Compte",
+  "Type": "Type",
+  "Status": "Statut",
+  "Amount": "Montant",
+  "Note": "Note",
+  "Payment": "Paiement",
+  "Refund": "Remboursement",
+  "Transfer": "Virement",
+  "Fee": "Frais",
+  "Posted": "Comptabilisée",
+  "Pending": "En attente",
+  "Failed": "Échouée",
+  "All types": "Tous les types",
+  "All statuses": "Tous les statuts"
 }

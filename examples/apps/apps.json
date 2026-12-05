@@ -20,6 +20,11 @@
     "schema": "schemas/products.schema.json"
   },
   {
+    "name": "transactions",
+    "title": "Transactions",
+    "schema": "schemas/transactions.schema.json"
+  },
+  {
     "name": "addresses",
     "title": "Addresses",
     "schema": "schemas/addresses.schema.json"

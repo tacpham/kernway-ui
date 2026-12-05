@@ -24,7 +24,7 @@ const host = arg("host", "127.0.0.1");
 const types: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8" };
 
 const schemas = readdirSync(join(here, "schemas"), { withFileTypes: true }).filter((f) => f.name.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(here, "schemas", f.name), "utf8")) as UiSchema);
-const backend = new UiAppBackend(schemas, seed(), functions);
+const backend = new UiAppBackend(schemas, seed(), functions, { transactions: 1_000_000 });
 
 /** A file under `dir`, or null when the address leaves it or names nothing. */
 const fileIn = (dir: string, rel: string): string | null => {
@@ -41,6 +41,11 @@ createServer((req, res) => {
       const roles = String(req.headers["x-ui-roles"] ?? "").split(",").map((r) => r.trim()).filter(Boolean);
       const out = await backend.handle({ method: req.method ?? "GET", url: url.pathname.slice(4) + url.search, body: text ? JSON.parse(text) : undefined, roles });
       res.statusCode = out.status;
+      if (out.file) {
+        res.setHeader("content-type", out.file.type);
+        res.setHeader("content-disposition", `attachment; filename="${out.file.name}"`);
+        return void res.end(out.file.bytes);
+      }
       if (out.body === undefined) return void res.end();
       res.setHeader("content-type", out.status >= 400 ? "application/problem+json" : "application/json");
       res.end(JSON.stringify(out.body));
