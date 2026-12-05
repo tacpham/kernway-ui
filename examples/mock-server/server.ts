@@ -1,5 +1,5 @@
 // The mock backend over HTTP (backend-contract.md), for flows/contract.flow.yaml and the gallery.
-//   node examples/mock-server/server.ts [--port 4100] [--host 127.0.0.1] [--seed 42]
+//   node examples/mock-server/server.ts [--port 4100] [--host 127.0.0.1] [--seed 42] [--release mock-1]
 // Answers CORS preflight so a page on another port (the gallery on 4200) can call it.
 import { createServer, type ServerResponse } from "node:http";
 import { UiMock, type UiMockResponse } from "./mock.ts";
@@ -11,12 +11,16 @@ const arg = (name: string, fallback: string): string => {
 const port = Number(arg("port", "4100"));
 const host = arg("host", "127.0.0.1");
 const mock = new UiMock(Number(arg("seed", "42")));
+const release = arg("release", "mock-1");
 const decoder = new TextDecoder();
 
 const server = createServer((req, res) => {
   res.setHeader("access-control-allow-origin", "*");
   res.setHeader("access-control-allow-headers", "content-type, authorization");
   res.setHeader("access-control-allow-methods", "GET, POST, PUT, DELETE, OPTIONS");
+  // Contract section 16: the release this server runs, readable from another origin.
+  res.setHeader("x-release", release);
+  res.setHeader("access-control-expose-headers", "x-release");
   if (req.method === "OPTIONS") {
     res.statusCode = 204;
     res.end();

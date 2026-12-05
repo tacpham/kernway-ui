@@ -20,6 +20,11 @@ development, and removed no sooner than the next major version.
 ## Unreleased
 
 ### Wave 4 (toward 1.0)
+- New releases noticed (backend-contract.md 16): `ui-adapter-rest` compares each response's `X-Release`
+  with the page's `<meta name="ui-release">` and sends `ui-release` (`{ current, next }`) on
+  `document` once per new release; it never reloads by itself. `release: { header }` names another
+  header, `release: false` turns it off; `pageRelease`, `releaseWatcher` for other adapters. The mock
+  server sends `X-Release` (`--release`).
 - `ui-reference-map` (`widget: "reference-map"`): one value per record of another resource, an
   object keyed by the records' ids; a field per record, labelled with its name, drawn by
   `x-ui-options.value.widget`; a missing key shows the default as a placeholder, keys of records that

@@ -324,3 +324,20 @@ enabled only in the test environment. A backend that passes the whole suite is c
 The bulk action `archive` sets `status = "archived"` on the selected records.
 
 **`ui-conformance-big`**: same structure, **≥ 1,000,000 records**, read-only. Used to measure section 2.1.
+
+## 16. Releases (optional)
+
+So a page left open learns that a new release of the app is live:
+
+- `index.html` is served with `Cache-Control: no-cache` and names its release:
+  `<meta name="ui-release" content="2026.12.05-3">`. The release's other files are served from a
+  path of their own (`/r/<release-id>/…`) with `Cache-Control: public, max-age=31536000, immutable`;
+  the files of the previous release stay served, for pages still running it.
+- Every API response carries the release the server runs: `X-Release: 2026.12.05-4` (the name may
+  differ; the client is told it). On another origin than the page, the server also sends
+  `Access-Control-Expose-Headers: X-Release`, or the client cannot read it.
+- The client (`ui-adapter-rest`) compares it with the page's: on a difference it sends `ui-release`
+  (`{ current, next }`) once per new release, and the app offers a reload. The client never reloads
+  by itself: a form may hold unsaved changes.
+- During a switch of server processes, the old one closes Server-Sent Events (section 12) when it
+  stops; the client reconnects and reads again what it listens to.

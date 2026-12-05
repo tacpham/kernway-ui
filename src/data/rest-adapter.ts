@@ -4,6 +4,7 @@
  */
 import { UiProblem } from "../core/problem.ts";
 import type { UiError } from "../schema/types.ts";
+import { releaseWatcher, type UiReleaseOptions } from "./release.ts";
 import type { UiAdapter, UiCallOptions, UiExportRequest, UiFileRef, UiFilter, UiId, UiImportRequest, UiJob, UiListQuery, UiPage, UiRecord, UiUploadFile, UiUploadStart } from "./types.ts";
 
 export interface UiRestOptions {
@@ -12,6 +13,8 @@ export interface UiRestOptions {
   fetch?: typeof fetch;
   /** Called on 401 before the error is thrown (the app signs in again). */
   onUnauthorized?: () => void;
+  /** A new release on the server (release.ts): watched when the page has `<meta name="ui-release">`; false: not watched. */
+  release?: UiReleaseOptions | false;
 }
 
 /** The query string of a list call, in the contract's form (`filter[total][gte]=100`). */
@@ -46,9 +49,11 @@ export function listParams(query: UiListQuery): URLSearchParams {
 
 export class UiRestAdapter implements UiAdapter {
   readonly #o: UiRestOptions;
+  readonly #release: ((res: Response) => void) | null;
 
   constructor(opts: UiRestOptions) {
     this.#o = { ...opts, baseUrl: opts.baseUrl.replace(/\/+$/, "") };
+    this.#release = opts.release === false ? null : releaseWatcher(opts.release);
   }
 
   async #call(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<unknown> {
@@ -58,6 +63,7 @@ export class UiRestAdapter implements UiAdapter {
     if (body !== undefined) init.body = raw ? body : JSON.stringify(body);
     if (signal) init.signal = signal;
     const res = await f(`${this.#o.baseUrl}${path}`, init);
+    this.#release?.(res);
     if (res.status === 204) return undefined;
     const text = await res.text();
     let json: unknown;

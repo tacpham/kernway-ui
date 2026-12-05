@@ -1,6 +1,8 @@
 export { UiDataClient } from "./client.ts";
 export type { UiChange, UiDataClientOptions, UiOption, UiOptionsQuery } from "./client.ts";
 export { parseChange, uiEvents } from "./realtime.ts";
+export { pageRelease, releaseWatcher } from "./release.ts";
+export type { UiReleaseDetail, UiReleaseOptions } from "./release.ts";
 export { isNetworkError, makeConnection, resilient, uiConnection } from "./resilient.ts";
 export type { UiConnection, UiResilientOptions } from "./resilient.ts";
 export type { UiEvents, UiEventsOptions, UiEventsStatus, UiEventSourceLike } from "./realtime.ts";

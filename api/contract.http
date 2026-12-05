@@ -4,6 +4,9 @@
 # run them in file order (flows/contract.flow.yaml does that and checks every result).
 
 ### capabilities
+# Optional (contract section 16): every response may carry `X-Release: <release-id>`, listed in
+# Access-Control-Expose-Headers when the page is on another origin; the client compares it with the
+# page's <meta name="ui-release">.
 # @assert status == 200
 GET {{baseUrl}}/ui-capabilities
 
