@@ -13,6 +13,8 @@ export interface UiRowContext {
   spec: UiTableSpec;
   columns: UiResolvedColumn[];
   locale: string;
+  /** The locale numbers are written in (`data-ui-number-locale`, else `locale`). */
+  numbers: string;
   multi: boolean;
   /** An actions cell at the end of each row. */
   actions: boolean;
@@ -54,7 +56,7 @@ export function rowElement(ctx: UiRowContext, row: Record<string, unknown>, inde
     cell("ui-table__select").append(box);
   }
   ctx.columns.forEach((c, ci) => {
-    const text = cellText(row[c.field], c, locale, [t(locale, "ui.value.yes"), t(locale, "ui.value.no")]);
+    const text = cellText(row[c.field], c, locale, [t(locale, "ui.value.yes"), t(locale, "ui.value.no")], ctx.numbers);
     const td = cell(c.schema.type === "number" || c.schema.type === "integer" ? "ui-table__num" : "");
     td.dataset["label"] = c.title;
     td.dataset["field"] = c.field;

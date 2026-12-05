@@ -16,11 +16,11 @@ export class UiPercent extends UiFieldElement {
   protected build(): void {
     this.input = el("input", { class: "ui-control ui-percent__input", id: `${this.id_}-input`, type: "text", inputMode: "decimal", autocomplete: "off" });
     (this.labelEl as HTMLLabelElement).htmlFor = this.input.id;
-    this.input.addEventListener("input", () => this.commit(parseMoney(this.input.value.replace(/\s*%\s*$/, ""), this.locale)));
+    this.input.addEventListener("input", () => this.commit(parseMoney(this.input.value.replace(/\s*%\s*$/, ""), this.numberLocale)));
     this.input.addEventListener("focus", () => {
       this.#editing = true;
       const v = this.field?.value.peek();
-      if (typeof v === "number") this.input.value = new Intl.NumberFormat(this.locale, { useGrouping: false, maximumFractionDigits: 20 }).format(v);
+      if (typeof v === "number") this.input.value = new Intl.NumberFormat(this.numberLocale, { useGrouping: false, maximumFractionDigits: 20 }).format(v);
     });
     this.input.addEventListener("blur", () => {
       this.#editing = false;
@@ -30,8 +30,8 @@ export class UiPercent extends UiFieldElement {
   }
 
   protected show(value: unknown): void {
-    if (this.#editing && parseMoney(this.input.value, this.locale) === value) return;
-    const text = value === undefined || value === null ? "" : typeof value === "number" && !this.#editing ? formatPercent(value, this.locale, percentDigits(this.field?.schema)) : String(value);
+    if (this.#editing && parseMoney(this.input.value, this.numberLocale) === value) return;
+    const text = value === undefined || value === null ? "" : typeof value === "number" && !this.#editing ? formatPercent(value, this.numberLocale, percentDigits(this.field?.schema)) : String(value);
     if (this.input.value !== text) this.input.value = text;
   }
 

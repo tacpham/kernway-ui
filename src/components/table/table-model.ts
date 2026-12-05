@@ -4,7 +4,7 @@
  */
 import type { UiAggregate, UiAggregateOp, UiFilter, UiGroupBucket, UiId, UiRecord, UiSelectionRequest } from "../../data/types.ts";
 import { deref } from "../../schema/at.ts";
-import { formatMoney, moneyDigits } from "../money/money-format.ts";
+import { formatMoney, moneyCurrency, moneyDigits } from "../money/money-format.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { queryFilter } from "../../data/query-store.ts";
 
@@ -249,8 +249,11 @@ export class UiSelection {
   }
 }
 
-/** The text of a cell in `locale`: numbers grouped, money with 2 decimals, enum labels, yes/no, dates. */
-export function cellText(value: unknown, column: UiResolvedColumn, locale: string, yesNo: [string, string] = ["Yes", "No"]): string {
+/**
+ * The text of a cell in `locale`: numbers grouped (in `numbers`, the number locale, when it differs),
+ * money with its decimals and currency symbol, enum labels, yes/no, dates.
+ */
+export function cellText(value: unknown, column: UiResolvedColumn, locale: string, yesNo: [string, string] = ["Yes", "No"], numbers = locale): string {
   if (value === undefined || value === null || value === "") return "";
   const s = column.schema;
   const labels = (s["x-ui-options"] as { labels?: Record<string, string> } | undefined)?.labels;
@@ -258,7 +261,7 @@ export function cellText(value: unknown, column: UiResolvedColumn, locale: strin
   if (typeof value === "boolean") return value ? yesNo[0] : yesNo[1];
   if (typeof value === "number") {
     const money = (column.widget ?? s.widget) === "money";
-    return money ? formatMoney(value, locale, moneyDigits(s)) : new Intl.NumberFormat(locale).format(value);
+    return money ? formatMoney(value, numbers, moneyDigits(s), moneyCurrency(s)) : new Intl.NumberFormat(numbers).format(value);
   }
   if (typeof value === "string" && s.format === "date" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));

@@ -1,9 +1,10 @@
 // <ui-money path="/creditLimit">: an amount, grouped in the person's locale while they are not in
 // the field ("20.000.000,00"), plain while they type ("20000000"). The currency (`x-ui-options.currency`)
-// goes into the label, so it is read with it. Text that is not an amount stays text, so the validator reports it.
+// goes into the label, so it is read with it, and its symbol into the amount shown ("$12.50"). Numbers
+// follow `data-ui-number-locale` when an ancestor has it, else the language. Text that is not an amount stays text, so the validator reports it.
 import { el, UiFieldElement } from "../../dom/field-element.ts";
 import type { UiField } from "../../form/form.ts";
-import { formatMoney, moneyDigits, parseMoney } from "./money-format.ts";
+import { formatMoney, moneyCurrency, moneyDigits, parseMoney } from "./money-format.ts";
 
 export class UiMoney extends UiFieldElement {
   protected input!: HTMLInputElement;
@@ -16,7 +17,7 @@ export class UiMoney extends UiFieldElement {
   protected build(): void {
     this.input = el("input", { class: "ui-control ui-money__input", id: `${this.id_}-input`, type: "text", inputMode: "decimal", autocomplete: "off" });
     (this.labelEl as HTMLLabelElement).htmlFor = this.input.id;
-    this.input.addEventListener("input", () => this.commit(parseMoney(this.input.value, this.locale)));
+    this.input.addEventListener("input", () => this.commit(parseMoney(this.input.value, this.numberLocale)));
     this.input.addEventListener("focus", () => {
       this.#editing = true;
       const v = this.field?.value.peek();
@@ -31,9 +32,9 @@ export class UiMoney extends UiFieldElement {
 
   protected show(value: unknown): void {
     if (this.#editing) {
-      if (parseMoney(this.input.value, this.locale) === value) return;
+      if (parseMoney(this.input.value, this.numberLocale) === value) return;
     }
-    const text = value === undefined || value === null ? "" : typeof value === "number" && !this.#editing ? formatMoney(value, this.locale, moneyDigits(this.field?.schema)) : String(value);
+    const text = value === undefined || value === null ? "" : typeof value === "number" && !this.#editing ? formatMoney(value, this.numberLocale, moneyDigits(this.field?.schema), moneyCurrency(this.field?.schema)) : String(value);
     if (this.input.value !== text) this.input.value = text;
   }
 
@@ -47,7 +48,7 @@ export class UiMoney extends UiFieldElement {
   }
 
   #decimal(): string {
-    return new Intl.NumberFormat(this.locale).formatToParts(1.5).find((p) => p.type === "decimal")?.value ?? ".";
+    return new Intl.NumberFormat(this.numberLocale).formatToParts(1.5).find((p) => p.type === "decimal")?.value ?? ".";
   }
 }
 

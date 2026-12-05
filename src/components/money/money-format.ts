@@ -24,8 +24,22 @@ export function moneyDigits(schema: UiSchema | undefined): number {
   return 2;
 }
 
-export function formatMoney(value: number, locale: string, digits: number): string {
-  return new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+/** The currency of a money field (`x-ui-options.currency`), when it is a valid ISO 4217 code. */
+export function moneyCurrency(schema: UiSchema | undefined): string | undefined {
+  const c = (schema?.["x-ui-options"] as MoneyOptions | undefined)?.currency;
+  if (!c) return undefined;
+  try {
+    new Intl.NumberFormat("en", { style: "currency", currency: c });
+    return c;
+  } catch {
+    return undefined;
+  }
+}
+
+/** An amount in `locale`; with a currency, with its symbol where the locale puts it ("$12.50", "12,50 €"). */
+export function formatMoney(value: number, locale: string, digits: number, currency?: string): string {
+  const style: Intl.NumberFormatOptions = currency ? { style: "currency", currency, currencyDisplay: "narrowSymbol" } : {};
+  return new Intl.NumberFormat(locale, { ...style, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
 }
 
 /** The group and decimal marks of `locale`. */

@@ -696,7 +696,7 @@ or from a **tree resource** read level by level (backend-contract.md 2): each re
 | Responsive and touch | From 320 px to 4K, mouse and touch; components size to their container; how each component changes form: `architecture.md` section 8 |
 | Theme | Light, dark, high contrast; switch theme at runtime; entirely via `--ui-*` variables |
 | Density | Compact/normal/comfortable for the whole app |
-| Language | English built in, other languages added by the app (`addMessages`); plurals; number/money/date formatting per locale; right-to-left (RTL) support |
+| Language | English built in, other languages added by the app (`addMessages`); plurals; number/money/date formatting per locale; numbers and money may follow their own locale (`data-ui-number-locale="en-US"` on an ancestor, e.g. `<html lang="vi">` in a shop abroad: "$12.50" typed and shown in en-US, dates and texts still Vietnamese); a money field with `x-ui-options.currency` (ISO 4217) shows its symbol where the locale puts it ("$12.50", "12,50 €"), in the field and in table cells; right-to-left (RTL) support |
 | Drag and drop | One shared mechanism for: reordering rows/columns, kanban, calendar, upload, dashboard; with a keyboard alternative |
 | Clipboard | Copy/paste cells and cell ranges in tables; paste images into `ui-image`/`ui-rich-text` |
 | Real time (optional) | Tables/forms subscribe to changes (contract section 12): show "3 new records", notify when the record being edited was changed by someone else (section 7.1) |

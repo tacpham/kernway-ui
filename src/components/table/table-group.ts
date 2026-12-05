@@ -173,7 +173,7 @@ export class UiTableGroups {
         const sum = c.aggregate ? g.aggregates[c.field]?.[c.aggregate] : undefined;
         if (sum !== undefined) {
           td.dataset["label"] = c.title;
-          td.textContent = cellText(sum, c, locale);
+          td.textContent = cellText(sum, c, locale, undefined, ctx.numbers);
         }
       });
       if (ctx.actions) cell("ui-table__actions");

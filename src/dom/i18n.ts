@@ -834,6 +834,23 @@ export function localeOf(el: Element | null): string {
   }
 }
 
+/**
+ * The locale numbers and money are written in near `el`: the nearest `data-ui-number-locale`
+ * (a shop abroad with its screens in another language: `<html lang="vi" data-ui-number-locale="en-US">`),
+ * else the language's (`localeOf`). Dates and texts keep the language.
+ */
+export function numberLocaleOf(el: Element | null): string {
+  const own = el?.closest("[data-ui-number-locale]")?.getAttribute("data-ui-number-locale");
+  if (own) {
+    try {
+      return Intl.getCanonicalLocales(own)[0] ?? localeOf(el);
+    } catch {
+      // not a tag: the language's
+    }
+  }
+  return localeOf(el);
+}
+
 /** The texts for `locale`: its own, else its language's (`fr-CA` → `fr`), else none. */
 const textsOf = (locale: string): Dict | undefined => messages[locale] ?? messages[locale.split("-")[0] ?? ""];
 

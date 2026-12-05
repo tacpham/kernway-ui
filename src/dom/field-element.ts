@@ -8,7 +8,7 @@ import { effect, untrack, type UiCleanup, type UiReadonlySignal } from "../core/
 import type { UiField, UiForm } from "../form/form.ts";
 import { parsePointer } from "../schema/pointer.ts";
 import { consume } from "./context.ts";
-import { errorText, localeOf, t } from "./i18n.ts";
+import { errorText, localeOf, numberLocaleOf, t } from "./i18n.ts";
 
 let ids = 0;
 /** A document-unique id for wiring labels, hints and errors. */
@@ -112,6 +112,11 @@ export abstract class UiFieldElement extends HTMLElement {
 
   protected get locale(): string {
     return localeOf(this);
+  }
+
+  /** The locale numbers are written in (`data-ui-number-locale`, else the language's). */
+  protected get numberLocale(): string {
+    return numberLocaleOf(this);
   }
 
   #bind(formSignal: UiReadonlySignal<UiForm>): void {

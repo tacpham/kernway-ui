@@ -19,7 +19,7 @@ import type { UiDataClient } from "../../data/client.ts";
 import type { UiRecord } from "../../data/types.ts";
 import { provide } from "../../dom/context.ts";
 import { el } from "../../dom/field-element.ts";
-import { errorText, localeOf, t } from "../../dom/i18n.ts";
+import { errorText, localeOf, numberLocaleOf, t } from "../../dom/i18n.ts";
 import { uiLoad } from "../../dom/loader.ts";
 import { widgetTag } from "../../dom/widgets.ts";
 import { createForm, type UiForm } from "../../form/form.ts";
@@ -236,7 +236,7 @@ export class UiTableEditing {
     const first = td.parentElement?.querySelector("td[data-field]") === td;
     delete td.dataset["uiEditing"];
     td.replaceChildren();
-    fillCell(td, cellText(row[field], column, locale, [t(locale, "ui.value.yes"), t(locale, "ui.value.no")]), column, row, first && spec.rowClick === "open" && spec.detailRoute ? routeFor(spec.detailRoute, row) : null, locale);
+    fillCell(td, cellText(row[field], column, locale, [t(locale, "ui.value.yes"), t(locale, "ui.value.no")], numberLocaleOf(td)), column, row, first && spec.rowClick === "open" && spec.detailRoute ? routeFor(spec.detailRoute, row) : null, locale);
     td.toggleAttribute("data-ui-changed", d.changed.has(field));
     const error = d.form.field(`/${field}`).error.peek();
     if (error) {

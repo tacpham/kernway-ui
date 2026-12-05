@@ -3,7 +3,7 @@
  * - `registerWidget` + `UiFieldElement`: a field of its own (a numeric keypad, a phone input) that a
  *   schema names with `"widget"` and that binds to the form like a built-in one.
  * - `el`: the small element builder the built-in fields use.
- * - `addMessages`, `t`, `errorText`, `localeOf`: messages in the app's locales.
+ * - `addMessages`, `t`, `errorText`, `localeOf`, `numberLocaleOf`: messages in the app's locales.
  * - `uiTags`, `uiLoad`, `uiStyle`: load the app's tags on first use and give them styles in `@layer`.
  * - `inlineKey`, `isRtl`: arrow keys that follow the writing direction.
  * - `UiStateStore`: where per-person choices (shown columns) are kept, if not localStorage.
@@ -12,7 +12,7 @@
  */
 export { registerWidget, widgetNames, widgetTag } from "./widgets.ts";
 export { UiFieldElement, el, labelFromPath } from "./field-element.ts";
-export { addMessages, t, errorText, localeOf, onLocaleChange, localize } from "./i18n.ts";
+export { addMessages, t, errorText, localeOf, numberLocaleOf, onLocaleChange, localize } from "./i18n.ts";
 export { uiTags, uiLoad, uiLoadIn, uiAutoload } from "./loader.ts";
 export { uiStyle } from "./styles.ts";
 export { inlineKey, isRtl } from "./direction.ts";

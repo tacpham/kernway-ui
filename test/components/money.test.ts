@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatMoney, moneyDigits, parseMoney } from "../../src/components/money/money-format.ts";
+import { formatMoney, moneyCurrency, moneyDigits, parseMoney } from "../../src/components/money/money-format.ts";
 import { parseNumber } from "../../src/components/number/parse-number.ts";
 
 test("money: read as typed in the locale", () => {
@@ -23,4 +23,11 @@ test("money: written in the locale with the currency's decimals", () => {
   assert.equal(moneyDigits({ "x-ui-options": { currency: "USD" } }), 2);
   assert.equal(moneyDigits({ "x-ui-options": { currency: "nope" } }), 2);
   assert.equal(moneyDigits({ "x-ui-options": { fractionDigits: 3, currency: "JPY" } }), 3);
+});
+
+test("formatMoney: a currency's symbol where the number locale puts it; moneyCurrency checks the code", () => {
+  assert.equal(formatMoney(12.5, "en-US", 2, "USD"), "$12.50");
+  assert.equal(formatMoney(12.5, "de", 2, "EUR").replace(/\s/g, " "), "12,50 €");
+  assert.equal(moneyCurrency({ type: "number", "x-ui-options": { currency: "USD" } }), "USD");
+  assert.equal(moneyCurrency({ type: "number", "x-ui-options": { currency: "dollars" } }), undefined);
 });

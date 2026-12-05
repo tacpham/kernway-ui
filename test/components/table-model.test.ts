@@ -99,6 +99,9 @@ test("cells: grouped numbers, money, labels, yes/no, dates, references", () => {
   const cols = Object.fromEntries(columnsFrom(orders).map((c) => [c.field, c]));
   assert.equal(cellText(1234567, cols["total"]!, "en"), "1,234,567.00");
   assert.equal(cellText(1234567.5, cols["total"]!, "de"), "1.234.567,50");
+  // Numbers in the number locale, dates in the language.
+  assert.equal(cellText(1234567.5, cols["total"]!, "vi", undefined, "en-US"), "1,234,567.50");
+  assert.equal(cellText("2026-12-02", cols["orderedOn"]!, "en", undefined, "de"), "Dec 2, 2026");
   assert.equal(cellText("paid", cols["status"]!, "en"), "Paid");
   assert.equal(cellText(true, cols["paid"]!, "de", ["Ja", "Nein"]), "Ja");
   assert.equal(cellText("2026-12-02", cols["orderedOn"]!, "en"), "Dec 2, 2026");

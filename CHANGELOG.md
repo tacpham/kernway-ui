@@ -39,6 +39,9 @@ development, and removed no sooner than the next major version.
 - Date fields and `ui-color` draw their own picker on request (`x-ui-options.picker: "drawn"`,
   `data-ui-picker="drawn"`): the day typed in the person's order or chosen in a popover; a colour
   area and hue bar.
+- Numbers and money can follow their own locale: `data-ui-number-locale` on an ancestor
+  (`numberLocaleOf`), for money, percent, table cells, totals and subtotals; dates and texts keep the
+  language. A money field's currency shows as its symbol in the amount ("$12.50").
 - The drawn date picker's sheet: the months fill it (up to 32rem, centred) in seven equal columns;
   calendars use the narrow day names where the short ones are long ("T2" rather than "Thứ 2").
 - `ui-table`: the actions column sticks to the end when the columns scroll sideways, and keeps the

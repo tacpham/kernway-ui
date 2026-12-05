@@ -42,7 +42,7 @@ import type { UiId, UiPage, UiRecord } from "../../data/types.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el, uid } from "../../dom/field-element.ts";
-import { localeOf, localize, t } from "../../dom/i18n.ts";
+import { localeOf, localize, numberLocaleOf, t } from "../../dom/i18n.ts";
 import { localStateStore, type UiStateStore } from "../../dom/state-store.ts";
 import { gridAt, gridPosition, gridStop, rowElement, skeletonRow, windowRows, type UiRowContext } from "./table-cell.ts";
 import type { UiTableVirtual } from "./table-virtual.ts";
@@ -666,7 +666,7 @@ export class UiTable extends HTMLElement {
     const spec = tableSpec(this.#schema.peek() ?? {});
     const actions = this.#actions();
     const inline = actions.filter((a) => a.inline && a.type !== "separator");
-    return { spec, columns: this.#columns, locale: this.#locale, multi: spec.selection === "multi", actions: actions.length > 0, inline, menu: this.#menuActions().length > 0, name: (r) => this.#rowName(r) };
+    return { spec, columns: this.#columns, locale: this.#locale, numbers: numberLocaleOf(this), multi: spec.selection === "multi", actions: actions.length > 0, inline, menu: this.#menuActions().length > 0, name: (r) => this.#rowName(r) };
   }
 
   #render(): void {

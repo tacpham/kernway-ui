@@ -4,6 +4,7 @@ import "../../src/components/date/ui-date.ts";
 import "../../src/components/date-range/ui-date-range.ts";
 import "../../src/components/form/ui-form.ts";
 import "../../src/components/color/ui-color.ts";
+import "../../src/components/money/ui-money.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 import type { UiSchema } from "../../src/schema/types.ts";
 
@@ -126,6 +127,35 @@ export const datePickerTests: [string, () => Promise<void>][] = [
         key(hue, "Escape");
         check(!popup.matches(":popover-open") && document.activeElement === swatch, "Escape closes, focus back");
         check(form.querySelector<HTMLInputElement>(".ui-color__code")!.value === "#e67300", "the code follows");
+      } finally {
+        form.remove();
+      }
+    },
+  ],
+  [
+    "number locale: money in en-US with its $ on a Vietnamese screen; dates stay Vietnamese; typed in en-US",
+    async () => {
+      const form = new UiFormElement();
+      form.lang = "vi";
+      form.setAttribute("data-ui-number-locale", "en-US");
+      form.schema = {
+        type: "object",
+        properties: {
+          price: { title: "Price", type: "number", widget: "money", "x-ui-options": { currency: "USD" } },
+          day: { title: "Day", type: "string", format: "date", "x-ui-options": { picker: "drawn" } },
+        },
+      } as UiSchema;
+      form.value = { price: 1234.5, day: "2027-03-10" };
+      document.getElementById("stage")!.append(form);
+      try {
+        await until(() => !!form.querySelector(".ui-money__input") && !!form.querySelector(".ui-date__input"), "fields");
+        const money = form.querySelector<HTMLInputElement>(".ui-money__input")!;
+        check(money.value === "$1,234.50", `money: ${money.value}`);
+        check(form.querySelector<HTMLInputElement>(".ui-date__input")!.value === "10/03/2027", "the date in vi order");
+        money.focus();
+        type(money, "12.75");
+        money.blur();
+        check((form.value as { price?: unknown }).price === 12.75 && money.value === "$12.75", `typed: ${String((form.value as { price?: unknown }).price)} ${money.value}`);
       } finally {
         form.remove();
       }

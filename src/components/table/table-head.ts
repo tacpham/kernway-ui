@@ -393,7 +393,7 @@ export function footRow(grid: HTMLTableElement, ctx: UiRowContext, sums: UiPage[
     const label = `${c.title} · ${t(locale, `ui.table.${op}`)}`;
     td.dataset["label"] = label;
     td.title = label;
-    td.textContent = v === undefined ? "—" : op === "count" ? new Intl.NumberFormat(locale).format(v) : cellText(v, c, locale, ["", ""]);
+    td.textContent = v === undefined ? "—" : op === "count" ? new Intl.NumberFormat(ctx.numbers).format(v) : cellText(v, c, locale, ["", ""], ctx.numbers);
   });
   if (ctx.actions) cell();
   (grid.tFoot ?? grid.createTFoot()).replaceChildren(tr);

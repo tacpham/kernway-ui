@@ -2645,7 +2645,7 @@
           "name": "UiMoney",
           "tagName": "ui-money",
           "customElement": true,
-          "description": "<ui-money path=\"/creditLimit\">: an amount, grouped in the person's locale while they are not in the field (\"20.000.000,00\"), plain while they type (\"20000000\"). The currency (`x-ui-options.currency`) goes into the label, so it is read with it. Text that is not an amount stays text, so the validator reports it.",
+          "description": "<ui-money path=\"/creditLimit\">: an amount, grouped in the person's locale while they are not in the field (\"20.000.000,00\"), plain while they type (\"20000000\"). The currency (`x-ui-options.currency`) goes into the label, so it is read with it, and its symbol into the amount shown (\"$12.50\"). Numbers follow `data-ui-number-locale` when an ancestor has it, else the language. Text that is not an amount stays text, so the validator reports it.",
           "attributes": [
             {
               "name": "hint"

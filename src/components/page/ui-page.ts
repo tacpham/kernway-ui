@@ -30,7 +30,7 @@ import { UiProblem } from "../../core/problem.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { el, uid } from "../../dom/field-element.ts";
-import { localeOf, localize, t } from "../../dom/i18n.ts";
+import { localeOf, numberLocaleOf, localize, t } from "../../dom/i18n.ts";
 import { UiFormElement } from "../form/ui-form.ts";
 import { UiTable } from "../table/ui-table.ts";
 import { cellText, columnsFrom } from "../table/table-model.ts";
@@ -317,7 +317,7 @@ export class UiPage extends HTMLElement {
   /** A record's name: its first filled column, as the table shows it (a new record may have no code yet). */
   #label(record: UiRecord): string {
     for (const c of columnsFrom(this.#schema as UiSchema).slice(0, 3)) {
-      const text = cellText(record[c.field], c, localeOf(this));
+      const text = cellText(record[c.field], c, localeOf(this), undefined, numberLocaleOf(this));
       if (text) return text;
     }
     return String(record["id"] ?? "");
