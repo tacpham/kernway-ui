@@ -13,6 +13,9 @@
  *     on down to grandchildren on its own (their parent just changed);
  *   - options load only when the list opens, once per parent value (the client caches them);
  *   - an existing value shows its label at once, asked for by id, without loading the whole list.
+ * `enum` options can depend on a field the same way (`filterBy`): `{ "$field": "/kind", "options":
+ * { "drink": ["latte", "tea"], "food": ["cake"] } }` shows, of the enum, those listed under the
+ * parent's value.
  */
 import { effect, signal, untrack, type UiCleanup, type UiReadonlySignal } from "../../core/signal.ts";
 import type { UiDataClient, UiOption } from "../../data/client.ts";
@@ -32,6 +35,16 @@ export interface UiOptionsSpec {
   labelField?: string;
   labels?: Record<string, string>;
   onParentChange?: "clear" | "keep-if-valid";
+  /** `enum` options by another field's value: the ones listed under it (components.md 3.1). */
+  filterBy?: UiFieldRef & { options: Record<string, unknown[]> };
+}
+
+/** The enum values `filterBy` allows for the form value `root` (all of them without `filterBy`). */
+export function enumFor(values: readonly unknown[], filterBy: UiOptionsSpec["filterBy"], root: unknown): unknown[] {
+  if (!filterBy) return [...values];
+  const parent = getAt(root, filterBy.$field);
+  const allowed = filterBy.options[String(parent)] ?? [];
+  return values.filter((v) => allowed.some((a) => jsonEqual(a, v)));
 }
 
 const isRef = (v: unknown): v is UiFieldRef => v !== null && typeof v === "object" && typeof (v as UiFieldRef).$field === "string";
@@ -145,14 +158,14 @@ export class UiSelect extends UiFieldElement {
 
   protected override bound(form: UiForm, field: UiField): UiCleanup[] {
     const spec = this.#spec;
-    const parents = parentsOf(spec.filter);
+    const parents = [...parentsOf(spec.filter), ...(spec.filterBy ? [spec.filterBy.$field] : [])];
     let lastFilter: string | undefined;
     return [
       // Parents: disable while one is empty; on a change, drop the options and the value.
       effect(() => {
         const root = form.value.value;
         const blocked = parents.find((p) => empty(getAt(root, p)));
-        const filter = JSON.stringify(resolveFilter(spec.filter, root));
+        const filter = JSON.stringify([resolveFilter(spec.filter, root), spec.filterBy ? getAt(root, spec.filterBy.$field) ?? null : null]);
         untrack(() => {
           this.#blockedBy = blocked === undefined ? "" : (schemaAt(this.form?.schema ?? {}, blocked)?.title ?? labelFromPath(blocked));
           this.#applyLock();
@@ -209,7 +222,7 @@ export class UiSelect extends UiFieldElement {
     const s = this.field?.schema;
     if (!s?.enum) return null;
     const labels = this.#spec.labels ?? {};
-    return s.enum.map((v) => ({ id: v as string, label: labels[String(v)] ?? String(v) }));
+    return enumFor(s.enum, this.#spec.filterBy, this.form?.value.peek()).map((v) => ({ id: v as string, label: labels[String(v)] ?? String(v) }));
   }
 
   async #ensureOptions(): Promise<UiOption[]> {

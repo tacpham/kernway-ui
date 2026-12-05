@@ -161,7 +161,9 @@ export class UiToolbarExtras {
     const by = q.group && this.#groupable().find((c) => c.field === q.group!.field);
     this.group.hidden = !this.#groupable().length || spec.mode === "virtual";
     this.group.textContent = t(localeOf(this.group), by ? "ui.group.by" : "ui.group.button", { field: by ? by.title : "" });
-    return this.where.update(q.where);
+    const built = this.where.update(q.where);
+    if (spec.filterButton === false) this.where.button.hidden = true;
+    return built;
   }
 
   #store(): UiViewStore {

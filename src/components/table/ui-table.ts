@@ -42,6 +42,7 @@ import type { UiId, UiPage, UiRecord } from "../../data/types.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el, uid } from "../../dom/field-element.ts";
+import { UiTableFit } from "./table-fit.ts";
 import { localeOf, localize, numberLocaleOf, t } from "../../dom/i18n.ts";
 import { localStateStore, type UiStateStore } from "../../dom/state-store.ts";
 import { gridAt, gridPosition, gridStop, rowElement, skeletonRow, windowRows, type UiRowContext } from "./table-cell.ts";
@@ -85,6 +86,8 @@ export class UiTable extends HTMLElement {
   /** Virtual mode's totals, from the first block. */
   #sums: UiPage["aggregates"];
   #scroll!: HTMLElement;
+  /** Rows per page from the table's height (`pageSize: "fit"`). */
+  #fit: UiTableFit | null = null;
   readonly #more = signal<"idle" | "loading" | "failed">("idle");
   #moreController: AbortController | null = null;
   #sentinel!: HTMLElement;
@@ -294,6 +297,8 @@ export class UiTable extends HTMLElement {
     this.#observer?.disconnect();
     this.#virtual?.stop();
     this.#virtual = null;
+    this.#fit?.stop();
+    this.#fit = null;
     this.#expander?.stop();
     this.#expander = null;
     clearTimeout(this.#timer);
@@ -680,6 +685,8 @@ export class UiTable extends HTMLElement {
     const actions = this.#actions().length > 0;
     const virtual = this.#mode.peek() === "virtual";
     this.#refresh.hidden = !spec.refresh;
+    this.#columnsButton.hidden = spec.columnsButton === false;
+    this.#exportButton.hidden = spec.export === false;
     if (spec.search === "end") this.dataset["uiSearch"] = "end";
     if (!virtual) this.#rows = page?.items ?? [];
     if (spec.edit) this.#editing ??= import("./table-edit.ts").then(({ UiTableEditing }) => new UiTableEditing(this, { grid: this.#grid, note: this.#note, schema: this.#schema, client: this.#client, resource: () => this.#resourceOf(this.#schema.peek()), rows: () => this.#rows, columns: () => this.#columns }));
@@ -760,6 +767,29 @@ export class UiTable extends HTMLElement {
     applyLayout(this.#grid, this.#rowContext(), this.#layout);
     this.#renderPager(total);
     this.#pager.hidden ||= !!q.group;
+    this.#fitRows(spec.fit && this.#mode.peek() === "pages" && !q.group);
+  }
+
+  /** Starts or stops fitting the rows to the height, and measures after a drawing. */
+  #fitRows(on: boolean): void {
+    this.toggleAttribute("data-ui-fit", on);
+    if (!on) {
+      this.#fit?.stop();
+      this.#fit = null;
+      return;
+    }
+    this.#fit ??= new UiTableFit({
+      scroll: this.#scroll,
+      grid: this.#grid,
+      size: () => this.#query.peek().size,
+      ready: () => this.#result.peek().state === "ready",
+      // The first row shown stays on the page shown.
+      resize: (n) => {
+        const q = this.#query.peek();
+        this.#change({ size: n, page: Math.floor(((q.page - 1) * q.size) / n) + 1 }, false);
+      },
+    });
+    this.#fit.check();
   }
 
   #renderPager(total: number): void {

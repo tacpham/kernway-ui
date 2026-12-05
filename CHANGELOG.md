@@ -39,6 +39,12 @@ development, and removed no sooner than the next major version.
 - Date fields and `ui-color` draw their own picker on request (`x-ui-options.picker: "drawn"`,
   `data-ui-picker="drawn"`): the day typed in the person's order or chosen in a popover; a colour
   area and hue bar.
+- `ui-table` `columnsButton: false`, `filterButton: false`, `export: false` leave out those buttons;
+  `ui-page` `x-ui-page.create` may list New buttons, each with its preset values.
+- `ui-table` `pageSize: "fit"`: as many rows per page as the table's height holds, measured again
+  when the table or its rows change size.
+- `ui-select` `filterBy`: enum options narrowed by another field's value, with the parent rules of
+  resource options (disabled while it is empty, cleared when it changes).
 - Numbers and money can follow their own locale: `data-ui-number-locale` on an ancestor
   (`numberLocaleOf`), for money, percent, table cells, totals and subtotals; dates and texts keep the
   language. A money field's currency shows as its symbol in the amount ("$12.50").

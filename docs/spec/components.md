@@ -188,6 +188,14 @@ and can export PNG/SVG.
 | `virtual` | Thousands to **millions** of rows, seamless scrolling, drag the scrollbar anywhere | Data is split into blocks (default 100 rows); only the visible block + 1 buffer block on each side is loaded; old blocks are evicted from the cache when the limit is exceeded (default 30 blocks) | `offset/limit`, `total` (exact or estimated) |
 | `infinite` | Long scroll-down-only lists (orders, logs, timelines), no page jumping needed | When scrolled near the bottom (25% of the viewport left), load the next block with `offset = rows currently loaded`, `limit = size`, appended below; a "Load more" button for keyboard/screen readers; after saving a record, re-read exactly the number of rows currently shown in one request | `offset/limit`; `total` if available (otherwise stop when a block returns fewer than `limit`). `cursor` (keyset) for very large tables: later |
 
+**Rows that fit (`"pageSize": "fit"`, `pages` mode):** for screens that must not scroll (a till, a
+kiosk), as many rows per page as the table's height holds. The table fills the height its place gives
+it (`block-size: 100%`, so its parent needs a height, e.g. a flex or grid cell); the rows get what the
+toolbar, header, totals and pager leave. It is measured again after each page drawn and whenever the
+table or its rows change size (a detail pane opening beside it, names wrapping onto two lines): fewer
+rows when they overflow, more when rows as tall as the tallest fit; the first row shown stays on the
+page shown. The fitted size is not written into the address.
+
 Common rules for all three modes:
 - The DOM holds only the visible rows + buffer (≤ 100 rows) regardless of the total row count.
 - Changing sort/filter/search: debounce 300 ms, **cancel the in-flight request** (AbortController), clear the block cache,
@@ -273,6 +281,8 @@ Common rules for all three modes:
   client's cached reads of the resource are dropped, as `table.reload()` does); `"search": "end"`
   puts the search box at the end of the row. `table.lead` is the start of the toolbar, for a page's
   or an app's own buttons (`ui-page` with `x-ui-page.toolbar: "inline"` puts New there).
+  `"columnsButton": false`, `"filterButton": false` and `"export": false` leave out the Columns,
+  Filter and Export buttons (the column menu on a title stays).
 - A yes / no column with `"widget": "check"` shows ✓ (success colour) or ✗ (danger colour), read
   out as the words.
 
@@ -410,6 +420,9 @@ edited is never filled in with defaults behind the user's back; a default taken 
 `"x-ui-page": { "create": false, "delete": false }` leaves out New and the record's Delete, and
 `ui-page` ignores a "delete" row action. Either may be set alone. The server still refuses the
 calls (405); this only keeps the screen from offering them.
+`"create"` may instead list New buttons, each starting from its own values over the schema's
+defaults: `[{ "label": "app.newService", "icon": "+", "preset": { "kind": "service" } }, …]` (the
+first is the primary one; with `"list"`, `ui-page-new` carries `{ preset }`).
 `"toolbar": "inline"` puts New at the start of the table's toolbar and the search at its end, so
 the list is one row of controls; `"title": false` keeps the title for screen readers only, when the
 app's own header already shows it.
@@ -447,7 +460,10 @@ Examples: Province → District → Ward; Category → Product → Variant; Ware
 - **Multiple parents:** `filter` references several fields, e.g. free time slots depend on both the employee and the date.
 - **Parent field is not a dropdown:** the parent can be a date field, a switch, a number. For example, changing the date reloads the
   list of free time slots.
-- **Static options filtered by another field:** `"x-ui-options": { "enum": [...], "filterBy": { "$field": "/type" } }`.
+- **Static options filtered by another field:** the field's `enum`, narrowed to the values listed under
+  the parent's value: `"x-ui-options": { "filterBy": { "$field": "/kind", "options": { "drink": ["latte",
+  "tea"], "food": ["cake"] } } }`. It behaves like a resource's parent: disabled while the parent is
+  empty, the value cleared when the parent changes (or kept if still listed, `keep-if-valid`).
 - **The server still checks:** the ward must belong to the district, the district must belong to the province. Violations return 422 with `code: "x-ui-relation"`.
 - The same mechanism works for `ui-cascader`, `ui-tree-select`, `ui-autocomplete`, and `enum` filter columns
   in `ui-table` (filtering one column narrows the options of another).

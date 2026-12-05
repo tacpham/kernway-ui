@@ -106,7 +106,9 @@ export function tableUrlQuery(schema: UiSchema, columns: readonly UiTableColumn[
 /** `search` with the table's query written in, or null when it keeps none in the URL. */
 export function tableUrlSearch(schema: UiSchema, state: UiTableUrlState, search: string): string | null {
   const prefix = prefixOf(schema);
-  return prefix === null ? null : writeTableUrl(search, prefix, state, tableSpec(schema).pageSize);
+  const spec = tableSpec(schema);
+  // A fitted size follows the screen: it is not written down.
+  return prefix === null ? null : writeTableUrl(search, prefix, state, spec.fit ? state.size : spec.pageSize);
 }
 
 /**

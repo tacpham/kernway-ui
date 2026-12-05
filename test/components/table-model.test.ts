@@ -26,7 +26,8 @@ test("columns come from the schema (objects and arrays left out) or from x-ui-ta
   const declared = columnsFrom({ ...orders, "x-ui-table": { columns: [{ field: "total", title: "Amount" }, { field: "code" }] } });
   assert.deepEqual(declared.map((c) => c.title), ["Amount", "Code"]);
   assert.equal(declared[0]?.schema.widget, "money");
-  assert.deepEqual(tableSpec(orders), { mode: "pages", rowKey: "id", selection: "none", rowClick: "none", pageSize: 20 });
+  assert.deepEqual(tableSpec(orders), { mode: "pages", rowKey: "id", selection: "none", rowClick: "none", pageSize: 20, fit: false });
+  assert.deepEqual([tableSpec({ "x-ui-table": { pageSize: "fit" } }).pageSize, tableSpec({ "x-ui-table": { pageSize: "fit" } }).fit], [20, true]);
   assert.equal(tableSpec({ "x-ui-table": { detailRoute: "/o/{id}" } }).rowClick, "open");
 });
 

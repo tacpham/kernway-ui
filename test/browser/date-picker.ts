@@ -5,6 +5,7 @@ import "../../src/components/date-range/ui-date-range.ts";
 import "../../src/components/form/ui-form.ts";
 import "../../src/components/color/ui-color.ts";
 import "../../src/components/money/ui-money.ts";
+import "../../src/components/select/ui-select.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 import type { UiSchema } from "../../src/schema/types.ts";
 
@@ -156,6 +157,44 @@ export const datePickerTests: [string, () => Promise<void>][] = [
         type(money, "12.75");
         money.blur();
         check((form.value as { price?: unknown }).price === 12.75 && money.value === "$12.75", `typed: ${String((form.value as { price?: unknown }).price)} ${money.value}`);
+      } finally {
+        form.remove();
+      }
+    },
+  ],
+  [
+    "ui-select filterBy: enum options by another field's value; disabled while it is empty; a value not listed is cleared",
+    async () => {
+      const form = new UiFormElement();
+      form.lang = "en";
+      form.schema = {
+        type: "object",
+        properties: {
+          kind: { title: "Kind", type: "string", widget: "select", enum: ["drink", "food"] },
+          item: { title: "Item", type: "string", widget: "select", enum: ["latte", "tea", "cake"], "x-ui-options": { filterBy: { $field: "/kind", options: { drink: ["latte", "tea"], food: ["cake"] } } } },
+        },
+      } as UiSchema;
+      document.getElementById("stage")!.append(form);
+      const value = (k: string): unknown => (form.value as Record<string, unknown>)[k];
+      try {
+        await until(() => form.querySelectorAll("ui-select").length === 2, "two selects");
+        const item = form.querySelectorAll<HTMLElement>("ui-select")[1]!;
+        const trigger = item.querySelector<HTMLElement>("[aria-haspopup]")!;
+        check(trigger.getAttribute("aria-disabled") === "true" && /Choose Kind first/.test(trigger.textContent ?? ""), `blocked: ${trigger.textContent}`);
+        form.value = { kind: "drink", item: "tea" };
+        await until(() => trigger.getAttribute("aria-disabled") !== "true", "enabled");
+        trigger.click();
+        const shown = (): string[] => [...item.querySelectorAll("[role='option']")].map((o) => o.textContent ?? "").filter((x) => x !== "(none)");
+        await until(() => shown().length > 0, "options");
+        check(shown().join(",") === "latte,tea", `drink options: ${shown()}`);
+        const list = item.querySelector<HTMLElement>("[popover]")!;
+        key(document.activeElement!, "Escape");
+        if (list.matches(":popover-open")) list.hidePopover();
+        (form as unknown as { form: { field(p: string): { set(v: unknown): void } } }).form.field("/kind").set("food");
+        await until(() => value("item") === undefined, "tea cleared under food");
+        trigger.click();
+        await until(() => shown().join(",") === "cake", "food options");
+        key(document.activeElement!, "Escape");
       } finally {
         form.remove();
       }

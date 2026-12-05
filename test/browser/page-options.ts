@@ -88,6 +88,9 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
           columns: [{ field: "name" }, { field: "active", widget: "check" }],
           rowKey: "id",
           refresh: true,
+          columnsButton: false,
+          export: false,
+          filterButton: false,
           rowActions: [{ name: "duplicate", label: "ui.action.duplicate", icon: "⧉", inline: true }, { name: "edit", label: "ui.action.edit", icon: "✎", inline: true }, { name: "delete", label: "ui.action.delete", danger: true }],
         },
         "x-ui-page": { toolbar: "inline", title: false },
@@ -101,6 +104,8 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
         check(!!toolbar.querySelector(".ui-table__lead [data-ui-primary]"), "New is in the table's toolbar");
         check(page.querySelector(".ui-page__head")!.classList.contains("ui-visually-hidden"), "the header is for screen readers only");
         check(page.querySelector("ui-table")!.getAttribute("data-ui-search") === "end", "search at the end");
+        const shownButtons = [...toolbar.querySelectorAll<HTMLElement>("button")].filter((b) => !b.hidden && !b.closest("[hidden]")).map((b) => b.textContent);
+        check(!toolbar.querySelector<HTMLElement>(".ui-table__columns:not([hidden]), .ui-table__export:not([hidden])") && !shownButtons.includes("Filter"), `built-in buttons left out: ${shownButtons.join(", ")}`);
         const mark = page.querySelector<HTMLElement>(".ui-table__mark")!;
         check(mark.textContent === "✓" && mark.getAttribute("aria-label") === "Yes", `check column: ${mark.textContent} ${mark.getAttribute("aria-label")}`);
         const [dup, edit] = [...page.querySelectorAll<HTMLButtonElement>("tbody .ui-table__do")];
@@ -126,6 +131,78 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
         const name = [...page.querySelectorAll<HTMLInputElement>(".ui-page__detail input")].find((x) => x.value === "Visit" || x.value === "Check-up");
         check(!!name, "the copy is filled from the row");
         check(page.querySelector(".ui-page__detail-title")!.textContent === "New record", `a new record: ${page.querySelector(".ui-page__detail-title")!.textContent}`);
+      } finally {
+        page.remove();
+      }
+    },
+  ],
+  [
+    "ui-table pageSize fit: as many rows as the height holds, fewer when it shrinks or rows wrap, the first row kept",
+    async () => {
+      const items = Array.from({ length: 60 }, (_, i) => ({ id: i + 1, name: `Item ${i + 1}`, version: 1 }));
+      const memory = new UiMemoryAdapter({ items });
+      const box = document.createElement("div");
+      box.style.cssText = "block-size: 360px; inline-size: 640px; display: flex; flex-direction: column";
+      const table = document.createElement("ui-table") as HTMLElement & { schema: UiSchema; data: UiDataClient; pageSize: number };
+      table.schema = {
+        type: "object",
+        resource: "items",
+        properties: { id: { type: "integer", title: "ID" }, name: { type: "string", title: "Name" } },
+        "x-ui-table": { rowKey: "id", pageSize: "fit" },
+      } as unknown as UiSchema;
+      table.data = new UiDataClient(memory);
+      box.append(table);
+      stage().append(box);
+      const scroll = (): HTMLElement => table.querySelector<HTMLElement>(".ui-table__scroll")!;
+      const fits = (): boolean => scroll().scrollHeight <= scroll().clientHeight + 1;
+      const rows = (): number => table.querySelectorAll("tbody tr[data-index]").length;
+      const settle = async (): Promise<void> => {
+        let last = -1;
+        for (let i = 0; i < 60; i++) {
+          await tick(50);
+          if (rows() === last && rows() === table.pageSize && fits()) return;
+          last = rows();
+        }
+      };
+      try {
+        await settle();
+        const many = table.pageSize;
+        check(table.hasAttribute("data-ui-fit") && many >= 3 && many !== 20 && fits(), `fitted: ${many} rows, fits ${fits()}`);
+        // Narrow names wrap: the rows grow taller, fewer fit.
+        box.style.blockSize = "240px";
+        await settle();
+        check(table.pageSize < many && fits(), `smaller box: ${table.pageSize} rows, fits ${fits()}`);
+        check(!location.search.includes("size="), "the fitted size is not written in the address");
+      } finally {
+        box.remove();
+      }
+    },
+  ],
+  [
+    "ui-page create list: a New button per entry, each opening a new record with its preset over the defaults",
+    async () => {
+      const memory = new UiMemoryAdapter({ items: [{ id: 1, name: "Latte", kind: "product", version: 1 }] });
+      const page = document.createElement("ui-page") as UiPage;
+      page.schema = {
+        type: "object",
+        resource: "items",
+        title: "Items",
+        properties: { id: { type: "integer", readOnly: true }, name: { type: "string", title: "Name", default: "Untitled" }, kind: { type: "string", title: "Kind", enum: ["product", "service"] } },
+        "x-ui-table": { rowKey: "id", columns: [{ field: "name" }] },
+        "x-ui-page": { create: [{ label: "New service", icon: "+", preset: { kind: "service" } }, { label: "New product", preset: { kind: "product" } }] },
+      } as unknown as UiSchema;
+      page.data = new UiDataClient(memory);
+      stage().append(page);
+      try {
+        for (let i = 0; i < 100 && !page.querySelector("tbody tr[data-index]"); i++) await tick(25);
+        const creates = [...page.querySelectorAll<HTMLButtonElement>(".ui-page__create")];
+        const plain = [...page.querySelectorAll<HTMLButtonElement>(".ui-page__head > button")].filter((b) => !b.classList.contains("ui-page__create") && !b.hidden);
+        check(creates.map((b) => b.textContent).join("|") === "New service|New product" && plain.length === 0 && creates[0]!.hasAttribute("data-ui-primary"), `buttons: ${creates.map((b) => b.textContent)}`);
+        creates[0]!.click();
+        for (let i = 0; i < 100 && !page.querySelector(".ui-page__detail ui-form"); i++) await tick(25);
+        await tick(50);
+        const form = page.querySelector(".ui-page__detail ui-form") as unknown as { value: Record<string, unknown> };
+        check(form.value["kind"] === "service" && form.value["name"] === "Untitled", `preset over defaults: ${JSON.stringify(form.value)}`);
       } finally {
         page.remove();
       }

@@ -63,13 +63,18 @@ export interface UiTableSpec {
   detailRoute?: string;
   /** Row expansion (components.md 2.6): what an expanded row shows under it. */
   expand?: UiTableExpandSpec;
-  pageSize?: number;
+  /** Rows per page; "fit": as many as the table's height holds (table-fit.ts). */
+  pageSize?: number | "fit";
   columns?: UiTableColumn[];
   rowActions?: UiRowAction[];
   /** Buttons of the selection bar: "export", or actions like the row ones (run on the selection). */
   bulkActions?: (string | UiRowAction)[];
-  /** Export formats offered; default all the client can make. */
-  export?: string[];
+  /** Export formats offered; default all the client can make; false: no Export button. */
+  export?: string[] | false;
+  /** false: no Columns button (the column menu on a title stays). */
+  columnsButton?: boolean;
+  /** false: no Filter button (no condition builder). */
+  filterButton?: boolean;
   /** In-cell editing (components.md 2.10): saved per row, or kept as drafts until "Save changes". */
   edit?: "row" | "batch";
   /**
@@ -99,9 +104,11 @@ const humanize = (s: string): string => {
 };
 
 /** The table's settings (`x-ui-table`) with defaults. */
-export function tableSpec(schema: UiSchema): Required<Pick<UiTableSpec, "mode" | "rowKey" | "selection" | "rowClick" | "pageSize">> & UiTableSpec {
+export function tableSpec(schema: UiSchema): Required<Pick<UiTableSpec, "mode" | "rowKey" | "selection" | "rowClick">> & Omit<UiTableSpec, "pageSize"> & { pageSize: number; fit: boolean } {
   const spec = (schema["x-ui-table"] ?? {}) as UiTableSpec;
-  return { mode: "pages", rowKey: "id", selection: "none", rowClick: spec.detailRoute ? "open" : "none", pageSize: 20, ...spec };
+  const fit = spec.pageSize === "fit";
+  // "fit" starts from 20 rows until the table is measured.
+  return { mode: "pages", rowKey: "id", selection: "none", rowClick: spec.detailRoute ? "open" : "none", ...spec, pageSize: typeof spec.pageSize === "number" ? spec.pageSize : 20, fit };
 }
 
 /** The columns: `x-ui-table.columns` when given, else every non-object property; titles from the schema. */

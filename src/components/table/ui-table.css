@@ -95,6 +95,9 @@
   .ui-table__grid td[aria-invalid="true"] { box-shadow: inset 0 0 0 var(--ui-border-width-strong) var(--ui-color-danger); background: var(--ui-color-danger-container); }
   .ui-table__count { font-weight: var(--ui-weight-strong); }
 
+  /* pageSize "fit": the table fills the height its place gives it; the rows get what is left. */
+  ui-table[data-ui-fit] { block-size: 100%; min-block-size: 0; }
+  ui-table[data-ui-fit] .ui-table__scroll { flex: 1 1 0; min-block-size: 0; }
   .ui-table__scroll {
     overflow: auto;
     max-block-size: var(--ui-table-max-height, none);

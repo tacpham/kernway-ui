@@ -15,6 +15,9 @@
  * the action has `confirm`); a row action "open" or "edit" opens the record.
  * A fixed list (records that may be edited but not added or removed): `x-ui-page.create: false`
  * leaves out New, `x-ui-page.delete: false` leaves out Delete (and ignores a "delete" row action).
+ * Several New buttons, each starting from its own values: `x-ui-page.create: [{ "label": "app.newService",
+ * "icon": "+", "preset": { "kind": "service" } }, …]` (the preset over the schema's defaults; with
+ * "list", `ui-page-new` carries `{ preset }`).
  * A row action "duplicate" opens a new record filled from that row (not its key, version or
  * read-only fields); with "list", `ui-page-new` carries `{ copy: id }`.
  * `x-ui-page.toolbar: "inline"` puts New at the start of the table's toolbar (and the search at its
@@ -60,6 +63,8 @@ export class UiPage extends HTMLElement {
   #request = 0;
   #built = false;
   #stopLive: () => void = () => {};
+  /** The New buttons of `x-ui-page.create` given as a list. */
+  #creates: HTMLButtonElement[] = [];
 
   get schema(): UiSchema | null {
     return this.#schema;
@@ -149,9 +154,10 @@ export class UiPage extends HTMLElement {
    * already open has unsaved changes. Resolves to whether it opened. `copy`: a new record filled from
    * record `copy` (Duplicate).
    */
-  async open(id: UiId | null, options: { copy?: UiId } = {}): Promise<boolean> {
+  async open(id: UiId | null, options: { copy?: UiId; preset?: UiRecord } = {}): Promise<boolean> {
     if (this.template !== "list-detail") {
-      if (id === null) this.dispatchEvent(new CustomEvent("ui-page-new", { bubbles: true, ...(options.copy !== undefined ? { detail: { copy: options.copy } } : {}) }));
+      const detail = { ...(options.copy !== undefined ? { copy: options.copy } : {}), ...(options.preset ? { preset: options.preset } : {}) };
+      if (id === null) this.dispatchEvent(new CustomEvent("ui-page-new", { bubbles: true, ...(Object.keys(detail).length ? { detail } : {}) }));
       return false;
     }
     const locale = localeOf(this);
@@ -179,7 +185,7 @@ export class UiPage extends HTMLElement {
     this.#detailBody.replaceChildren(el("p", { class: "ui-page__loading" }, t(locale, "ui.page.loading")));
     this.dispatchEvent(new CustomEvent("ui-page-open", { bubbles: true, detail: { id } }));
 
-    let record = (defaultsOf(schema) ?? {}) as UiRecord;
+    let record = { ...((defaultsOf(schema) ?? {}) as UiRecord), ...(id === null ? options.preset : undefined) };
     const read = id ?? options.copy ?? null;
     if (read !== null) {
       try {
@@ -327,19 +333,36 @@ export class UiPage extends HTMLElement {
     const page = (this.#schema?.["x-ui-page"] ?? {}) as { toolbar?: string; title?: boolean };
     this.#title.textContent = this.#schema?.title ?? "";
     this.#title.classList.toggle("ui-visually-hidden", page.title === false);
-    this.#add.hidden = !this.#may("create");
+    const creates = this.#createButtons();
+    this.#add.hidden = !this.#may("create") || creates.length > 0;
     // Inline: New starts the table's toolbar, the search ends it; the header keeps only the title.
     const inline = page.toolbar === "inline";
-    if (inline) this.#table.lead.append(this.#add);
-    else this.#head.append(this.#add);
+    for (const b of this.#creates.splice(0)) b.remove();
+    this.#creates = creates;
+    if (inline) this.#table.lead.append(this.#add, ...creates);
+    else this.#head.append(this.#add, ...creates);
     if (inline) this.#table.dataset["uiSearch"] = "end";
     else delete this.#table.dataset["uiSearch"];
     this.#head.classList.toggle("ui-visually-hidden", page.title === false && (inline || this.#add.hidden));
   }
 
+  /** `x-ui-page.create` as a list: a New button per entry, each with its preset values. */
+  #createButtons(): HTMLButtonElement[] {
+    const create = (this.#schema?.["x-ui-page"] as { create?: unknown } | undefined)?.create;
+    if (!Array.isArray(create)) return [];
+    return (create as { label?: string; icon?: string; preset?: UiRecord }[]).map((c, i) => {
+      const b = el("button", { type: "button", class: "ui-button ui-form__button ui-page__create" });
+      if (c.label) localize(b, c.label, null, this);
+      if (c.icon) b.dataset["uiIcon"] = c.icon;
+      if (i === 0) b.dataset["uiPrimary"] = "";
+      b.addEventListener("click", () => void this.open(null, c.preset ? { preset: c.preset } : {}));
+      return b;
+    });
+  }
+
   /** Whether the schema allows adding (`create`) or removing (`delete`) records: yes unless `false`. */
   #may(what: "create" | "delete"): boolean {
-    return (this.#schema?.["x-ui-page"] as { create?: boolean; delete?: boolean } | undefined)?.[what] !== false;
+    return (this.#schema?.["x-ui-page"] as { create?: unknown; delete?: unknown } | undefined)?.[what] !== false;
   }
 }
 
