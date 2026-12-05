@@ -4,7 +4,12 @@
   "description": "Schema-driven UI framework: Web Components, signals, zero dependencies.",
   "type": "module",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tacpham/kernway-ui.git"
+  },
+  "homepage": "https://github.com/tacpham/kernway-ui#readme",
   "engines": {
     "node": ">=22.18"
   },
@@ -30,7 +35,9 @@
     "conformance",
     "custom-elements.json",
     "dist",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md"
   ],
   "scripts": {
     "lint": "node tools/lint.ts && node tools/manifest.ts --check && node src/cli/lint.ts examples",

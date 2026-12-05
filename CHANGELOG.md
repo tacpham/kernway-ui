@@ -94,7 +94,8 @@ development, and removed no sooner than the next major version.
   (`numberLocaleOf`), for money, percent, table cells, totals and subtotals; dates and texts keep the
   language. A money field's currency shows as its symbol in the amount ("$12.50").
 - The drawn date picker's sheet: the months fill it (up to 32rem, centred) in seven equal columns;
-  calendars use the narrow day names where the short ones are long ("T2" rather than "Thứ 2").
+  calendars use the narrow day names where the short ones are long (a one- or two-letter name rather
+  than a whole word).
 - `ui-table`: the actions column sticks to the end when the columns scroll sideways, and keeps the
   width of its buttons in a sized (fixed) layout; in cards the buttons wrap.
 - `ui-form` loads the modules of the widgets its schema uses that it does not bring itself; a `ui-*`

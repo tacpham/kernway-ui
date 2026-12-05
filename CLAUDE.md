@@ -24,7 +24,8 @@ Every decision in prior-art section 3.3 is settled (2026-12-03); work follows th
   only; apps add locales with `addMessages`), sample data, tests, fixtures.
 - Commit with the repo's identity (tacpham). **Do NOT** add `Co-Authored-By: Claude`, `Claude-Session`,
   or "Generated with Claude Code" to commits/PRs.
-- The repo is **local only**: do not create a GitHub repo, do not push unless the user says so.
+- The repo is public on GitHub (`tacpham/kernway-ui`, PolyForm Noncommercial 1.0.0, see `LICENSE`):
+  push only when the user says so; never put secrets, app names or private data in it.
 - Docs and code **mention no specific app or backend**; server needs are written as the contract.
 - **TypeScript only.** 0 runtime dependencies; the only dev dependency is `typescript`. No SCSS, no
   bundler, no test library: use `tsc`, `node --test`, and the APIs built into Node and the browser.
