@@ -20,6 +20,9 @@ development, and removed no sooner than the next major version.
 ## Unreleased
 
 ### Wave 4 (toward 1.0)
+- `ui-table` given its schema before it is on the page (a screen built, then attached): column titles
+  are written again in the page's language when it connects, not left as the app's raw keys; quick
+  filters' names (button label, menu) go through `t()` too.
 - New releases noticed (backend-contract.md 16): `ui-adapter-rest` compares each response's `X-Release`
   with the page's `<meta name="ui-release">` and sends `ui-release` (`{ current, next }`) on
   `document` once per new release; it never reloads by itself. `release: { header }` names another

@@ -270,6 +270,11 @@ export class UiTable extends HTMLElement {
     this.#observer.observe(this.#sentinel);
     if (!this.#client.peek()) this.#stopData = consume<UiDataClient>(this, "data", (d) => (this.#client.value = d.peek()));
     this.#drawnIn = textsStamp(this);
+    // A schema set before the table was on the page wrote its titles in no page's language: again now.
+    if (this.#schema.peek() && this.#titlesIn !== this.#drawnIn) {
+      this.#allColumns = this.#columnsOf(this.#schema.peek());
+      this.#applyColumns();
+    }
     this.#cleanups.push(
       // Another language: column titles from the schema again, every row and label drawn again (the
       // query, page, selection and drafts stay).
@@ -317,9 +322,12 @@ export class UiTable extends HTMLElement {
   }
 
   #drawnIn = "";
+  /** The language (and messages) the column titles were written in. */
+  #titlesIn = "";
 
   /** The schema's columns, their titles written through `t()` (an app's text keys). */
   #columnsOf(s: UiSchema | null): UiResolvedColumn[] {
+    this.#titlesIn = textsStamp(this);
     return s ? columnsFrom(s).map((c) => ({ ...c, title: t(this.#locale, c.title) })) : [];
   }
 

@@ -94,4 +94,33 @@ export const localeTests: [string, () => Promise<void>][] = [
       }
     },
   ],
+  [
+    "ui-table given its schema before it is on the page: titles and quick filter names in the page's language",
+    async () => {
+      addMessages("fr", { "t2.name": "Nom (fr)", "t2.kind": "Genre (fr)" });
+      const table = document.createElement("ui-table") as HTMLElement & { schema: UiSchema; data: UiDataClient };
+      // Set while detached: the page's language is not known yet.
+      table.schema = {
+        type: "object",
+        resource: "things2",
+        properties: { id: { type: "integer" }, name: { type: "string", title: "t2.name" }, kind: { type: "string", title: "t2.kind", enum: ["a", "b"] } },
+        "x-ui-table": { columns: [{ field: "name" }, { field: "kind" }], quickFilters: [{ field: "kind" }] },
+      } as unknown as UiSchema;
+      table.data = new UiDataClient(new UiMemoryAdapter({ things2: [{ id: 1, name: "One", kind: "a" }] }));
+      const box = document.createElement("div");
+      box.lang = "fr";
+      box.append(table);
+      document.getElementById("stage")!.append(box);
+      try {
+        await until(() => !!table.querySelector("tbody tr td"), "rows");
+        const heads = [...table.querySelectorAll("thead th")].map((th) => th.textContent ?? "");
+        check(heads.some((h) => h.includes("Nom (fr)")) && heads.some((h) => h.includes("Genre (fr)")) && !heads.some((h) => h.includes("t2.")), `titles in the page's language: ${heads.join(" | ")}`);
+        await until(() => !!table.querySelector(".ui-table__quick-button")?.getAttribute("aria-label"), "the quick filter");
+        const quick = table.querySelector(".ui-table__quick-button")!.getAttribute("aria-label")!;
+        check(quick.startsWith("Genre (fr):"), `quick filter named in the page's language: ${quick}`);
+      } finally {
+        box.remove();
+      }
+    },
+  ],
 ];

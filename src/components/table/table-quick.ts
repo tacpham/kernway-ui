@@ -127,7 +127,8 @@ export class UiQuickFilters {
     }
     button.textContent = text;
     button.toggleAttribute("data-ui-picked", value !== undefined);
-    const title = this.#field(spec)?.title ?? spec.field;
+    // The field's title may be an app's text key, as everywhere else.
+    const title = t(locale, this.#field(spec)?.title ?? spec.field);
     button.setAttribute("aria-label", `${title}: ${text}`);
   }
 
@@ -137,7 +138,7 @@ export class UiQuickFilters {
     const value = exactValue(this.#h.filters()[spec.field]);
     openMenu({
       anchor: button,
-      label: this.#field(spec)?.title ?? spec.field,
+      label: t(locale, this.#field(spec)?.title ?? spec.field),
       items: [
         { name: "ui:all", label: t(locale, spec.all ?? "ui.table.quickAll"), radio: true, checked: value === undefined },
         ...options.map((o, i) => ({ name: String(i), label: o.label, radio: true, checked: value !== undefined && String(o.id) === String(value) })),
