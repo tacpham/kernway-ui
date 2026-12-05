@@ -7,7 +7,7 @@
  * Empty is "no value"; the value is otherwise the array.
  */
 import { el, UiFieldElement } from "../../dom/field-element.ts";
-import { t } from "../../dom/i18n.ts";
+import { t, labelText } from "../../dom/i18n.ts";
 import type { UiSchema } from "../../schema/types.ts";
 
 export class UiChips extends UiFieldElement {
@@ -38,13 +38,13 @@ export class UiChips extends UiFieldElement {
     const allowed = this.#items?.enum;
     if (!allowed) return text;
     const labels = (this.#items?.["x-ui-options"] as { labels?: Record<string, string> } | undefined)?.labels ?? {};
-    const hit = allowed.find((v) => String(v).toLowerCase() === text.toLowerCase() || labels[String(v)]?.toLowerCase() === text.toLowerCase());
+    const hit = allowed.find((v) => String(v).toLowerCase() === text.toLowerCase() || labelText(this.locale, labels, v).toLowerCase() === text.toLowerCase());
     return hit === undefined ? null : String(hit);
   }
 
   #label(value: string): string {
     const labels = (this.#items?.["x-ui-options"] as { labels?: Record<string, string> } | undefined)?.labels;
-    return labels?.[value] ?? value;
+    return labelText(this.locale, labels, value);
   }
 
   /** Adds the words of `text`; what cannot be added stays in the box. */

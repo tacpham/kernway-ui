@@ -11,7 +11,7 @@
 import { conditionKind, conditionOps, conditionSize, isGroup, parseList, takesValue, type UiCondition, type UiConditionGroup, type UiConditionKind, type UiConditionOp } from "../../data/conditions.ts";
 import { UI_FILTER_CONDITIONS } from "../../data/types.ts";
 import { el } from "../../dom/field-element.ts";
-import { t } from "../../dom/i18n.ts";
+import { t, labelText } from "../../dom/i18n.ts";
 import type { UiResolvedColumn } from "./table-model.ts";
 
 export interface UiConditionsPanel {
@@ -137,7 +137,7 @@ export function conditionsPanel(id: string, locale: string, columns: () => reado
         if (c.value === undefined) c.value = values[0];
         for (const v of values) {
           const labels = (col?.schema["x-ui-options"] as { labels?: Record<string, string> } | undefined)?.labels;
-          const text = kind === "boolean" ? t(locale, v ? "ui.value.yes" : "ui.value.no") : (labels?.[String(v)] ?? String(v));
+          const text = kind === "boolean" ? t(locale, v ? "ui.value.yes" : "ui.value.no") : labelText(locale, labels, v);
           select.append(el("option", { value: JSON.stringify(v), selected: JSON.stringify(v) === JSON.stringify(c.value) }, text));
         }
         select.addEventListener("change", () => (c.value = JSON.parse(select.value) as unknown));

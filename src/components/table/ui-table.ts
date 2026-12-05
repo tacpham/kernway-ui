@@ -44,7 +44,7 @@ import { consume } from "../../dom/context.ts";
 import { el, uid } from "../../dom/field-element.ts";
 import { UiTableFit } from "./table-fit.ts";
 import { quickDefaults, UiQuickFilters } from "./table-quick.ts";
-import { localeOf, localize, numberLocaleOf, t } from "../../dom/i18n.ts";
+import { dateLocaleOf, localeOf, localize, numberLocaleOf, t, onLocaleChange, textsStamp } from "../../dom/i18n.ts";
 import { localStateStore, type UiStateStore } from "../../dom/state-store.ts";
 import { gridAt, gridPosition, gridStop, rowElement, skeletonRow, windowRows, type UiRowContext } from "./table-cell.ts";
 import type { UiTableVirtual } from "./table-virtual.ts";
@@ -270,7 +270,19 @@ export class UiTable extends HTMLElement {
     );
     this.#observer.observe(this.#sentinel);
     if (!this.#client.peek()) this.#stopData = consume<UiDataClient>(this, "data", (d) => (this.#client.value = d.peek()));
+    this.#drawnIn = textsStamp(this);
     this.#cleanups.push(
+      // Another language: column titles from the schema again, every row and label drawn again (the
+      // query, page, selection and drafts stay).
+      onLocaleChange(() => {
+        if (textsStamp(this) === this.#drawnIn) return;
+        this.#drawnIn = textsStamp(this);
+        const s = this.#schema.peek();
+        this.#allColumns = s ? columnsFrom(s).map((c) => ({ ...c, title: t(this.#locale, c.title) })) : [];
+        this.#columns = shownColumns(this.#allColumns, this.#layout);
+        this.#headFor = null;
+        this.#columnsVersion.value++;
+      }),
       this.#extras.listen(),
       effect(() => this.#load()),
       effect(() => {
@@ -307,6 +319,8 @@ export class UiTable extends HTMLElement {
     this.#expander = null;
     clearTimeout(this.#timer);
   }
+
+  #drawnIn = "";
 
   get #locale(): string {
     return localeOf(this);
@@ -687,7 +701,7 @@ export class UiTable extends HTMLElement {
     const spec = tableSpec(this.#schema.peek() ?? {});
     const actions = this.#actions();
     const inline = actions.filter((a) => a.inline && a.type !== "separator");
-    return { spec, columns: this.#columns, locale: this.#locale, numbers: numberLocaleOf(this), multi: spec.selection === "multi", actions: actions.length > 0, inline, menu: this.#menuActions().length > 0, name: (r) => this.#rowName(r) };
+    return { spec, columns: this.#columns, locale: this.#locale, numbers: numberLocaleOf(this), dates: dateLocaleOf(this), multi: spec.selection === "multi", actions: actions.length > 0, inline, menu: this.#menuActions().length > 0, name: (r) => this.#rowName(r) };
   }
 
   #render(): void {

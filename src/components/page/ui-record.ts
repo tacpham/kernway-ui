@@ -20,7 +20,7 @@ import type { UiDataClient } from "../../data/client.ts";
 import type { UiId, UiRecord } from "../../data/types.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { el } from "../../dom/field-element.ts";
-import { localeOf, localize, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t, onLocaleChange } from "../../dom/i18n.ts";
 import { uiNavigate } from "../../dom/navigate.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import { UiRecordView } from "./record-view.ts";
@@ -33,6 +33,7 @@ export class UiRecordElement extends HTMLElement {
   #copy: UiId | undefined;
   #preset: UiRecord | undefined;
   #view!: UiRecordView;
+  #stopLocale: () => void = () => {};
   #back!: HTMLAnchorElement;
   #message!: HTMLElement;
   #built = false;
@@ -97,6 +98,7 @@ export class UiRecordElement extends HTMLElement {
 
   connectedCallback(): void {
     addEventListener("beforeunload", this.#unload);
+    this.#stopLocale = onLocaleChange(() => this.#view?.relabel());
     if (this.#built) return;
     this.#built = true;
     this.classList.add("ui-record");
@@ -140,6 +142,7 @@ export class UiRecordElement extends HTMLElement {
 
   disconnectedCallback(): void {
     removeEventListener("beforeunload", this.#unload);
+    this.#stopLocale();
   }
 
   /**

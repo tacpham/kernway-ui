@@ -31,7 +31,7 @@ import type { UiDataClient } from "../../data/client.ts";
 import type { UiId, UiRecord } from "../../data/types.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { el, uid } from "../../dom/field-element.ts";
-import { localeOf, localize, t } from "../../dom/i18n.ts";
+import { localeOf, localize, t, onLocaleChange } from "../../dom/i18n.ts";
 import { uiNavigate } from "../../dom/navigate.ts";
 import { UiTable } from "../table/ui-table.ts";
 import { UiRecordView, type UiOpenOptions } from "./record-view.ts";
@@ -48,6 +48,11 @@ export class UiPage extends HTMLElement {
   #title!: HTMLElement;
   #detail!: HTMLElement;
   #view!: UiRecordView;
+  #stopLocale: () => void = () => {};
+
+  disconnectedCallback(): void {
+    this.#stopLocale();
+  }
   #message!: HTMLElement;
   #add!: HTMLButtonElement;
   #head!: HTMLElement;
@@ -89,6 +94,12 @@ export class UiPage extends HTMLElement {
   }
 
   connectedCallback(): void {
+    // Another language: the title, the New buttons and the open record's name and buttons again.
+    this.#stopLocale = onLocaleChange(() => {
+      if (!this.#built) return;
+      this.#heading();
+      this.#view.relabel();
+    });
     if (this.#built) return;
     this.#built = true;
     this.classList.add("ui-page");

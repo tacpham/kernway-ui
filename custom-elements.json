@@ -2512,6 +2512,34 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/locale-switch/ui-locale-switch.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiLocaleSwitch",
+          "tagName": "ui-locale-switch",
+          "customElement": true,
+          "description": "<ui-locale-switch locales=\"en,vi\">: the page's language, picked from a row of buttons (components.md 1.9), for a shell's actions slot. Each button shows the language's code (\"EN\", \"VI\") and is named in its own language, as the browser writes it (\"English\", \"Deutsch\"). Pressing one sets `lang` on `<html>` (every component writes its texts again, keeping its state), keeps the choice in localStorage (`storage-key`, default \"ui-locale\") and sends `ui-change` { locale }. On connect a kept choice that is one of `locales` is applied.",
+          "attributes": [
+            {
+              "name": "locales"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-locale-switch",
+          "declaration": {
+            "name": "UiLocaleSwitch",
+            "module": "dist/components/locale-switch/ui-locale-switch.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/markdown/ui-markdown.js",
       "declarations": [
         {

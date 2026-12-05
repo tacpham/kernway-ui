@@ -2,6 +2,7 @@
  * The parts of ui-table that need no DOM: columns from the schema, sort cycling, the selection
  * (including "all rows matching the filter" without their ids, components.md 2.5), cell text.
  */
+import { labelText } from "../../dom/i18n.ts";
 import type { UiQuickFilterSpec } from "./table-quick.ts";
 import type { UiAggregate, UiAggregateOp, UiFilter, UiGroupBucket, UiId, UiRecord, UiSelectionRequest } from "../../data/types.ts";
 import { deref } from "../../schema/at.ts";
@@ -296,22 +297,22 @@ export class UiSelection {
  * The text of a cell in `locale`: numbers grouped (in `numbers`, the number locale, when it differs),
  * money with its decimals and currency symbol, enum labels, yes/no, dates.
  */
-export function cellText(value: unknown, column: UiResolvedColumn, locale: string, yesNo: [string, string] = ["Yes", "No"], numbers = locale): string {
+export function cellText(value: unknown, column: UiResolvedColumn, locale: string, yesNo: [string, string] = ["Yes", "No"], numbers = locale, dates = locale): string {
   if (value === undefined || value === null || value === "") return "";
   const s = column.schema;
   const labels = (s["x-ui-options"] as { labels?: Record<string, string> } | undefined)?.labels;
-  if (labels && labels[String(value)] !== undefined) return labels[String(value)] as string;
+  if (labels && labels[String(value)] !== undefined) return labelText(locale, labels, value);
   if (typeof value === "boolean") return value ? yesNo[0] : yesNo[1];
   if (typeof value === "number") {
     const money = (column.widget ?? s.widget) === "money";
     return money ? formatMoney(value, numbers, moneyDigits(s), moneyCurrency(s)) : new Intl.NumberFormat(numbers).format(value);
   }
   if (typeof value === "string" && s.format === "date" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
+    return new Intl.DateTimeFormat(dates, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
   }
   if (typeof value === "string" && s.format === "date-time") {
     const d = new Date(value);
-    if (!Number.isNaN(d.getTime())) return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(d);
+    if (!Number.isNaN(d.getTime())) return new Intl.DateTimeFormat(dates, { dateStyle: "medium", timeStyle: "short" }).format(d);
   }
   if (value !== null && typeof value === "object" && "label" in value) return String((value as { label: unknown }).label);
   return String(value);

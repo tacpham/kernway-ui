@@ -196,6 +196,13 @@ export class UiRecordView {
     form.querySelector<HTMLElement>("input:not([readonly]), textarea, [role='combobox']")?.focus();
   }
 
+  /** After a change of language: the record's name and its own buttons written again (the form draws its fields itself). */
+  relabel(): void {
+    if (!this.#form) return;
+    this.title.textContent = this.#record ? this.label(this.#record) : t(localeOf(this.#h.element), "ui.page.newRecord");
+    this.#drawActions();
+  }
+
   /** The record's own buttons: shown for a saved record only. */
   #drawActions(): void {
     const host = this.#h;

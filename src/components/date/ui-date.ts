@@ -85,7 +85,7 @@ abstract class UiDateBase extends UiFieldElement {
       locked: () => this.#locked,
       choose: (r) => {
         if (!r.from) return;
-        this.input.value = dayText(r.from, this.locale);
+        this.input.value = dayText(r.from, this.dateLocale);
         this.#commitDrawn(r.from);
       },
       back: () => this.input,
@@ -105,7 +105,7 @@ abstract class UiDateBase extends UiFieldElement {
 
   /** The day (and time) typed: committed once it reads; at the end (`done`) also when it does not. */
   #typed(done: boolean): void {
-    const day = parseDay(this.input.value, this.locale);
+    const day = parseDay(this.input.value, this.dateLocale);
     const empty = this.input.value.trim() === "" && (!this.#time || this.#time.value.trim() === "");
     if (empty) return this.commit(undefined);
     if (day) return this.#commitDrawn(day);
@@ -135,8 +135,8 @@ abstract class UiDateBase extends UiFieldElement {
       const text = typeof value === "string" ? this.toText(value) : "";
       const day = text.slice(0, 10);
       // While the person types, the box keeps their text when it already says this day.
-      const typing = this.input.matches(":focus") && parseDay(this.input.value, this.locale) === day;
-      if (!typing) this.input.value = isDay(day) ? dayText(day, this.locale) : typeof value === "string" ? value : "";
+      const typing = this.input.matches(":focus") && parseDay(this.input.value, this.dateLocale) === day;
+      if (!typing) this.input.value = isDay(day) ? dayText(day, this.dateLocale) : typeof value === "string" ? value : "";
       if (this.#time && !this.#time.matches(":focus")) this.#time.value = text.length > 10 ? text.slice(11, 16) : "";
       this.#picker.paint();
       return;

@@ -87,12 +87,15 @@ export const datePickerTests: [string, () => Promise<void>][] = [
         form.lang = "vi";
         form.setAttribute("data-ui-input", "touch");
         await new Promise((r) => setTimeout(r, 20));
-        day.querySelector<HTMLButtonElement>(".ui-date__open")!.click();
-        const names = [...popup.querySelectorAll("thead th")].map((th) => th.textContent);
+        // The fields were drawn again in the new language: found again.
+        const dayVi = form.querySelector<HTMLElement>("ui-date:not(:last-of-type), ui-date")!;
+        const popupVi = dayVi.querySelector<HTMLElement>(".ui-date__popup")!;
+        dayVi.querySelector<HTMLButtonElement>(".ui-date__open")!.click();
+        const names = [...popupVi.querySelectorAll("thead th")].map((th) => th.textContent);
         check(names.includes("T2") && names.includes("CN"), `day names: ${names.join(" ")}`);
-        const sheetWidth = popup.querySelector(".ui-calendar__box")!.getBoundingClientRect().width;
-        const grid = popup.querySelector(".ui-calendar__grid")!.getBoundingClientRect().width;
-        check(popup.hasAttribute("data-ui-sheet") && grid >= sheetWidth - 1, `grid fills the sheet: ${grid} of ${sheetWidth}`);
+        const sheetWidth = popupVi.querySelector(".ui-calendar__box")!.getBoundingClientRect().width;
+        const grid = popupVi.querySelector(".ui-calendar__grid")!.getBoundingClientRect().width;
+        check(popupVi.hasAttribute("data-ui-sheet") && grid >= sheetWidth - 1, `grid fills the sheet: ${grid} of ${sheetWidth}`);
         key(document.activeElement!, "Escape");
       } finally {
         form.remove();

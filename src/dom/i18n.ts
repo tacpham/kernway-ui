@@ -460,6 +460,7 @@ const messages: Record<string, Dict> = {
     "ui.weekHours.end": "{day} ends",
     "ui.weekHours.differs": "Differs from {reference}",
     "ui.weekHours.backwards": "Ends before it starts",
+    "ui.locale.label": "Language",
     "ui.reveal.copy": "Copy",
     "ui.reveal.copied": "Copied.",
     "ui.reveal.close": "Close",
@@ -802,7 +803,36 @@ const messages: Record<string, Dict> = {
 /** Adds or overrides texts of a locale (`"de"`, `"fr-CA"`, `"en"`…). Elements already on the page relabel. */
 export function addMessages(locale: string, dict: Dict): void {
   messages[locale] = { ...messages[locale], ...dict };
+  version++;
   changed();
+}
+
+let version = 0;
+
+/**
+ * Reads an app's dictionary for `locale` (a JSON object of key → text, the framework's `ui.*` keys
+ * and the app's own) and adds it: `await loadLocale("vi", "/i18n/vi.json")`. The framework ships
+ * English only; every other language is the app's.
+ */
+export async function loadLocale(locale: string, url: string | URL, init?: RequestInit): Promise<void> {
+  const res = await fetch(url, init);
+  if (!res.ok) throw new Error(`UI1207: ${String(url)} answered ${res.status}`);
+  const dict = (await res.json()) as unknown;
+  if (!dict || typeof dict !== "object" || Array.isArray(dict)) throw new Error(`UI1207: ${String(url)} is not an object of texts`);
+  addMessages(locale, Object.fromEntries(Object.entries(dict as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === "string")));
+}
+
+/** The framework's own text keys (`ui.*`) with their English texts: what an app's dictionary translates. */
+export function frameworkMessages(): Readonly<Record<string, string>> {
+  return Object.fromEntries(Object.entries(messages["en"] ?? {}).filter(([k]) => k.startsWith("ui.")));
+}
+
+/**
+ * What the texts of `el` are written from: its locale and the messages added so far. An element that
+ * draws its texts once compares it on `onLocaleChange` and draws again only when it differs.
+ */
+export function textsStamp(el: Element): string {
+  return `${localeOf(el)}|${version}`;
 }
 
 const listeners = new Set<() => void>();
@@ -860,6 +890,31 @@ export function localeOf(el: Element | null): string {
  */
 export function numberLocaleOf(el: Element | null): string {
   const own = el?.closest("[data-ui-number-locale]")?.getAttribute("data-ui-number-locale");
+  if (own) {
+    try {
+      return Intl.getCanonicalLocales(own)[0] ?? localeOf(el);
+    } catch {
+      // not a tag: the language's
+    }
+  }
+  return localeOf(el);
+}
+
+/**
+ * An option's text: its label in `labels` (`x-ui-options.labels`, a text key of the app's or the text
+ * itself) written through `t`, else `fallback` (the value).
+ */
+export function labelText(locale: string, labels: Readonly<Record<string, string>> | undefined, value: unknown, fallback: string = String(value)): string {
+  const label = labels?.[String(value)];
+  return label === undefined ? fallback : t(locale, label);
+}
+
+/**
+ * The locale dates and times are written and read in near `el`: the nearest `data-ui-date-locale`
+ * (screens in one language, dates as another country writes them), else the language's.
+ */
+export function dateLocaleOf(el: Element | null): string {
+  const own = el?.closest("[data-ui-date-locale]")?.getAttribute("data-ui-date-locale");
   if (own) {
     try {
       return Intl.getCanonicalLocales(own)[0] ?? localeOf(el);

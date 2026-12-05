@@ -41,6 +41,11 @@ development, and removed no sooner than the next major version.
   area and hue bar.
 - `x-ui-table.titleField`; a row is named and linked by its first column that is not a picture (an
   avatar first made the address its name and dropped the link); avatar cells are decorative.
+- Languages switched in place: every schema text through `t()` (option labels too, `labelText`); a
+  form draws its fields again on its own state, tables, pages and records write their texts again;
+  `loadLocale`, `frameworkMessages`, `textsStamp`, `dateLocaleOf` (`data-ui-date-locale`);
+  `<ui-locale-switch>`; `kernway-ui i18n-check` for an app's dictionaries. The framework still ships
+  English only: the keys are the framework's, the texts of other languages the app's.
 - `ui-color`: a closed drawn picker no longer shows (its display opened it); `picker: false` keeps the
   palette only. `ui-week-hours` and `"x-ui-span": "full"` take a form's whole row. A widget module that
   fails to load is said in the console (UI1206). The gallery's screen opens a record by its address

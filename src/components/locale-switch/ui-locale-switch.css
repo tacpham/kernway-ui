@@ -1,0 +1,6 @@
+/* ui-locale-switch: language codes side by side, the current one pressed; touch-sized. */
+@layer ui.components {
+  .ui-locale-switch { display: inline-flex; gap: var(--ui-space-1); align-items: center; }
+  .ui-locale-switch__button { min-inline-size: var(--ui-touch-target); min-block-size: var(--ui-touch-target); font-weight: var(--ui-weight-strong); }
+  .ui-locale-switch__button[aria-pressed="true"] { background: var(--ui-color-primary-container); color: var(--ui-color-on-primary-container); }
+}

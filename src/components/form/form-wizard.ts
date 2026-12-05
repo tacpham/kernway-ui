@@ -90,6 +90,14 @@ export class UiFormWizard {
     return true;
   }
 
+  /** The step shown (0-based); set it to show another (drawn again in a new language). */
+  get step(): number {
+    return this.#at.peek();
+  }
+  set step(i: number) {
+    if (i >= 0 && i < this.panels.length) this.#at.value = i;
+  }
+
   /** Shows the step holding `node` (an error found on submit). */
   reveal(node: Node): boolean {
     const i = this.panels.findIndex((p) => p.contains(node));

@@ -17,6 +17,8 @@ export interface UiRowContext {
   locale: string;
   /** The locale numbers are written in (`data-ui-number-locale`, else `locale`). */
   numbers: string;
+  /** The locale dates are written in (`data-ui-date-locale`, else `locale`). */
+  dates?: string;
   multi: boolean;
   /** An actions cell at the end of each row. */
   actions: boolean;
@@ -59,7 +61,7 @@ export function rowElement(ctx: UiRowContext, row: Record<string, unknown>, inde
   }
   const title = titleColumn(ctx.columns, spec);
   ctx.columns.forEach((c, ci) => {
-    const text = cellText(row[c.field], c, locale, [t(locale, "ui.value.yes"), t(locale, "ui.value.no")], ctx.numbers);
+    const text = cellText(row[c.field], c, locale, [t(locale, "ui.value.yes"), t(locale, "ui.value.no")], ctx.numbers, ctx.dates);
     const td = cell(columnClass(c));
     td.dataset["label"] = c.title;
     td.dataset["field"] = c.field;

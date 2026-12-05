@@ -27,7 +27,7 @@ import type { UiError, UiRegistry, UiSchema } from "../../schema/types.ts";
 import { provide } from "../../dom/context.ts";
 import { uiCommands } from "../../dom/command.ts";
 import { el } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { onLocaleChange, localeOf, t, textsStamp } from "../../dom/i18n.ts";
 import { clearDraft, draftOffer, loadDraft, saveDraft } from "../../form/drafts.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import "../alert/ui-alert.ts";
@@ -71,6 +71,8 @@ export class UiFormElement extends HTMLElement {
   #registry: UiRegistry = {};
   #generated = false;
   #cleanups: UiCleanup[] = [];
+  #stopLocale: () => void = () => {};
+  #drawnIn = "";
   #status!: HTMLElement;
   #draftTimer: ReturnType<typeof setTimeout> | undefined;
   #offer: HTMLElement | null = null;
@@ -130,6 +132,8 @@ export class UiFormElement extends HTMLElement {
     this.addEventListener("keydown", this.#onKey);
     addEventListener("beforeunload", this.#onLeave);
     addEventListener("pagehide", this.#flushDraft);
+    // Another language: the fields are drawn again from the schema; the form's state is kept.
+    this.#stopLocale = onLocaleChange(() => this.#relocalize());
     this.#render();
     this.#offerDraft();
   }
@@ -139,6 +143,7 @@ export class UiFormElement extends HTMLElement {
     this.removeEventListener("keydown", this.#onKey);
     removeEventListener("beforeunload", this.#onLeave);
     removeEventListener("pagehide", this.#flushDraft);
+    this.#stopLocale();
     this.#flushDraft();
     this.#cleanups.splice(0).forEach((c) => c());
   }
@@ -262,6 +267,31 @@ export class UiFormElement extends HTMLElement {
     if (this.isConnected) this.#render();
   }
 
+  /**
+   * The texts of another language (a `lang` change, `addMessages`): the fields are made again (each
+   * writes its schema texts through `t()`), bound to the same form, so values, changes, errors and
+   * touched fields stay; the open tabs, the wizard's step and the focused field are kept too.
+   */
+  #relocalize(): void {
+    if (!this.#generated || !this.isConnected || textsStamp(this) === this.#drawnIn) return;
+    const tabs = [...this.querySelectorAll<HTMLElement & { selected: number }>("ui-tabs")].map((x) => x.selected);
+    const step = this.#wizard?.step;
+    const active = document.activeElement;
+    const path = active && this.contains(active) ? active.closest(".ui-field")?.getAttribute("path") : null;
+    const top = this.scrollTop;
+    this.#render();
+    this.querySelectorAll<HTMLElement & { selected: number }>("ui-tabs").forEach((x, i) => {
+      if (tabs[i] !== undefined) x.selected = tabs[i]!;
+    });
+    if (step !== undefined && this.#wizard) this.#wizard.step = step;
+    this.scrollTop = top;
+    if (path !== null && path !== undefined) {
+      const field = this.querySelector<HTMLElement>(`.ui-field[path="${CSS.escape(path)}"]`);
+      // Once upgraded (a lazily loaded widget has no control yet).
+      queueMicrotask(() => field?.querySelector<HTMLElement>("input:not([type='hidden']), textarea, select, button, [tabindex='0']")?.focus({ preventScroll: true }));
+    }
+  }
+
   #render(): void {
     this.#cleanups.splice(0).forEach((c) => c());
     const hasOwnChildren = !this.#generated && this.children.length > 0;
@@ -271,6 +301,7 @@ export class UiFormElement extends HTMLElement {
       return;
     }
     const locale = localeOf(this);
+    this.#drawnIn = textsStamp(this);
     const body = el("form", { class: "ui-form__body", noValidate: true });
     const wizard = (this.#wizard = stepsOf(this.#schema) ? new UiFormWizard(this.#schema, this.#form, locale) : null);
     // `x-ui-layout.aside`: these fields in a column of their own beside the others (a photo, colours).

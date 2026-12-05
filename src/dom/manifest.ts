@@ -64,6 +64,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-list": "../components/list/ui-list.js",
   "ui-listbox": "../components/listbox/ui-listbox.js",
   "ui-loading-overlay": "../components/loading/ui-loading.js",
+  "ui-locale-switch": "../components/locale-switch/ui-locale-switch.js",
   "ui-markdown": "../components/markdown/ui-markdown.js",
   "ui-mask": "../components/mask/ui-mask.js",
   "ui-mention": "../components/mention/ui-mention.js",

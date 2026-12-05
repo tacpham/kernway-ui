@@ -1,6 +1,7 @@
 // <ui-radio-group path="/kind">: one of a few options (the schema's `enum`), as native radios in a
 // fieldset, so arrow keys, the group name and the legend work as everywhere else. Option labels
 // come from `x-ui-options.labels` (`{ "person": "Person" }`) or the values themselves.
+import { labelText } from "../../dom/i18n.ts";
 import { el, uid, UiFieldElement } from "../../dom/field-element.ts";
 
 export class UiRadioGroup extends UiFieldElement {
@@ -39,7 +40,7 @@ export class UiRadioGroup extends UiFieldElement {
       this.group.querySelectorAll(".ui-choice").forEach((o) => o.remove());
       options.forEach((opt, i) => {
         const input = el("input", { type: "radio", name: this.#name, value: String(i), id: `${this.#name}-${i}`, class: "ui-choice__input" });
-        const text = labels[String(opt)] ?? (opt === null ? "—" : String(opt));
+        const text = labelText(this.locale, labels, opt, opt === null ? "—" : String(opt));
         this.group.append(el("label", { class: "ui-choice", htmlFor: input.id }, input, el("span", {}, text)));
       });
     }

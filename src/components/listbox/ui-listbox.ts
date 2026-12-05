@@ -15,7 +15,7 @@ import { effect, signal, untrack, type UiCleanup, type UiReadonlySignal } from "
 import type { UiDataClient, UiOption } from "../../data/client.ts";
 import { consume } from "../../dom/context.ts";
 import { el, uid, UiFieldElement } from "../../dom/field-element.ts";
-import { t } from "../../dom/i18n.ts";
+import { t, labelText } from "../../dom/i18n.ts";
 import type { UiField, UiForm } from "../../form/form.ts";
 import { jsonEqual } from "../../schema/condition.ts";
 import type { UiSchema } from "../../schema/types.ts";
@@ -52,7 +52,7 @@ export class UiListbox extends UiFieldElement {
     const source = (this.#multi ? (s?.items as UiSchema | undefined) : s) ?? {};
     if (source.enum) {
       const labels = (source["x-ui-options"] as UiOptionsSpec | undefined)?.labels ?? this.#spec.labels ?? {};
-      return source.enum.map((v) => ({ id: v as string, label: labels[String(v)] ?? String(v) }));
+      return source.enum.map((v) => ({ id: v as string, label: labelText(this.locale, labels, v) }));
     }
     return this.#remote.peek() ?? [];
   }

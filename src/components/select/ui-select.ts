@@ -26,7 +26,7 @@ import { getAt } from "../../schema/pointer.ts";
 import type { UiFieldRef } from "../../schema/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el, labelFromPath, uid, UiFieldElement } from "../../dom/field-element.ts";
-import { t } from "../../dom/i18n.ts";
+import { t, labelText } from "../../dom/i18n.ts";
 import { placeBelow } from "../../dom/popup.ts";
 
 export interface UiOptionsSpec {
@@ -222,7 +222,7 @@ export class UiSelect extends UiFieldElement {
     const s = this.field?.schema;
     if (!s?.enum) return null;
     const labels = this.#spec.labels ?? {};
-    return enumFor(s.enum, this.#spec.filterBy, this.form?.value.peek()).map((v) => ({ id: v as string, label: labels[String(v)] ?? String(v) }));
+    return enumFor(s.enum, this.#spec.filterBy, this.form?.value.peek()).map((v) => ({ id: v as string, label: labelText(this.locale, labels, v) }));
   }
 
   async #ensureOptions(): Promise<UiOption[]> {

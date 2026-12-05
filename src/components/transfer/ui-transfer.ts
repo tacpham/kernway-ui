@@ -16,7 +16,7 @@ import type { UiDataClient, UiOption } from "../../data/client.ts";
 import type { UiId } from "../../data/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el, uid, UiFieldElement } from "../../dom/field-element.ts";
-import { t } from "../../dom/i18n.ts";
+import { t, labelText } from "../../dom/i18n.ts";
 import type { UiField, UiForm } from "../../form/form.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { resolveFilter, type UiOptionsSpec } from "../select/ui-select.ts";
@@ -56,7 +56,7 @@ export class UiTransfer extends UiFieldElement {
     const items = this.field?.schema?.items as UiSchema | undefined;
     if (!items?.enum) return null;
     const labels = (items["x-ui-options"] as UiOptionsSpec | undefined)?.labels ?? this.#spec.labels ?? {};
-    return items.enum.map((v) => ({ id: v as UiId, label: labels[String(v)] ?? String(v) }));
+    return items.enum.map((v) => ({ id: v as UiId, label: labelText(this.locale, labels, v) }));
   }
 
   protected build(): void {

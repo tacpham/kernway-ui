@@ -7,6 +7,7 @@
  * (a table column with `"widget": "badge"`) uses a plain span: `badge(text, tone)`. The colour is
  * never the only signal: the text says the status.
  */
+import { labelText } from "../../dom/i18n.ts";
 import { el, UiFieldElement } from "../../dom/field-element.ts";
 
 export const UI_TONES = ["neutral", "primary", "success", "warning", "danger"] as const;
@@ -75,7 +76,7 @@ export class UiBadgeField extends UiFieldElement {
     const labels = (s?.["x-ui-options"] as { labels?: Record<string, string> } | undefined)?.labels ?? {};
     const empty = value === undefined || value === null || value === "";
     this.out.hidden = empty;
-    this.out.textContent = empty ? "" : (labels[String(value)] ?? String(value));
+    this.out.textContent = empty ? "" : labelText(this.locale, labels, value);
     this.out.dataset["uiTone"] = toneFor(s?.["x-ui-options"], value);
   }
 

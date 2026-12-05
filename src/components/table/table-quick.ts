@@ -12,7 +12,7 @@
  */
 import type { UiDataClient, UiOption } from "../../data/client.ts";
 import { el } from "../../dom/field-element.ts";
-import { localeOf, t } from "../../dom/i18n.ts";
+import { localeOf, t, labelText } from "../../dom/i18n.ts";
 import { schemaAt } from "../../schema/at.ts";
 import type { UiSchema } from "../../schema/types.ts";
 import { openMenu } from "../menu/ui-menu.ts";
@@ -107,7 +107,7 @@ export class UiQuickFilters {
     const type = Array.isArray(s?.type) ? s.type.find((x) => x !== "null") : s?.type;
     const locale = localeOf(this.#h.element);
     const values = s?.enum ?? (type === "boolean" ? [true, false] : []);
-    const named = (v: unknown): string => labels[String(v)] ?? (typeof v === "boolean" ? t(locale, v ? "ui.value.yes" : "ui.value.no") : String(v));
+    const named = (v: unknown): string => labels[String(v)] !== undefined ? labelText(locale, labels, v) : (typeof v === "boolean" ? t(locale, v ? "ui.value.yes" : "ui.value.no") : String(v));
     return Promise.resolve(values.map((v) => ({ id: v as string, label: named(v) })));
   }
 

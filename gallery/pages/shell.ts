@@ -2,6 +2,7 @@
 // window (or use the Reins viewport) to see the full sidebar, the icon rail and the drawer.
 import "../../src/components/shell/ui-shell.ts";
 import "../../src/components/shell/ui-nav-menu.ts";
+import "../../src/components/locale-switch/ui-locale-switch.ts";
 import type { UiNavMenu } from "../../src/components/shell/ui-nav-menu.ts";
 import "../../src/components/command-palette/ui-command-palette.ts";
 import type { UiCommandPalette } from "../../src/components/command-palette/ui-command-palette.ts";
@@ -14,6 +15,7 @@ export function render(frame: HTMLElement): void {
       <span data-ui-slot="brand">Northwind</span>
       <ui-nav-menu data-ui-slot="nav" current="#orders"></ui-nav-menu>
       <div data-ui-slot="actions" class="gallery-demo">
+        <ui-locale-switch locales="en,de" storage-key="gallery-locale"></ui-locale-switch>
         <button type="button" class="ui-button" commandfor="gallery-palette" command="--open" aria-keyshortcuts="Control+K Meta+K">Search <kbd>Ctrl K</kbd></button>
         <label class="gallery-role">Role
           <select class="ui-control" data-role><option value="clerk">clerk</option><option value="manager">manager</option><option value="">all</option></select>

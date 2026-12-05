@@ -12,7 +12,7 @@
  */
 export { registerWidget, widgetNames, widgetTag } from "./widgets.ts";
 export { UiFieldElement, el, labelFromPath } from "./field-element.ts";
-export { addMessages, t, errorText, localeOf, numberLocaleOf, onLocaleChange, localize } from "./i18n.ts";
+export { addMessages, loadLocale, frameworkMessages, t, errorText, labelText, localeOf, numberLocaleOf, dateLocaleOf, onLocaleChange, textsStamp, localize } from "./i18n.ts";
 export { uiNavigate } from "./navigate.ts";
 export { uiTags, uiLoad, uiLoadIn, uiAutoload } from "./loader.ts";
 export { uiStyle } from "./styles.ts";

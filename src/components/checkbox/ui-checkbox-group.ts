@@ -7,7 +7,7 @@
  *   (indeterminate, aria-checked="mixed") when some are; clicking it ticks or clears them all.
  */
 import { el, uid, UiFieldElement } from "../../dom/field-element.ts";
-import { t } from "../../dom/i18n.ts";
+import { t, labelText } from "../../dom/i18n.ts";
 import { jsonEqual } from "../../schema/condition.ts";
 import type { UiSchema } from "../../schema/types.ts";
 
@@ -60,7 +60,7 @@ export class UiCheckboxGroup extends UiFieldElement {
         this.group.append(row);
       }
       options.forEach((opt, i) => {
-        this.group.append(this.#row(`${this.#name}-${i}`, labels[String(opt)] ?? (opt === null ? "—" : String(opt)), i).row);
+        this.group.append(this.#row(`${this.#name}-${i}`, labelText(this.locale, labels, opt, opt === null ? "—" : String(opt)), i).row);
       });
     }
     const picked = Array.isArray(value) ? value : [];

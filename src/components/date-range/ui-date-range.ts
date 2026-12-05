@@ -53,7 +53,7 @@ export class UiDateRange extends UiFieldElement {
 
   #picked(): UiDayRange {
     const r: UiDayRange = {};
-    const read = (input: HTMLInputElement): string | undefined => (this.#picker ? parseDay(input.value, this.locale) : input.value || undefined);
+    const read = (input: HTMLInputElement): string | undefined => (this.#picker ? parseDay(input.value, this.dateLocale) : input.value || undefined);
     const from = read(this.#from);
     const to = read(this.#to);
     if (from) r.from = from;
@@ -63,7 +63,7 @@ export class UiDateRange extends UiFieldElement {
 
   /** What an end's box shows for day `d`. */
   #text(d: string | undefined): string {
-    return !d ? "" : this.#picker ? dayText(d, this.locale) : d;
+    return !d ? "" : this.#picker ? dayText(d, this.dateLocale) : d;
   }
 
   #limit(): void {
@@ -104,7 +104,7 @@ export class UiDateRange extends UiFieldElement {
         this.commit(toValue(r, this.instants, this.#zone));
       });
       input.addEventListener("change", () => {
-        if (this.#picker) input.setAttribute("aria-invalid", String(input.value.trim() !== "" && !parseDay(input.value, this.locale)));
+        if (this.#picker) input.setAttribute("aria-invalid", String(input.value.trim() !== "" && !parseDay(input.value, this.dateLocale)));
       });
       return input;
     };
@@ -181,7 +181,7 @@ export class UiDateRange extends UiFieldElement {
     const r = fromValue(value, this.instants, this.#zone);
     // While a day is typed, its box keeps the person's text when it already says that day.
     for (const [input, d] of [[this.#from, r.from], [this.#to, r.to]] as const) {
-      const typing = !!this.#picker && input.matches(":focus") && parseDay(input.value, this.locale) === d;
+      const typing = !!this.#picker && input.matches(":focus") && parseDay(input.value, this.dateLocale) === d;
       if (!typing && input.value !== this.#text(d)) input.value = this.#text(d);
     }
     this.#limit();
