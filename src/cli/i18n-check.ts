@@ -6,36 +6,70 @@
 // For each dictionary (a JSON object of key → text): the framework's `ui.*` keys it does not have
 // (with their English text), then the text keys of the schemas (*.schema.json) it does not have.
 // A schema text counts as a key when it reads as one ("app.staff.name", "LOVE"); `--all` counts every
-// schema text. Exits 1 when anything is missing.
+// schema text. A folder gives its *.schema.json files and the *.json ones that read as schemas
+// (`--pattern '*.json'` chooses instead); finding none is a failure. Exits 1 when anything is missing.
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { frameworkMessages } from "../dom/i18n.ts";
 import { looksLikeKey, schemaTexts } from "../schema/texts.ts";
 
-function files(path: string): string[] {
+/** A file name pattern with `*` and `?` ("*.json") as a test. */
+const globTest = (glob: string): ((name: string) => boolean) => {
+  const re = new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`);
+  return (name) => re.test(name);
+};
+
+/** A JSON file that reads as a schema: `properties`, `$schema` or an `x-ui-*` keyword at the top. */
+function isSchema(file: string): boolean {
+  try {
+    const o = JSON.parse(readFileSync(file, "utf8")) as unknown;
+    return !!o && typeof o === "object" && !Array.isArray(o) && Object.keys(o).some((k) => k === "properties" || k === "$schema" || k.startsWith("x-ui-"));
+  } catch {
+    return false;
+  }
+}
+
+/** The schema files under `path`: those matching `pattern`, else `*.schema.json` and any `*.json` that reads as a schema. */
+function files(path: string, pattern: ((name: string) => boolean) | null, skip: ReadonlySet<string>): string[] {
   if (statSync(path).isFile()) return [path];
   return readdirSync(path, { withFileTypes: true })
     .filter((e) => !e.name.startsWith(".") && e.name !== "node_modules")
-    .flatMap((e) => (e.isDirectory() ? files(join(path, e.name)) : e.name.endsWith(".schema.json") ? [join(path, e.name)] : []));
+    .flatMap((e) => {
+      const at = join(path, e.name);
+      if (e.isDirectory()) return files(at, pattern, skip);
+      if (skip.has(resolve(at))) return [];
+      if (pattern) return pattern(e.name) ? [at] : [];
+      return e.name.endsWith(".schema.json") || (e.name.endsWith(".json") && isSchema(at)) ? [at] : [];
+    });
 }
 
 export function i18nCheck(args: string[], write: (line: string) => void): number {
   const dicts: string[] = [];
   const targets: string[] = [];
   let all = false;
+  let pattern: ((name: string) => boolean) | null = null;
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--dict") dicts.push(args[++i] ?? "");
     else if (a === "--all") all = true;
+    else if (a === "--pattern") pattern = globTest(args[++i] ?? "*.json");
     else targets.push(a);
   }
   if (!dicts.length) {
-    write("usage: kernway-ui i18n-check --dict <dictionary.json> [--dict …] [--all] [schema folder or file …]");
+    write("usage: kernway-ui i18n-check --dict [name=]<dictionary.json> [--dict …] [--all] [--pattern '*.json'] [schema folder or file …]");
     return 2;
   }
   // Each key once, with the first place it was seen.
   const keys = new Map<string, string>();
-  for (const file of (targets.length ? targets : ["."]).flatMap(files).sort()) {
+  // The dictionaries themselves are never read as schemas.
+  const skip = new Set(dicts.map((d) => resolve(/^([^=/\\]+)=(.+)$/.exec(d)?.[2] ?? d)));
+  const schemaFiles = (targets.length ? targets : ["."]).flatMap((t) => files(t, pattern, skip)).sort();
+  if (!schemaFiles.length) {
+    // Nothing read is no pass: a gate must not succeed on an empty folder.
+    write(`no schema files under ${(targets.length ? targets : ["."]).join(", ")} (a folder gives *.schema.json and *.json files that read as schemas; --pattern chooses)`);
+    return 1;
+  }
+  for (const file of schemaFiles) {
     const name = relative(process.cwd(), file) || file;
     let schema: unknown;
     try {
@@ -74,10 +108,11 @@ export function i18nCheck(args: string[], write: (line: string) => void): number
     // The framework ships English: an English dictionary need not repeat its keys.
     const english = /^en(-|$)/i.test(name);
     const lackUi = english ? [] : Object.keys(ui).filter((k) => !has(k));
-    const lackOwn = [...keys.keys()].filter((k) => !has(k));
+    // A framework key used in a schema ("ui.action.edit") is one of the framework's: counted above.
+    const lackOwn = [...keys.keys()].filter((k) => !has(k) && !(k in ui));
     for (const k of lackUi) write(`${name}: missing ${k} (${JSON.stringify(ui[k])})`);
     for (const k of lackOwn) write(`${name}: missing ${k} (${keys.get(k)})`);
-    write(`${name}: ${lackUi.length} framework key(s) and ${lackOwn.length} schema key(s) missing`);
+    write(`${name}: ${schemaFiles.length} schema file(s), ${keys.size} schema key(s); ${lackUi.length} framework key(s) and ${lackOwn.length} schema key(s) missing`);
     missing += lackUi.length + lackOwn.length;
   }
   return missing ? 1 : 0;

@@ -64,11 +64,32 @@ test("i18n-check: framework and schema keys a dictionary lacks", () => {
   writeFileSync(join(dir, "own.json"), JSON.stringify(own));
   out.length = 0;
   assert.equal(i18nCheck(["--dict", `xx=${join(dir, "own.json")}`, "--dict", `xx=${join(dir, "ui.json")}`, dir], (l) => out.push(l)), 0, out.join("\n"));
-  assert.ok(out.some((l) => l.startsWith("xx: 0 framework")), out.join("\n"));
+  assert.ok(out.some((l) => l.startsWith("xx: 1 schema file(s)") && l.endsWith("0 framework key(s) and 0 schema key(s) missing")), out.join("\n"));
   // English: the framework's own texts count.
   out.length = 0;
   assert.equal(i18nCheck(["--dict", `en=${join(dir, "own.json")}`, dir], (l) => out.push(l)), 0, out.join("\n"));
   out.length = 0;
   assert.equal(i18nCheck(["--dict", join(dir, "full.json"), "--all", dir], (l) => out.push(l)), 1);
   assert.ok(out.some((l) => l.includes("missing Plain help")));
+});
+
+test("i18n-check: plain *.json schemas found, the dictionaries skipped, nothing read fails, framework keys in a schema", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ui-i18n-"));
+  writeFileSync(join(dir, "employees.json"), JSON.stringify({ properties: { a: { title: "app.a" } }, "x-ui-table": { rowActions: [{ name: "edit", label: "ui.action.edit" }] } }));
+  writeFileSync(join(dir, "notes.json"), JSON.stringify({ hello: "world" }));
+  writeFileSync(join(dir, "en.json"), JSON.stringify({ "app.a": "A" }));
+  const out: string[] = [];
+  assert.equal(i18nCheck(["--dict", `en=${join(dir, "en.json")}`, dir], (l) => out.push(l)), 0, out.join("\n"));
+  assert.ok(out.some((l) => l.startsWith("en: 1 schema file(s), 2 schema key(s); 0 framework")), out.join("\n"));
+  // Another language: the framework key in the schema is one of the framework keys it lacks.
+  out.length = 0;
+  assert.equal(i18nCheck(["--dict", `xx=${join(dir, "en.json")}`, dir], (l) => out.push(l)), 1);
+  assert.ok(out.some((l) => l.includes("missing ui.action.edit (")) && !out.some((l) => l.includes("missing ui.action.edit (" + "employees")), out.join("\n"));
+  // --pattern: only those names.
+  out.length = 0;
+  assert.equal(i18nCheck(["--dict", `en=${join(dir, "en.json")}`, "--pattern", "nothing-*.json", dir], (l) => out.push(l)), 1);
+  assert.ok(out[0]!.startsWith("no schema files under"), out.join("\n"));
+  const empty = mkdtempSync(join(tmpdir(), "ui-i18n-"));
+  out.length = 0;
+  assert.equal(i18nCheck(["--dict", `en=${join(dir, "en.json")}`, empty], (l) => out.push(l)), 1);
 });
