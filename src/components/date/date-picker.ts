@@ -9,6 +9,9 @@
  * ("05/12/2026", read with any marks between the numbers), and a button that opens the months
  * (calendar-view.ts) in a popover, a bottom sheet on narrow screens. Alt+↓ (or ↓) in the box
  * opens it too; choosing a day closes it and gives focus back to the box; Escape closes it.
+ *
+ * A row of buttons under the months when the field asks for it (`footer`: "clear", "today"):
+ * Clear empties the field (not on a required one), Today picks today (not outside the limits).
  */
 import { el, uid } from "../../dom/field-element.ts";
 import { localize } from "../../dom/i18n.ts";
@@ -17,6 +20,7 @@ export { wantsDrawn } from "../../dom/popup.ts";
 import type { UiDayRange } from "../date-range/range-model.ts";
 import type { UiDayRules } from "../calendar/calendar-model.ts";
 import { UiCalendarView } from "../calendar/calendar-view.ts";
+import { today } from "../date-range/range-model.ts";
 
 export interface UiDatePickerHost {
   element: HTMLElement;
@@ -31,6 +35,12 @@ export interface UiDatePickerHost {
   back(): HTMLElement;
   /** Names the popover (the field's label). */
   labelledBy: string;
+  /** The buttons under the months, in order ("clear", "today"); none by default. */
+  footer?(): string[];
+  /** Empties the field (the footer's Clear). */
+  clear?(): void;
+  /** Whether the field must have a value (no Clear then). */
+  required?(): boolean;
 }
 
 export class UiDatePicker {
@@ -39,6 +49,7 @@ export class UiDatePicker {
   readonly popup: HTMLElement;
   readonly #view: UiCalendarView;
   readonly #h: UiDatePickerHost;
+  readonly #footer: HTMLElement;
 
   constructor(host: UiDatePickerHost) {
     this.#h = host;
@@ -63,7 +74,8 @@ export class UiDatePicker {
     this.button.setAttribute("aria-expanded", "false");
     this.button.setAttribute("aria-controls", id);
     this.button.addEventListener("click", () => (this.isOpen ? this.close() : this.open()));
-    this.popup = el("div", { class: "ui-surface ui-select__popup ui-date__popup", id }, this.#view.box);
+    this.#footer = el("div", { class: "ui-calendar__footer", hidden: true });
+    this.popup = el("div", { class: "ui-surface ui-select__popup ui-date__popup", id }, this.#view.box, this.#footer);
     this.popup.setAttribute("popover", "auto");
     this.popup.setAttribute("role", "dialog");
     this.popup.setAttribute("aria-labelledby", host.labelledBy);
@@ -90,6 +102,7 @@ export class UiDatePicker {
 
   open(): void {
     if (this.#h.locked() || this.isOpen) return;
+    this.#buttons();
     this.popup.showPopover();
     this.#view.show(this.#h.picked().from);
     this.#place();
@@ -115,6 +128,33 @@ export class UiDatePicker {
       e.preventDefault();
       this.open();
     }
+  }
+
+  /** The footer's buttons as the field asks now (Clear only when it may be empty). */
+  #buttons(): void {
+    const h = this.#h;
+    const acts = (h.footer?.() ?? []).filter((a) => (a === "clear" && !h.required?.()) || a === "today");
+    this.#footer.hidden = acts.length === 0;
+    this.#footer.replaceChildren(
+      ...acts.map((act) => {
+        const b = localize(el("button", { type: "button", class: "ui-button", "data-act": act, "data-ui-quiet": "" }), `ui.date.${act}`, null, h.element);
+        if (act === "today") {
+          const day = today();
+          const { min, max } = h.rules();
+          b.disabled = (!!min && day < min) || (!!max && day > max);
+          b.addEventListener("click", () => {
+            h.choose({ from: day, to: day });
+            this.close();
+          });
+        } else {
+          b.addEventListener("click", () => {
+            h.clear?.();
+            this.close();
+          });
+        }
+        return b;
+      }),
+    );
   }
 
   #place(): void {

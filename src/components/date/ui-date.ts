@@ -90,6 +90,17 @@ abstract class UiDateBase extends UiFieldElement {
       },
       back: () => this.input,
       labelledBy: this.labelEl.id,
+      // x-ui-options.footer: ["clear", "today"], or footer="clear today" on the element.
+      footer: () => {
+        const own = (this.field?.schema?.["x-ui-options"] as { footer?: unknown } | undefined)?.footer;
+        return Array.isArray(own) ? own.map(String) : (this.getAttribute("footer") ?? "").split(/[\s,]+/).filter(Boolean);
+      },
+      required: () => this.field?.required.peek() ?? false,
+      clear: () => {
+        this.input.value = "";
+        if (this.#time) this.#time.value = "";
+        this.commit(undefined);
+      },
     });
     box.append(this.#picker.button);
     this.append(this.#picker.popup);

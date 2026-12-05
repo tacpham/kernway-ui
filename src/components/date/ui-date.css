@@ -19,4 +19,6 @@
   .ui-date__popup[data-ui-sheet] .ui-calendar__month { flex: 1 1 0; min-inline-size: 0; }
   .ui-date__popup[data-ui-sheet] .ui-calendar__grid { inline-size: 100%; table-layout: fixed; }
   .ui-date__popup[data-ui-sheet] .ui-calendar__day { inline-size: auto; block-size: max(var(--ui-control-height), var(--ui-touch-target)); }
+  /* The footer's Clear and Today (footer), at the end under the months. */
+  .ui-calendar__footer { display: flex; justify-content: flex-end; gap: var(--ui-space-2); padding-block-start: var(--ui-space-2); border-block-start: var(--ui-border-width) solid var(--ui-border-subtle); }
 }

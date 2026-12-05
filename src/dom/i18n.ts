@@ -513,6 +513,8 @@ const messages: Record<string, Dict> = {
     "ui.cascader.back": "Back",
     "ui.date.open": "Choose a date",
     "ui.date.time": "Time",
+    "ui.date.clear": "Clear",
+    "ui.date.today": "Today",
     "ui.date.dd": "dd",
     "ui.date.mm": "mm",
     "ui.date.yyyy": "yyyy",

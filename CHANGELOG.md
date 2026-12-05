@@ -20,6 +20,8 @@ development, and removed no sooner than the next major version.
 ## Unreleased
 
 ### Wave 4 (toward 1.0)
+- Drawn date picker footer: `x-ui-options.footer: ["clear", "today"]` (or `footer="clear today"`),
+  Clear not on a required field, Today disabled outside the limits; `ui.date.clear`, `ui.date.today`.
 - `ui-table` columns: `width` is a column's starting width (fixed layout, border-box px; the person's
   resize wins); a numeric column with `align: "start"` keeps its sort mark after the title. With
   every column's width set the grid is their sum (`fill: true` stretches it to the frame).

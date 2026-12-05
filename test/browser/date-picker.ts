@@ -58,6 +58,61 @@ export const datePickerTests: [string, () => Promise<void>][] = [
     },
   ],
   [
+    "date picker footer: Clear and Today when asked (footer attribute, x-ui-options.footer), Clear not on a required field, Today not past max; none by default",
+    async () => {
+      const box = document.createElement("div");
+      box.lang = "en-US";
+      box.dataset["uiPicker"] = "drawn";
+      box.innerHTML = `<ui-date label="Day" footer="clear today"></ui-date><ui-date label="Plain"></ui-date>`;
+      document.getElementById("stage")?.append(box);
+      const form = new UiFormElement();
+      form.lang = "en-US";
+      form.setAttribute("data-ui-picker", "drawn");
+      form.schema = {
+        type: "object",
+        required: ["due"],
+        properties: {
+          due: { title: "Due", type: "string", format: "date", "x-ui-options": { footer: ["clear", "today"] } },
+          past: { title: "Past", type: "string", format: "date", "x-ui-options": { footer: ["today"], max: "2000-01-01" } },
+        },
+      } as UiSchema;
+      document.getElementById("stage")?.append(form);
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const open = async (field: Element): Promise<HTMLElement> => {
+        field.querySelector<HTMLButtonElement>(".ui-date__open")!.click();
+        const popup = field.querySelector<HTMLElement>(".ui-date__popup")!;
+        await until(() => popup.matches(":popover-open"), "popup open");
+        return popup.querySelector<HTMLElement>(".ui-calendar__footer")!;
+      };
+      try {
+        const day = box.querySelector("ui-date") as HTMLElement & { value: unknown };
+        const events: unknown[] = [];
+        box.addEventListener("ui-change", (e) => events.push((e as CustomEvent<{ value: unknown }>).detail.value));
+        let footer = await open(day);
+        const acts = [...footer.querySelectorAll<HTMLButtonElement>("button")].map((b) => `${b.dataset["act"]}:${b.textContent}`);
+        check(!footer.hidden && acts.join(",") === "clear:Clear,today:Today", `footer: ${acts.join(",")}`);
+        footer.querySelector<HTMLButtonElement>("[data-act=today]")!.click();
+        check(day.value === todayIso && events.at(-1) === todayIso, `today: ${String(day.value)} ${JSON.stringify(events)}`);
+        check(!day.querySelector(".ui-date__popup")!.matches(":popover-open"), "closed after Today");
+        footer = await open(day);
+        footer.querySelector<HTMLButtonElement>("[data-act=clear]")!.click();
+        check(day.value === undefined && events.at(-1) === undefined && events.length === 2 && day.querySelector<HTMLInputElement>(".ui-date__input")!.value === "", `clear: ${String(day.value)} ${JSON.stringify(events)}`);
+        const plain = await open(box.querySelectorAll("ui-date")[1]!);
+        check(plain.hidden === true, "no footer by default");
+        await until(() => !!form.querySelector("ui-date"), "form drawn");
+        const [due, past] = [...form.querySelectorAll("ui-date")];
+        footer = await open(due!);
+        check([...footer.querySelectorAll<HTMLButtonElement>("button")].map((b) => b.dataset["act"]).join(",") === "today", "no Clear on a required field");
+        footer = await open(past!);
+        check(footer.querySelector<HTMLButtonElement>("[data-act=today]")!.disabled, "Today past max is disabled");
+      } finally {
+        box.remove();
+        form.remove();
+      }
+    },
+  ],
+  [
     "date picker: typed in the locale's order, chosen in the popover by keyboard, a time typed, a range of two days",
     async () => {
       const form = new UiFormElement();

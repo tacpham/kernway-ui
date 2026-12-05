@@ -616,7 +616,10 @@ preset values as JSON. `matchRoute(schema, url)` → `{ view: "list" | "detail" 
   popover: a bottom sheet with full-size days on narrow screens, two months for a range
   when there is room. ↓ in the box opens it, Enter chooses, Escape closes, focus comes back to the
   box. A date-time adds a typed time (`14:30`, `930`). Text that is not a day stays as typed and the
-  field says so.
+  field says so. `"x-ui-options": { "footer": ["clear", "today"] }` (or `footer="clear today"` on the
+  element) adds a row of buttons under the months (`.ui-calendar__footer`, each `data-act`): Clear
+  empties the field (not shown on a required one), Today picks today (disabled outside `min`/`max`);
+  each is a change like a pick (`ui-change`). None by default.
 
 ### 4.2 From/to ranges
 ```json
