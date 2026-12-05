@@ -243,11 +243,12 @@ export class UiPage extends HTMLElement {
   #createButtons(): HTMLButtonElement[] {
     const create = (this.#schema?.["x-ui-page"] as { create?: unknown } | undefined)?.create;
     if (!Array.isArray(create)) return [];
-    return (create as { label?: string; icon?: string; preset?: UiRecord }[]).map((c, i) => {
+    return (create as { label?: string; icon?: string; preset?: UiRecord; variant?: "primary" | "secondary" }[]).map((c, i) => {
       const b = el("button", { type: "button", class: "ui-button ui-form__button ui-page__create" });
       if (c.label) localize(b, c.label, null, this);
       if (c.icon) b.dataset["uiIcon"] = c.icon;
-      if (i === 0) b.dataset["uiPrimary"] = "";
+      // The first is the primary one, unless a variant says which.
+      if (c.variant === "primary" || (i === 0 && c.variant === undefined)) b.dataset["uiPrimary"] = "";
       b.addEventListener("click", () => void this.open(null, c.preset ? { preset: c.preset } : {}));
       return b;
     });

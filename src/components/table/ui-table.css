@@ -1,5 +1,7 @@
 /* ui-table: toolbar, selection bar, grid, pager. Below 36rem of container each row is a card. */
 @layer ui.components {
+  /* A sign before a toolbar button's text (refreshIcon). */
+  .ui-table__button[data-ui-icon]::before { content: attr(data-ui-icon) / ""; margin-inline-end: var(--ui-space-1); }
   .ui-table {
     display: flex;
     flex-direction: column;

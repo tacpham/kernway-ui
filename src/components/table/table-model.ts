@@ -95,6 +95,10 @@ export interface UiTableSpec {
   url?: boolean | string;
   /** A Refresh button in the toolbar: reads the current page again. */
   refresh?: boolean;
+  /** The field that names a row and carries its link (default: the first column that is not a picture). */
+  titleField?: string;
+  /** A sign before the Refresh button's text ("⟳"). */
+  refreshIcon?: string;
   /** The search box at the end of the toolbar (default: first). */
   search?: "start" | "end";
 }
@@ -107,6 +111,18 @@ export interface UiResolvedColumn extends UiTableColumn {
 /** Whether a column holds amounts (numbers, money, percents): tabular figures at the end. */
 export function numericColumn(c: UiResolvedColumn): boolean {
   return c.schema.type === "number" || c.schema.type === "integer" || ["money", "percent"].includes(c.widget ?? c.schema.widget ?? "");
+}
+
+/** Cell widgets that show a picture, not a name. */
+const PICTURES = new Set(["avatar", "swatch", "image", "photo", "color", "signature", "qrcode", "barcode"]);
+
+/**
+ * The column that names a row (its link, a button's "Edit, Ann Lee"): `x-ui-table.titleField` when it
+ * is one of `columns`, else the first that is not a picture (avatar, swatch…), else the first.
+ */
+export function titleColumn<C extends UiResolvedColumn>(columns: readonly C[], spec: { titleField?: string }): C | undefined {
+  const named = spec.titleField ? columns.find((c) => c.field === spec.titleField) : undefined;
+  return named ?? columns.find((c) => !PICTURES.has(String(c.widget ?? c.schema?.widget ?? ""))) ?? columns[0];
 }
 
 /** The class of a column's cells: "ui-table__num" for amounts, and its alignment. */

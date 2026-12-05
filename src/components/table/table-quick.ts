@@ -7,7 +7,7 @@
  *     { "field": "kind", "all": "app.items.all" },
  *     { "field": "categoryId", "resource": "categories", "labelField": "name" } ] }
  *
- * A pick is an exact filter on the field, kept with the column filters (`filters[field] = "=<json>"`,
+ * `default` is picked when the table opens with nothing in its address. A pick is an exact filter on the field, kept with the column filters (`filters[field] = "=<json>"`,
  * sent as `filter[field]=value`): it goes into the address, saved views and "Clear filters" like them.
  */
 import type { UiDataClient, UiOption } from "../../data/client.ts";
@@ -21,6 +21,8 @@ export interface UiQuickFilterSpec {
   field: string;
   /** The "all" choice's text key (default "All"). */
   all?: string;
+  /** The value picked when the table opens with nothing in its address (All removes it). */
+  default?: unknown;
   resource?: string;
   labelField?: string;
   filter?: Record<string, unknown>;
@@ -34,6 +36,11 @@ export interface UiQuickHost {
   filters(): Record<string, string>;
   /** Sets (or clears, null) the exact filter on `field`. */
   pick(field: string, text: string | null): void;
+}
+
+/** The exact filters of the quick filters that have a `default`. */
+export function quickDefaults(specs: readonly UiQuickFilterSpec[] | undefined): Record<string, string> {
+  return Object.fromEntries((specs ?? []).filter((s) => s.default !== undefined && s.default !== null).map((s) => [s.field, exactText(s.default)]));
 }
 
 /** An exact filter's text: "=" and the value as JSON. */

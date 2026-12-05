@@ -43,14 +43,14 @@ import type { UiSchema } from "../../schema/types.ts";
 import { consume } from "../../dom/context.ts";
 import { el, uid } from "../../dom/field-element.ts";
 import { UiTableFit } from "./table-fit.ts";
-import { UiQuickFilters } from "./table-quick.ts";
+import { quickDefaults, UiQuickFilters } from "./table-quick.ts";
 import { localeOf, localize, numberLocaleOf, t } from "../../dom/i18n.ts";
 import { localStateStore, type UiStateStore } from "../../dom/state-store.ts";
 import { gridAt, gridPosition, gridStop, rowElement, skeletonRow, windowRows, type UiRowContext } from "./table-cell.ts";
 import type { UiTableVirtual } from "./table-virtual.ts";
 import type { UiRowExpander } from "./table-expand.ts";
 import {
-  aggregateQuery, allowedActions, bulkActionList, cellText, columnsFrom, filterParam, gridMove, nextSort, routeFor, sortParam, tableSpec, UiSelection,
+  aggregateQuery, allowedActions, bulkActionList, cellText, columnsFrom, filterParam, gridMove, nextSort, routeFor, sortParam, tableSpec, titleColumn, UiSelection,
   type UiResolvedColumn, type UiRowAction, type UiSortKey,
 } from "./table-model.ts";
 import { countPart, moreParts, compactParts, pagerParts, sizeButtons } from "../pagination/pager.ts";
@@ -142,7 +142,8 @@ export class UiTable extends HTMLElement {
     this.#applyColumns();
     if (s) this.#mode.value = tableSpec(s).mode;
     if (s && !this.#store && !this.hasAttribute("query")) {
-      this.#query.value = tableUrlQuery(s, this.#allColumns, location.search) ?? { ...this.#query.peek(), size: tableSpec(s).pageSize, sort: [], filters: {}, page: 1 };
+      // Nothing in the address: the quick filters' defaults (Active) are picked.
+      this.#query.value = tableUrlQuery(s, this.#allColumns, location.search) ?? { ...this.#query.peek(), size: tableSpec(s).pageSize, sort: [], filters: quickDefaults(tableSpec(s).quickFilters), page: 1 };
       if (this.#built) this.#search.value = this.#query.peek().q;
     }
     this.#selection.clear();
@@ -595,7 +596,7 @@ export class UiTable extends HTMLElement {
   }
 
   #rowName(row: UiRecord): string {
-    const first = this.#allColumns[0];
+    const first = titleColumn(this.#allColumns, tableSpec(this.#schema.peek() ?? {}));
     return (first ? cellText(row[first.field], first, this.#locale) : "") || String(this.#key_(row));
   }
 
@@ -700,6 +701,8 @@ export class UiTable extends HTMLElement {
     const actions = this.#actions().length > 0;
     const virtual = this.#mode.peek() === "virtual";
     this.#refresh.hidden = !spec.refresh;
+    if (spec.refreshIcon) this.#refresh.dataset["uiIcon"] = spec.refreshIcon;
+    else delete this.#refresh.dataset["uiIcon"];
     this.#columnsButton.hidden = spec.columnsButton === false;
     this.#exportButton.hidden = spec.export === false;
     this.#quick.update(spec.quickFilters);

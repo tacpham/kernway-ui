@@ -39,6 +39,10 @@ development, and removed no sooner than the next major version.
 - Date fields and `ui-color` draw their own picker on request (`x-ui-options.picker: "drawn"`,
   `data-ui-picker="drawn"`): the day typed in the person's order or chosen in a popover; a colour
   area and hue bar.
+- `x-ui-table.titleField`; a row is named and linked by its first column that is not a picture (an
+  avatar first made the address its name and dropped the link); avatar cells are decorative.
+- Quick filter `default` (picked when the address has no query), `x-ui-table.refreshIcon`,
+  `x-ui-page.create[].variant`.
 - `ui-photo` (one picture: preview, initials, upload or a data address), `ui-week-hours` (hours per
   day with "Same as Monday", a reference to compare and copy), `x-ui-layout.aside` (a side column of
   fields), `x-ui-page.recordActions` with `ui-record-action`, `uiReveal` (a value shown once); schema

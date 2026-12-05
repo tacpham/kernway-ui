@@ -16,7 +16,7 @@ import { el, uid } from "../../dom/field-element.ts";
 import { localeOf, localize, numberLocaleOf, t } from "../../dom/i18n.ts";
 import { uiConfirm } from "../confirm/ui-confirm.ts";
 import { UiFormElement } from "../form/ui-form.ts";
-import { cellText, columnsFrom, type UiRowAction } from "../table/table-model.ts";
+import { cellText, columnsFrom, tableSpec, titleColumn, type UiRowAction } from "../table/table-model.ts";
 import { defaultsOf } from "../form/defaults.ts";
 import { followRecord, newer, type UiLiveRecord } from "./page-live.ts";
 
@@ -257,7 +257,9 @@ export class UiRecordView {
   label(record: UiRecord): string {
     const schema = this.#h.schema();
     const at = this.#h.element;
-    for (const c of schema ? columnsFrom(schema).slice(0, 3) : []) {
+    const all = schema ? columnsFrom(schema) : [];
+    const title = schema ? titleColumn(all, tableSpec(schema)) : undefined;
+    for (const c of [...(title ? [title] : []), ...all.slice(0, 3)]) {
       const text = cellText(record[c.field], c, localeOf(at), undefined, numberLocaleOf(at));
       if (text) return text;
     }

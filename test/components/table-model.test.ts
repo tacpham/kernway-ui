@@ -157,3 +157,12 @@ test("bulk action list: a bare name becomes an action; delete asks first", async
   ]);
   assert.deepEqual(bulkActionList({}), []);
 });
+
+test("titleColumn: titleField, else the first column that is not a picture", async () => {
+  const { titleColumn, columnsFrom } = await import("../../src/components/table/table-model.ts");
+  const schema = { type: "object", properties: { photo: { type: "string", widget: "avatar" }, color: { type: "string" }, name: { type: "string" }, code: { type: "string" } }, "x-ui-table": { columns: [{ field: "photo" }, { field: "color", widget: "swatch" }, { field: "name" }, { field: "code" }] } } as never;
+  const cols = columnsFrom(schema);
+  assert.equal(titleColumn(cols, {})?.field, "name");
+  assert.equal(titleColumn(cols, { titleField: "code" })?.field, "code");
+  assert.equal(titleColumn(cols.slice(0, 1), {})?.field, "photo");
+});

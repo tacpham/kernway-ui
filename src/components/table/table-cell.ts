@@ -9,7 +9,7 @@ import { inkOn, normalizeColor } from "../color/color-model.ts";
 import { badge, toneFor } from "../badge/ui-badge.ts";
 import { t } from "../../dom/i18n.ts";
 import "../truncate/ui-truncate.ts";
-import { columnClass, cellText, routeFor, type UiResolvedColumn, type UiRowAction, type UiTableSpec } from "./table-model.ts";
+import { columnClass, titleColumn, cellText, routeFor, type UiResolvedColumn, type UiRowAction, type UiTableSpec } from "./table-model.ts";
 
 export interface UiRowContext {
   spec: UiTableSpec;
@@ -57,12 +57,13 @@ export function rowElement(ctx: UiRowContext, row: Record<string, unknown>, inde
     box.setAttribute("aria-label", t(locale, "ui.table.selectRow", { row: ctx.name(row) }));
     cell("ui-table__select").append(box);
   }
+  const title = titleColumn(ctx.columns, spec);
   ctx.columns.forEach((c, ci) => {
     const text = cellText(row[c.field], c, locale, [t(locale, "ui.value.yes"), t(locale, "ui.value.no")], ctx.numbers);
     const td = cell(columnClass(c));
     td.dataset["label"] = c.title;
     td.dataset["field"] = c.field;
-    fillCell(td, text, c, row, ci === 0 && spec.rowClick === "open" && spec.detailRoute ? routeFor(spec.detailRoute, row) : null, locale);
+    fillCell(td, text, c, row, c === title && spec.rowClick === "open" && spec.detailRoute ? routeFor(spec.detailRoute, row) : null, locale);
     if (ci === 0 && spec.expand) {
       // ▸ opens the row's details under it (table-expand.ts); its state is set once drawn.
       const open = make("button", "ui-button ui-table__expander");
@@ -206,13 +207,14 @@ function avatarCell(value: unknown, o: Record<string, unknown>, row: Record<stri
   if (!src && !name) {
     const none = document.createElement("span");
     none.className = "ui-table__person";
-    none.setAttribute("role", "img");
-    none.setAttribute("aria-label", t(locale, "ui.value.none"));
+    // The row is named by its title cell: the picture adds nothing to hear.
+    none.setAttribute("aria-hidden", "true");
     return none;
   }
   if (!customElements.get("ui-avatar")) void import("../avatar/ui-avatar.ts");
   const a = document.createElement("ui-avatar");
   a.setAttribute("size", "small");
+  a.setAttribute("decorative", "");
   a.setAttribute("name", name);
   if (src) a.setAttribute("src", src);
   return a;

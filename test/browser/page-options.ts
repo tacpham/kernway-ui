@@ -303,4 +303,42 @@ export const pageOptionTests: [string, () => Promise<void>][] = [
       }
     },
   ],
+  [
+    "ui-page list: a quick filter's default picked at first, All removes it; refreshIcon; create variant secondary",
+    async () => {
+      const memory = new UiMemoryAdapter({ people: [{ id: 1, name: "On", active: true }, { id: 2, name: "Off", active: false }, { id: 3, name: "On too", active: true }] });
+      const page = document.createElement("ui-page") as UiPage;
+      page.template = "list";
+      page.schema = {
+        type: "object",
+        resource: "people",
+        properties: { id: { type: "integer" }, photo: { type: "string", title: "Photo", widget: "avatar" }, name: { type: "string", title: "Name" }, active: { type: "boolean", title: "Active", "x-ui-filterable": true } },
+        "x-ui-table": { rowKey: "id", detailRoute: "#/t-people/{id}", refresh: true, refreshIcon: "⟳", quickFilters: [{ field: "active", default: true, all: "Everyone" }], columns: [{ field: "photo" }, { field: "name" }] },
+        "x-ui-page": { create: [{ name: "a", label: "New person", variant: "secondary", preset: {} }] },
+      } as unknown as UiSchema;
+      page.data = new UiDataClient(memory);
+      stage().append(page);
+      try {
+        const rows = (): number => page.querySelectorAll("tbody tr[data-index]").length;
+        for (let i = 0; i < 100 && rows() !== 2; i++) await tick(25);
+        check(rows() === 2, `the default (active) picked: ${rows()} rows`);
+        // A picture first: the name is still the row's link and title.
+        const first = page.querySelector<HTMLTableRowElement>("tbody tr[data-index]")!;
+        check(!first.cells[0]!.querySelector("a") && first.querySelector("td[data-field='name'] a")?.textContent === "On", "the name cell is the link");
+        check(first.querySelector(".ui-table__person")?.getAttribute("aria-hidden") === "true", "no picture: decorative");
+        const quick = page.querySelector<HTMLButtonElement>(".ui-table__quick-button")!;
+        check(quick.hasAttribute("data-ui-picked"), "the button shows the pick");
+        check(page.querySelector<HTMLElement>(".ui-table__refresh")!.dataset["uiIcon"] === "⟳", "refresh icon");
+        check(!page.querySelector(".ui-page__create")!.hasAttribute("data-ui-primary"), "a secondary New");
+        quick.click();
+        const item = (): HTMLElement | undefined => [...document.querySelectorAll<HTMLElement>("ui-menu [role='menuitemradio']")].find((x) => x.textContent?.trim() === "Everyone");
+        for (let i = 0; i < 40 && !item(); i++) await tick(25);
+        item()!.click();
+        for (let i = 0; i < 100 && rows() !== 3; i++) await tick(25);
+        check(rows() === 3 && !quick.hasAttribute("data-ui-picked"), "All removes it");
+      } finally {
+        page.remove();
+      }
+    },
+  ],
 ];

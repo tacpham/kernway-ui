@@ -220,7 +220,9 @@ Common rules for all three modes:
   reads "All" (or the `all` text) until a value is picked from its menu (the field's `enum` with its
   labels, or the resource's records), then that value; its name says the field ("Kind: Product"). A
   pick is an exact filter (`filter[field]=value`), kept with the column filters (address, saved views,
-  "Clear filters"); "All" removes it. The field needs no column and counts as filterable.
+  "Clear filters"); "All" removes it. The field needs no column and counts as filterable. `"default": true`
+  picks that value when the table opens with nothing in its address (a shared query or a saved view
+  wins over it).
 
 ### 2.4 Columns
 - Column menu ("Visible columns"): toggle each column, search columns by name, "Show all", "Reset to default".
@@ -285,7 +287,7 @@ Common rules for all three modes:
   rest (no `⋯` when every action is inline). ← / → move between the buttons of the cell; a right
   click or the menu key still lists every action. `ui-page` answers `duplicate` with a new record
   filled from the row (not its key, version or read-only fields).
-- Toolbar: `"refresh": true` adds Refresh, which reads the current page again from the server (the
+- Toolbar: `"refresh": true` adds Refresh (`"refreshIcon": "⟳"`: a sign before its text), which reads the current page again from the server (the
   client's cached reads of the resource are dropped, as `table.reload()` does); `"search": "end"`
   puts the search box at the end of the row. `table.lead` is the start of the toolbar, for a page's
   or an app's own buttons (`ui-page` with `x-ui-page.toolbar: "inline"` puts New there).
@@ -334,6 +336,9 @@ Common rules for all three modes:
   button), error (with a retry button).
 - Sticky headers when scrolling; pinned columns stick when scrolling horizontally; the actions column
   sticks to the end.
+- A row's name (its link with `rowClick: "open"`, its buttons' "Edit, Ann Lee", a record's title)
+  comes from `x-ui-table.titleField`, else the first column that is not a picture (avatar, swatch,
+  image…). A picture cell is decorative: the row is named by that column.
 - Amounts (number, integer, money, percent) sit at the end of their column, header included; a
   column's `"align": "start" | "center" | "end"` says otherwise.
 - Cell widgets besides `badge` and `check`: `"avatar"` (the field is a picture's address,
@@ -441,7 +446,8 @@ edited is never filled in with defaults behind the user's back; a default taken 
 calls (405); this only keeps the screen from offering them.
 `"create"` may instead list New buttons, each starting from its own values over the schema's
 defaults: `[{ "label": "app.newService", "icon": "+", "preset": { "kind": "service" } }, …]` (the
-first is the primary one; with `"list"`, `ui-page-new` carries `{ preset }`).
+first is the primary one unless an entry's `"variant": "primary" | "secondary"` says otherwise; with
+`"list"`, `ui-page-new` carries `{ preset }`).
 `"toolbar": "inline"` puts New at the start of the table's toolbar and the search at its end, so
 the list is one row of controls; `"title": false` keeps the title for screen readers only, when the
 app's own header already shows it.
