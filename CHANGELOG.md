@@ -30,7 +30,8 @@ development, and removed no sooner than the next major version.
 - Options in the server's order: `x-ui-options.sort` ("position", "-createdAt") for `ui-select`,
   `ui-listbox`, `ui-autocomplete` and `ui-reference-map` (`UiOptionsQuery.sort`; default the label).
 - `"x-ui-label": false`, and the only field of a titled group: the label is read, not shown. Panels of
-  a group count their columns on their own width.
+  a group count their columns on their own width, not the form's `x-ui-layout.cols` (at most that many,
+  none under 12rem; a lone field fills the panel).
 - `ui-gantt`: tasks with an outline (summary bars), milestones, finish-to-start links with conflicts
   marked, day/week/month scales, rescheduling by drag or keys, saved through the data client.
 - `ui-tour`: a step-by-step guide that lights its target; remembered as seen.

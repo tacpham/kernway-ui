@@ -34,8 +34,13 @@
     grid-template-columns: repeat(auto-fill, minmax(max(12rem, calc((100% - (var(--_cols) - 1) * var(--_gap)) / var(--_cols))), 1fr));
   }
   .ui-form__panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-4); }
-  /* A panel counts its columns on its own width: a narrow one gets 1, as a narrow form does. */
+  /* A panel counts its columns on its own width, not the form's (x-ui-layout.cols): at most the
+     form's, none under 12rem, and fields fill the row when fewer (a narrow panel: 1, full width). */
   .ui-form__panels > * { container-type: inline-size; }
+  .ui-form .ui-form__panels :is(.ui-form__fields, .ui-form__group):not([data-ui-group-cols]) {
+    --_gap: var(--ui-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(max(12rem, calc((100% - (var(--ui-form-cols, 3) - 1) * var(--_gap)) / var(--ui-form-cols, 3))), 1fr));
+  }
   @container (min-width: 48rem) {
     .ui-form__panels { grid-template-columns: var(--_panels); }
   }

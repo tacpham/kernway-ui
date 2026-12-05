@@ -54,6 +54,8 @@ export const referenceMapTests: [string, () => Promise<void>][] = [
           products: { type: "number", title: "Products", widget: "percent" },
           extra: { type: "number", title: "Extra", widget: "percent" },
         },
+        // The form's own columns (4) must not reach into a narrow panel.
+        "x-ui-layout": { cols: 4 },
         "x-ui-tabs": [
           {
             title: "Pay",
@@ -86,6 +88,8 @@ export const referenceMapTests: [string, () => Promise<void>][] = [
         // A narrow panel counts its own columns: its fields one under another.
         const side = panels.children[1]!.querySelector<HTMLElement>(".ui-form__fields")!;
         check(columns(side) === 1, `a narrow panel has 1 column: ${getComputedStyle(side).gridTemplateColumns}`);
+        const products = form.querySelector<HTMLElement>('ui-percent[path="/products"]')!;
+        check(products.getBoundingClientRect().width > side.getBoundingClientRect().width * 0.9, `a narrow panel's field takes its width: ${products.getBoundingClientRect().width} of ${side.getBoundingClientRect().width}`);
         // The only field of a titled group: its label is read, not shown (the legend says it).
         const map = form.querySelector<HTMLElement>("ui-reference-map")!;
         const mapLabel = map.querySelector<HTMLElement>(":scope > .ui-field__label")!;
