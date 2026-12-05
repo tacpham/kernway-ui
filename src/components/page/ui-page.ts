@@ -20,6 +20,8 @@
  * "list", `ui-page-new` carries `{ preset }`).
  * A row action "duplicate" opens a new record filled from that row (not its key, version or
  * read-only fields); with "list", `ui-page-new` carries `{ copy: id }`.
+ * - "report": a period, key figures and charts above the table, on one shared query (`x-ui-report`,
+ *   page-report.ts, loaded only for it); rows open as with "list".
  * `x-ui-page.toolbar: "inline"` puts New at the start of the table's toolbar (and the search at its
  * end) instead of a header of its own; `x-ui-page.title: false` keeps the title for screen readers
  * only (the app's header already shows it).
@@ -38,7 +40,8 @@ import { UiTable } from "../table/ui-table.ts";
 import { resourceOf, UiRecordView, type UiOpenOptions } from "./record-view.ts";
 import { detailUrl, newUrl, pageRoutes } from "./routes.ts";
 
-type Template = "list" | "list-detail";
+type Template = "list" | "list-detail" | "report";
+type Report = import("./page-report.ts").UiReport;
 
 export class UiPage extends HTMLElement {
   readonly #id = uid("ui-page");
@@ -63,6 +66,8 @@ export class UiPage extends HTMLElement {
   #built = false;
   /** The New buttons of `x-ui-page.create` given as a list. */
   #creates: HTMLButtonElement[] = [];
+  /** The "report" template's period, figures and charts, and the schema they were made for. */
+  #report: { for: UiSchema; parts: Report | null } | null = null;
 
   get schema(): UiSchema | null {
     return this.#schema;
@@ -71,7 +76,10 @@ export class UiPage extends HTMLElement {
     this.#schema = s;
     this.#table.schema = s;
     this.#close(false);
-    if (this.#built) this.#heading();
+    if (this.#built) {
+      this.#heading();
+      this.#reportParts();
+    }
   }
 
   get data(): UiDataClient | null {
@@ -80,6 +88,7 @@ export class UiPage extends HTMLElement {
   set data(c: UiDataClient | null) {
     this.#data = c;
     this.#table.data = c;
+    this.#report?.parts?.data(c);
   }
 
   get template(): Template {
@@ -177,6 +186,27 @@ export class UiPage extends HTMLElement {
     this.setAttribute("role", "region");
     this.append(head, this.#message, el("div", { class: "ui-page__body" }, list, this.#detail));
     this.#heading();
+    this.#reportParts();
+  }
+
+  /** The "report" template: its parts above the table, the table on their shared query. */
+  #reportParts(): void {
+    const schema = this.#schema;
+    if (this.#report?.for === schema) return;
+    this.#report?.parts?.stop();
+    this.#report?.parts?.element.remove();
+    this.#report = null;
+    if (!schema || this.template !== "report") {
+      this.#table.removeAttribute("query");
+      return;
+    }
+    const mine = (this.#report = { for: schema, parts: null as Report | null });
+    void import("./page-report.ts").then(({ UiReport }) => {
+      if (this.#report !== mine) return;
+      const parts = (mine.parts = new UiReport({ element: this, schema, resource: resourceOf(schema) ?? "", data: () => this.#data }));
+      this.#table.before(parts.element);
+      this.#table.setAttribute("query", parts.query);
+    });
   }
 
   /**

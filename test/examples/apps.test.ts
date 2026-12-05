@@ -132,3 +132,27 @@ test("reference app R7: a log made by rule read by offset with its exact total, 
   assert.equal(((await big.handle({ method: "GET", url: `/ui-jobs/${lid}` })).body as Json)["status"], "cancelled", "and it stays so");
   assert.equal((await b.handle({ method: "GET", url: "/ui-jobs/nope" })).status, 404);
 });
+
+test("reference app R9: sales in a half-open period, totals over it, days counted in a time zone", async () => {
+  const now = Date.UTC(2026, 11, 5, 12);
+  const b = new UiAppBackend(schemas, seed(now), functions);
+  const call = async (url: string): Promise<Json> => (await b.handle({ method: "GET", url })).body as Json;
+  const all = seed(now)["sales"]!;
+  const from = "2026-11-28T00:00:00.000Z";
+  const to = "2026-12-05T00:00:00.000Z";
+  const inside = all.filter((s) => (s["at"] as string) >= from && (s["at"] as string) < to);
+  const period = `filter[at][gte]=${from}&filter[at][lt]=${to}`;
+  const totals = await call(`/sales?limit=0&${period}&aggregate=amount:sum,id:count,amount:avg`);
+  assert.equal(totals["aggregates"]["id"]["count"], inside.length);
+  assert.equal(inside.length, 56, "7 days, 8 sales a day");
+  const sum = inside.reduce((n, s) => n + (s["amount"] as number), 0);
+  assert.ok(Math.abs(totals["aggregates"]["amount"]["sum"] - sum) < 1e-6);
+  // Days in UTC and in UTC+7: a sale at 20:00 UTC counts on the next day in Ho Chi Minh City.
+  const days = async (tz: string): Promise<string[]> =>
+    ((await call(`/sales?limit=0&${period}&group=at:day&aggregate=id:count&tz=${tz}`))["groups"] as Json[]).map((g) => `${g["key"][0]}=${g["aggregates"]["id"]["count"]}`);
+  const utc = await days("UTC");
+  const hcm = await days("Asia/Ho_Chi_Minh");
+  assert.equal(utc.length, 7);
+  assert.ok(utc.every((d) => d.endsWith("=8")), utc.join(" "));
+  assert.notEqual(hcm.join(" "), utc.join(" "), "the days move with the zone");
+});

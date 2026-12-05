@@ -94,4 +94,12 @@
   /* ui-resource-screen: the list or a record, the other kept out of sight. */
   .ui-resource-screen { display: block; min-inline-size: 0; }
   .ui-resource-screen > [hidden] { display: none; }
+  /* The report template (page-report.ts): the period, the figures in a row, the charts side by side
+     when there is room, each part as wide as its container allows. */
+  .ui-report { display: grid; gap: var(--ui-space-4); margin-block-end: var(--ui-space-4); container-type: inline-size; }
+  .ui-report__filters > ui-context { display: flex; flex-wrap: wrap; align-items: end; gap: var(--ui-space-3); }
+  .ui-report__filters ui-date-range { flex: 1 1 22rem; min-inline-size: 0; }
+  .ui-report__filters ui-select { flex: 0 1 16rem; min-inline-size: 0; }
+  .ui-report__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--ui-space-3); }
+  .ui-report__charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--ui-space-4); }
 }

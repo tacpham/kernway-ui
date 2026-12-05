@@ -20,6 +20,10 @@ development, and removed no sooner than the next major version.
 ## Unreleased
 
 ### Wave 4 (toward 1.0)
+- `ui-page` template "report" (`x-ui-report`): a period (presets, `default`, a choice of time zone)
+  over key figures (`ui-stat` totals), charts (`ui-chart-*`) and the table, on one shared query from
+  the schema alone. A half-open range filter text `"[from,to)"` (`rangeText`, `rangeOf`) sent as
+  `gte` / `lt`. Reference app R9 Sales report.
 - Drawn date picker footer: `x-ui-options.footer: ["clear", "today"]` (or `footer="clear today"`),
   Clear not on a required field, Today disabled outside the limits; `ui.date.clear`, `ui.date.today`.
 - `ui-table` columns: `width` is a column's starting width (fixed layout, border-box px; the person's

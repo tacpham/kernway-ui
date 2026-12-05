@@ -37,6 +37,8 @@ const messages: Record<string, Dict> = {
     "ui.choices.all": "All",
     "ui.chips.remove": "Remove {value}",
     "ui.tabs.errors": "{count} field(s) need attention",
+    "ui.report.range": "Period",
+    "ui.report.zone": "Time zone",
     "ui.page.new": "New",
     "ui.page.newRecord": "New record",
     "ui.page.back": "Back to list",

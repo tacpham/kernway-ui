@@ -33,6 +33,17 @@ export interface UiQueryState {
  * The contract's filter for a query: each field's text as `contains`, and the built conditions
  * beside them (all of it must hold). Every reader of a shared query sends the same filter.
  */
+const RANGE = /^\[([^,]*),([^,]*)\)$/;
+
+/** A half-open range's filter text, "[from,to)" (either end may be left out). */
+export const rangeText = (from?: string, to?: string): string => `[${from ?? ""},${to ?? ""})`;
+
+/** The ends of a range's filter text, or null when the text is not one. */
+export function rangeOf(text: string | undefined): { from?: string; to?: string } | null {
+  const m = RANGE.exec(text?.trim() ?? "");
+  return m ? { ...(m[1] ? { from: m[1] } : {}), ...(m[2] ? { to: m[2] } : {}) } : null;
+}
+
 function exact(text: string): unknown {
   try {
     return JSON.parse(text) as unknown;
@@ -47,6 +58,11 @@ export function queryFilter(state: Pick<UiQueryState, "filters" | "where"> | nul
     const s = text.trim();
     // "=<json>": an exact value (a quick filter's pick), sent as filter[field]=value.
     if (s.startsWith("=")) out[field] = exact(s.slice(1));
+    // "[from,to)": a half-open range (a report's period), sent as gte / lt; an end may be empty.
+    else if (RANGE.test(s)) {
+      const [, from, to] = RANGE.exec(s)!;
+      if (from || to) out[field] = { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) };
+    }
     else if (s) out[field] = { contains: s };
   }
   const built = state?.where ? conditionsToFilter(state.where) : null;

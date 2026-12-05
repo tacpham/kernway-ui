@@ -1,0 +1,45 @@
+{
+  "$comment": "R9 Sales report: a period with quick picks over figures, charts and the table on one query; the time zone moves the period's ends and the charts' days.",
+  "type": "object",
+  "title": "Sales report",
+  "resource": "sales",
+  "x-ui-page": { "template": "report", "create": false, "delete": false },
+  "x-ui-report": {
+    "range": {
+      "field": "at",
+      "presets": ["today", "yesterday", "last7", "last30", "thisMonth", "lastMonth"],
+      "default": "last7",
+      "timezones": ["UTC", "America/New_York", "Europe/Paris", "Asia/Ho_Chi_Minh"]
+    },
+    "stats": [
+      { "y": "amount:sum", "label": "Total sales", "format": "money", "currency": "USD" },
+      { "y": "id:count", "label": "Sales" },
+      { "y": "amount:avg", "label": "Average sale", "format": "money", "currency": "USD" }
+    ],
+    "charts": [
+      { "type": "bar", "x": "at:day", "y": "amount:sum", "series": "channel", "stacked": true, "label": "Sales by day" },
+      { "type": "pie", "x": "channel", "y": "id:count", "donut": true, "label": "Sales by channel" }
+    ]
+  },
+  "x-ui-table": {
+    "rowClick": "expand",
+    "expand": { "type": "record", "fields": ["number", "at", "channel", "customer", "amount"] },
+    "quickFilters": [{ "field": "channel", "all": "All channels" }],
+    "columns": [
+      { "field": "number" },
+      { "field": "at", "x-ui-sortable": true },
+      { "field": "channel" },
+      { "field": "customer" },
+      { "field": "amount", "x-ui-sortable": true }
+    ],
+    "export": ["csv"]
+  },
+  "properties": {
+    "id": { "type": "integer", "readOnly": true },
+    "number": { "title": "Number", "type": "string", "readOnly": true },
+    "at": { "title": "Time", "type": "string", "format": "date-time", "readOnly": true },
+    "channel": { "title": "Channel", "type": "string", "enum": ["store", "online", "phone"], "x-ui-options": { "labels": { "store": "Store", "online": "Online", "phone": "Phone" } }, "readOnly": true },
+    "customer": { "title": "Customer", "type": "string", "readOnly": true },
+    "amount": { "title": "Amount", "type": "number", "widget": "money", "x-ui-options": { "currency": "USD" }, "readOnly": true }
+  }
+}

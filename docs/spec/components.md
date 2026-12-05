@@ -559,6 +559,37 @@ declared; everything else calls a function by name.
   - 409: show a "your version / latest version" comparison with `ui-diff`.
 - Shortcuts: Ctrl/Cmd + S to save, Esc to close a form dialog.
 
+### 3.4b Reports (`ui-page` template "report")
+A period, key figures and charts above the table, all following one shared query, from the schema
+alone (`components/page/page-report.ts`, loaded only for this template):
+
+```json
+"x-ui-page": { "template": "report", "create": false },
+"x-ui-report": {
+  "range": { "field": "at", "presets": ["last7", "thisMonth"], "default": "last7", "timezones": ["UTC", "Asia/Ho_Chi_Minh"] },
+  "stats": [{ "y": "amount:sum", "label": "app.sales.total", "format": "money", "currency": "USD" }],
+  "charts": [{ "type": "bar", "x": "at:day", "y": "amount:sum", "series": "channel", "stacked": true, "label": "app.sales.byDay" }]
+}
+```
+- **Period:** a `ui-date-range` with the `presets` (4.2), named `range.label` (default "Period").
+  It is a filter of the shared query on `range.field`, half-open: the filter text `"[from,to)"`, sent
+  as `gte` / `lt` (`rangeText`, `rangeOf`, data/query-store.ts). On a date field the ends are dates;
+  on a date-time field the UTC instants of 00:00 in the chosen zone. It goes into the address, saved
+  views and "Clear filters" like the other filters, and the picker follows them. `default` (a preset)
+  starts it when the query has no period yet.
+- **Time zone:** `timezones` adds a choice of zone beside the period ("Time zone"): the browser's
+  when listed, else the first. A change moves the period's ends and the charts' date buckets (`tz`);
+  the days picked stay the same. Without it the browser's zone.
+- **Figures:** each `stats` entry is a `ui-stat` with the total over every matching row
+  (`aggregate`, one request for all of them), read again when the query changes; `format`,
+  `currency` as on `ui-stat`.
+- **Charts:** each entry is a `ui-chart-<type>` (bar, line, area, pie, combo) on the shared query,
+  its other keys its attributes (11.1); `label` is a text key.
+- The table below follows the same query: its search, filters and quick filters reach the figures
+  and the charts. Rows open as with "list".
+- Laid out by their container: the figures in a row (11rem each at least), the charts side by side
+  from 48rem, one under another below.
+
 ### 3.5 Screens with their own addresses (`ui-record`, `ui-resource-screen`)
 A list screen and a record screen, each at its own address (a record can be linked, reloaded, opened
 in a new tab). The addresses are declared once:

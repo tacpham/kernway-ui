@@ -25,6 +25,11 @@
     "shows": "TX-0000001"
   },
   {
+    "app": "sales",
+    "proves": "R9",
+    "shows": "Total sales"
+  },
+  {
     "app": "sale",
     "proves": "R6",
     "shows": "Quick sale"

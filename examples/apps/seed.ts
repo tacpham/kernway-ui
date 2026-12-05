@@ -13,7 +13,7 @@ const ITEMS: [string, string, number][] = [
 const name = (n: number): string => `${FIRST[(n * 7) % FIRST.length]} ${LAST[n % LAST.length]}`;
 const day = (n: number): string => new Date(Date.UTC(2026, 9, 1 + n)).toISOString().slice(0, 10);
 
-export function seed(): Record<string, UiRecord[]> {
+export function seed(now = Date.now()): Record<string, UiRecord[]> {
   const contacts = Array.from({ length: 24 }, (_, i) => {
     const n = i + 1;
     const company = n % 4 === 0;
@@ -57,5 +57,14 @@ export function seed(): Record<string, UiRecord[]> {
     return { id: i + 1, version: 1, name: `${["Main", "Warehouse", "Shop", "Depot"][i % 4]} ${Math.floor(i / 4) + 1}`, regionId: district.regionId, districtId: district.id, areaId: area.id, street: `${i * 3 + 2} Harbor Road` };
   });
   const settings = [{ id: 1, version: 1, companyName: "Example Trading", email: "office@example.com", currency: "USD", timezone: "America/New_York", weekStart: "monday", orderPrefix: "SO-", lowStock: 10, confirmLarge: false }];
-  return { contacts, products, departments, employees, orders, settings, regions, districts, areas, addresses };
+  // R9: a sale every 3 hours over the last 90 days before today (UTC), some near midnight UTC, so
+  // the days they count on move with the time zone. Relative to now, so the period presets find them.
+  const midnight = Math.floor(now / 86_400_000) * 86_400_000;
+  const channels = ["store", "online", "phone"];
+  const sales = Array.from({ length: 720 }, (_, i) => ({
+    id: i + 1, version: 1, number: `S-${String(5000 + i)}`,
+    at: new Date(midnight - (i + 1) * 3 * 3_600_000 + ((i * 37) % 170) * 60_000).toISOString(),
+    channel: channels[(i * 7) % 3]!, customer: name(i), amount: Math.round((12 + ((i * 53) % 240) + (i % 5) * 0.75) * 100) / 100,
+  }));
+  return { contacts, products, departments, employees, orders, settings, regions, districts, areas, addresses, sales };
 }
