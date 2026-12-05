@@ -1,0 +1,43 @@
+{
+  "$comment": "R1 Contacts: list and form, the schema's rules on both sides, server errors (a code already used) on their field.",
+  "type": "object",
+  "title": "Contacts",
+  "resource": "contacts",
+  "required": ["code", "name", "email"],
+  "x-ui-table": {
+    "pageSize": 10,
+    "detailRoute": "#/contacts/{id}",
+    "titleField": "name",
+    "columns": [
+      { "field": "code", "x-ui-sortable": true },
+      { "field": "name", "x-ui-sortable": true },
+      { "field": "kind" },
+      { "field": "email" },
+      { "field": "city", "x-ui-sortable": true }
+    ],
+    "rowActions": [
+      { "name": "open", "label": "ui.action.open" },
+      { "name": "duplicate", "label": "ui.action.duplicate" },
+      { "type": "separator" },
+      { "name": "delete", "label": "ui.action.delete", "danger": true, "confirm": true }
+    ]
+  },
+  "x-ui-layout": { "cols": 2 },
+  "properties": {
+    "id": { "type": "integer", "readOnly": true, "x-ui-form": false },
+    "code": { "title": "Code", "type": "string", "pattern": "^C-[0-9]{3}$", "x-ui-unique": true, "description": "C- and three digits, used once" },
+    "name": { "title": "Name", "type": "string", "minLength": 2, "maxLength": 120 },
+    "kind": { "title": "Kind", "type": "string", "enum": ["person", "company"], "default": "person", "x-ui-options": { "labels": { "person": "Person", "company": "Company" } } },
+    "taxId": {
+      "title": "Tax ID",
+      "type": "string",
+      "pattern": "^[0-9]{9}$",
+      "x-ui-visibleWhen": { "$field": "/kind", "eq": "company" },
+      "x-ui-requiredWhen": { "$field": "/kind", "eq": "company" }
+    },
+    "email": { "title": "Email", "type": "string", "format": "email" },
+    "phone": { "title": "Phone", "type": "string", "pattern": "^[0-9 +()-]{7,20}$" },
+    "city": { "title": "City", "type": "string", "maxLength": 60 },
+    "note": { "title": "Note", "type": "string", "maxLength": 2000, "widget": "textarea" }
+  }
+}

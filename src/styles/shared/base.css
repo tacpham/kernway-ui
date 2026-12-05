@@ -30,3 +30,8 @@
     white-space: nowrap;
   }
 }
+@layer ui.utilities {
+  /* `hidden` hides a framework element whatever display its own styles give it (an app hiding a
+     ui-page it is not showing). */
+  :where(.ui-page, .ui-record, .ui-resource-screen, .ui-table, .ui-form, .ui-field, .ui-surface)[hidden] { display: none; }
+}

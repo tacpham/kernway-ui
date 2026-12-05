@@ -20,6 +20,12 @@ development, and removed no sooner than the next major version.
 ## Unreleased
 
 ### Wave 4 (toward 1.0)
+- Reference apps R1–R5 (`examples/apps`, `npm run apps`): Contacts, Orders with lines, Employees
+  with roles, Products with bulk actions, Settings; each screen from its schema alone, served with an
+  example backend that checks writes with the same schemas and computes with the same functions.
+- `ui-table` reference columns (`x-ui-options.resource`) show the record's name, read in one request
+  per resource; a record is no longer named by its key when another field can name it; `hidden`
+  hides `ui-page`, `ui-record`, `ui-resource-screen`, `ui-table` and forms whatever their display.
 - Fields the form writes by itself: `x-ui-compute` (`registry.computes`, deps may name the field's
   own row with `*`: `/lines/*/qty`; computed fields are read-only, written again until stable) and
   `x-ui-default` (follows another field until edited by hand). `x-ui-roles` hides or locks a field

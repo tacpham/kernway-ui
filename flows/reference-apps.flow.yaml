@@ -1,0 +1,56 @@
+kernway-flow: 1
+name: Reference apps (Chrome)
+description: >
+  The reference apps of roadmap 5.5 (examples/apps): each screen drawn from its schema alone, served
+  with the example backend that checks writes with the same schemas. Opens each app at 375 and 1440
+  px and checks it shows its records with no runtime error and no unnamed control. The backend's
+  rules are tested in test/examples/apps.test.ts.
+tags: [ui, examples]
+
+inputs:
+  base: { type: string, default: "http://127.0.0.1:4300" }
+
+data:
+  apps: { file: data/reference-apps.json }
+
+setup:
+  - name: Build the framework and serve the apps
+    tool: run_task
+    args: { command: "npm run build && node examples/apps/server.ts" }
+  - wait: { tool: http_run, args: { method: GET, url: "${inputs.base}/api/settings/1" }, save: { s: "$.status" }, until: s == 200 }
+    timeout: 120s
+
+steps:
+  - tool: reins_open
+    args: { url: "${inputs.base}/" }
+  - foreach: ${data.apps}
+    as: a
+    steps:
+      - foreach: [375, 1440]
+        as: width
+        steps:
+          - tool: reins_viewport
+            args: { width: "${width}", height: 900 }
+          - tool: reins_navigate
+            args: { url: "${inputs.base}/#/${a.app}" }
+          - tool: reins_wait
+            args: { text: "${a.shows}", ms: 15000 }
+          - tool: reins_snapshot
+            save: { tree: "$" }
+          - tool: reins_console
+            save: { log: "$" }
+          - name: Unnamed controls and runtime errors
+            script: |
+              const text = typeof tree === "string" ? tree : JSON.stringify(tree).replaceAll('\\"', '"');
+              const lines = text.split(/\\n|\n/);
+              const roles = ["button", "textbox", "combobox", "checkbox", "radio", "gridcell", "menuitem", "option", "tab", "switch"];
+              const unnamed = lines.filter(l => roles.some(r => l.includes(`] ${r} ""`) || l.trimEnd().endsWith(`] ${r}`)));
+              const errors = (log.entries ?? []).filter(e => e.level === "error").map(e => e.text);
+              return { unnamed, errors };
+            save: { found: result }
+          - check: found.unnamed.length == 0 && found.errors.length == 0
+            message: "${a.proves} ${a.app} at ${width}px: ${found.unnamed.join(' | ')} ${found.errors.join(' | ')}"
+
+finally:
+  - tool: reins_close
+  - tool: run_stop

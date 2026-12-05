@@ -1,0 +1,99 @@
+// A backend for the reference apps (roadmap 5.5), written the way a JavaScript server can use
+// kernway-ui: the same schemas the screens are drawn from check every write here (`validate`), and
+// computed fields are written again by the same functions (`derive`). Records live in memory.
+//
+// It meets docs/spec/backend-contract.md for what the apps use: list (paging, sort, filter, q),
+// read, create, update with versions, delete, bulk actions, `x-ui-unique`, and roles (the `x-ui-roles`
+// header: a field hidden or read-only for the caller keeps its stored value on a write).
+import { UiProblem } from "../../src/core/problem.ts";
+import { readListParams, UiListParamError } from "../../src/data/list-params.ts";
+import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
+import type { UiRecord, UiSelectionRequest } from "../../src/data/types.ts";
+import { derive, derivedFields } from "../../src/form/derive.ts";
+import type { UiError, UiRegistry, UiSchema } from "../../src/schema/types.ts";
+import { validate } from "../../src/schema/validate.ts";
+
+export interface UiAppRequest {
+  method: string;
+  /** Path and query under the API's root: "/contacts?page=1". */
+  url: string;
+  body?: unknown;
+  /** The caller's roles (the `x-ui-roles` header). */
+  roles?: string[];
+}
+
+export interface UiAppResponse {
+  status: number;
+  body?: unknown;
+}
+
+export interface UiAppFunctions extends UiRegistry {
+  /** Bulk actions by name: the record after the action (`delete` is built in). */
+  actions?: Record<string, (record: UiRecord) => UiRecord | void>;
+}
+
+const problem = (status: number, title: string, errors: UiError[] = []): UiAppResponse => ({ status, body: { type: "about:blank", status, title, errors } });
+
+export class UiAppBackend {
+  readonly #schemas = new Map<string, UiSchema>();
+  readonly #db: UiMemoryAdapter;
+  readonly #fns: UiAppFunctions;
+
+  constructor(schemas: UiSchema[], seed: Record<string, UiRecord[]>, fns: UiAppFunctions = {}) {
+    for (const s of schemas) this.#schemas.set(String((s as Record<string, unknown>)["resource"]), s);
+    this.#fns = fns;
+    this.#db = new UiMemoryAdapter(structuredClone(seed), fns.actions ? { actions: fns.actions } : {});
+  }
+
+  async handle(req: UiAppRequest): Promise<UiAppResponse> {
+    const url = new URL(req.url, "http://app");
+    const [resource, id, sub, name] = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+    const schema = resource ? this.#schemas.get(resource) : undefined;
+    if (!resource || !schema) return problem(404, `no resource "${resource ?? ""}"`);
+    const method = req.method.toUpperCase();
+    try {
+      if (id === "actions" && sub && method === "POST") return { status: 200, body: await this.#db.action(resource, sub, req.body as UiSelectionRequest) };
+      if (!id) {
+        if (method === "GET") return { status: 200, body: await this.#db.list(resource, readListParams(url.searchParams)) };
+        if (method === "POST") return await this.#write(resource, schema, req.body, req.roles ?? []);
+      } else if (!sub && !name) {
+        if (method === "GET") return { status: 200, body: await this.#db.get(resource, id) };
+        if (method === "PUT") return await this.#write(resource, schema, req.body, req.roles ?? [], await this.#db.get(resource, id));
+        if (method === "DELETE") {
+          await this.#db.remove(resource, id, Number(url.searchParams.get("version")));
+          return { status: 204 };
+        }
+      }
+      return problem(405, `${method} is not allowed here`);
+    } catch (e) {
+      if (e instanceof UiProblem) return problem(e.status, e.message, e.errors);
+      if (e instanceof UiListParamError) return problem(400, e.message);
+      throw e;
+    }
+  }
+
+  /** A create or an update: only what the caller may write, computed fields again, the schema's rules. */
+  async #write(resource: string, schema: UiSchema, body: unknown, roles: string[], stored?: UiRecord): Promise<UiAppResponse> {
+    const given = body !== null && typeof body === "object" ? (body as UiRecord) : {};
+    const props = schema.properties ?? {};
+    const data: UiRecord = {};
+    for (const [k, p] of Object.entries(props)) {
+      const kept = p.readOnly === true || (roles.length > 0 && ["hidden", "readonly"].some((kind) => {
+        const listed = (p["x-ui-roles"] as Partial<Record<string, string[]>> | undefined)?.[kind];
+        return listed && roles.every((r) => listed.includes(r));
+      }));
+      const value = kept ? stored?.[k] : given[k];
+      if (value !== undefined) data[k] = value;
+    }
+    const written = derive(derivedFields(schema), this.#fns, stored, data, () => true) as UiRecord;
+    const errors = validate(schema, written, this.#fns);
+    for (const [k, p] of Object.entries(props)) {
+      if (!p["x-ui-unique"] || written[k] === undefined) continue;
+      const same = await this.#db.list(resource, { filter: { [k]: written[k] as string }, limit: 2 });
+      if (same.items.some((r) => String(r["id"]) !== String(stored?.["id"]))) errors.push({ path: `/${k}`, code: "x-ui-unique" });
+    }
+    if (errors.length) return problem(422, "Validation failed", errors);
+    if (!stored) return { status: 201, body: await this.#db.create(resource, written) };
+    return { status: 200, body: await this.#db.update(resource, stored["id"] as string, written, Number(given["version"])) };
+  }
+}

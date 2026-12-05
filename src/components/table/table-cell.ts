@@ -9,7 +9,8 @@ import { inkOn, normalizeColor } from "../color/color-model.ts";
 import { badge, toneFor } from "../badge/ui-badge.ts";
 import { t } from "../../dom/i18n.ts";
 import "../truncate/ui-truncate.ts";
-import { columnClass, titleColumn, cellText, routeFor, type UiResolvedColumn, type UiRowAction, type UiTableSpec } from "./table-model.ts";
+import { columnClass, refOf, titleColumn, cellText, routeFor, type UiResolvedColumn, type UiRowAction, type UiTableSpec } from "./table-model.ts";
+import type { UiDataClient } from "../../data/client.ts";
 
 export interface UiRowContext {
   spec: UiTableSpec;
@@ -28,6 +29,8 @@ export interface UiRowContext {
   menu: boolean;
   /** The row's name, for the checkbox and the ⋯ button. */
   name: (row: Record<string, unknown>) => string;
+  /** The data client: a reference column's record names (its batched labels). */
+  client?: UiDataClient | null;
 }
 
 /** Row `index` of the drawn rows, `rowIndex` its aria-rowindex. */
@@ -66,6 +69,12 @@ export function rowElement(ctx: UiRowContext, row: Record<string, unknown>, inde
     td.dataset["label"] = c.title;
     td.dataset["field"] = c.field;
     fillCell(td, text, c, row, c === title && spec.rowClick === "open" && spec.detailRoute ? routeFor(spec.detailRoute, row) : null, locale);
+    // Another resource's id: its record's name once known (labels are read in one request per resource).
+    const ref = refOf(c);
+    const id = row[c.field];
+    if (ref.resource && ctx.client && (typeof id === "string" || typeof id === "number") && id !== "") {
+      void ctx.client.label(ref.resource, id, ref.labelField).then((name) => void ((td.querySelector("a") ?? td).textContent = name));
+    }
     if (ci === 0 && spec.expand) {
       // ▸ opens the row's details under it (table-expand.ts); its state is set once drawn.
       const open = make("button", "ui-button ui-table__expander");

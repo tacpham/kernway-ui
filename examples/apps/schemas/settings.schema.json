@@ -1,0 +1,44 @@
+{
+  "$comment": "R5 Settings: one record, no list; a form in groups.",
+  "type": "object",
+  "title": "Settings",
+  "resource": "settings",
+  "required": ["companyName", "currency", "timezone"],
+  "x-ui-page": { "create": false, "delete": false },
+  "x-ui-tabs": [
+    {
+      "title": "General",
+      "groups": [
+        { "title": "Company", "cols": 2, "fields": ["companyName", "email", "address"] },
+        { "title": "Region", "cols": 3, "fields": ["currency", "timezone", "weekStart"] }
+      ]
+    },
+    { "title": "Orders", "fields": ["orderPrefix", "lowStock", "confirmLarge", "largeOrder"] }
+  ],
+  "properties": {
+    "id": { "type": "integer", "readOnly": true, "x-ui-form": false },
+    "companyName": { "title": "Company name", "type": "string", "minLength": 2, "maxLength": 120 },
+    "email": { "title": "Contact email", "type": "string", "format": "email" },
+    "address": { "title": "Address", "type": "string", "maxLength": 300, "widget": "textarea" },
+    "currency": { "title": "Currency", "type": "string", "enum": ["USD", "EUR", "GBP", "JPY"] },
+    "timezone": { "title": "Time zone", "type": "string", "widget": "timezone" },
+    "weekStart": {
+      "title": "Week starts on",
+      "type": "string",
+      "enum": ["monday", "sunday"],
+      "x-ui-options": { "labels": { "monday": "Monday", "sunday": "Sunday" } }
+    },
+    "orderPrefix": { "title": "Order number prefix", "type": "string", "pattern": "^[A-Z]{1,4}-$" },
+    "lowStock": { "title": "Low stock below", "type": "integer", "minimum": 0 },
+    "confirmLarge": { "title": "Confirm large orders", "type": "boolean", "widget": "switch" },
+    "largeOrder": {
+      "title": "Large order from",
+      "type": "number",
+      "widget": "money",
+      "minimum": 0,
+      "x-ui-options": { "currency": "USD" },
+      "x-ui-visibleWhen": { "$field": "/confirmLarge", "eq": true },
+      "x-ui-requiredWhen": { "$field": "/confirmLarge", "eq": true }
+    }
+  }
+}

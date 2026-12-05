@@ -1,0 +1,44 @@
+{
+  "$comment": "R4 Products: filters on several columns at once, rows selected across pages, and bulk actions run by the server (functions.js actions).",
+  "type": "object",
+  "title": "Products",
+  "resource": "products",
+  "required": ["sku", "name", "price"],
+  "x-ui-table": {
+    "pageSize": 15,
+    "detailRoute": "#/products/{id}",
+    "titleField": "name",
+    "selection": "multi",
+    "columns": [
+      { "field": "sku", "x-ui-sortable": true, "x-ui-filterable": "text" },
+      { "field": "name", "x-ui-sortable": true, "x-ui-filterable": "text" },
+      { "field": "category", "x-ui-filterable": "enum" },
+      { "field": "price", "x-ui-sortable": true, "x-ui-filterable": "range" },
+      { "field": "stock", "x-ui-sortable": true, "x-ui-filterable": "range" },
+      { "field": "status", "widget": "badge", "x-ui-filterable": "enum" }
+    ],
+    "bulkActions": [{ "name": "archive", "label": "Archive" }, { "name": "activate", "label": "Activate" }, "export", "delete"]
+  },
+  "x-ui-layout": { "cols": 3 },
+  "properties": {
+    "id": { "type": "integer", "readOnly": true, "x-ui-form": false },
+    "sku": { "title": "SKU", "type": "string", "pattern": "^[A-Z]{3}-[0-9]{3}$", "x-ui-unique": true },
+    "name": { "title": "Name", "type": "string", "minLength": 2, "maxLength": 120 },
+    "category": {
+      "title": "Category",
+      "type": "string",
+      "enum": ["tools", "garden", "kitchen", "office"],
+      "x-ui-options": { "labels": { "tools": "Tools", "garden": "Garden", "kitchen": "Kitchen", "office": "Office" } }
+    },
+    "price": { "title": "Price", "type": "number", "widget": "money", "minimum": 0, "x-ui-options": { "currency": "USD" } },
+    "stock": { "title": "In stock", "type": "integer", "minimum": 0 },
+    "status": {
+      "title": "Status",
+      "type": "string",
+      "enum": ["active", "archived"],
+      "default": "active",
+      "x-ui-options": { "labels": { "active": "Active", "archived": "Archived" } }
+    },
+    "description": { "title": "Description", "type": "string", "maxLength": 2000, "widget": "textarea" }
+  }
+}

@@ -51,7 +51,8 @@
     "prepare": "node tools/build.ts",
     "size": "node tools/size.ts",
     "dev": "node tools/dev.ts",
-    "manifest": "node tools/manifest.ts"
+    "manifest": "node tools/manifest.ts",
+    "apps": "node tools/build.ts && node examples/apps/server.ts"
   },
   "devDependencies": {
     "typescript": "7.0.2"

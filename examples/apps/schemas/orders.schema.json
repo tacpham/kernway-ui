@@ -1,0 +1,60 @@
+{
+  "$comment": "R2 Orders: list and detail side by side, the order's lines inside the form, line totals and the order total computed by named functions (functions.js), again on the server.",
+  "type": "object",
+  "title": "Orders",
+  "resource": "orders",
+  "required": ["number", "customerId", "date", "lines"],
+  "x-ui-page": { "template": "list-detail" },
+  "x-ui-table": {
+    "pageSize": 10,
+    "titleField": "number",
+    "columns": [
+      { "field": "number", "x-ui-sortable": true },
+      { "field": "date", "x-ui-sortable": true },
+      { "field": "customerId" },
+      { "field": "status", "widget": "badge", "x-ui-filterable": "enum" },
+      { "field": "total", "x-ui-sortable": true, "aggregate": "sum" }
+    ]
+  },
+  "x-ui-layout": { "cols": 4 },
+  "properties": {
+    "id": { "type": "integer", "readOnly": true, "x-ui-form": false },
+    "number": { "title": "Number", "type": "string", "pattern": "^SO-[0-9]{4}$", "x-ui-unique": true },
+    "date": { "title": "Date", "type": "string", "format": "date" },
+    "customerId": { "title": "Customer", "type": "integer", "x-ui-options": { "resource": "contacts", "labelField": "name" } },
+    "status": {
+      "title": "Status",
+      "type": "string",
+      "enum": ["draft", "confirmed", "shipped"],
+      "default": "draft",
+      "x-ui-options": { "labels": { "draft": "Draft", "confirmed": "Confirmed", "shipped": "Shipped" } }
+    },
+    "lines": {
+      "title": "Lines",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "title": "Line",
+        "required": ["productId", "qty", "price"],
+        "default": { "qty": 1, "discount": 0 },
+        "properties": {
+          "productId": { "title": "Product", "type": "integer", "x-ui-options": { "resource": "products", "labelField": "name" } },
+          "qty": { "title": "Quantity", "type": "integer", "minimum": 1, "maximum": 9999 },
+          "price": { "title": "Unit price", "type": "number", "widget": "money", "minimum": 0, "x-ui-options": { "currency": "USD" } },
+          "discount": { "title": "Discount", "type": "number", "widget": "percent", "minimum": 0, "maximum": 100 },
+          "total": {
+            "title": "Line total",
+            "type": "number",
+            "widget": "money",
+            "x-ui-options": { "currency": "USD" },
+            "x-ui-compute": { "fn": "lineTotal", "deps": ["/lines/*/qty", "/lines/*/price", "/lines/*/discount"] }
+          }
+        }
+      }
+    },
+    "total": { "title": "Total", "type": "number", "widget": "money", "x-ui-options": { "currency": "USD" }, "x-ui-compute": { "fn": "orderTotal", "deps": ["/lines"] } },
+    "note": { "title": "Note", "type": "string", "maxLength": 1000, "widget": "textarea" }
+  }
+}

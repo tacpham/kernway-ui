@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kernway-ui reference apps</title>
+  <script type="importmap">
+    { "imports": { "kernway-ui": "/dist/index.js", "kernway-ui/loader": "/dist/dom/loader.js" } }
+  </script>
+  <link rel="stylesheet" href="/dist/ui.all.css">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="app-head">
+    <strong>Reference apps</strong>
+    <nav class="app-nav" aria-label="Apps"></nav>
+    <label class="app-role">Role
+      <select>
+        <option value="">Admin (no roles)</option>
+        <option value="manager">Manager</option>
+        <option value="staff">Staff</option>
+      </select>
+    </label>
+  </header>
+  <ui-context>
+    <main class="app-main"></main>
+  </ui-context>
+</body>
+</html>

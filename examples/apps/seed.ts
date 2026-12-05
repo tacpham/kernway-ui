@@ -1,0 +1,52 @@
+// The reference apps' starting records: made by rules, so every run starts the same.
+import type { UiRecord } from "../../src/data/types.ts";
+
+const FIRST = ["Ann", "Ben", "Cara", "Dan", "Eva", "Finn", "Gail", "Hugo", "Iris", "Jack", "Kim", "Leo"];
+const LAST = ["Lee", "Moore", "Park", "Reed", "Shaw", "Young"];
+const CITIES = ["Springfield", "Riverton", "Lakewood", "Hillview"];
+const ITEMS: [string, string, number][] = [
+  ["Hammer", "tools", 18.5], ["Screwdriver set", "tools", 24], ["Tape measure", "tools", 9.9], ["Cordless drill", "tools", 129],
+  ["Garden hose", "garden", 32], ["Pruning shears", "garden", 21.5], ["Watering can", "garden", 12], ["Rake", "garden", 17],
+  ["Chef knife", "kitchen", 45], ["Cutting board", "kitchen", 19], ["Mixing bowls", "kitchen", 27.5], ["Kettle", "kitchen", 38],
+  ["Desk lamp", "office", 34], ["Stapler", "office", 8.5], ["Notebook pack", "office", 11], ["Monitor stand", "office", 49],
+];
+const name = (n: number): string => `${FIRST[(n * 7) % FIRST.length]} ${LAST[n % LAST.length]}`;
+const day = (n: number): string => new Date(Date.UTC(2026, 9, 1 + n)).toISOString().slice(0, 10);
+
+export function seed(): Record<string, UiRecord[]> {
+  const contacts = Array.from({ length: 24 }, (_, i) => {
+    const n = i + 1;
+    const company = n % 4 === 0;
+    const label = company ? `${LAST[n % LAST.length]} Supplies` : name(n);
+    return {
+      id: n, version: 1, code: `C-${String(n).padStart(3, "0")}`, name: label, kind: company ? "company" : "person",
+      ...(company ? { taxId: String(100000000 + n * 7919).slice(0, 9) } : {}),
+      email: `${label.toLowerCase().replace(/[^a-z]+/g, ".")}@example.com`, city: CITIES[n % CITIES.length]!,
+    };
+  });
+  const products = ITEMS.map(([label, category, price], i) => ({
+    id: i + 1, version: 1, sku: `${category.slice(0, 3).toUpperCase()}-${String(i + 101)}`, name: label, category, price,
+    stock: (i * 37) % 120, status: i % 7 === 6 ? "archived" : "active",
+  }));
+  const departments = ["Sales", "Warehouse", "Office"].map((label, i) => ({ id: i + 1, version: 1, name: label }));
+  const employees = Array.from({ length: 12 }, (_, i) => ({
+    id: i + 1, version: 1, name: name(i + 30), email: `staff${i + 1}@example.com`, departmentId: (i % 3) + 1,
+    ...(i >= 3 ? { managerId: (i % 3) + 1 } : {}), title: i < 3 ? "Lead" : "Associate", startDate: day(i * 20 - 400),
+    homeAddress: `${i + 10} Oak Street, ${CITIES[i % CITIES.length]}`, workAddress: `1 Market Square, ${CITIES[0]}`,
+    grade: ["A", "B", "C"][i % 3]!, salary: 42000 + i * 1500, bonus: (i % 4) * 2.5,
+  }));
+  const orders = Array.from({ length: 18 }, (_, i) => {
+    const lines = Array.from({ length: (i % 3) + 1 }, (_, j) => {
+      const p = products[(i * 5 + j * 3) % products.length]!;
+      const qty = ((i + j) % 4) + 1;
+      const discount = j === 1 ? 10 : 0;
+      return { productId: p.id, qty, price: p.price, discount, total: Math.round(qty * p.price * (100 - discount)) / 100 };
+    });
+    return {
+      id: i + 1, version: 1, number: `SO-${String(1001 + i)}`, date: day(i * 2), customerId: (i % 24) + 1,
+      status: ["draft", "confirmed", "shipped"][i % 3]!, lines, total: lines.reduce((n, l) => n + l.total, 0),
+    };
+  });
+  const settings = [{ id: 1, version: 1, companyName: "Example Trading", email: "office@example.com", currency: "USD", timezone: "America/New_York", weekStart: "monday", orderPrefix: "SO-", lowStock: 10, confirmLarge: false }];
+  return { contacts, products, departments, employees, orders, settings };
+}

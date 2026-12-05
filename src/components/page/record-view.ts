@@ -264,7 +264,9 @@ export class UiRecordView {
   label(record: UiRecord): string {
     const schema = this.#h.schema();
     const at = this.#h.element;
-    const all = schema ? columnsFrom(schema) : [];
+    // The record's key names it only when nothing else does.
+    const key = schema ? (tableSpec(schema).rowKey ?? "id") : "id";
+    const all = schema ? columnsFrom(schema).filter((c) => c.field !== key) : [];
     const title = schema ? titleColumn(all, tableSpec(schema)) : undefined;
     for (const c of [...(title ? [title] : []), ...all.slice(0, 3)]) {
       const text = cellText(record[c.field], c, localeOf(at), undefined, numberLocaleOf(at));

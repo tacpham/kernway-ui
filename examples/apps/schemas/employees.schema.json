@@ -1,0 +1,45 @@
+{
+  "$comment": "R3 Employees: a form in tabs, the manager list narrowed by the department, the work address following the home one, and fields hidden or read-only by role (choose a role at the top of the page).",
+  "type": "object",
+  "title": "Employees",
+  "resource": "employees",
+  "required": ["name", "email", "departmentId"],
+  "x-ui-table": {
+    "pageSize": 10,
+    "detailRoute": "#/employees/{id}",
+    "titleField": "name",
+    "columns": [
+      { "field": "name", "x-ui-sortable": true },
+      { "field": "departmentId", "x-ui-filterable": "enum" },
+      { "field": "title" },
+      { "field": "email" }
+    ]
+  },
+  "x-ui-tabs": [
+    { "title": "Profile", "fields": ["name", "email", "phone", "birthDate", "homeAddress", "workAddress"] },
+    { "title": "Job", "fields": ["departmentId", "managerId", "title", "startDate", "grade"] },
+    { "title": "Pay", "fields": ["salary", "bonus", "bank"] }
+  ],
+  "x-ui-layout": { "cols": 2 },
+  "properties": {
+    "id": { "type": "integer", "readOnly": true, "x-ui-form": false },
+    "name": { "title": "Name", "type": "string", "minLength": 2, "maxLength": 120 },
+    "email": { "title": "Work email", "type": "string", "format": "email", "x-ui-unique": true },
+    "phone": { "title": "Phone", "type": "string", "pattern": "^[0-9 +()-]{7,20}$" },
+    "birthDate": { "title": "Birth date", "type": "string", "format": "date" },
+    "homeAddress": { "title": "Home address", "type": "string", "maxLength": 200 },
+    "workAddress": { "title": "Work address", "type": "string", "maxLength": 200, "x-ui-default": { "$field": "/homeAddress" }, "description": "The home address until changed" },
+    "departmentId": { "title": "Department", "type": "integer", "x-ui-options": { "resource": "departments", "labelField": "name" } },
+    "managerId": {
+      "title": "Manager",
+      "type": "integer",
+      "x-ui-options": { "resource": "employees", "labelField": "name", "filter": { "departmentId": { "$field": "/departmentId" } } }
+    },
+    "title": { "title": "Job title", "type": "string", "maxLength": 80 },
+    "startDate": { "title": "Start date", "type": "string", "format": "date" },
+    "grade": { "title": "Grade", "type": "string", "enum": ["A", "B", "C"], "x-ui-roles": { "readonly": ["staff"] } },
+    "salary": { "title": "Salary", "type": "number", "widget": "money", "minimum": 0, "x-ui-options": { "currency": "USD" }, "x-ui-roles": { "hidden": ["staff"], "readonly": ["manager"] } },
+    "bonus": { "title": "Bonus", "type": "number", "widget": "percent", "minimum": 0, "maximum": 100, "x-ui-roles": { "hidden": ["staff"], "readonly": ["manager"] } },
+    "bank": { "title": "Bank account", "type": "string", "pattern": "^[0-9 ]{8,30}$", "x-ui-roles": { "hidden": ["staff", "manager"] } }
+  }
+}

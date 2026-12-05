@@ -1,0 +1,7 @@
+[
+  { "app": "contacts", "proves": "R1", "shows": "C-001" },
+  { "app": "orders", "proves": "R2", "shows": "SO-1001" },
+  { "app": "employees", "proves": "R3", "shows": "Dan Reed" },
+  { "app": "products", "proves": "R4", "shows": "TOO-101" },
+  { "app": "settings", "proves": "R5", "shows": "Company name" }
+]

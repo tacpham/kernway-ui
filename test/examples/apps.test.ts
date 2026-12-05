@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { UiAppBackend, type UiAppRequest } from "../../examples/apps/backend.ts";
+import { functions } from "../../examples/apps/functions.js";
+import { seed } from "../../examples/apps/seed.ts";
+import { checkSchema } from "../../src/schema/check.ts";
+import type { UiSchema } from "../../src/schema/types.ts";
+import { validate } from "../../src/schema/validate.ts";
+
+type Json = Record<string, any>;
+const dir = join(import.meta.dirname, "../../examples/apps/schemas");
+const files = readdirSync(dir, { withFileTypes: true }).filter((f) => f.name.endsWith(".json")).map((f) => f.name);
+const schemas = files.map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as UiSchema);
+const app = (): ((r: UiAppRequest) => Promise<{ status: number; json: Json }>) => {
+  const b = new UiAppBackend(schemas, seed(), functions);
+  return async (r) => {
+    const out = await b.handle(r);
+    return { status: out.status, json: (out.body ?? {}) as Json };
+  };
+};
+
+test("reference apps: every schema lints with the functions registered, is at most 150 lines (U3), and its seed records are valid", () => {
+  const data = seed();
+  for (const f of files) {
+    const text = readFileSync(join(dir, f), "utf8");
+    const s = JSON.parse(text) as UiSchema;
+    assert.deepEqual(checkSchema(s, { registry: functions }).map((p) => `${p.path} ${p.message}`), [], f);
+    assert.ok(text.split("\n").length <= 150, `${f} is longer than 150 lines`);
+    for (const r of data[(s as Json)["resource"]] ?? []) assert.deepEqual(validate(s, r, functions), [], `${f} record ${r["id"]}`);
+  }
+});
+
+test("reference apps backend: list with paging, sort and filter; 422 with the schema's errors and x-ui-unique; versions", async () => {
+  const call = app();
+  const page = await call({ method: "GET", url: "/products?page=2&size=5&sort=-price&filter[category]=tools" });
+  assert.equal(page.status, 200);
+  assert.equal(page.json["total"], 4);
+  const bad = await call({ method: "POST", url: "/contacts", body: { code: "C-001", name: "X", email: "nope", kind: "company" } });
+  assert.equal(bad.status, 422);
+  assert.deepEqual(bad.json["errors"].map((e: Json) => `${e.path} ${e.code}`).sort(), ["/code x-ui-unique", "/email format", "/name minLength", "/taxId required"]);
+  const made = await call({ method: "POST", url: "/contacts", body: { code: "C-900", name: "New Person", email: "n@example.com", kind: "person", id: 77, extra: 1 } });
+  assert.equal(made.status, 201);
+  assert.equal(made.json["extra"], undefined, "only the schema's fields are kept");
+  assert.notEqual(made.json["id"], 77, "a read-only id is the server's");
+  const stale = await call({ method: "PUT", url: `/contacts/${made.json["id"]}`, body: { ...made.json, name: "Renamed", version: 0 } });
+  assert.equal(stale.status, 409);
+  const ok = await call({ method: "PUT", url: `/contacts/${made.json["id"]}`, body: { ...made.json, name: "Renamed" } });
+  assert.equal(ok.json["version"], 2);
+  assert.equal((await call({ method: "GET", url: "/nothing" })).status, 404);
+});
+
+test("reference apps backend: computed totals written again by the same functions; roles keep what they may not change; bulk actions", async () => {
+  const call = app();
+  const order = (await call({ method: "GET", url: "/orders/1" })).json;
+  const lines = [{ productId: 1, qty: 3, price: 10, discount: 10, total: 999 }, { productId: 2, qty: 1, price: 5 }];
+  const saved = await call({ method: "PUT", url: "/orders/1", body: { ...order, lines, total: 1 } });
+  assert.equal(saved.status, 200, JSON.stringify(saved.json));
+  assert.deepEqual(saved.json["lines"].map((l: Json) => l.total), [27, 5]);
+  assert.equal(saved.json["total"], 32, "the client's totals are not taken");
+  assert.equal((await call({ method: "POST", url: "/orders", body: { number: "SO-2001", date: "2026-12-01", customerId: 1, lines: [] } })).status, 422, "minItems");
+
+  const ann = (await call({ method: "GET", url: "/employees/1" })).json;
+  const asStaff = await call({ method: "PUT", url: "/employees/1", roles: ["staff"], body: { ...ann, salary: 1, grade: "C", title: "Chief" } });
+  assert.equal(asStaff.json["salary"], ann["salary"], "hidden for staff: kept");
+  assert.equal(asStaff.json["grade"], ann["grade"], "read-only for staff: kept");
+  assert.equal(asStaff.json["title"], "Chief");
+  const asAdmin = await call({ method: "PUT", url: "/employees/1", body: { ...asStaff.json, salary: 1 } });
+  assert.equal(asAdmin.json["salary"], 1);
+
+  const done = await call({ method: "POST", url: "/products/actions/archive", body: { all: true, filter: { category: "garden" }, except: [5] } });
+  assert.deepEqual(done.json, { done: 3, failed: [] });
+  const garden = await call({ method: "GET", url: "/products?filter[category]=garden&sort=id" });
+  assert.deepEqual(garden.json["items"].map((p: Json) => p.status), ["active", "archived", "archived", "archived"]);
+});
+
+test("reference apps: R1–R5 screens come from schema alone (U1): no code names a screen", () => {
+  const js = readFileSync(join(import.meta.dirname, "../../examples/apps/app.js"), "utf8");
+  for (const s of schemas) assert.ok(!js.includes(String((s as Json)["resource"])), `app.js mentions ${(s as Json)["resource"]}`);
+});

@@ -110,7 +110,11 @@ export interface UiResolvedColumn extends UiTableColumn {
 }
 
 /** Whether a column holds amounts (numbers, money, percents): tabular figures at the end. */
+/** A column holding another resource's id (`x-ui-options.resource`): its record's name is shown. */
+export const refOf = (c: UiResolvedColumn): { resource?: string; labelField?: string } => (c.schema["x-ui-options"] ?? {}) as { resource?: string; labelField?: string };
+
 export function numericColumn(c: UiResolvedColumn): boolean {
+  if (refOf(c).resource) return false;
   return c.schema.type === "number" || c.schema.type === "integer" || ["money", "percent"].includes(c.widget ?? c.schema.widget ?? "");
 }
 
