@@ -3,7 +3,8 @@
  * loads its module the first time it appears; the module defines the element and the platform
  * upgrades every instance.
  *
- *   uiAutoload();                       // (the package's "./loader" entry)                       // the whole document, now and as it changes
+ *   uiAutoload();                       // the whole document, now and as it changes (call it: importing
+ *                                       // "kernway-ui/loader" alone defines nothing)
  *   await uiLoad("ui-table");           // one tag, before using it from code
  *
  * Tags come from the generated manifest (tools/manifest.ts); an app adds its own with `uiTags`.

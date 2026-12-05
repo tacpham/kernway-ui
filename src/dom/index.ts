@@ -16,6 +16,7 @@ export { addMessages, loadLocale, frameworkMessages, t, errorText, labelText, lo
 export { uiNavigate } from "./navigate.ts";
 export { uiTags, uiLoad, uiLoadIn, uiAutoload } from "./loader.ts";
 export { uiStyle } from "./styles.ts";
+export { uiConfirm, uiReveal, UiConfirm, type UiConfirmOptions, type UiRevealOptions } from "../components/confirm/ui-confirm.ts";
 export { inlineKey, isRtl } from "./direction.ts";
 export { localStateStore, type UiStateStore } from "./state-store.ts";
 export { registerRowRenderer, type UiRowRenderer, type UiRowRenderContext } from "../components/table/table-renderers.ts";

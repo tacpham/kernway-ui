@@ -7,16 +7,21 @@ bundler needed. It is tied to no backend: a server only has to meet
 [the backend contract](docs/spec/backend-contract.md), or the app writes a small adapter.
 
 ```html
+<script type="importmap">
+  { "imports": { "kernway-ui": "/kernway-ui/dist/index.js", "kernway-ui/loader": "/kernway-ui/dist/dom/loader.js" } }
+</script>
 <link rel="stylesheet" href="/kernway-ui/dist/ui.all.css">
+<ui-page></ui-page>
 <script type="module">
-  import "/kernway-ui/dist/dom/loader.js"; // defines each ui-* element the first time it appears
-  import { UiDataClient, UiRestAdapter } from "/kernway-ui/dist/index.js";
+  import { uiAutoload, uiLoad } from "kernway-ui/loader";
+  import { UiDataClient, UiRestAdapter } from "kernway-ui";
 
+  uiAutoload();              // from now on, each ui-* tag loads its module the first time it appears
+  await uiLoad("ui-page");   // defined before its properties are set from code
   const page = document.querySelector("ui-page");
   page.data = new UiDataClient(new UiRestAdapter({ baseUrl: "/api" }));
   page.schema = await (await fetch("/schemas/customers.schema.json")).json();
 </script>
-<ui-page></ui-page>
 ```
 
 ## Use it in an app
@@ -36,14 +41,25 @@ git clone https://github.com/tacpham/kernway-ui && (cd kernway-ui && npm install
 npm install ./kernway-ui
 ```
 
+With a bundler or TypeScript, import by package name (types come with it):
+
 ```js
-import "kernway-ui/loader";                                  // defines ui-* elements on first use
-import { UiDataClient, UiRestAdapter } from "kernway-ui";   // data client, adapters, schema engine
+import { uiAutoload, uiLoad } from "kernway-ui/loader";
+import { UiDataClient, UiRestAdapter } from "kernway-ui";            // data client, adapters, schema engine
+import { uiConfirm, addMessages } from "kernway-ui/dom";             // DOM helpers: confirm, i18n, widgets
+import "kernway-ui/components/table/ui-table.js";                   // or one component directly
 ```
 
-The styles are plain CSS files: `node_modules/kernway-ui/dist/ui.all.css` (everything), or
-`dist/ui.css` plus each component's own sheet. Or copy `dist/` into the app and serve it as static
-files: there is nothing to bundle.
+Importing `kernway-ui/loader` defines nothing by itself: call `uiAutoload()` once (every `ui-*` tag of
+the page, now and later), or `await uiLoad("ui-table")` for a tag used from code.
+
+**Without a build step**, serve `node_modules/kernway-ui/dist/` (or a copy of it) as static files and
+map the names with an import map, as in the example at the top; nothing needs bundling.
+
+What a browser needs from `dist/`: everything except `cli/`, `testing/`, the `.d.ts` files and the
+`.map` files (about 3 MB of the 7 MB, of which a page loads only the modules of the tags it shows).
+Styles: `ui.all.css` (every component), or `ui.css` plus each component's own sheet
+(`components/<name>/ui-<name>.css`).
 
 ## What it covers
 

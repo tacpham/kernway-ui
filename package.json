@@ -29,7 +29,11 @@
     "./testing": {
       "types": "./dist/testing/index.d.ts",
       "default": "./dist/testing/index.js"
-    }
+    },
+    "./components/*": "./dist/components/*",
+    "./styles/*": "./dist/styles/*",
+    "./ui.css": "./dist/ui.css",
+    "./ui.all.css": "./dist/ui.all.css"
   },
   "files": [
     "conformance",
