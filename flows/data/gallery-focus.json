@@ -1,3 +1,4 @@
 [
-  { "component": "parts" }
+  { "component": "inputs" },
+  { "component": "page" }
 ]

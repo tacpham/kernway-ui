@@ -11,10 +11,27 @@ import type { UiSchema } from "../schema/types.ts";
 import { labelFromPath } from "./field-element.ts";
 import { widgetTag } from "./widgets.ts";
 
+/**
+ * A block of a tab (`x-ui-tabs[].groups`): its fields in `cols` columns at most (fewer when narrow),
+ * in a frame with a legend when it has a `title`; `groups` inside it sit side by side, each as wide as
+ * its `width` (2 and 1: two thirds and one third), one above the other when the room is short.
+ */
+export interface UiFieldGroup {
+  title?: string;
+  cols?: number;
+  fields?: string[];
+  groups?: UiFieldGroup[];
+  width?: number;
+}
+
 interface UiTab {
   title: string;
-  fields: string[];
+  fields?: string[];
+  groups?: UiFieldGroup[];
 }
+
+/** Every field a group names, its inner groups' too. */
+export const groupFields = (g: UiFieldGroup): string[] => [...(g.fields ?? []), ...(g.groups ?? []).flatMap(groupFields)];
 
 /**
  * The fields of `schema`. With `x-ui-tabs` they go into a <ui-tabs>, one panel per tab, in the
@@ -27,19 +44,60 @@ export function renderFields(root: UiSchema, schema: UiSchema = root, base = "",
   const tabs = s["x-ui-tabs"] as UiTab[] | undefined;
   const all = Object.keys(s.properties ?? {}).filter((n) => !skip.has(n));
   if (!Array.isArray(tabs) || tabs.length === 0) return renderNames(root, s, base, all);
-  const named = new Set(tabs.flatMap((t) => t.fields));
+  const named = new Set(tabs.flatMap((t) => [...(t.fields ?? []), ...(t.groups ?? []).flatMap(groupFields)]));
   const rest = all.filter((n) => !named.has(n));
   const host = document.createElement("ui-tabs");
   tabs.forEach((tab, i) => {
     const panel = document.createElement("section");
     panel.dataset["uiTab"] = tab.title;
-    panel.className = "ui-form__fields";
-    panel.append(renderNames(root, s, base, (i === 0 ? [...tab.fields, ...rest] : tab.fields).filter((n) => !skip.has(n))));
+    const names = (i === 0 ? [...(tab.fields ?? []), ...rest] : (tab.fields ?? [])).filter((n) => !skip.has(n));
+    if (tab.groups?.length) {
+      // Blocks one under another: the tab's own fields first, then each group.
+      panel.className = "ui-form__stack";
+      if (names.length) panel.append(fieldsGrid(root, s, base, names));
+      for (const g of tab.groups) panel.append(renderGroup(root, s, base, g, skip));
+    } else {
+      panel.className = "ui-form__fields";
+      panel.append(renderNames(root, s, base, names));
+    }
     host.append(panel);
   });
   const out = document.createDocumentFragment();
   out.append(host);
   return out;
+}
+
+function fieldsGrid(root: UiSchema, s: UiSchema, base: string, names: readonly string[], cols?: number): HTMLElement {
+  const grid = document.createElement("div");
+  grid.className = "ui-form__fields";
+  if (cols !== undefined && cols >= 1) {
+    grid.dataset["uiGroupCols"] = String(Math.floor(cols));
+    grid.style.setProperty("--_cols", String(Math.floor(cols)));
+  }
+  grid.append(renderNames(root, s, base, names));
+  return grid;
+}
+
+/** A group of a tab (UiFieldGroup): a frame with a legend when titled, its fields, then its panels. */
+export function renderGroup(root: UiSchema, s: UiSchema, base: string, g: UiFieldGroup, skip: ReadonlySet<string> = new Set()): HTMLElement {
+  const box = document.createElement(g.title ? "fieldset" : "div");
+  box.className = g.title ? "ui-form__group ui-form__block" : "ui-form__block";
+  if (g.title) {
+    const legend = document.createElement("legend");
+    legend.className = "ui-form__legend";
+    legend.textContent = g.title;
+    box.append(legend);
+  }
+  const names = (g.fields ?? []).filter((n) => !skip.has(n));
+  if (names.length) box.append(fieldsGrid(root, s, base, names, g.cols));
+  if (g.groups?.length) {
+    const panels = document.createElement("div");
+    panels.className = "ui-form__panels";
+    panels.style.setProperty("--_panels", g.groups.map((p) => `minmax(0, ${p.width && p.width > 0 ? p.width : 1}fr)`).join(" "));
+    for (const p of g.groups) panels.append(renderGroup(root, s, base, p, skip));
+    box.append(panels);
+  }
+  return box;
 }
 
 /** The named properties of `s` only, in that order (a wizard step, a tab). */

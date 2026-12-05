@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { looksLikeKey, schemaTexts } from "../../src/schema/texts.ts";
+import { looksLikeKey, schemaTexts } from "../../src/cli/schema-texts.ts";
 import { addMessages, frameworkMessages, labelText } from "../../src/dom/i18n.ts";
 import { i18nCheck } from "../../src/cli/i18n-check.ts";
 
@@ -15,7 +15,7 @@ const schema = {
     hours: { "x-ui-options": { referenceLabel: "app.hours.ref" } },
     list: { type: "array", items: { properties: { x: { title: "LOVE" } } } },
   },
-  "x-ui-tabs": [{ title: "app.tab.main", fields: ["name"] }],
+  "x-ui-tabs": [{ title: "app.tab.main", fields: ["name"], groups: [{ title: "app.group.pay", groups: [{ title: "app.group.inner" }] }] }],
   "x-ui-table": { columns: [{ field: "name", title: "app.col.name" }], quickFilters: [{ field: "kind", all: "app.all" }], rowActions: [{ name: "x", label: "app.do.x" }] },
   "x-ui-page": { create: [{ label: "app.new" }], recordActions: [{ name: "p", label: "app.password" }] },
 };
@@ -26,7 +26,8 @@ test("schemaTexts: every text the framework shows, with its place", () => {
   assert.equal(at["app.staff.title"], "/title");
   assert.equal(at["app.kind.a"], "/properties/kind/x-ui-options/labels/a");
   assert.equal(at["LOVE"], "/properties/list/items/properties/x/title");
-  for (const k of ["app.staff.name", "Plain help", "app.hours.ref", "app.tab.main", "app.col.name", "app.all", "app.do.x", "app.new", "app.password"]) assert.ok(k in at, k);
+  assert.equal(at["app.group.inner"], "/x-ui-tabs/0/groups/0/groups/0/title");
+  for (const k of ["app.staff.name", "Plain help", "app.hours.ref", "app.tab.main", "app.group.pay", "app.col.name", "app.all", "app.do.x", "app.new", "app.password"]) assert.ok(k in at, k);
 });
 
 test("looksLikeKey: dotted names and capitals, not sentences", () => {
@@ -44,7 +45,7 @@ test("labelText: an option's label written through t()", () => {
 test("i18n-check: framework and schema keys a dictionary lacks", () => {
   const dir = mkdtempSync(join(tmpdir(), "ui-i18n-"));
   writeFileSync(join(dir, "staff.schema.json"), JSON.stringify(schema));
-  const full = Object.fromEntries([...Object.keys(frameworkMessages()), "app.staff.title", "app.staff.name", "app.kind.a", "app.hours.ref", "LOVE", "app.tab.main", "app.col.name", "app.all", "app.do.x", "app.new", "app.password"].map((k) => [k, "x"]));
+  const full = Object.fromEntries([...Object.keys(frameworkMessages()), "app.staff.title", "app.staff.name", "app.kind.a", "app.hours.ref", "LOVE", "app.tab.main", "app.group.pay", "app.group.inner", "app.col.name", "app.all", "app.do.x", "app.new", "app.password"].map((k) => [k, "x"]));
   writeFileSync(join(dir, "full.json"), JSON.stringify(full));
   const lacking = { ...full };
   delete lacking["ui.form.save"];

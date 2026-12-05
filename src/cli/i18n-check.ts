@@ -11,7 +11,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { frameworkMessages } from "../dom/i18n.ts";
-import { looksLikeKey, schemaTexts } from "../schema/texts.ts";
+import { looksLikeKey, schemaTexts } from "./schema-texts.ts";
 
 /** A file name pattern with `*` and `?` ("*.json") as a test. */
 const globTest = (glob: string): ((name: string) => boolean) => {

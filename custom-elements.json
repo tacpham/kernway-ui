@@ -3505,6 +3505,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/components/reference-map/ui-reference-map.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "UiReferenceMap",
+          "tagName": "ui-reference-map",
+          "customElement": true,
+          "description": "<ui-reference-map path=\"/commission\">: one value per record of another resource (components.md 1.3). The value is an object keyed by the records' ids, `{ \"<id>\": 12.5, … }`; the schema says what a value is with `additionalProperties`.",
+          "attributes": [
+            {
+              "name": "hint"
+            },
+            {
+              "name": "label"
+            },
+            {
+              "name": "path"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "ui-reference-map",
+          "declaration": {
+            "name": "UiReferenceMap",
+            "module": "dist/components/reference-map/ui-reference-map.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/components/repeater/ui-repeater.js",
       "declarations": [
         {

@@ -1,6 +1,6 @@
 /**
  * The texts a schema shows (DOM-free), each with its place: field and group titles and descriptions,
- * option labels, tab and step titles, column titles, quick filters' "all", actions' and New buttons'
+ * option labels, tab, tab group and step titles, column titles, quick filters' "all", actions' and New buttons'
  * labels, `referenceLabel`. The framework writes each through `t()`, so an app may put its own text
  * keys there and translate them with `addMessages`; `kernway-ui i18n-check` lists those a dictionary
  * lacks.
@@ -35,6 +35,16 @@ export function schemaTexts(schema: unknown): UiSchemaText[] {
       add(`${at}/x-ui-options/referenceLabel`, opts["referenceLabel"]);
     }
     list(`${at}/x-ui-tabs`, o["x-ui-tabs"], "title");
+    // Titled groups of a tab, and the groups inside them.
+    const groups = (where: string, v: unknown): void => {
+      if (!Array.isArray(v)) return;
+      v.forEach((g, i) => {
+        if (!g || typeof g !== "object") return;
+        add(`${where}/${i}/title`, (g as Record<string, unknown>)["title"]);
+        groups(`${where}/${i}/groups`, (g as Record<string, unknown>)["groups"]);
+      });
+    };
+    if (Array.isArray(o["x-ui-tabs"])) o["x-ui-tabs"].forEach((tab, i) => tab && typeof tab === "object" && groups(`${at}/x-ui-tabs/${i}/groups`, (tab as Record<string, unknown>)["groups"]));
     list(`${at}/x-ui-steps`, o["x-ui-steps"], "title");
     const table = o["x-ui-table"] as Record<string, unknown> | undefined;
     if (table && typeof table === "object") {

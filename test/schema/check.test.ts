@@ -136,3 +136,25 @@ test("x-ui-disabledDates is the name of a dates function", () => {
   assert.deepEqual(checkSchema({ type: "string", format: "date", "x-ui-disabledDates": "holidays" }), []);
   assert.deepEqual(checkSchema({ type: "string", format: "date", "x-ui-disabledDates": ["2026-12-25"] }).map((p) => p.code), ["disabled-dates"]);
 });
+
+test("x-ui-tabs groups: cols, titles, fields and inner groups are checked", () => {
+  const ok = checkSchema({
+    type: "object",
+    properties: { a: {}, b: {}, c: {} },
+    "x-ui-tabs": [{ title: "Pay", groups: [{ cols: 4, fields: ["a"] }, { title: "Commission", groups: [{ fields: ["b"], width: 2 }, { fields: ["c"], width: 1 }] }] }],
+  });
+  assert.deepEqual(ok, []);
+  const bad = checkSchema({
+    type: "object",
+    properties: { a: {} },
+    "x-ui-tabs": [{ title: "Pay", groups: [{ cols: 0, fields: ["a"] }, { title: 3 }, { title: "C", groups: [{ fields: ["zz"] }, { width: "wide" }] }, "x"] }, { title: "Empty" }],
+  });
+  assert.deepEqual(bad.map((p) => [p.path, p.code]), [
+    ["/x-ui-tabs/0/groups/0", "tabs"],
+    ["/x-ui-tabs/0/groups/1", "tabs"],
+    ["/x-ui-tabs/0/groups/2/groups/0/fields/0", "field-unknown"],
+    ["/x-ui-tabs/0/groups/2/groups/1", "tabs"],
+    ["/x-ui-tabs/0/groups/3", "tabs"],
+    ["/x-ui-tabs/1", "tabs"],
+  ]);
+});

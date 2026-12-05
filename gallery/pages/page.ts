@@ -96,11 +96,36 @@ export function render(frame: HTMLElement): void {
       mobile: { title: "Mobile", type: "string", widget: "phone", "x-ui-options": { country: "US" } },
       regionId: { title: "Region", type: "string", "x-ui-options": { resource: "regions", labelField: "name" } },
       hours: { title: "Opening hours", type: "array", widget: "week-hours" },
+      // The Pay tab: groups with their own columns, and one value per region (reference-map).
+      payType: { title: "Pay type", type: "string", enum: ["hourly", "salary", "commission"], default: "hourly" },
+      payRule: { title: "Base pay rule", type: "string", enum: ["fixed", "minimum"] },
+      basePay: { title: "Base pay", type: "number", widget: "money", minimum: 0, "x-ui-readonlyWhen": { $field: "/payType", eq: "commission" } },
+      method: { title: "Calculation", type: "string", enum: ["gross", "net"] },
+      check: { title: "Check", type: "number", widget: "percent", minimum: 0, maximum: 100 },
+      cash: { title: "Cash", type: "number", widget: "percent", minimum: 0, maximum: 100 },
+      tax: { title: "Tax withheld on cash", type: "boolean", widget: "switch" },
+      regionCommission: {
+        title: "By region",
+        type: "object",
+        additionalProperties: { type: "number", minimum: 0, maximum: 100, default: 0 },
+        widget: "reference-map",
+        "x-ui-options": { resource: "regions", labelField: "name", value: { widget: "percent" }, cols: 3 },
+      },
+      productCommission: { title: "Products", type: "number", widget: "percent", minimum: 0, maximum: 100 },
     };
     screen.schema = {
       ...customersSchema,
       properties: { ...customersSchema.properties, ...extra },
-      "x-ui-tabs": [...(customersSchema["x-ui-tabs"] as { title: string; fields: string[] }[]), { title: "Profile", fields: ["colour", "mobile", "regionId", "hours"] }],
+      "x-ui-tabs": [...(customersSchema["x-ui-tabs"] as object[]), { title: "Profile", fields: ["colour", "mobile", "regionId", "hours"] },
+        {
+          title: "Pay",
+          groups: [
+            { cols: 4, fields: ["payType", "payRule", "basePay", "method"] },
+            { cols: 3, fields: ["check", "cash", "tax"] },
+            { title: "Commission", groups: [{ title: "Services", fields: ["regionCommission"], width: 2 }, { title: "Products", fields: ["productCommission"], width: 1 }] },
+          ],
+        },
+      ],
       "x-ui-page": { ...(customersSchema["x-ui-page"] as object), routes: { list: "#/customers", detail: "#/customers/{id}", new: "#/customers/new" } },
       "x-ui-layout": { cols: 4, aside: ["photo"] },
     } as UiSchema;

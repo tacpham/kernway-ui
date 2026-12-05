@@ -1,0 +1,12 @@
+/* ui-reference-map: a field per record of another resource, at most `cols` (--_cols) to a row and
+   fewer when a cell would be narrower than 12rem. */
+@layer ui.components {
+  .ui-reference-map__cells {
+    --_gap: var(--ui-space-4);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(12rem, calc((100% - (var(--_cols, 3) - 1) * var(--_gap)) / var(--_cols, 3))), 1fr));
+    gap: var(--_gap);
+  }
+  .ui-reference-map__cells[aria-busy="true"] { opacity: 0.6; }
+  .ui-reference-map__note { color: var(--ui-text-muted); font-size: var(--ui-font-size-2); margin: 0; }
+}

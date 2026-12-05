@@ -19,6 +19,9 @@ import "../../src/components/rating/ui-rating.ts";
 import "../../src/components/signature/ui-signature.ts";
 import "../../src/components/mention/ui-mention.ts";
 import "../../src/components/color/ui-color.ts";
+import "../../src/components/reference-map/ui-reference-map.ts";
+import { UiDataClient } from "../../src/data/client.ts";
+import { UiMemoryAdapter } from "../../src/data/memory-adapter.ts";
 import { UiFormElement } from "../../src/components/form/ui-form.ts";
 
 export const inputs: UiSchema = {
@@ -232,8 +235,10 @@ export function render(frame: HTMLElement): void {
   // Picked, not typed: a slider (one thumb or two), stars, a colour.
   const h4 = document.createElement("h2");
   h4.className = "gallery-subtitle";
-  h4.textContent = "Picked values (ui-slider, ui-rating, ui-color, ui-signature, ui-mention)";
+  h4.textContent = "Picked values (ui-slider, ui-rating, ui-color, ui-signature, ui-mention, ui-reference-map)";
   const picked = new UiFormElement();
+  // Teams for "Commission by team" (ui-reference-map): a field per team of the "service" kind.
+  picked.data = new UiDataClient(new UiMemoryAdapter({ teams: [{ id: 1, name: "Hair", kind: "service" }, { id: 2, name: "Nails", kind: "service" }, { id: 3, name: "Spa", kind: "service" }, { id: 4, name: "Retail", kind: "product" }] }));
   picked.schema = {
     type: "object",
     properties: {
@@ -244,6 +249,14 @@ export function render(frame: HTMLElement): void {
       accent: { title: "Accent (drawn picker)", type: "string", widget: "color", "x-ui-options": { picker: "drawn" }, description: "The swatch opens a drawn area and hue bar instead of the system's dialog." },
       photo: { title: "Photo", type: "string", widget: "photo", "x-ui-options": { nameField: "name", store: "data-url", size: 128 }, description: "Initials until a picture is chosen, pasted or dropped." },
       name: { title: "Name", type: "string", default: "Ann Lee" },
+      commission: {
+        title: "Commission by team",
+        type: "object",
+        additionalProperties: { type: "number", minimum: 0, maximum: 100, default: 0 },
+        widget: "reference-map",
+        "x-ui-options": { resource: "teams", filter: { kind: "service" }, labelField: "name", value: { widget: "percent" }, cols: 3 },
+        description: "A field per service team; an empty one counts as 0 %.",
+      },
       hours: { title: "Working hours", type: "array", widget: "week-hours", "x-ui-options": { reference: [1, 2, 3, 4, 5].map((day) => ({ day, enabled: true, start: "09:00", end: "18:00" })) }, description: "Days that differ from business hours (Mon–Fri 09:00–18:00) are outlined." },
       signature: { title: "Signature", type: "string", widget: "signature", description: "Draw with a finger, pen or mouse, or type your name." },
       comment: {
@@ -260,7 +273,7 @@ export function render(frame: HTMLElement): void {
       },
     },
   } as UiSchema;
-  picked.value = { volume: 40, price: { from: 100, to: 300 }, score: 3.5, brand: "#2563eb", comment: "@[Ann Lee](u1), can you check #[ORD-0042](42)?" };
+  picked.value = { volume: 40, price: { from: 100, to: 300 }, score: 3.5, commission: { "1": 12.5 }, brand: "#2563eb", comment: "@[Ann Lee](u1), can you check #[ORD-0042](42)?" };
   const out4 = document.createElement("output");
   out4.className = "gallery-log";
   // The signature is a long data URL: the log shows its size only.

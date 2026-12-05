@@ -20,6 +20,13 @@ development, and removed no sooner than the next major version.
 ## Unreleased
 
 ### Wave 4 (toward 1.0)
+- `ui-reference-map` (`widget: "reference-map"`): one value per record of another resource, an
+  object keyed by the records' ids; a field per record, labelled with its name, drawn by
+  `x-ui-options.value.widget`; a missing key shows the default as a placeholder, keys of records that
+  are gone are kept. Field elements take a `placeholder` attribute.
+- Groups in a tab (`x-ui-tabs[].groups`): blocks with their own `cols`, framed when titled, inner
+  groups side by side by `width`; checked by `kernway-ui lint`, their titles listed by `i18n-check`.
+  The schema texts lister moved to `src/cli/schema-texts.ts` (only the CLI uses it).
 - `ui-gantt`: tasks with an outline (summary bars), milestones, finish-to-start links with conflicts
   marked, day/week/month scales, rescheduling by drag or keys, saved through the data client.
 - `ui-tour`: a step-by-step guide that lights its target; remembered as seen.

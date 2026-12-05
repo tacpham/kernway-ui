@@ -33,7 +33,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial
 }
 
 export abstract class UiFieldElement extends HTMLElement {
-  static readonly observedAttributes = ["path", "label", "hint"];
+  static readonly observedAttributes = ["path", "label", "hint", "placeholder"];
 
   protected field: UiField | null = null;
   /** The form this field belongs to, once found. */
@@ -164,6 +164,10 @@ export abstract class UiFieldElement extends HTMLElement {
     const hint = raw === undefined || raw === null ? raw : t(this.locale, raw);
     this.hintEl.hidden = !hint;
     this.hintEl.textContent = hint ?? "";
+    // `placeholder`: text shown in an empty input (a value the field takes when left empty).
+    const c = this.control;
+    const placeholder = this.getAttribute("placeholder");
+    if (placeholder !== null && (c instanceof HTMLInputElement || c instanceof HTMLTextAreaElement)) c.placeholder = placeholder;
   }
 
   #effects(field: UiField): UiCleanup[] {

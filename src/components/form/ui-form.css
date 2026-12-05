@@ -10,7 +10,7 @@
   }
   @container (min-width: 40rem) {
     .ui-form__fields, .ui-form__group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    :is(.ui-form__fields, .ui-form__group) > :where(ui-textarea, ui-rich-text, ui-markdown, ui-code, ui-json, ui-radio-group, ui-checkbox-group, ui-repeater, ui-transfer, ui-calendar, ui-file, ui-image, ui-week-hours, .ui-form__group, [data-ui-span="full"]) { grid-column: 1 / -1; }
+    :is(.ui-form__fields, .ui-form__group) > :where(ui-textarea, ui-rich-text, ui-markdown, ui-code, ui-json, ui-radio-group, ui-checkbox-group, ui-repeater, ui-transfer, ui-calendar, ui-file, ui-image, ui-week-hours, ui-reference-map, .ui-form__group, [data-ui-span="full"]) { grid-column: 1 / -1; }
   }
   @container (min-width: 72rem) {
     .ui-form__fields, .ui-form__group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -24,6 +24,19 @@
   }
   /* Columns declared by the schema (x-ui-layout.cols, form-columns.ts) win over the steps above. */
   .ui-form[data-ui-cols] :is(.ui-form__fields, .ui-form__group) { grid-template-columns: repeat(var(--ui-form-cols), minmax(0, 1fr)); }
+  /* x-ui-tabs[].groups (render.ts): blocks one under another; a group's own cols, at most that many
+     columns and fewer when a field would be narrower than 12rem; panels side by side by their width. */
+  .ui-form__stack, .ui-form__block { display: flex; flex-direction: column; gap: var(--ui-space-4); min-inline-size: 0; }
+  .ui-form__stack { gap: var(--ui-space-6); }
+  .ui-form__block.ui-form__group { display: flex; }
+  .ui-form :is(.ui-form__fields, .ui-form__group)[data-ui-group-cols] {
+    --_gap: var(--ui-space-4);
+    grid-template-columns: repeat(auto-fill, minmax(max(12rem, calc((100% - (var(--_cols) - 1) * var(--_gap)) / var(--_cols))), 1fr));
+  }
+  .ui-form__panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-4); }
+  @container (min-width: 48rem) {
+    .ui-form__panels { grid-template-columns: var(--_panels); }
+  }
   /* A checkbox or switch has no label above it: start it level with its neighbours' controls. */
   .ui-form__fields > :where(ui-checkbox, ui-switch) { padding-block-start: calc(var(--ui-label-size) * var(--ui-line-height) + var(--ui-space-1)); }
   .ui-form__group {

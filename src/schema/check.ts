@@ -70,6 +70,8 @@ function fieldAt(root: UiSchema, pointer: string): boolean {
 
 const isObject = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
 
+const GROUP = '{ "title"?, "cols"?, "fields"?, "groups"?, "width"? }';
+
 class Checker {
   readonly problems: UiSchemaProblem[] = [];
   readonly root: UiSchema;
@@ -80,6 +82,23 @@ class Checker {
     this.root = root;
     this.known = new Set([...CORE, ...UI_KEYWORDS, ...(opts.keywords ?? [])]);
     this.registry = opts.registry;
+  }
+
+  /** Names in `list` that are no property here. */
+  fieldsKnown(at: string, list: readonly unknown[], names: readonly string[]): void {
+    list.forEach((f, j) => names.includes(f as string) || this.add(`${at}/${j}`, "field-unknown", `${JSON.stringify(f)} is not a property here`));
+  }
+
+  /** `x-ui-tabs[].groups` (render.ts UiFieldGroup): objects naming properties of this level. */
+  groups(at: string, v: unknown, names: readonly string[]): void {
+    if (v === undefined) return;
+    if (!Array.isArray(v)) return this.add(at, "tabs", GROUP);
+    v.forEach((g, i) => {
+      const f = isObject(g) ? g["fields"] : 0;
+      if (!isObject(g) || (g["title"] !== undefined && typeof g["title"] !== "string") || ["cols", "width"].some((k) => g[k] !== undefined && !((g[k] as number) > 0)) || (f !== undefined && !Array.isArray(f))) return this.add(`${at}/${i}`, "tabs", GROUP);
+      this.fieldsKnown(`${at}/${i}/fields`, (f ?? []) as unknown[], names);
+      this.groups(`${at}/${i}/groups`, g["groups"], names);
+    });
   }
 
   add(path: string, code: string, message: string): void {
@@ -199,13 +218,13 @@ class Checker {
       else
         tabs.forEach((tab, i) => {
           const fields = isObject(tab) ? tab["fields"] : undefined;
-          if (!isObject(tab) || typeof tab["title"] !== "string" || !Array.isArray(fields)) {
-            this.add(`${path}/x-ui-tabs/${i}`, "tabs", "a tab is { \"title\": \"…\", \"fields\": [names] }");
+          const groups = isObject(tab) ? tab["groups"] : undefined;
+          if (!isObject(tab) || typeof tab["title"] !== "string" || (fields !== undefined && !Array.isArray(fields)) || (groups !== undefined && !Array.isArray(groups)) || (fields === undefined && groups === undefined)) {
+            this.add(`${path}/x-ui-tabs/${i}`, "tabs", `a tab is { "title": "…", "fields": [names] } and/or "groups": [${GROUP}]`);
             return;
           }
-          fields.forEach((f, j) => {
-            if (!names.includes(f as string)) this.add(`${path}/x-ui-tabs/${i}/fields/${j}`, "field-unknown", `${JSON.stringify(f)} is not a property here`);
-          });
+          this.fieldsKnown(`${path}/x-ui-tabs/${i}/fields`, fields ?? [], names);
+          this.groups(`${path}/x-ui-tabs/${i}/groups`, groups, names);
         });
     }
 
@@ -224,9 +243,7 @@ class Checker {
             this.add(`${path}/x-ui-steps/${i}`, "steps", "a step is { \"title\": \"…\", \"fields\": [names] }");
             return;
           }
-          fields.forEach((f, j) => {
-            if (!names.includes(f as string)) this.add(`${path}/x-ui-steps/${i}/fields/${j}`, "field-unknown", `${JSON.stringify(f)} is not a property here`);
-          });
+          this.fieldsKnown(`${path}/x-ui-steps/${i}/fields`, fields, names);
           if (step["visibleWhen"] !== undefined) {
             if (i === 0) this.add(`${path}/x-ui-steps/0/visibleWhen`, "steps", "the first step is always taken");
             else this.condition(`${path}/x-ui-steps/${i}/visibleWhen`, step["visibleWhen"]);

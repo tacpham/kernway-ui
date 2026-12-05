@@ -93,6 +93,7 @@ export const UI_ELEMENTS: Readonly<Record<string, string>> = {
   "ui-rating": "../components/rating/ui-rating.js",
   "ui-record": "../components/page/ui-record.js",
   "ui-recurrence": "../components/recurrence/ui-recurrence.js",
+  "ui-reference-map": "../components/reference-map/ui-reference-map.js",
   "ui-repeater": "../components/repeater/ui-repeater.js",
   "ui-resource-screen": "../components/page/ui-resource-screen.js",
   "ui-resource-timeline": "../components/resource-timeline/ui-resource-timeline.js",
